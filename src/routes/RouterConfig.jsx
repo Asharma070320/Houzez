@@ -1,11 +1,70 @@
+// import { Routes, Route, Navigate } from "react-router";
+// import Layout from "../../src/layout/Layout";
+// import ProtectedRoute from "./ProtectedRoute";
+// import SignIn from "../pages/Auth/SignIn";
+// import Dashboard from "../pages/Auth/Dashboard/Dashboard";
+// import AuthRoute from "./AuthRoute";
+// import NotFound from "../pages/Auth/NotFound/NotFound";
+// import { ROUTES } from "../constent/routes";
+
+// const RouterConfig = () => {
+//   return (
+//     <Routes>
+//       <Route
+//         path={ROUTES.PUBLIC.SIGN_IN}
+//         element={
+//           <AuthRoute>
+//             <SignIn />
+//           </AuthRoute>
+//         }
+//       />
+//       <Route element={<Layout />}>
+//         <Route
+//           path={ROUTES.PRIVATE.DASHBOARD}
+//           element={
+//             <ProtectedRoute>
+//               <Dashboard />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/"
+//           element={
+//             // <ProtectedRoute>
+//             <Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />
+//             // </ProtectedRoute>
+//           }
+//         />
+//       </Route>
+
+//       <Route
+//         path="*"
+//         element={
+//           <ProtectedRoute>
+//             <NotFound />
+//           </ProtectedRoute>
+//         }
+//       />
+//     </Routes>
+//   );
+// };
+
+// export default RouterConfig;
+
 import { Routes, Route, Navigate } from "react-router";
-import Layout from "../../src/layout/Layout";
+import Layout from "../layout/Layout";
 import ProtectedRoute from "./ProtectedRoute";
-import SignIn from "../pages/Auth/SignIn";
-import Dashboard from "../pages/Auth/Dashboard/Dashboard";
 import AuthRoute from "./AuthRoute";
-import NotFound from "../pages/Auth/NotFound/NotFound";
-import { ROUTES } from "../constent/routes";
+import SignIn from "../pages/Auth/SignIn";
+import Dashboard from "../pages/Dashboard/Dashboard";
+import MainCategories from "../pages/MainCategories/MainCategories";
+import SubCategories from "../pages/SubCategories/SubCategories";
+import Companies from "../pages/Companies/Companies";
+import Projects from "../pages/Projects/Projects";
+import Materials from "../pages/Materials/Materials";
+import Forms from "../pages/Forms/Forms";
+import NotFound from "../pages/NotFound/NotFound";
+import { ROUTES } from "../constants/routes";
 
 const RouterConfig = () => {
   return (
@@ -18,6 +77,7 @@ const RouterConfig = () => {
           </AuthRoute>
         }
       />
+
       <Route element={<Layout />}>
         <Route
           path={ROUTES.PRIVATE.DASHBOARD}
@@ -27,18 +87,69 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
-          path="/"
+          path={ROUTES.PRIVATE.MAIN_CATEGORY}
           element={
             <ProtectedRoute>
-              <Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />
+              <MainCategories />
             </ProtectedRoute>
           }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.SUB_CATEGORY}
+          element={
+            <ProtectedRoute>
+              <SubCategories />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.COMPANY}
+          element={
+            <ProtectedRoute>
+              <Companies />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.PROJECTS}
+          element={
+            <ProtectedRoute>
+              <Projects />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.MATERIALS}
+          element={
+            <ProtectedRoute>
+              <Materials />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.FORMS}
+          element={
+            <ProtectedRoute>
+              <Forms />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.HOME}
+          element={<Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />}
         />
       </Route>
 
       <Route
-        path="*"
+        path={ROUTES.NOT_FOUND}
         element={
           <ProtectedRoute>
             <NotFound />
