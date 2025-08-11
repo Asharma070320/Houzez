@@ -10,6 +10,20 @@ export const ROUTES = {
     PROJECTS: "/projects",
     MATERIALS: "/materials",
     FORMS: "/forms",
+    LOCATION: "/location-area",
+    DEFECTS: "/defects",
+    DICTIONARY: "/predictive-dictionary",
+    PAYMENTS: "/payments-plans",
+    SOPS_ITP_MS: "/sops-itps-ms",
+    PREVENTION: "/preventive-action",
+    ROOT_CAUSE: "/root-cause",
+    BROADCAST: "/broadcast",
+    SETTINGS: "/settings",
+    USER_PERMISSIONS: "/user-permissions",
+    LEARNINGS: "/learnings",
+    EMAIL_TEMPLATES: "/email-templates",
+    REPORT_STYLES: "/report-styles",
+    QMS: "/qms",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -60,11 +74,96 @@ export const getNavItems = (userRole) => {
       icon: "ClipboardList",
       path: ROUTES.PRIVATE.FORMS,
     },
+    {
+      id: "location",
+      label: "Location / Area",
+      icon: "MapPin",
+      path: ROUTES.PRIVATE.LOCATION,
+    },
+    {
+      id: "defects",
+      label: "Defects",
+      icon: "AlertCircle",
+      path: ROUTES.PRIVATE.DEFECTS,
+    },
+    {
+      id: "dictionary",
+      label: "Predictive Dictionary",
+      icon: "Book",
+      path: ROUTES.PRIVATE.DICTIONARY,
+    },
+    {
+      id: "payments",
+      label: "Payments & Plans",
+      icon: "CreditCard",
+      path: ROUTES.PRIVATE.PAYMENTS,
+    },
+    {
+      id: "sops-itp-ms",
+      label: "SOPs / ITPs / MS",
+      icon: "FileText",
+      path: ROUTES.PRIVATE.SOPS_ITP_MS,
+    },
+    {
+      id: "prevention",
+      label: "Preventive Action",
+      icon: "ShieldCheck",
+      path: ROUTES.PRIVATE.PREVENTION,
+    },
+    {
+      id: "root-cause",
+      label: "Root Cause",
+      icon: "Search",
+      path: ROUTES.PRIVATE.ROOT_CAUSE,
+    },
+    {
+      id: "broadcast",
+      label: "Broadcast",
+      icon: "Megaphone",
+      path: ROUTES.PRIVATE.BROADCAST,
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: "Settings",
+      path: ROUTES.PRIVATE.SETTINGS,
+    },
+    {
+      id: "user-permissions",
+      label: "User Permissions",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.USER_PERMISSIONS,
+    },
+    {
+      id: "learnings",
+      label: "Learnings",
+      icon: "GraduationCap",
+      path: ROUTES.PRIVATE.LEARNINGS,
+    },
+    {
+      id: "email-templates",
+      label: "Email Templates",
+      icon: "Mail",
+      path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
+    },
+    {
+      id: "report-styles",
+      label: "Report Styles",
+      icon: "FileBarChart",
+      path: ROUTES.PRIVATE.REPORT_STYLES,
+    },
+    {
+      id: "qms",
+      label: "QMS",
+      icon: "ClipboardCheck",
+      path: ROUTES.PRIVATE.QMS,
+    },
   ];
 
+  // Role-based filtering (adjust logic as needed)
   if (userRole === "super_user") {
     return allItems.filter((item) =>
-      ["projects", "materials", "dashboard"].includes(item.id)
+      ["dashboard", "projects", "materials"].includes(item.id)
     );
   }
 
