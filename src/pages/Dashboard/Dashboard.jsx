@@ -1,9 +1,9 @@
+import toast from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { Building2, ClipboardList, Package } from "lucide-react";
 
 const Dashboard = () => {
   const { user } = useAuth();
-
   return (
     <div className="space-y-6">
       <div>
