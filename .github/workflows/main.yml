@@ -1,19 +1,8 @@
-name: Deploy React build only (DigitalOcean + NGINX)
+name: Deploy React build only (DigitalOcean + NGINX, no dist nesting)
 
 on:
   push:
     branches: [ "main" ]
-    paths:
-      - "**/*.js"
-      - "**/*.jsx"
-      - "**/*.ts"
-      - "**/*.tsx"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.*"
-      - "webpack.config.*"
-      - "public/**"
-      - "src/**"
 
 jobs:
   build-and-deploy:
@@ -38,31 +27,34 @@ jobs:
           fi
           npm run build
 
-      - name: Normalize build dir env var
+      - name: Detect build output dir
         id: outdir
         run: |
-          # Detect common build output: build/ (CRA) or dist/ (Vite)
           if [ -d build ]; then
             echo "dir=build" >> $GITHUB_OUTPUT
           elif [ -d dist ]; then
             echo "dir=dist" >> $GITHUB_OUTPUT
           else
-            echo "No build output found" && exit 1
+            echo "No build output (build/ or dist/) found" >&2
+            exit 1
           fi
 
-      # Upload ONLY the built assets (inner files), not the folder itself
-      - name: Upload build folder to droplet
+      # Pack ONLY the inner contents of build/dist (no parent folder)
+      - name: Archive build contents
+        run: |
+          tar -czf build.tar.gz -C "${{ steps.outdir.outputs.dir }}" .
+        shell: bash
+
+      - name: Upload archive to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          source: "${{ steps.outdir.outputs.dir }}/*"
-          target: /tmp/react_build_upload
-          overwrite: true
+          source: build.tar.gz
+          target: /tmp/
 
-      # Atomic deploy: rsync to Houzez folder and reload nginx
-      - name: Deploy on droplet (rsync -> nginx reload)
+      - name: Deploy on droplet (extract -> rsync -> nginx reload)
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -74,10 +66,14 @@ jobs:
             set -e
             NGINX_ROOT="${NGINX_ROOT:-/var/www/html/Houzez}"
 
-            # Make target dir
+            # Prepare target and temp
             sudo mkdir -p "$NGINX_ROOT"
+            mkdir -p /tmp/react_build_upload
 
-            # Use rsync for atomic, fast deploy; fallback to rm/cp
+            # Extract inner files (no dist/build folder nesting)
+            tar -xzf /tmp/build.tar.gz -C /tmp/react_build_upload
+
+            # Deploy atomically (prefer rsync)
             if command -v rsync >/dev/null 2>&1; then
               sudo rsync -a --delete /tmp/react_build_upload/ "$NGINX_ROOT/"
             else
@@ -85,6 +81,6 @@ jobs:
               sudo cp -r /tmp/react_build_upload/* "$NGINX_ROOT/"
             fi
 
-            # Clean temp
-            sudo rm -rf /tmp/react_build_upload
+            # Cleanup temp
+            rm -rf /tmp/build.tar.gz /tmp/react_build_upload
 
