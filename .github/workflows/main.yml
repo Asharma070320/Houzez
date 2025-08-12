@@ -31,29 +31,37 @@ jobs:
 
       - name: Install deps & build
         run: |
-          npm i
-          
-          # CRA: npm run build | Vite: npm run build (output dist/)
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm i
+          fi
           npm run build
 
       - name: Normalize build dir env var
         id: outdir
         run: |
           # Detect common build output: build/ (CRA) or dist/ (Vite)
-          if [ -d build ]; then echo "dir=build" >> $GITHUB_OUTPUT; elif [ -d dist ]; then echo "dir=dist" >> $GITHUB_OUTPUT; else echo "No build output found" && exit 1; fi
+          if [ -d build ]; then
+            echo "dir=build" >> $GITHUB_OUTPUT
+          elif [ -d dist ]; then
+            echo "dir=dist" >> $GITHUB_OUTPUT
+          else
+            echo "No build output found" && exit 1
+          fi
 
-      # Upload ONLY the built assets to server (temporary staging dir)
+      # Upload ONLY the built assets (inner files), not the folder itself
       - name: Upload build folder to droplet
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          source: ${{ steps.outdir.outputs.dir }}/*
+          source: "${{ steps.outdir.outputs.dir }}/*"
           target: /tmp/react_build_upload
           overwrite: true
 
-      # Atomic deploy: rsync to NGINX_ROOT and reload nginx
+      # Atomic deploy: rsync to Houzez folder and reload nginx
       - name: Deploy on droplet (rsync -> nginx reload)
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -79,3 +87,4 @@ jobs:
 
             # Clean temp
             sudo rm -rf /tmp/react_build_upload
+
