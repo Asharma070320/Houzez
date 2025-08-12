@@ -1,226 +1,3 @@
-// import { createContext, useContext, useEffect, useState } from "react";
-// import { authApi } from "../api/axiosConfig"; // Adjust the import path as needed
-
-// export const UserCategoryContext = createContext({});
-
-// const CategoryContext = ({ children }) => {
-//   const [data, setData] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
-//   const values = {
-//     data,
-//     setData,
-//     loading,
-//     setLoading,
-//     error,
-//     setError,
-//   };
-//   const fetchCategories = async () => {
-//     try {
-//       const response = await authApi.get("category/index");
-//       console.log(response);
-//       setData(response.data);
-//       return response;
-//     } catch (error) {
-//       console.error("Error fetching categories:", error);
-//       throw error;
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchCategories();
-//   }, []);
-
-//   return (
-//     <UserCategoryContext.Provider value={values}>
-//       {children}
-//     </UserCategoryContext.Provider>
-//   );
-// };
-
-// // API Functions
-// export const addCategory = async (categoryData) => {
-//   try {
-//     const formData = new FormData();
-//     formData.append("name", categoryData.name);
-//     formData.append("description", categoryData.description);
-//     formData.append("color", categoryData.color);
-//     formData.append("status", categoryData.isActive ? "active" : "inactive");
-//     formData.append("typeName", categoryData.typeName || "category");
-
-//     // Only append image if it's a File object
-//     if (categoryData.image && categoryData.image instanceof File) {
-//       formData.append("image", categoryData.image);
-//     }
-
-//     const response = await authApi.post("category/store", formData, {
-//       headers: {
-//         "Content-Type": "multipart/form-data",
-//       },
-//     });
-//     console.log("response in category context", response);
-//     return response;
-//   } catch (error) {
-//     console.error("Error adding category:", error);
-//     throw error;
-//   }
-// };
-
-// export const updateCategory = async (id, categoryData) => {
-//   try {
-//     const formData = new FormData();
-//     formData.append("name", categoryData.name);
-//     formData.append("description", categoryData.description);
-//     formData.append("color", categoryData.color);
-//     formData.append("status", categoryData.isActive ? "active" : "inactive");
-//     formData.append("typeName", categoryData.typeName || "category");
-
-//     // Only append image if it's a new File object
-//     if (categoryData.image && categoryData.image instanceof File) {
-//       formData.append("image", categoryData.image);
-//     }
-
-//     const response = await authApi.put(`category/update/${id}`, formData, {
-//       headers: {
-//         "Content-Type": "multipart/form-data",
-//       },
-//     });
-
-//     return response.data;
-//   } catch (error) {
-//     console.error("Error updating category:", error);
-//     throw error;
-//   }
-// };
-
-// export const deleteCategory = async (id) => {
-//   try {
-//     const response = await authApi.delete(`category/delete/${id}`);
-//     return response.data;
-//   } catch (error) {
-//     console.error("Error deleting category:", error);
-//     throw error;
-//   }
-// };
-
-// export const GetCtx = () => {
-//   const ctx = useContext(UserCategoryContext);
-//   return ctx;
-// };
-
-// export default CategoryContext;
-
-//cleaned up version
-
-//LAST LATEST CODE
-
-// import { createContext, useContext, useEffect, useState } from "react";
-// import { authApi } from "../api/axiosConfig";
-
-// export const UserCategoryContext = createContext({});
-
-// const CategoryContext = ({ children }) => {
-//   const [data, setData] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
-
-//   const fetchCategories = async () => {
-//     setLoading(true);
-//     try {
-//       const res = await authApi.get("category/index");
-//       setData(res.data || []);
-//     } catch (err) {
-//       console.error("Error fetching categories:", err);
-//       setError(err.message);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchCategories();
-//   }, []);
-
-//   // ---------- CRUD ----------
-//   const addCategory = async (categoryData) => {
-//     try {
-//       const formData = new FormData();
-//       formData.append("name", categoryData.name);
-//       formData.append("description", categoryData.description);
-//       formData.append("color", categoryData.color);
-//       formData.append("status", categoryData.isActive ? "active" : "inactive");
-//       formData.append("typeName", categoryData.typeName || "category");
-//       if (categoryData.image instanceof File) {
-//         formData.append("image", categoryData.image);
-//       }
-//       await authApi.post("category/store", formData, {
-//         headers: { "Content-Type": "multipart/form-data" },
-//       });
-//       await fetchCategories(); // refresh after add
-//       return { success: true };
-//     } catch (err) {
-//       console.error("Error adding category:", err);
-//       return { success: false, error: err.message };
-//     }
-//   };
-
-//   const updateCategory = async (id, categoryData) => {
-//     try {
-//       const formData = new FormData();
-//       formData.append("name", categoryData.name);
-//       formData.append("description", categoryData.description);
-//       formData.append("color", categoryData.color);
-//       formData.append("status", categoryData.isActive ? "active" : "inactive");
-//       formData.append("typeName", categoryData.typeName || "category");
-//       if (categoryData.image instanceof File) {
-//         formData.append("image", categoryData.image);
-//       }
-//       await authApi.put(`category/update/${id}`, formData, {
-//         headers: { "Content-Type": "multipart/form-data" },
-//       });
-//       await fetchCategories(); // refresh after update
-//       return { success: true };
-//     } catch (err) {
-//       console.error("Error updating category:", err);
-//       return { success: false, error: err.message };
-//     }
-//   };
-
-//   const deleteCategory = async (id) => {
-//     try {
-//       await authApi.delete(`category/delete/${id}`);
-//       await fetchCategories(); // refresh after delete
-//       return { success: true };
-//     } catch (err) {
-//       console.error("Error deleting category:", err);
-//       return { success: false, error: err.message };
-//     }
-//   };
-
-//   const values = {
-//     data,
-//     loading,
-//     error,
-//     fetchCategories,
-//     addCategory,
-//     updateCategory,
-//     deleteCategory,
-//     setLoading,
-//     setError,
-//   };
-
-//   return (
-//     <UserCategoryContext.Provider value={values}>
-//       {children}
-//     </UserCategoryContext.Provider>
-//   );
-// };
-
-// export const GetCtx = () => useContext(UserCategoryContext);
-
-// export default CategoryContext;
-
-//UPDATES MADESSS
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
 
@@ -232,30 +9,58 @@ const CategoryContext = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch main categories
+  // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await authApi.get("category/index");
-      setData(res.data || []);
+      const categories = res.data || [];
+      console.log("categories is ", categories);
+      // Normalize category data to ensure consistent status handling
+      const normalizedCategories = categories.map((cat) => ({
+        ...cat,
+        isActive: cat.status === "active" || cat.isActive === true,
+        status: cat.status || (cat.isActive ? "active" : "inactive"),
+      }));
+
+      setData(normalizedCategories);
     } catch (err) {
       console.error("Error fetching categories:", err);
-      setError(err.message);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch categories";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  // Fetch subcategories
+  // Fetch subcategories with enhanced error handling
   const fetchSubCategories = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await authApi.get("sub-category/index");
-      setSubCategoryData(res.data || []);
-      console.log(subCategoryData);
+      const subCategories = res.data || [];
+
+      // Normalize subcategory data
+      const normalizedSubCategories = subCategories.map((subCat) => ({
+        ...subCat,
+        isActive: subCat.status === "active" || subCat.isActive === true,
+        status: subCat.status || (subCat.isActive ? "active" : "inactive"),
+      }));
+
+      setSubCategoryData(normalizedSubCategories);
+      console.log("Subcategories fetched:", normalizedSubCategories.length);
     } catch (err) {
       console.error("Error fetching sub categories:", err);
-      setError(err.message);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch subcategories";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -269,152 +74,314 @@ const CategoryContext = ({ children }) => {
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
     try {
+      setError(null);
       const formData = new FormData();
-      formData.append("name", categoryData.name);
-      formData.append("description", categoryData.description);
-      formData.append("color", categoryData.color);
-      formData.append("status", categoryData.isActive ? "active" : "inactive");
+
+      // Ensure proper data formatting
+      formData.append("name", categoryData.name?.trim() || "");
+      formData.append("description", categoryData.description?.trim() || "");
+      formData.append("color", categoryData.color || "#6B7280");
+
+      // Handle status properly - convert boolean to string
+      const status =
+        categoryData.isActive !== undefined
+          ? categoryData.isActive
+            ? "active"
+            : "inactive"
+          : categoryData.status || "active";
+      formData.append("status", status);
+
       formData.append("typeName", categoryData.typeName || "category");
+
+      // Handle image upload
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
       }
-      await authApi.post("category/store", formData, {
+
+      const response = await authApi.post("category/store", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      console.log("Category added successfully:", response.data);
       await fetchCategories(); // refresh after add
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error adding category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message || err.message || "Failed to add category";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   const updateCategory = async (id, categoryData) => {
     try {
+      setError(null);
       const formData = new FormData();
-      formData.append("name", categoryData.name);
-      formData.append("description", categoryData.description);
-      formData.append("color", categoryData.color);
-      formData.append("status", categoryData.isActive ? "active" : "inactive");
+
+      // Ensure proper data formatting
+      formData.append("name", categoryData.name?.trim() || "");
+      formData.append("description", categoryData.description?.trim() || "");
+      formData.append("color", categoryData.color || "#6B7280");
+
+      // Handle status properly - convert boolean to string
+      const status =
+        categoryData.isActive !== undefined
+          ? categoryData.isActive
+            ? "active"
+            : "inactive"
+          : categoryData.status || "active";
+      formData.append("status", status);
+
       formData.append("typeName", categoryData.typeName || "category");
+
+      // Handle image upload
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
       }
-      await authApi.put(`category/update/${id}`, formData, {
+
+      const response = await authApi.put(`category/update/${id}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      console.log("Category updated successfully:", response.data);
       await fetchCategories(); // refresh after update
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error updating category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to update category";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   const deleteCategory = async (id) => {
     try {
-      await authApi.delete(`category/delete/${id}`);
+      setError(null);
+      const response = await authApi.delete(`category/delete/${id}`);
+      console.log("Category deleted successfully:", response.data);
       await fetchCategories(); // refresh after delete
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error deleting category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to delete category";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Get single category for editing
+  const getCategory = async (id) => {
+    try {
+      setError(null);
+      const response = await authApi.get(`category/edit/${id}`);
+      const category = response.data;
+
+      // Normalize the category data
+      const normalizedCategory = {
+        ...category,
+        isActive: category.status === "active" || category.isActive === true,
+        status: category.status || (category.isActive ? "active" : "inactive"),
+      };
+
+      return { success: true, data: normalizedCategory };
+    } catch (err) {
+      console.error("Error fetching category:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch category";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   // ---------- SUB CATEGORY CRUD ----------
   const addSubCategory = async (subCategoryData) => {
     try {
+      setError(null);
       const formData = new FormData();
-      formData.append("categoryId", subCategoryData.categoryId);
-      formData.append("name", subCategoryData.name);
-      formData.append("description", subCategoryData.description);
-      formData.append("color", subCategoryData.color);
-      formData.append("status", subCategoryData.status || "active");
+
+      formData.append("categoryId", subCategoryData.categoryId || "");
+      formData.append("name", subCategoryData.name?.trim() || "");
+      formData.append("description", subCategoryData.description?.trim() || "");
+      formData.append("color", subCategoryData.color || "#6B7280");
+
+      // Handle status properly
+      const status =
+        subCategoryData.isActive !== undefined
+          ? subCategoryData.isActive
+            ? "active"
+            : "inactive"
+          : subCategoryData.status || "active";
+      formData.append("status", status);
+
       formData.append("typeName", subCategoryData.typeName || "subcategory");
+
       if (subCategoryData.image instanceof File) {
         formData.append("image", subCategoryData.image);
       }
-      await authApi.post("sub-category/store", formData, {
+
+      const response = await authApi.post("sub-category/store", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      console.log("Subcategory added successfully:", response.data);
       await fetchSubCategories(); // refresh after add
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error adding sub category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to add subcategory";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   const updateSubCategory = async (id, subCategoryData) => {
     try {
+      setError(null);
       const formData = new FormData();
-      formData.append("categoryId", subCategoryData.categoryId);
-      formData.append("name", subCategoryData.name);
-      formData.append("description", subCategoryData.description);
-      formData.append("color", subCategoryData.color);
-      formData.append(
-        "status",
-        subCategoryData.status ||
-          (subCategoryData.isActive ? "active" : "inactive")
-      );
+
+      formData.append("categoryId", subCategoryData.categoryId || "");
+      formData.append("name", subCategoryData.name?.trim() || "");
+      formData.append("description", subCategoryData.description?.trim() || "");
+      formData.append("color", subCategoryData.color || "#6B7280");
+
+      // Handle status properly
+      const status =
+        subCategoryData.isActive !== undefined
+          ? subCategoryData.isActive
+            ? "active"
+            : "inactive"
+          : subCategoryData.status || "active";
+      formData.append("status", status);
+
       formData.append("typeName", subCategoryData.typeName || "subcategory");
+
       if (subCategoryData.image instanceof File) {
         formData.append("image", subCategoryData.image);
       }
-      await authApi.put(`sub-category/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+
+      const response = await authApi.put(
+        `sub-category/update/${id}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      console.log("Subcategory updated successfully:", response.data);
       await fetchSubCategories(); // refresh after update
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error updating sub category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to update subcategory";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   const deleteSubCategory = async (id) => {
     try {
-      await authApi.delete(`sub-category/delete/${id}`);
+      setError(null);
+      const response = await authApi.delete(`sub-category/delete/${id}`);
+      console.log("Subcategory deleted successfully:", response.data);
       await fetchSubCategories(); // refresh after delete
-      return { success: true };
+      return { success: true, data: response.data };
     } catch (err) {
       console.error("Error deleting sub category:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to delete subcategory";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
   const editSubCategory = async (id) => {
     try {
-      const res = await authApi.get(`sub-category/edit/${id}`);
-      return { success: true, data: res.data };
+      setError(null);
+      const response = await authApi.get(`sub-category/edit/${id}`);
+      const subCategory = response.data;
+
+      // Normalize the subcategory data
+      const normalizedSubCategory = {
+        ...subCategory,
+        isActive:
+          subCategory.status === "active" || subCategory.isActive === true,
+        status:
+          subCategory.status || (subCategory.isActive ? "active" : "inactive"),
+      };
+
+      return { success: true, data: normalizedSubCategory };
     } catch (err) {
       console.error("Error fetching sub category for edit:", err);
-      return { success: false, error: err.message };
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch subcategory";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     }
   };
 
+  // Clear error function
+  const clearError = () => setError(null);
+
+  // Retry function
+  const retryFetch = async () => {
+    await Promise.all([fetchCategories(), fetchSubCategories()]);
+  };
+
   const values = {
-    // Original category data and operations
+    // Data structure - maintain backward compatibility
     data: {
       categories: data,
       subCategories: subCategoryData,
     },
+
+    // Also provide direct access for backward compatibility
+    categories: data,
+    subCategories: subCategoryData,
+
+    // State
     loading,
     error,
+
+    // Fetch functions
     fetchCategories,
+    fetchSubCategories,
+    retryFetch,
+
+    // Main Category CRUD
     addCategory,
     updateCategory,
     deleteCategory,
-    setLoading,
-    setError,
+    getCategory,
 
-    // SubCategory operations
-    fetchSubCategories,
+    // SubCategory CRUD
     addSubCategory,
     updateSubCategory,
     deleteSubCategory,
     editSubCategory,
+
+    // Utility functions
+    setLoading,
+    setError,
+    clearError,
   };
 
   return (

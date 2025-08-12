@@ -65,6 +65,8 @@ import Materials from "../pages/Materials/Materials";
 import Forms from "../pages/Forms/Forms";
 import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
+import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
+import Activities from "../pages/Activity/Activities";
 
 const RouterConfig = () => {
   return (
@@ -123,7 +125,22 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.FLOORLAYOUT}
+          element={
+            <ProtectedRoute>
+              <FloorLayouts />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ACTIVITY}
+          element={
+            <ProtectedRoute>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.PRIVATE.MATERIALS}
           element={

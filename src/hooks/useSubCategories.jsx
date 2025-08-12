@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
+import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 
 const useSubCategories = () => {
   const {
@@ -48,12 +49,13 @@ const useSubCategories = () => {
     }));
   }, [data?.categories]);
 
-  // Mapped SubCategories (UI shape)
+  // Mapped SubCategories (UI shape) with proper status handling
   const subCategories = useMemo(() => {
     return (data?.subCategories || []).map((item) => ({
       id: item._id || item.id,
-      categoryId: item.categoryId,
-      categoryName: item.categoryName || item.category?.name || "Unknown",
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryName: item.categoryId?.name || item.category?.name || "Unknown",
       image:
         item.image ||
         "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
@@ -61,13 +63,18 @@ const useSubCategories = () => {
       totalChecklist: item.totalChecklist || 1,
       color: item.color || "#6B7280",
       description: item.description || "",
-      isActive: item.status === "active" || item.isActive || true,
+      // Proper status mapping - handle both status field and isActive boolean
+      isActive:
+        item.status === "active" ||
+        item.isActive === true ||
+        (item.status !== "inactive" && item.isActive !== false),
+      status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
   }, [data?.subCategories]);
 
-  // Filtering
+  // Enhanced filtering with proper status handling
   const filteredSubCategories = useMemo(() => {
     return subCategories.filter((subCategory) => {
       const matchesTab =
@@ -96,6 +103,10 @@ const useSubCategories = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [activeTab, searchTerm, selectedCategory, itemsPerPage]);
+
+  // Calculate active/inactive counts
+  const activeCount = subCategories.filter((subCat) => subCat.isActive).length;
+  const inactiveCount = subCategories.length - activeCount;
 
   // Modal operations
   const openAddModal = () => {
@@ -130,39 +141,62 @@ const useSubCategories = () => {
     setIsModalOpen(false);
     setEditingSubCategory(null);
     setImageFile(null);
+    setModalData({
+      categoryId: "",
+      name: "",
+      color: "#6B7280",
+      description: "",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
   };
 
-  // CRUD
+  // Enhanced CRUD operations with proper error handling and toast notifications
   const handleSave = async () => {
+    if (!modalData.categoryId) {
+      toast.error("Please select a category");
+      return;
+    }
+
+    if (!modalData.name.trim()) {
+      toast.error("Sub category name is required");
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
 
-      if (!modalData.categoryId) {
-        alert("Please select a category");
-        return;
-      }
-
       const subCategoryData = {
         categoryId: modalData.categoryId,
-        name: modalData.name,
-        description: modalData.description,
+        name: modalData.name.trim(),
+        description: modalData.description.trim(),
         color: modalData.color,
+        isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
         typeName: "subcategory",
         image: imageFile || modalData.image,
       };
 
-      const res = editingSubCategory
+      const result = editingSubCategory
         ? await updateSubCategory(editingSubCategory.id, subCategoryData)
         : await addSubCategory(subCategoryData);
 
-      if (res.success) {
+      if (result.success) {
         closeModal();
+        toast.success(
+          editingSubCategory
+            ? "Sub category updated successfully"
+            : "Sub category added successfully"
+        );
         // Refresh subcategories
         await fetchSubCategories();
+      } else {
+        toast.error(result.error || "Something went wrong");
       }
     } catch (err) {
+      console.error("Error saving sub category:", err);
+      toast.error("Failed to save sub category");
       setError(err.message);
     } finally {
       setLoading(false);
@@ -170,14 +204,35 @@ const useSubCategories = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this sub category?")) {
+    const subCategory = subCategories.find((subCat) => subCat.id === id);
+    if (!subCategory) {
+      toast.error("Sub category not found");
+      return;
+    }
+
+    if (
+      window.confirm(`Are you sure you want to delete "${subCategory.name}"?`)
+    ) {
       try {
         setLoading(true);
-        await deleteSubCategory(id);
-        // Refresh subcategories
-        await fetchSubCategories();
+        const result = await deleteSubCategory(id);
+
+        if (result.success) {
+          toast.success("Sub category deleted successfully");
+          // Refresh subcategories
+          await fetchSubCategories();
+          // Adjust pagination if needed
+          const newTotalCount = subCategories.length - 1;
+          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+          if (currentPage > newTotalPages && newTotalPages > 0) {
+            setCurrentPage(newTotalPages);
+          }
+        } else {
+          toast.error(result.error || "Failed to delete sub category");
+        }
       } catch (err) {
-        setError(err.message);
+        console.error("Error deleting sub category:", err);
+        toast.error("Failed to delete sub category");
       } finally {
         setLoading(false);
       }
@@ -185,32 +240,52 @@ const useSubCategories = () => {
   };
 
   const toggleActive = async (id) => {
-    const subCategory = subCategories.find((cat) => cat.id === id);
-    if (!subCategory) return;
+    const subCategory = subCategories.find((subCat) => subCat.id === id);
+    if (!subCategory) {
+      toast.error("Sub category not found");
+      return;
+    }
 
     try {
       setLoading(true);
-      await updateSubCategory(id, {
-        ...subCategory,
-        isActive: !subCategory.isActive,
-        status: !subCategory.isActive ? "active" : "inactive",
-        image:
-          subCategory.image instanceof File ? subCategory.image : undefined,
-      });
-      // Refresh subcategories
-      await fetchSubCategories();
+      const newStatus = !subCategory.isActive;
+      const updatedData = {
+        categoryId: subCategory.categoryId,
+        name: subCategory.name,
+        description: subCategory.description,
+        color: subCategory.color,
+        isActive: newStatus,
+        status: newStatus ? "active" : "inactive",
+        typeName: "subcategory",
+        // Don't send image if it's not being updated
+        ...(subCategory.image instanceof File && { image: subCategory.image }),
+      };
+
+      const result = await updateSubCategory(id, updatedData);
+
+      if (result.success) {
+        toast.success(
+          `Sub category ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+        // Refresh subcategories
+        await fetchSubCategories();
+      } else {
+        toast.error(result.error || "Failed to update sub category status");
+      }
     } catch (err) {
-      setError(err.message);
+      console.error("Error toggling sub category status:", err);
+      toast.error("Failed to update sub category status");
     } finally {
       setLoading(false);
     }
   };
 
-  // Image upload
+  // Image upload with enhanced validation
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
 
+    // Validate file type
     const validTypes = [
       "image/jpeg",
       "image/jpg",
@@ -220,17 +295,52 @@ const useSubCategories = () => {
     ];
 
     if (!validTypes.includes(file.type)) {
-      alert("Please select a valid image file");
+      toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
       return;
     }
 
+    // Validate file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
-      alert("Image must be smaller than 5MB");
+      toast.error("Image must be smaller than 5MB");
       return;
     }
 
     setImageFile(file);
-    setModalData((prev) => ({ ...prev, image: URL.createObjectURL(file) }));
+    const imageUrl = URL.createObjectURL(file);
+    setModalData((prev) => ({ ...prev, image: imageUrl }));
+    toast.success("Image uploaded successfully");
+  };
+
+  // Enhanced modal data update with validation
+  const updateModalData = (field, value) => {
+    setModalData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Pagination helpers
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToLastPage = () => setCurrentPage(totalPages);
+  const goToPreviousPage = () => setCurrentPage(Math.max(1, currentPage - 1));
+  const goToNextPage = () =>
+    setCurrentPage(Math.min(totalPages, currentPage + 1));
+
+  // Search and filter helpers
+  const clearSearch = () => {
+    setSearchTerm("");
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setSelectedCategory("");
+    setActiveTab("Active");
+    setCurrentPage(1);
+    setItemsPerPage(10);
   };
 
   return {
@@ -247,11 +357,13 @@ const useSubCategories = () => {
     itemsPerPage,
 
     // Computed values
-    filteredSubCategories,
+    filteredSubCategories: paginatedSubCategories,
     totalCount,
     totalPages,
-    paginatedSubCategories,
+    activeCount,
+    inactiveCount,
     categories,
+    allSubCategories: subCategories,
 
     // State setters
     setActiveTab,
@@ -271,9 +383,19 @@ const useSubCategories = () => {
     toggleActive,
 
     // Modal data handlers
-    updateModalData: (field, value) =>
-      setModalData((prev) => ({ ...prev, [field]: value })),
+    updateModalData,
     handleImageUpload,
+
+    // Pagination helpers
+    goToPage,
+    goToFirstPage,
+    goToLastPage,
+    goToPreviousPage,
+    goToNextPage,
+
+    // Utility functions
+    clearSearch,
+    resetFilters,
   };
 };
 

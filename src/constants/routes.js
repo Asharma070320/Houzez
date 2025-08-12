@@ -9,6 +9,7 @@ export const ROUTES = {
     COMPANY: "/company",
     PROJECTS: "/projects",
     MATERIALS: "/materials",
+    FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
     LOCATION: "/location-area",
     DEFECTS: "/defects",
@@ -23,6 +24,7 @@ export const ROUTES = {
     LEARNINGS: "/learnings",
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
+    ACTIVITY: "/activity",
     QMS: "/qms",
   },
   HOME: "/",
@@ -57,6 +59,24 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.COMPANY,
     },
     {
+      id: "floorlayout",
+      label: "Floor Layouts",
+      icon: "LayoutTemplate",
+      path: ROUTES.PRIVATE.FLOORLAYOUT,
+    },
+    {
+      id: "forms",
+      label: "Forms/Checklists",
+      icon: "ClipboardList",
+      path: ROUTES.PRIVATE.FORMS,
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      icon: "SquareActivity",
+      path: ROUTES.PRIVATE.ACTIVITY,
+    },
+    {
       id: "projects",
       label: "Projects",
       icon: "ClipboardList",
@@ -67,12 +87,6 @@ export const getNavItems = (userRole) => {
       label: "Materials/Items",
       icon: "Package",
       path: ROUTES.PRIVATE.MATERIALS,
-    },
-    {
-      id: "forms",
-      label: "Forms/Checklists",
-      icon: "ClipboardList",
-      path: ROUTES.PRIVATE.FORMS,
     },
     {
       id: "location",
