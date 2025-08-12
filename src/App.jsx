@@ -21,9 +21,7 @@ const App = () => {
   return (
     <AuthProvider>
       <CategoryContext>
-        <Router>
-          <RouterConfig />
-        </Router>
+        <RouterConfig />
       </CategoryContext>
       <Toaster />
     </AuthProvider>

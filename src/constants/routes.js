@@ -24,6 +24,7 @@ export const ROUTES = {
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
     QMS: "/qms",
+    FORMBUILDERPAGE: "/formbuilderpage",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -74,6 +75,7 @@ export const getNavItems = (userRole) => {
       icon: "ClipboardList",
       path: ROUTES.PRIVATE.FORMS,
     },
+
     {
       id: "location",
       label: "Location / Area",
