@@ -1,0 +1,81 @@
+name: Deploy React build only (DigitalOcean + NGINX)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "**/*.js"
+      - "**/*.jsx"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.*"
+      - "webpack.config.*"
+      - "public/**"
+      - "src/**"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install deps & build
+        run: |
+          npm i
+          
+          # CRA: npm run build | Vite: npm run build (output dist/)
+          npm run build
+
+      - name: Normalize build dir env var
+        id: outdir
+        run: |
+          # Detect common build output: build/ (CRA) or dist/ (Vite)
+          if [ -d build ]; then echo "dir=build" >> $GITHUB_OUTPUT; elif [ -d dist ]; then echo "dir=dist" >> $GITHUB_OUTPUT; else echo "No build output found" && exit 1; fi
+
+      # Upload ONLY the built assets to server (temporary staging dir)
+      - name: Upload build folder to droplet
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          source: ${{ steps.outdir.outputs.dir }}/*
+          target: /tmp/react_build_upload
+          overwrite: true
+
+      # Atomic deploy: rsync to NGINX_ROOT and reload nginx
+      - name: Deploy on droplet (rsync -> nginx reload)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script_stop: true
+          envs: NGINX_ROOT
+          script: |
+            set -e
+            NGINX_ROOT="${NGINX_ROOT:-/var/www/html/Houzez}"
+
+            # Make target dir
+            sudo mkdir -p "$NGINX_ROOT"
+
+            # Use rsync for atomic, fast deploy; fallback to rm/cp
+            if command -v rsync >/dev/null 2>&1; then
+              sudo rsync -a --delete /tmp/react_build_upload/ "$NGINX_ROOT/"
+            else
+              sudo rm -rf "${NGINX_ROOT:?}/"*
+              sudo cp -r /tmp/react_build_upload/* "$NGINX_ROOT/"
+            fi
+
+            # Clean temp
+            sudo rm -rf /tmp/react_build_upload
