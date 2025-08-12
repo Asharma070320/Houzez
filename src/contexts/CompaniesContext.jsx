@@ -1,0 +1,117 @@
+import { createContext, useState, useEffect, useContext } from "react";
+import { authApi } from "../api/axiosConfig";
+
+export const UserCompanyContext = createContext({});
+
+const CompaniesContext = ({ children }) => {
+  const [companiesData, setCompaniesData] = useState([]);
+
+  // GET: Fetch all companies
+  const getAllCompanies = async () => {
+    try {
+      const response = await authApi.get(`company/index`);
+      setCompaniesData(response.data);
+    } catch (err) {
+      console.log("Error fetching companies:", err);
+    }
+  };
+
+  // PUT: Update company data
+  const updateCompany = async (id, companyData) => {
+    try {
+      const response = await authApi.put(`company/update/${id}`, companyData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      // Refresh the companies list
+      await getAllCompanies();
+      
+      return response.data;
+    } catch (err) {
+      console.log("Error updating company:", err);
+      throw err; 
+    }
+  };
+
+  // POST: Create new company
+  const createCompany = async (companyData) => {
+    try {
+      const response = await authApi.post(`company/store`, companyData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      // Refresh the companies list
+      await getAllCompanies();
+      
+      return response.data;
+    } catch (err) {
+      console.log("Error creating company:", err);
+      throw err;
+    }
+  };
+
+  // DELETE: Soft delete/archive company
+  const deleteCompany = async (id) => {
+    try {
+      await authApi.delete(`company/delete/${id}`);
+      await getAllCompanies();
+    } catch (err) {
+      console.log("Error deleting company:", err);
+      throw err;
+    }
+  };
+
+  // PUT: Restore deleted company
+  const restoreCompany = async (id) => {
+    try {
+      await authApi.put(`company/restore/${id}`);
+      await getAllCompanies();
+    } catch (err) {
+      console.log("Error restoring company:", err);
+      throw err;
+    }
+  };
+
+  // DELETE: Permanently delete company
+  const permanentDeleteCompany = async (id) => {
+    try {
+      await authApi.delete(`company/permanent-delete/${id}`);
+      await getAllCompanies();
+    } catch (err) {
+      console.log("Error permanently deleting company:", err);
+      throw err;
+    }
+  };
+
+  const completeData = {
+    companiesData,
+    setCompaniesData,
+    getAllCompanies,
+    updateCompany,
+    deleteCompany,
+    createCompany,
+    restoreCompany,
+    permanentDeleteCompany,
+  };
+
+  useEffect(() => {
+    getAllCompanies();
+  }, []);
+
+  return (
+    <UserCompanyContext.Provider value={completeData}>
+      {children}
+    </UserCompanyContext.Provider>
+  );
+};
+
+export const GetCtx = () => {
+  const ctx = useContext(UserCompanyContext);
+  return ctx;
+};
+
+export default CompaniesContext;
