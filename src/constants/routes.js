@@ -24,7 +24,7 @@ export const ROUTES = {
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
     QMS: "/qms",
-    FORMBUILDERPAGE: "/formbuilderpage",
+    MANAGE_CHECKLIST: "/manage-checklist",
   },
   HOME: "/",
   NOT_FOUND: "*",

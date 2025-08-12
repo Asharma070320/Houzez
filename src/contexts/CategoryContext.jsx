@@ -299,6 +299,7 @@ const CategoryContext = ({ children }) => {
       formData.append("typeName", categoryData.typeName || "category");
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
+        console.log(" categoryData.image:", categoryData.image);
       }
       await authApi.put(`category/update/${id}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },

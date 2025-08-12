@@ -39,7 +39,7 @@ const Forms = () => {
   const navigate = useNavigate();
 
   const goToFormBuilder = () => {
-    navigate(ROUTES.PRIVATE.FORMBUILDERPAGE);
+    navigate(ROUTES.PRIVATE.MANAGE_CHECKLIST);
   };
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">

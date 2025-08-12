@@ -18,6 +18,7 @@ export const formFieldTypes = [
     placeholder: "Enter text",
     icon: <RxText />,
     category: "Input",
+    name: "",
   },
   {
     id: "textarea",
@@ -26,6 +27,7 @@ export const formFieldTypes = [
     placeholder: "Enter description",
     icon: <FaRegListAlt />,
     category: "Input",
+    name: "",
   },
   {
     id: "phone",
@@ -34,6 +36,7 @@ export const formFieldTypes = [
     placeholder: "Enter phone number",
     icon: <FiPhone />,
     category: "Input",
+    name: "",
   },
   {
     id: "checkbox",
@@ -43,6 +46,7 @@ export const formFieldTypes = [
     options: [],
     icon: <FaRegCheckSquare />,
     category: "Choice",
+    name: "",
   },
   {
     id: "select",
@@ -51,6 +55,7 @@ export const formFieldTypes = [
     options: [],
     icon: <MdOutlineArrowDropDownCircle />,
     category: "Choice",
+    name: "",
   },
   {
     id: "radio",
@@ -59,6 +64,7 @@ export const formFieldTypes = [
     options: [],
     icon: <MdOutlineRadioButtonChecked />,
     category: "Choice",
+    name: "",
   },
   {
     id: "date",
@@ -66,6 +72,7 @@ export const formFieldTypes = [
     label: "Date",
     icon: <MdDateRange />,
     category: "Special",
+    name: "",
   },
   {
     id: "email",
@@ -74,6 +81,7 @@ export const formFieldTypes = [
     placeholder: "Enter email",
     icon: <MdEmail />,
     category: "Input",
+    name: "",
   },
   {
     id: "file",
@@ -81,6 +89,7 @@ export const formFieldTypes = [
     label: "File",
     icon: <MdAttachFile />,
     category: "Special",
+    name: "",
   },
   {
     id: "number",
@@ -89,5 +98,6 @@ export const formFieldTypes = [
     placeholder: "Enter number",
     icon: <MdNumbers />,
     category: "Input",
+    name: "",
   },
 ];

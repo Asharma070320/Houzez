@@ -144,7 +144,7 @@ const RouterConfig = () => {
         />
 
         <Route
-          path={ROUTES.PRIVATE.FORMBUILDERPAGE}
+          path={ROUTES.PRIVATE.MANAGE_CHECKLIST}
           element={
             <ProtectedRoute>
               <FormBuilderPage />

@@ -11,17 +11,17 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
-import { Field, Form, Formik } from "formik";
+import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
 import FieldPalette from "./Components/Builder/FieldPalette";
 import FormCanvas from "./Components/Builder/FormCanvas";
 import SortableField from "./Components/Builder/SortableField";
 import { IoIosAddCircleOutline } from "react-icons/io";
-import { Eye, Code, Save, Plus, X } from "lucide-react";
+import { Eye, Code, Save, Plus, X, Info } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router";
 import { ROUTES } from "../../constants/routes";
-import toast from "react-hot-toast";
+import toast, { ToastBar, Toaster } from "react-hot-toast";
 import { authApi } from "../../api/axiosConfig";
 export default function FormBuilderPage() {
   const [canvasFields, setCanvasFields] = useState([]);
@@ -99,13 +99,47 @@ export default function FormBuilderPage() {
 
   const initialValues = canvasFields.reduce((acc, field) => {
     const key = `placeholder_${field.uniqueId}`;
+    const nameKey = `name_${field.uniqueId}`;
+
     if (field.type === "checkbox") {
       acc[key] = []; // store selected checkboxes
     } else {
       acc[key] = "";
     }
+    acc[nameKey] = field.name || "";
+
     return acc;
   }, {});
+  const validateFieldNames = () => {
+    const nameRegex = /^[A-Za-z]+$/;
+    const names = canvasFields.map((f) => f.name?.trim());
+
+    // Check for empty or invalid names
+    for (let name of names) {
+      if (!name) {
+        toast.error("All fields must have a name.");
+        return false;
+      }
+      if (!nameRegex.test(name)) {
+        toast.error("Field names must only contain alphabets.");
+        return false;
+      }
+    }
+
+    // Check for duplicates
+    const uniqueNames = new Set(names.map((n) => n.toLowerCase()));
+    if (uniqueNames.size !== names.length) {
+      toast.error("Field names must be unique.");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmitFormBtn = () => {
+    if (!validateFieldNames()) return; // Stop if validation fails
+    setIsModalOpen(true);
+  };
 
   const handleSubmit = async () => {
     if (!selectedCategory) {
@@ -137,6 +171,7 @@ export default function FormBuilderPage() {
                 ...(field.type === "checkbox" ? { value: [] } : {}),
               }
             : {}),
+          name: field.name || "",
         })),
       };
 
@@ -176,31 +211,26 @@ export default function FormBuilderPage() {
   const goToFrom = () => {
     navigate(ROUTES.PRIVATE.FORMS);
   };
-  const generateFormJSON = () => {
-    const formSchema = {
-      title: formTitle,
-      description: formDescription,
-      fields: canvasFields.map((field) => ({
-        id: field.uniqueId,
-        type: field.type,
-        label: field.label || "",
-        placeholder: field.placeholder || "",
-        required: !!field.required,
-        ...(field.options && { options: field.options }),
-      })),
-    };
 
-    const blob = new Blob([JSON.stringify(formSchema, null, 2)], {
-      type: "application/json",
+  const validationSchema = (allFields) => {
+    const schema = {};
+
+    // Create validation for each field's name
+    allFields.forEach((field) => {
+      schema[`name_${field.uniqueId}`] = Yup.string()
+        .required("Name is required")
+        .matches(/^[A-Za-z\s]+$/, "Only alphabets are allowed")
+        .test("unique-name", "Name must be unique", function (value) {
+          if (!value) return true; // handled by required already
+          const duplicates = allFields.filter(
+            (f) => f.name?.trim().toLowerCase() === value.trim().toLowerCase()
+          );
+          return duplicates.length <= 1; // only 1 occurrence allowed (itself)
+        });
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "form-schema.json";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
+    return Yup.object(schema);
+  };
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -240,7 +270,7 @@ export default function FormBuilderPage() {
             <div className="flex items-center justify-between h-16">
               <div className="flex items-center gap-4">
                 <h1 className="text-2xl font-bold text-gray-900">
-                  Form Builder
+                  Manage checklist
                 </h1>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -381,8 +411,9 @@ export default function FormBuilderPage() {
                     <Formik
                       enableReinitialize
                       initialValues={initialValues}
-                      validationSchema={Yup.object({})}
+                      validationSchema={validationSchema(canvasFields)}
                       onSubmit={handleSubmit}
+                      abortEarly={false}
                     >
                       {({ handleChange, handleBlur, errors, touched }) => (
                         <Form className="space-y-8">
@@ -656,7 +687,40 @@ export default function FormBuilderPage() {
                                             className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
                                           />
                                         </div>
+                                        <div>
+                                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                                            Name
+                                          </label>
+                                          <Field
+                                            type="text"
+                                            name={`name_${field.uniqueId}`}
+                                            placeholder="Field Name"
+                                            value={field.name || ""}
+                                            onChange={(e) =>
+                                              updateElementProperty(
+                                                field.uniqueId,
+                                                "name",
+                                                e.target.value
+                                              )
+                                            }
+                                            required
+                                            className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                          />
+                                          <div className="flex gap-1">
+                                            <Info className="text-gray-400 size-4" />
 
+                                            <p className="text-[12px]">
+                                              Name should be unique and should
+                                              contain only alphabets
+                                            </p>
+                                          </div>
+
+                                          <ErrorMessage
+                                            name={`name_${field.uniqueId}`} // Match the unique field name
+                                            component="div"
+                                            className="text-red-500 text-xs mt-1"
+                                          />
+                                        </div>
                                         {![
                                           "checkbox",
                                           "radio",
@@ -795,7 +859,7 @@ export default function FormBuilderPage() {
                           <div className="pt-8 border-t border-gray-200">
                             <button
                               type="button" // Change from "submit" to "button"
-                              onClick={() => setIsModalOpen(true)}
+                              onClick={() => handleSubmitFormBtn()}
                               className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                             >
                               <Save size={20} />
