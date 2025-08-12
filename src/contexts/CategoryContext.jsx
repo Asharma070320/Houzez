@@ -36,6 +36,7 @@ const CategoryContext = ({ children }) => {
       setLoading(false);
     }
   };
+  // console.log(data);
 
   // Fetch subcategories with enhanced error handling
   const fetchSubCategories = async () => {

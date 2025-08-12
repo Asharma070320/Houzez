@@ -41,7 +41,6 @@ const MainCategories = () => {
     openAddModal,
     openEditModal,
     closeModal,
-
     // CRUD operations
     handleSave,
     handleDelete,

@@ -44,7 +44,6 @@ const SubCategories = () => {
     openAddModal,
     openEditModal,
     closeModal,
-
     // CRUD operations
     handleSave,
     handleDelete,

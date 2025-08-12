@@ -145,7 +145,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              <Materials />
+              <Materials/>
             </ProtectedRoute>
           }
         />
