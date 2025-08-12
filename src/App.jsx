@@ -9,7 +9,6 @@
 //     </Router>
 //   );
 // };
-
 // export default App;
 import { BrowserRouter as Router } from "react-router";
 import { AuthProvider } from "./contexts/AuthContext";
