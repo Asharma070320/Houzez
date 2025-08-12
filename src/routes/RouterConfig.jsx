@@ -65,6 +65,7 @@ import Materials from "../pages/Materials/Materials";
 import Forms from "../pages/Forms/Forms";
 import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
+import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 
 const RouterConfig = () => {
   return (
@@ -138,6 +139,15 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <Forms />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.FORMBUILDERPAGE}
+          element={
+            <ProtectedRoute>
+              <FormBuilderPage />
             </ProtectedRoute>
           }
         />
