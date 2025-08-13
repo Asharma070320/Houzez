@@ -75,7 +75,10 @@ const useFloorLayouts = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
-
+  const activeCount = filteredLayouts.filter(
+    (layout) => layout.isActive
+  ).length;
+  const inactiveCount = filteredLayouts.length - activeCount;
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
@@ -250,6 +253,10 @@ const useFloorLayouts = () => {
 
     // Helper functions
     getTypeDisplayName,
+
+    //active and inactive
+    activeCount,
+    inactiveCount,
 
     // Modal data handlers
     updateModalData: (field, value) =>

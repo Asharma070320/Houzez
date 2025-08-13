@@ -1,318 +1,556 @@
-//manual component
 import React from "react";
-import { Search, Plus, Eye, EyeOff, Edit, Trash2 } from "lucide-react";
-import AddPropertyModal from "./components/AddPropertyModal";
+import {
+  Search,
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  EyeOff,
+  ChevronLeft,
+  ChevronRight,
+  Building,
+  MapPin,
+  Users,
+  Calendar,
+} from "lucide-react";
 import useProperties from "../../hooks/useProperties";
+import AddPropertyModal from "./components/AddPropertyModal";
+import { toast } from "react-hot-toast";
 
-const Projects = () => {
+const Properties = () => {
   const {
     // State
     activeTab,
     searchTerm,
-    isModalOpen,
-    editingProperty,
+    isAddModalOpen,
+    selectedCompany,
     loading,
     error,
     currentPage,
     itemsPerPage,
+    userInfo,
 
     // Computed values
-    properties: paginatedProperties,
+    filteredProperties,
     totalCount,
     totalPages,
     activeCount,
     inactiveCount,
+    companies,
 
     // State setters
     setActiveTab,
     setSearchTerm,
+    setSelectedCompany,
     setCurrentPage,
+    setItemsPerPage,
 
     // Modal operations
     openAddModal,
-    openEditModal,
-    closeModal,
+    closeAddModal,
 
     // CRUD operations
-    handleSave,
     handleDelete,
-    handleToggleStatus,
+    toggleActive,
 
-    // Utility
-    clearError,
+    // Context functions
+    addProperty,
+    fetchProperties,
   } = useProperties();
 
-  // Handle property creation
-  const handlePropertyCreate = async (propertyData) => {
-    const result = await handleSave(propertyData);
-    if (result.success) {
-      alert(result.message);
-    } else if (result.error) {
-      alert(`Error: ${result.error}`);
+  // Handle property save
+  const handleSaveProperty = async (propertyData) => {
+    try {
+      const result = await addProperty(propertyData);
+      if (result.success) {
+        toast.success("Property added successfully");
+        await fetchProperties();
+        closeAddModal();
+      } else {
+        toast.error(result.error || "Failed to add property");
+      }
+    } catch (error) {
+      toast.error("Failed to add property");
+      console.error("Error adding property:", error);
     }
   };
 
-  // Handle status toggle
-  const togglePropertyStatus = async (id) => {
-    const result = await handleToggleStatus(id);
-    if (result.success) {
-      // Optionally show success message
-      console.log(result.message);
-    } else if (result.error) {
-      alert(`Error: ${result.error}`);
+  // Pagination helpers
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
     }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
   };
 
-  // Handle property deletion
-  const handlePropertyDelete = async (id) => {
-    const result = await handleDelete(id);
-    if (result.success) {
-      alert(result.message);
-    } else if (result.error && !result.cancelled) {
-      alert(`Error: ${result.error}`);
-    }
-  };
-
-  if (loading && paginatedProperties.length === 0) {
+  if (loading && filteredProperties.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Loading properties...</div>
+      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading properties...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-500">Error: {error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm">
-      {/* Header */}
-      <div className="p-6 border-b">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <h2 className="text-2xl font-bold text-gray-900">Manage Property</h2>
+    <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
+      <div className="bg-white rounded-lg shadow-sm max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            {/* Title and User Info - Mobile Layout */}
+            <div className="flex items-center justify-between w-full sm:w-auto">
+              <div>
+                <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                  Manage Properties ({totalCount})
+                </h1>
+                {userInfo?.role && (
+                  <p className="text-sm text-gray-600 mt-1">
+                    Role:{" "}
+                    <span className="font-medium capitalize">
+                      {userInfo.role}
+                    </span>
+                    {userInfo.role === "superuser" && userInfo.companyName && (
+                      <span> - {userInfo.companyName}</span>
+                    )}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2 sm:hidden">
+                <span className="text-sm text-gray-600">Admin</span>
+                <button
+                  onClick={openAddModal}
+                  className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
 
-          <div className="flex items-center gap-4">
-            {/* Search */}
-            <div className="relative">
+            {/* Search Bar */}
+            <div className="relative w-full sm:w-1/2 md:w-1/3">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search by Name..."
+                placeholder="Search by Property Name..."
+                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 w-64"
               />
             </div>
 
-            {/* Add Button */}
-            <button
-              onClick={openAddModal}
-              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Add Property
-            </button>
+            {/* Desktop User Info and Add Button */}
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="text-sm text-gray-600">Admin</span>
+              <button
+                onClick={openAddModal}
+                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
+              >
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 mt-4">
-          {["Active", "Inactive"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                activeTab === tab
-                  ? "bg-red-500 text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+        {/* Filters and Tabs */}
+        <div className="px-4 sm:px-6 pt-4 pb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* Tab Buttons */}
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab("Active")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
+                  activeTab === "Active"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Active ({activeCount})
+              </button>
+              <button
+                onClick={() => setActiveTab("Inactive")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
+                  activeTab === "Inactive"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Inactive ({inactiveCount})
+              </button>
+            </div>
+
+            {/* Right side controls */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              {/* Company Filter - Only show for superadmin */}
+              {userInfo?.role === "superadmin" && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600 whitespace-nowrap">
+                    Filter:
+                  </span>
+                  <select
+                    value={selectedCompany}
+                    onChange={(e) => setSelectedCompany(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  >
+                    <option value="">All Companies</option>
+                    {companies.map((company) => (
+                      <option key={company.id} value={company.id}>
+                        {company.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Items per page selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600">Show:</span>
+                <select
+                  value={itemsPerPage}
+                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                  className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                >
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+                <span className="text-sm text-gray-600">per page</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b">
-            <tr>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Property Name
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Company
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Registered on date
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Nos of Users
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                City
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Address
-              </th>
-              <th className="text-left py-3 px-6 font-medium text-gray-700">
-                Action
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {paginatedProperties.map((property) => (
-              <tr key={property.id} className="border-b hover:bg-gray-50">
-                <td className="py-4 px-6 font-medium text-gray-900">
-                  {property.propertyName}
-                </td>
-                <td className="py-4 px-6 text-gray-600">{property.company}</td>
-                <td className="py-4 px-6 text-gray-600">
-                  {property.registeredDate}
-                </td>
-                <td className="py-4 px-6 text-gray-600">
-                  {property.numberOfUsers}
-                </td>
-                <td className="py-4 px-6 text-gray-600">{property.city}</td>
-                <td className="py-4 px-6 text-gray-600 max-w-xs truncate">
-                  {property.fullAddress || property.address}
-                </td>
-                <td className="py-4 px-6">
-                  <div className="flex items-center gap-2">
-                    {/* Toggle Status */}
-                    <button
-                      onClick={() => togglePropertyStatus(property.id)}
-                      className={`p-1 rounded-full ${
-                        property.isActive
-                          ? "text-green-600 hover:bg-green-100"
-                          : "text-gray-400 hover:bg-gray-100"
-                      }`}
-                      title={property.isActive ? "Deactivate" : "Activate"}
+        {/* Desktop Table View */}
+        <div className="hidden lg:block p-6">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-200">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Property Name
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Company
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Registered On
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    No. of Users
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    City
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Address
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Status
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProperties.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="py-8 text-center text-gray-500">
+                      No properties found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredProperties.map((property) => (
+                    <tr
+                      key={property.id}
+                      className="border-b border-gray-100 hover:bg-gray-50"
                     >
-                      {property.isActive ? (
-                        <Eye className="w-4 h-4" />
-                      ) : (
-                        <EyeOff className="w-4 h-4" />
-                      )}
-                    </button>
+                      <td className="py-4 px-4 text-gray-900 font-medium">
+                        {property.name}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-400" />
+                          {property.company}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-gray-400" />
+                          {property.registeredOn}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-gray-400" />
+                          {property.numberOfUsers}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          {property.city}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div
+                          className="max-w-xs truncate"
+                          title={property.address}
+                        >
+                          {property.address}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            property.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {property.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              // TODO: Implement edit functionality
+                              toast.info(
+                                "Edit functionality will be implemented later"
+                              );
+                            }}
+                            className="text-orange-500 hover:text-orange-700"
+                            title="Edit"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(property.id)}
+                            className="text-red-500 hover:text-red-700"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => toggleActive(property.id)}
+                            className={`${
+                              property.isActive
+                                ? "text-green-500 hover:text-green-700"
+                                : "text-gray-500 hover:text-gray-700"
+                            }`}
+                            title={
+                              property.isActive ? "Deactivate" : "Activate"
+                            }
+                          >
+                            {property.isActive ? (
+                              <Eye className="w-4 h-4" />
+                            ) : (
+                              <EyeOff className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-                    {/* Edit */}
-                    <button
-                      onClick={() => openEditModal(property.id)}
-                      className="p-1 rounded-full text-blue-600 hover:bg-blue-100"
-                      title="Edit"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
+        {/* Mobile/Tablet Card View */}
+        <div className="lg:hidden p-4 sm:p-6">
+          <div className="space-y-4">
+            {filteredProperties.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No properties found
+              </div>
+            ) : (
+              filteredProperties.map((property) => (
+                <div
+                  key={property.id}
+                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
+                >
+                  {/* Card Header */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base mb-2">
+                        {property.name}
+                      </h3>
 
-                    {/* Delete */}
-                    <button
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "Are you sure you want to delete this property?"
-                          )
-                        ) {
-                          handlePropertyDelete(property.id);
-                        }
-                      }}
-                      className="p-1 rounded-full text-red-600 hover:bg-red-100"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Building className="w-3 h-3" />
+                          <span>{property.company}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-3 h-3" />
+                          <span>{property.city}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-3 h-3" />
+                          <span>{property.registeredOn}</span>
+                        </div>
+                      </div>
 
-                    {/* Status Toggle Switch */}
-                    <div
-                      className={`w-8 h-4 rounded-full flex items-center cursor-pointer transition-colors ${
-                        property.isActive ? "bg-green-500" : "bg-gray-300"
-                      }`}
-                      onClick={() => togglePropertyStatus(property.id)}
-                    >
-                      <div
-                        className={`w-3 h-3 bg-white rounded-full transform transition-transform ${
+                      <div className="mt-2">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            property.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {property.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => {
+                          toast.info(
+                            "Edit functionality will be implemented later"
+                          );
+                        }}
+                        className="text-orange-500 hover:text-orange-700 p-1"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(property.id)}
+                        className="text-red-500 hover:text-red-700 p-1"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => toggleActive(property.id)}
+                        className={`p-1 ${
                           property.isActive
-                            ? "translate-x-4"
-                            : "translate-x-0.5"
+                            ? "text-green-500 hover:text-green-700"
+                            : "text-gray-500 hover:text-gray-700"
                         }`}
-                      />
+                      >
+                        {property.isActive ? (
+                          <Eye className="w-4 h-4" />
+                        ) : (
+                          <EyeOff className="w-4 h-4" />
+                        )}
+                      </button>
                     </div>
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
 
-        {paginatedProperties.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            No properties found
+                  {/* Users Count */}
+                  <div className="text-center p-2 bg-white rounded border mb-3">
+                    <div className="text-lg font-semibold text-gray-900">
+                      {property.numberOfUsers}
+                    </div>
+                    <div className="text-xs text-gray-500">Users</div>
+                  </div>
+
+                  {/* Address */}
+                  <div className="text-sm text-gray-600">
+                    <strong>Address:</strong> {property.address}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              {/* Pagination Info */}
+              <div className="text-sm text-gray-600">
+                Showing{" "}
+                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
+                {totalCount} entries
+              </div>
+
+              {/* Pagination Controls */}
+              <div className="flex items-center gap-2">
+                {/* Previous Button */}
+                <button
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                {/* Page Numbers */}
+                {getPageNumbers().map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`px-3 py-2 text-sm font-medium rounded-md ${
+                      currentPage === page
+                        ? "bg-red-500 text-white"
+                        : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+
+                {/* Next Button */}
+                <button
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center py-4 border-t">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 rounded border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-            >
-              ‹
-            </button>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`px-3 py-1 rounded ${
-                  currentPage === page
-                    ? "bg-red-500 text-white"
-                    : "border hover:bg-gray-50"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-
-            <button
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-              }
-              disabled={currentPage === totalPages}
-              className="px-3 py-1 rounded border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Add Property Modal */}
       <AddPropertyModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        onSave={handlePropertyCreate}
-        editingProperty={editingProperty}
+        isOpen={isAddModalOpen}
+        onClose={closeAddModal}
+        onSave={handleSaveProperty}
+        companies={companies}
+        userInfo={userInfo}
+        loading={loading}
       />
-
-      {/* Error Display */}
-      {error && (
-        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded max-w-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm">{error}</span>
-            <button
-              onClick={clearError}
-              className="ml-2 text-red-700 hover:text-red-900"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-export default Projects;
+export default Properties;

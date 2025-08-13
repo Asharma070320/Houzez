@@ -15,17 +15,19 @@ const App = () => {
   return (
     <AuthProvider>
       <CategoryContext>
-        <MaterialContextProvider>
-          <ActivityContext>
-            <FloorLayoutContextProvider>
-              <PropertyProvider>
-                <Router>
-                  <RouterConfig />
-                </Router>
-              </PropertyProvider>
-            </FloorLayoutContextProvider>
-          </ActivityContext>
-        </MaterialContextProvider>
+        <CompaniesContext>
+          <MaterialContextProvider>
+            <ActivityContext>
+              <FloorLayoutContextProvider>
+                <PropertyProvider>
+                  <Router>
+                    <RouterConfig />
+                  </Router>
+                </PropertyProvider>
+              </FloorLayoutContextProvider>
+            </ActivityContext>
+          </MaterialContextProvider>
+        </CompaniesContext>
       </CategoryContext>
       <Toaster />
     </AuthProvider>

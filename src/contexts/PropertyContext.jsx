@@ -1,62 +1,37 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { authApi } from "../api/axiosConfig";
+import { mockProperties } from "../mock/propertyData"; // Our mock JSON data
 
 export const PropertyContext = createContext({});
 
 const PropertyProvider = ({ children }) => {
-  const [properties, setProperties] = useState([]);
+  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Simulate API delay
+  const fakeApi = (data, delay = 400) =>
+    new Promise((resolve) => {
+      setTimeout(() => resolve({ data }), delay);
+    });
 
   // Fetch properties
   const fetchProperties = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await authApi.get("properties/index"); // Adjust endpoint as needed
-      setProperties(res.data || []);
-    } catch (err) {
-      console.error("Error fetching properties:", err);
-      setError(err.message);
+      const res = await fakeApi(mockProperties);
+      const properties = res.data || [];
 
-      // Mock data for development
-      setProperties([
-        {
-          _id: "1",
-          propertyName: "Duplex House",
-          company: "Residential",
-          locationCode: "DH001",
-          timeZone: "GMT +05:30",
-          fullAddress: "Malviya Nagar, Jaipur, Rajasthan, India",
-          postcode: "302017",
-          latitude: "26.8467",
-          longitude: "75.8073",
-          city: "Jaipur",
-          state: "Rajasthan",
-          country: "India",
-          numberOfUsers: 1,
-          isActive: true,
-          createdAt: "2024-11-20T00:00:00.000Z",
-          updatedAt: "2024-11-20T00:00:00.000Z",
-        },
-        {
-          _id: "2",
-          propertyName: "DLF Alameda",
-          company: "Residential",
-          locationCode: "DLF001",
-          timeZone: "GMT +05:30",
-          fullAddress: "Sector 73, Gurgaon, Haryana, India",
-          postcode: "122001",
-          latitude: "28.4089",
-          longitude: "77.0320",
-          city: "Gurgaon",
-          state: "Haryana",
-          country: "India",
-          numberOfUsers: 116,
-          isActive: true,
-          createdAt: "2024-08-19T00:00:00.000Z",
-          updatedAt: "2024-08-19T00:00:00.000Z",
-        },
-      ]);
+      // Normalize data
+      const normalizedProperties = properties.map((property) => ({
+        ...property,
+        isActive: property.status === "active" || property.isActive === true,
+        status: property.status || (property.isActive ? "active" : "inactive"),
+      }));
+
+      setData(normalizedProperties);
+    } catch (err) {
+      setError("Failed to fetch properties");
     } finally {
       setLoading(false);
     }
@@ -66,119 +41,96 @@ const PropertyProvider = ({ children }) => {
     fetchProperties();
   }, []);
 
-  // Add property
+  // Add new property
   const addProperty = async (propertyData) => {
     try {
-      setLoading(true);
-      const formData = new FormData();
-
-      // Append all form data
-      Object.keys(propertyData).forEach((key) => {
-        if (propertyData[key] !== null && propertyData[key] !== undefined) {
-          formData.append(key, propertyData[key]);
-        }
-      });
-
-      const res = await authApi.post("properties/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      await fetchProperties(); // Refresh after add
-      return { success: true, data: res.data };
-    } catch (err) {
-      console.error("Error adding property:", err);
-      return { success: false, error: err.message };
-    } finally {
-      setLoading(false);
+      setError(null);
+      const newProperty = {
+        id: Date.now(),
+        ...propertyData,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      setData((prev) => [...prev, newProperty]);
+      return { success: true, data: newProperty };
+    } catch {
+      setError("Failed to add property");
+      return { success: false, error: "Failed to add property" };
     }
   };
 
   // Update property
   const updateProperty = async (id, propertyData) => {
     try {
-      setLoading(true);
-      const formData = new FormData();
-
-      // Append all form data
-      Object.keys(propertyData).forEach((key) => {
-        if (propertyData[key] !== null && propertyData[key] !== undefined) {
-          formData.append(key, propertyData[key]);
-        }
-      });
-
-      await authApi.put(`properties/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      await fetchProperties(); // Refresh after update
+      setError(null);
+      setData((prev) =>
+        prev.map((prop) =>
+          prop.id === id
+            ? { ...prop, ...propertyData, updatedAt: new Date().toISOString() }
+            : prop
+        )
+      );
       return { success: true };
-    } catch (err) {
-      console.error("Error updating property:", err);
-      return { success: false, error: err.message };
-    } finally {
-      setLoading(false);
+    } catch {
+      setError("Failed to update property");
+      return { success: false, error: "Failed to update property" };
     }
   };
 
   // Delete property
   const deleteProperty = async (id) => {
     try {
-      await authApi.delete(`properties/delete/${id}`);
-      await fetchProperties(); // Refresh after delete
+      setError(null);
+      setData((prev) => prev.filter((prop) => prop.id !== id));
       return { success: true };
-    } catch (err) {
-      console.error("Error deleting property:", err);
-      return { success: false, error: err.message };
+    } catch {
+      setError("Failed to delete property");
+      return { success: false, error: "Failed to delete property" };
     }
   };
 
-  // Toggle property status
-  const togglePropertyStatus = async (id) => {
+  // Get single property
+  const getProperty = async (id) => {
     try {
-      const property = properties.find((p) => p._id === id);
-      if (!property) return { success: false, error: "Property not found" };
+      setError(null);
+      const property = data.find((prop) => prop.id === id);
+      if (!property) throw new Error("Property not found");
 
-      const updatedProperty = {
+      const normalizedProperty = {
         ...property,
-        isActive: !property.isActive,
+        isActive: property.status === "active" || property.isActive === true,
+        status: property.status || (property.isActive ? "active" : "inactive"),
       };
 
-      const result = await updateProperty(id, updatedProperty);
-      return result;
+      return { success: true, data: normalizedProperty };
     } catch (err) {
-      console.error("Error toggling property status:", err);
+      setError(err.message || "Failed to fetch property");
       return { success: false, error: err.message };
     }
   };
 
-  // Get property by ID
-  const getPropertyById = async (id) => {
-    try {
-      const res = await authApi.get(`properties/edit/${id}`);
-      return { success: true, data: res.data };
-    } catch (err) {
-      console.error("Error fetching property:", err);
-      return { success: false, error: err.message };
-    }
+  // Clear error
+  const clearError = () => setError(null);
+
+  // Retry fetching
+  const retryFetch = async () => {
+    await fetchProperties();
   };
 
   const values = {
-    // Data
-    properties,
+    data,
+    properties: data,
     loading,
     error,
-
-    // Actions
     fetchProperties,
+    retryFetch,
     addProperty,
     updateProperty,
     deleteProperty,
-    togglePropertyStatus,
-    getPropertyById,
-
-    // State setters
+    getProperty,
     setLoading,
     setError,
+    clearError,
   };
 
   return (
@@ -188,14 +140,6 @@ const PropertyProvider = ({ children }) => {
   );
 };
 
-export const usePropertyContext = () => {
-  const context = useContext(PropertyContext);
-  if (!context) {
-    throw new Error(
-      "usePropertyContext must be used within a PropertyProvider"
-    );
-  }
-  return context;
-};
+export const usePropertyContext = () => useContext(PropertyContext);
 
 export default PropertyProvider;

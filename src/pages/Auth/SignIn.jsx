@@ -2,8 +2,17 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { ROUTES } from "../../constants/routes";
-import { Building2, Users, Mail, Shield, Eye, EyeOff } from "lucide-react";
-
+import {
+  Building2,
+  Users,
+  Mail,
+  Shield,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  CheckCircle,
+} from "lucide-react";
+import logo from "../../assets/QMSLOGO.png";
 const SignIn = () => {
   const [loginType, setLoginType] = useState("super_admin");
   const [step, setStep] = useState("credentials"); // 'credentials' or 'otp'
@@ -51,135 +60,271 @@ const SignIn = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 to-indigo-900 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
-        <div className="text-center mb-8">
-          <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-blue-600" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">Houzez Admin</h1>
-          <p className="text-gray-600 mt-2">
-            Site Inspection Management System
-          </p>
-        </div>
-
-        {/* Login Type Toggle */}
-        <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setLoginType("super_admin");
-              setStep("credentials");
-              setError("");
-              setFormData({ email: "", otp: "" });
-            }}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              loginType === "super_admin"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            <Shield className="w-4 h-4 inline mr-2" />
-            Super Admin
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setLoginType("super_user");
-              setStep("credentials");
-              setError("");
-              setFormData({ email: "", otp: "" });
-            }}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              loginType === "super_user"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            <Users className="w-4 h-4 inline mr-2" />
-            Super User
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {step === "credentials" ? (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-3" />
-                <input
-                  type="email"
-                  required
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                />
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Left Panel - Branding */}
+      <div className="hidden lg:flex lg:w-1/2 bg-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900"></div>
+        <div className="relative z-10 flex flex-col justify-center px-12 py-24">
+          <div className="mb-8">
+            <div className="flex items-center mb-6">
+              <div className=" p-3 rounded-xl">
+                {/* <Building2 className="w-8 h-8 text-white" /> */}
+                <img src={logo} alt="" className="w-40" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white">Houzez QMS</h1>
+                <p className="text-slate-300">Professional Management Portal</p>
               </div>
             </div>
-          ) : (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Enter OTP
-              </label>
-              <div className="relative">
-                <Shield className="w-5 h-5 text-gray-400 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  required
-                  maxLength={4}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center text-2xl tracking-widest"
-                  placeholder="0000"
-                  value={formData.otp}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      otp: e.target.value.replace(/\D/g, ""),
-                    })
-                  }
-                />
+          </div>
+
+          <div className="space-y-6 text-slate-300">
+            <div className="flex items-start space-x-4">
+              <CheckCircle className="w-6 h-6 text-blue-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold text-white">
+                  Secure Authentication
+                </h3>
+                <p className="text-sm">
+                  Multi-factor authentication with OTP verification
+                </p>
               </div>
-              <p className="text-sm text-gray-600 mt-2">
-                OTP sent to {formData.email}
+            </div>
+            <div className="flex items-start space-x-4">
+              <CheckCircle className="w-6 h-6 text-blue-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold text-white">
+                  Site Inspection Management
+                </h3>
+                <p className="text-sm">
+                  Comprehensive tools for property inspection workflows
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start space-x-4">
+              <CheckCircle className="w-6 h-6 text-blue-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold text-white">
+                  Real-time Analytics
+                </h3>
+                <p className="text-sm">
+                  Monitor performance and track inspection metrics
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Decorative elements */}
+        <div className="absolute top-20 right-20 w-72 h-72 bg-blue-600 rounded-full opacity-10 blur-3xl"></div>
+        <div className="absolute bottom-20 left-20 w-96 h-96 bg-indigo-600 rounded-full opacity-5 blur-3xl"></div>
+      </div>
+
+      {/* Right Panel - Form */}
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="w-full max-w-md">
+          {/* Mobile header */}
+          <div className="lg:hidden text-center mb-12">
+            <div className="bg-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <Building2 className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900">Houzez Admin</h1>
+            <p className="text-slate-600 mt-2">
+              Professional Management Portal
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+            {/* Form Header */}
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                {step === "credentials"
+                  ? "Welcome Back"
+                  : "Verify Your Identity"}
+              </h2>
+              <p className="text-slate-600">
+                {step === "credentials"
+                  ? "Enter your credentials to access the admin portal"
+                  : "Please enter the verification code sent to your email"}
               </p>
+            </div>
+
+            {/* Progress Indicator */}
+            <div className="flex items-center justify-center mb-8">
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                      step === "credentials"
+                        ? "bg-blue-600 text-white"
+                        : "bg-blue-100 text-blue-600"
+                    }`}
+                  >
+                    1
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-slate-600">
+                    Email
+                  </span>
+                </div>
+                <div
+                  className={`w-12 h-0.5 ${
+                    step === "otp" ? "bg-blue-600" : "bg-slate-200"
+                  }`}
+                ></div>
+                <div className="flex items-center">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                      step === "otp"
+                        ? "bg-blue-600 text-white"
+                        : "bg-slate-200 text-slate-500"
+                    }`}
+                  >
+                    2
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-slate-600">
+                    Verify
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {step === "credentials" ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-3">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-4" />
+                      <input
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSubmit(e);
+                          }
+                        }}
+                        type="email"
+                        required
+                        className="w-full pl-12 pr-4 py-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-slate-900 placeholder:text-slate-400"
+                        placeholder="admin@company.com"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-3">
+                      Verification Code
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        required
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSubmit(e);
+                          }
+                        }}
+                        maxLength={4}
+                        className="w-full px-4 py-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-2xl tracking-[0.5em] font-bold text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                        placeholder="••••"
+                        value={formData.otp}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            otp: e.target.value.replace(/\D/g, ""),
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                      <p className="text-sm text-blue-800 font-medium">
+                        Code sent to:{" "}
+                        <span className="font-bold">{formData.email}</span>
+                      </p>
+                      <p className="text-xs text-blue-600 mt-1">
+                        Check your email and enter the 4-digit verification code
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setStep("credentials")}
+                    className="flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Change email address
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0">
+                      <div className="w-5 h-5 text-red-400">⚠</div>
+                    </div>
+                    <div className="ml-3">
+                      <p className="text-sm font-medium text-red-800">
+                        {error}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <button
-                type="button"
-                onClick={() => setStep("credentials")}
-                className="text-sm text-blue-600 hover:text-blue-700 mt-2"
+                type="submit"
+                disabled={loading}
+                onClick={handleSubmit}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
               >
-                ← Back to email
+                {loading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                    Processing...
+                  </div>
+                ) : step === "credentials" ? (
+                  "Send Verification Code"
+                ) : (
+                  "Verify & Sign In"
+                )}
               </button>
             </div>
-          )}
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-600">{error}</p>
-            </div>
-          )}
+            {step === "credentials" && (
+              <div className="mt-8 pt-6 border-t border-slate-100">
+                <div className="text-center">
+                  <p className="text-xs text-slate-500 mb-3">
+                    Secure authentication powered by OTP verification
+                  </p>
+                  <div className="flex items-center justify-center space-x-4 text-xs text-slate-400">
+                    <span className="flex items-center">
+                      <Shield className="w-3 h-3 mr-1" />
+                      SSL Encrypted
+                    </span>
+                    <span>•</span>
+                    <span>GDPR Compliant</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            {loading
-              ? "Please wait..."
-              : step === "credentials"
-              ? "Send OTP"
-              : "Verify OTP"}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-xs text-gray-500">
-            Both Super Admin and Super User login uses email + OTP
-            authentication
-          </p>
+          {/* Footer */}
+          <div className="text-center mt-8">
+            <p className="text-xs text-slate-500">
+              © 2025 Houzez Admin. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </div>

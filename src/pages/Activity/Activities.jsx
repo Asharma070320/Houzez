@@ -330,7 +330,7 @@ const Activities = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button
+                          {/* <button
                             onClick={() => toggleActive(activity.id)}
                             className={`${
                               activity.isActive
@@ -346,7 +346,26 @@ const Activities = () => {
                             ) : (
                               <EyeOff className="w-4 h-4" />
                             )}
-                          </button>
+                          </button> */}
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(activity.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                activity.isActive
+                                  ? "bg-green-500"
+                                  : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  activity.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>

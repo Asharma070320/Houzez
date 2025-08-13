@@ -285,7 +285,7 @@ const MainCategories = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button
+                          {/* <button
                             onClick={() => toggleActive(category.id)}
                             className={`${
                               category.isActive
@@ -301,7 +301,26 @@ const MainCategories = () => {
                             ) : (
                               <EyeOff className="w-4 h-4" />
                             )}
-                          </button>
+                          </button> */}
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(category.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                category.isActive
+                                  ? "bg-green-500"
+                                  : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  category.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -369,7 +388,7 @@ const MainCategories = () => {
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                      <button
+                      {/* <button
                         onClick={() => toggleActive(category.id)}
                         className={`p-1 ${
                           category.isActive
@@ -382,7 +401,24 @@ const MainCategories = () => {
                         ) : (
                           <EyeOff className="w-4 h-4" />
                         )}
-                      </button>
+                      </button> */}
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => toggleActive(category.id)}
+                          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                            category.isActive ? "bg-green-500" : "bg-gray-300"
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                              category.isActive
+                                ? "translate-x-5"
+                                : "translate-x-1"
+                            }`}
+                          />
+                        </button>
+                      </div>
                     </div>
                   </div>
 

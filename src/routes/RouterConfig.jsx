@@ -67,6 +67,7 @@ import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
+import RootCause from "../pages/RootCause/RootCause";
 
 const RouterConfig = () => {
   return (
@@ -142,10 +143,18 @@ const RouterConfig = () => {
           }
         />
         <Route
+          path={ROUTES.PRIVATE.ROOT_CAUSE}
+          element={
+            <ProtectedRoute>
+              <RootCause />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              <Materials/>
+              <Materials />
             </ProtectedRoute>
           }
         />

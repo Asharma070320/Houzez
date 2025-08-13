@@ -52,6 +52,9 @@ const FloorLayouts = () => {
     handleDelete,
     toggleActive,
 
+    //acitve and inactive
+    activeCount,
+    inactiveCount,
     // Helper functions
     getTypeDisplayName,
 
@@ -117,31 +120,49 @@ const FloorLayouts = () => {
         )}
 
         {/* Tabs */}
-        <div className="px-4 sm:px-6 pt-4">
-          <div className="flex">
-            <button
-              onClick={() => setActiveTab("Active")}
-              className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
-                activeTab === "Active"
-                  ? "bg-red-500 text-white border-red-500"
-                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              Active
-            </button>
-            <button
-              onClick={() => setActiveTab("Inactive")}
-              className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
-                activeTab === "Inactive"
-                  ? "bg-red-500 text-white border-red-500"
-                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              Inactive
-            </button>
+
+        <div className="px-4 sm:px-6 pt-4 pb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab("Active")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
+                  activeTab === "Active"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Active ({activeCount})
+              </button>
+              <button
+                onClick={() => setActiveTab("Inactive")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
+                  activeTab === "Inactive"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Inactive ({inactiveCount})
+              </button>
+            </div>
+
+            {/* Items per page selector */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Show:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+              <span className="text-sm text-gray-600">per page</span>
+            </div>
           </div>
         </div>
-
         {/* Desktop Table View */}
         <div className="hidden lg:block p-6">
           <div className="overflow-x-auto">
@@ -225,7 +246,7 @@ const FloorLayouts = () => {
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                        <button
+                        {/* <button
                           onClick={() => toggleActive(layout.id)}
                           className={`${
                             layout.isActive
@@ -239,7 +260,24 @@ const FloorLayouts = () => {
                           ) : (
                             <EyeOff className="w-4 h-4" />
                           )}
-                        </button>
+                        </button> */}
+                        <div className="flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => toggleActive(layout.id)}
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                              layout.isActive ? "bg-green-500" : "bg-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                layout.isActive
+                                  ? "translate-x-5"
+                                  : "translate-x-1"
+                              }`}
+                            />
+                          </button>
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -305,7 +343,7 @@ const FloorLayouts = () => {
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    <button
+                    {/* <button
                       onClick={() => toggleActive(layout.id)}
                       className={`p-1 ${
                         layout.isActive
@@ -319,7 +357,22 @@ const FloorLayouts = () => {
                       ) : (
                         <EyeOff className="w-4 h-4" />
                       )}
-                    </button>
+                    </button> */}
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(layout.id)}
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          layout.isActive ? "bg-green-500" : "bg-gray-300"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            layout.isActive ? "translate-x-5" : "translate-x-1"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 </div>
 

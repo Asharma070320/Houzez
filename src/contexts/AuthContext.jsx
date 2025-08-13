@@ -8,6 +8,67 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  // Fetch user profile - define before useEffect
+  const fetchUserProfile = async () => {
+    try {
+      console.log("Fetching user profile...");
+
+      const response = await authApi.get("/user/profile");
+
+      console.log("Profile response:", response);
+
+      if (response && response.success === true) {
+        const profileData = response.data;
+
+        // Create comprehensive user object
+        const userData = {
+          _id: profileData._id,
+          userId: profileData._id, // Keep both for compatibility
+          email: profileData.email,
+          firstName: profileData.firstName,
+          lastName: profileData.lastName,
+          shortName: profileData.shortName,
+          phone: profileData.phone,
+          jobTitle: profileData.jobTitle,
+          role: profileData.role,
+          status: profileData.status,
+          profileImage: profileData.profile_image,
+          timeZone: profileData.timeZone,
+          companyId: profileData.companyId,
+          contractorId: profileData.contractorId,
+          location: profileData.location,
+          isEmailVerify: profileData.isEmailVerify,
+          welcomeEmail: profileData.welcomeEmail,
+          deleteAuditReports: profileData.deleteAuditReports,
+        };
+
+        // Update localStorage and state
+        localStorage.setItem("userData", JSON.stringify(userData));
+        setUser(userData);
+
+        return { success: true, data: userData };
+      } else {
+        console.error("Profile fetch failed:", response);
+        return {
+          success: false,
+          error: response?.message || "Failed to fetch user profile",
+        };
+      }
+    } catch (error) {
+      console.error("Profile fetch error:", error);
+      console.error("Error response:", error.response);
+
+      return {
+        success: false,
+        error:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch user profile",
+      };
+    }
+  };
+
   // Load user & token on mount
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -15,23 +76,35 @@ export const AuthProvider = ({ children }) => {
     console.log("token", token);
 
     if (token && userData) {
-      setUser(JSON.parse(userData));
-      setIsAuthenticated(true);
+      // Set the token in axios defaults first
       authApi.defaults.headers.Authorization = `Bearer ${token}`;
+
+      // Try to fetch fresh user profile
+      fetchUserProfile().then((result) => {
+        if (result.success) {
+          setIsAuthenticated(true);
+        } else {
+          // Fallback to stored data if profile fetch fails
+          setUser(JSON.parse(userData));
+          setIsAuthenticated(true);
+        }
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   // Send OTP
   const sendOTP = async (email) => {
     try {
-      console.log("Sending OTP to:", email); // Debug log
+      console.log("Sending OTP to:", email);
 
       const response = await publicApi.post("/user/login", {
         email,
       });
 
-      console.log("Send OTP response:", response); // Debug log
+      console.log("Send OTP response:", response);
 
       if (response && response.success === true) {
         return {
@@ -39,15 +112,15 @@ export const AuthProvider = ({ children }) => {
           userId: response.data?.userId,
         };
       } else {
-        console.log("Send OTP failed:", response); // Debug log
+        console.log("Send OTP failed:", response);
         return {
           success: false,
           error: response?.message || response?.error || "Failed to send OTP",
         };
       }
     } catch (error) {
-      console.error("Send OTP error:", error); // Debug log
-      console.error("Error response:", error.response); // Debug log
+      console.error("Send OTP error:", error);
+      console.error("Error response:", error.response);
 
       return {
         success: false,
@@ -63,45 +136,47 @@ export const AuthProvider = ({ children }) => {
   // Verify OTP and Login
   const verifyOTP = async (email, otp) => {
     try {
-      console.log("Verifying OTP with:", { email, otp }); // Debug log
+      console.log("Verifying OTP with:", { email, otp });
 
       const response = await publicApi.post("/user/login/otp", {
         email,
         otp,
       });
 
-      console.log("OTP verification response:", response); // Debug log
+      console.log("OTP verification response:", response);
 
-      // Check if response has success property and it's true
       if (response && response.success === true) {
         const { token, userId } = response.data;
 
-        console.log("Login successful, token:", token); // Debug log
+        console.log("Login successful, token:", token);
 
-        // Create user object with available data
-        const userData = {
-          userId,
-          email,
-          // You might want to add more user details here if available from another endpoint
-        };
-
-        // Store token and user data
+        // Store token first
         localStorage.setItem("token", token);
-        localStorage.setItem("userData", JSON.stringify(userData));
-
-        // Set authorization header for future requests
         authApi.defaults.headers.Authorization = `Bearer ${token}`;
 
-        // Update state
-        setUser(userData);
-        setIsAuthenticated(true);
+        // Fetch complete user profile after successful login
+        const profileResult = await fetchUserProfile();
 
-        return { success: true };
+        if (profileResult.success) {
+          setIsAuthenticated(true);
+          return { success: true };
+        } else {
+          // Fallback: create basic user object if profile fetch fails
+          const userData = {
+            userId,
+            email,
+          };
+
+          localStorage.setItem("userData", JSON.stringify(userData));
+          setUser(userData);
+          setIsAuthenticated(true);
+          return { success: true };
+        }
       } else {
         console.log(
           "API returned success: false or invalid response:",
           response
-        ); // Debug log
+        );
         return {
           success: false,
           error:
@@ -109,8 +184,8 @@ export const AuthProvider = ({ children }) => {
         };
       }
     } catch (error) {
-      console.error("OTP verification error:", error); // Debug log
-      console.error("Error response:", error.response); // Debug log
+      console.error("OTP verification error:", error);
+      console.error("Error response:", error.response);
 
       return {
         success: false,
@@ -119,6 +194,95 @@ export const AuthProvider = ({ children }) => {
           error.response?.data?.error ||
           error.message ||
           "OTP verification failed",
+      };
+    }
+  };
+
+  // Fetch user profile
+  // const fetchUserProfile = async () => {
+  //   try {
+  //     console.log("Fetching user profile...");
+
+  //     const response = await authApi.get("/user/profile");
+
+  //     console.log("Profile response:", response);
+
+  //     if (response && response.success === true) {
+  //       const profileData = response.data;
+
+  //       // Create comprehensive user object
+  //       const userData = {
+  //         _id: profileData._id,
+  //         userId: profileData._id, // Keep both for compatibility
+  //         email: profileData.email,
+  //         firstName: profileData.firstName,
+  //         lastName: profileData.lastName,
+  //         shortName: profileData.shortName,
+  //         phone: profileData.phone,
+  //         jobTitle: profileData.jobTitle,
+  //         role: profileData.role,
+  //         status: profileData.status,
+  //         profileImage: profileData.profile_image,
+  //         timeZone: profileData.timeZone,
+  //         companyId: profileData.companyId,
+  //         contractorId: profileData.contractorId,
+  //         location: profileData.location,
+  //         isEmailVerify: profileData.isEmailVerify,
+  //         welcomeEmail: profileData.welcomeEmail,
+  //         deleteAuditReports: profileData.deleteAuditReports,
+  //       };
+
+  //       // Update localStorage and state
+  //       localStorage.setItem("userData", JSON.stringify(userData));
+  //       setUser(userData);
+
+  //       return { success: true, data: userData };
+  //     } else {
+  //       console.error("Profile fetch failed:", response);
+  //       return {
+  //         success: false,
+  //         error: response?.message || "Failed to fetch user profile",
+  //       };
+  //     }
+  //   } catch (error) {
+  //     console.error("Profile fetch error:", error);
+  //     console.error("Error response:", error.response);
+
+  //     return {
+  //       success: false,
+  //       error:
+  //         error.response?.data?.message ||
+  //         error.response?.data?.error ||
+  //         error.message ||
+  //         "Failed to fetch user profile",
+  //     };
+  //   }
+  // };
+
+  // Update user profile (optional method for future use)
+  const updateUserProfile = async (profileData) => {
+    try {
+      const response = await authApi.put("/user/profile", profileData);
+
+      if (response && response.success === true) {
+        // Refresh user profile after update
+        const fetchResult = await fetchUserProfile();
+        return fetchResult;
+      } else {
+        return {
+          success: false,
+          error: response?.message || "Failed to update profile",
+        };
+      }
+    } catch (error) {
+      console.error("Profile update error:", error);
+      return {
+        success: false,
+        error:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to update profile",
       };
     }
   };
@@ -132,23 +296,27 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  // Optional: Add a method to fetch user profile if needed
-  const fetchUserProfile = async () => {
-    try {
-      // This would be called if you have a user profile endpoint
-      // const response = await authApi.get("/user/profile");
-      // if (response.success) {
-      //   const updatedUser = { ...user, ...response.data };
-      //   setUser(updatedUser);
-      //   localStorage.setItem("userData", JSON.stringify(updatedUser));
-      // }
-      return { success: true };
-    } catch (error) {
-      return {
-        success: false,
-        error: error.response?.data?.message || "Failed to fetch user profile",
-      };
+  // Check if user has specific role
+  const hasRole = (requiredRole) => {
+    if (!user || !user.role) return false;
+
+    // Handle array of roles
+    if (Array.isArray(requiredRole)) {
+      return requiredRole.includes(user.role);
     }
+
+    // Handle single role
+    return user.role === requiredRole;
+  };
+
+  // Check if user has any of the admin roles
+  const isAdmin = () => {
+    return hasRole(["admin", "superadmin"]);
+  };
+
+  // Check if user is super admin
+  const isSuperAdmin = () => {
+    return hasRole("superadmin");
   };
 
   const value = {
@@ -159,6 +327,9 @@ export const AuthProvider = ({ children }) => {
     verifyOTP,
     logout,
     fetchUserProfile,
+    hasRole,
+    isAdmin,
+    isSuperAdmin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

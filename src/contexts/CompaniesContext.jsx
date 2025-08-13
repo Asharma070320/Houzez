@@ -11,6 +11,7 @@ const CompaniesContext = ({ children }) => {
     try {
       const response = await authApi.get(`company/index`);
       setCompaniesData(response.data);
+      console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
     }
@@ -21,17 +22,17 @@ const CompaniesContext = ({ children }) => {
     try {
       const response = await authApi.put(`company/update/${id}`, companyData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          "Content-Type": "multipart/form-data",
+        },
       });
-      
+
       // Refresh the companies list
       await getAllCompanies();
-      
+
       return response.data;
     } catch (err) {
       console.log("Error updating company:", err);
-      throw err; 
+      throw err;
     }
   };
 
@@ -40,13 +41,13 @@ const CompaniesContext = ({ children }) => {
     try {
       const response = await authApi.post(`company/store`, companyData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          "Content-Type": "multipart/form-data",
+        },
       });
-      
+
       // Refresh the companies list
       await getAllCompanies();
-      
+
       return response.data;
     } catch (err) {
       console.log("Error creating company:", err);

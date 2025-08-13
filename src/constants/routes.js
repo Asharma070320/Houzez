@@ -89,6 +89,18 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.MATERIALS,
     },
     {
+      id: "prevention",
+      label: "Preventive Action",
+      icon: "ShieldCheck",
+      path: ROUTES.PRIVATE.PREVENTION,
+    },
+    {
+      id: "root-cause",
+      label: "Root Cause",
+      icon: "Search",
+      path: ROUTES.PRIVATE.ROOT_CAUSE,
+    },
+    {
       id: "location",
       label: "Location / Area",
       icon: "MapPin",
@@ -117,18 +129,6 @@ export const getNavItems = (userRole) => {
       label: "SOPs / ITPs / MS",
       icon: "FileText",
       path: ROUTES.PRIVATE.SOPS_ITP_MS,
-    },
-    {
-      id: "prevention",
-      label: "Preventive Action",
-      icon: "ShieldCheck",
-      path: ROUTES.PRIVATE.PREVENTION,
-    },
-    {
-      id: "root-cause",
-      label: "Root Cause",
-      icon: "Search",
-      path: ROUTES.PRIVATE.ROOT_CAUSE,
     },
     {
       id: "broadcast",
@@ -175,7 +175,7 @@ export const getNavItems = (userRole) => {
   ];
 
   // Role-based filtering (adjust logic as needed)
-  if (userRole === "super_user") {
+  if (userRole === "clientadmin") {
     return allItems.filter((item) =>
       ["dashboard", "projects", "materials"].includes(item.id)
     );

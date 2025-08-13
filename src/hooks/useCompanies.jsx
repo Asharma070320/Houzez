@@ -54,7 +54,7 @@ const useCompanies = () => {
         updateData.append("location[address]", location.address);
         updateData.append("location[latitude]", location.latitude);
         updateData.append("location[longitude]", location.longitude);
-        
+
         if (companyData.logo && companyData.logo instanceof File) {
           updateData.append("image", companyData.logo);
         }
@@ -138,7 +138,6 @@ const useCompanies = () => {
   );
 
   console.log(companies);
-  
 
   return {
     companies: filteredCompanies,
