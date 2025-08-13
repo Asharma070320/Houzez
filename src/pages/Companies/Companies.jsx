@@ -18,6 +18,7 @@ const Companies = () => {
     deleteCompany,
     editCompany,
     editingCompany,
+    setEditingCompany,
     restoreCompany,
     permanentlyDeleteCompany,
   } = useCompanies();
@@ -35,6 +36,12 @@ const Companies = () => {
 
   const handleModalClose = () => {
     setIsModalOpen(false);
+    setEditingCompany(null); // Clear editing state when modal closes
+  };
+
+  const handleAddCompanyClick = () => {
+    setEditingCompany(null); // Clear any existing editing state
+    setIsModalOpen(true);
   };
 
   useEffect(() => {
@@ -86,7 +93,7 @@ const Companies = () => {
                       onClick={() => setViewMode("grid")}
                       className={`p-2 ${
                         viewMode === "grid"
-                          ? "bg-green-500 text-white"
+                          ? "bg-red-500 text-white"
                           : "bg-white text-gray-600 hover:bg-gray-50"
                       }`}
                     >
@@ -108,7 +115,7 @@ const Companies = () => {
                       onClick={() => setViewMode("list")}
                       className={`p-2 ${
                         viewMode === "list"
-                          ? "bg-green-500 text-white"
+                          ? "bg-red-500 text-white"
                           : "bg-white text-gray-600 hover:bg-gray-50"
                       }`}
                     >
@@ -147,8 +154,8 @@ const Companies = () => {
 
                   {activeTab === "companies" && (
                     <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="bg-green-500 hover:bg-green-600 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base"
+                      onClick={handleAddCompanyClick}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base"
                     >
                       <svg
                         className="w-4 h-4"
@@ -183,7 +190,7 @@ const Companies = () => {
                   onClick={() => setActiveTab("companies")}
                   className={`py-3 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
                     activeTab === "companies"
-                      ? "border-green-500 text-green-600"
+                      ? "border-red-500 text-red-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
                 >
@@ -193,7 +200,7 @@ const Companies = () => {
                   onClick={() => setActiveTab("deleted")}
                   className={`py-3 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
                     activeTab === "deleted"
-                      ? "border-green-500 text-green-600"
+                      ? "border-red-500 text-red-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
                 >
@@ -219,11 +226,11 @@ const Companies = () => {
                 <div className="grid gap-4 sm:gap-6 grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   {activeTab === "companies" && (
                     <div
-                      onClick={() => setIsModalOpen(true)}
-                      className="border-2 border-dashed border-green-300 rounded-lg p-6 text-center cursor-pointer hover:border-green-400 hover:bg-green-50 transition-colors group"
+                      onClick={handleAddCompanyClick}
+                      className="border-2 border-dashed border-red-300 rounded-lg p-6 text-center cursor-pointer hover:border-red-400 hover:bg-red-50 transition-colors group"
                     >
                       <div className="flex flex-col items-center space-y-2">
-                        <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white group-hover:bg-green-600 transition-colors">
+                        <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white group-hover:bg-red-600 transition-colors">
                           <svg
                             className="w-6 h-6"
                             fill="none"
@@ -308,16 +315,6 @@ const Companies = () => {
                             {company.status}
                           </span>
                         </div>
-                        {/* <p className="text-xs text-gray-400 mt-2">
-                          Projects: {company.numberOfProjects || 0}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">
-                          {new Date(company.createdAt).toLocaleDateString("en-GB", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </p> */}
                       </div>
                     </div>
                   ))}

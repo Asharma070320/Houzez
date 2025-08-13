@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
 import { GetCtx } from "../contexts/CompaniesContext";
+import { useState, useEffect } from "react";
 
 const useCompanies = () => {
   const ctx = GetCtx();
@@ -10,12 +10,9 @@ const useCompanies = () => {
   const [viewMode, setViewMode] = useState("list");
   const [activeTab, setActiveTab] = useState("companies");
   const [editingCompany, setEditingCompany] = useState(null);
-
-  // Store latitude & longitude once
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
 
-  // Get user's location once on load
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
