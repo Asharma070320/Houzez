@@ -20,8 +20,7 @@ jobs:
        # Create .env file from secret
       - name: Create .env file from secret
         run: |
-          printf "%s" "${{ secrets.REACT_ENV_FILE }}" > .env
-          export $(grep -v '^#' .env | xargs)  # load variables into environment
+          echo "${{ secrets.REACT_ENV_FILE }}" > .env
           
       - name: Debug .env file
         run: cat .env
