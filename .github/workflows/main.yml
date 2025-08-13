@@ -17,7 +17,11 @@ jobs:
         with:
           node-version: 18
           cache: npm
-
+       # Create .env file from secret
+      - name: Create .env file from secret
+        run: |
+          echo "${{ secrets.VITE_API_URL }}" > .env
+          
       - name: Install deps & build
         run: |
           if [ -f package-lock.json ]; then
