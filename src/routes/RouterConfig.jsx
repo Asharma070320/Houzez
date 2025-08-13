@@ -67,6 +67,7 @@ import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
+import Prevention from "../pages/Prevention/Prevention";
 
 const RouterConfig = () => {
   return (
@@ -158,6 +159,12 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+        <Route path={ROUTES.PRIVATE.PREVENTION}
+        element={
+          <ProtectedRoute>
+            <Prevention/>
+          </ProtectedRoute>
+        }/>
 
         <Route
           path={ROUTES.HOME}

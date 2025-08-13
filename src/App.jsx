@@ -15,6 +15,7 @@ const App = () => {
   return (
     <AuthProvider>
       <CategoryContext>
+        <CompaniesContext>
         <MaterialContextProvider>
           <ActivityContext>
             <FloorLayoutContextProvider>
@@ -26,6 +27,7 @@ const App = () => {
             </FloorLayoutContextProvider>
           </ActivityContext>
         </MaterialContextProvider>
+        </CompaniesContext>
       </CategoryContext>
       <Toaster />
     </AuthProvider>

@@ -87,6 +87,23 @@ const CompaniesContext = ({ children }) => {
     }
   };
 
+  // PUT: Add admin to company
+  const addCompanyAdmin = async (companyId, adminData) => {
+    console.log("Asignee",companyId,{adminData});
+    try {
+      const response = await authApi.put(`company/admin/${companyId}`, adminData, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      return response.data;
+    } catch (err) {
+      console.log("Error adding company admin:", err);
+      throw err;
+    }
+  };
+
   const completeData = {
     companiesData,
     setCompaniesData,
@@ -96,6 +113,7 @@ const CompaniesContext = ({ children }) => {
     createCompany,
     restoreCompany,
     permanentDeleteCompany,
+    addCompanyAdmin,
   };
 
   useEffect(() => {
