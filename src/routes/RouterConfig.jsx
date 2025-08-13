@@ -160,7 +160,10 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={`${ROUTES.PRIVATE.MANAGE_CHECKLIST}/:id`}
+          element={<FormBuilderPage />}
+        />
         <Route
           path={ROUTES.PRIVATE.MANAGE_CHECKLIST}
           element={

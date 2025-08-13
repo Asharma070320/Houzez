@@ -19,24 +19,32 @@ import SortableField from "./Components/Builder/SortableField";
 import { IoIosAddCircleOutline } from "react-icons/io";
 import { Eye, Code, Save, Plus, X, Info } from "lucide-react";
 import axios from "axios";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { ROUTES } from "../../constants/routes";
 import toast, { ToastBar, Toaster } from "react-hot-toast";
 import { authApi } from "../../api/axiosConfig";
 export default function FormBuilderPage() {
   const [canvasFields, setCanvasFields] = useState([]);
-  const [isPreviewMode, setIsPreviewMode] = useState(false);
-  const [formTitle, setFormTitle] = useState("Contact Form");
-  const [formDescription, setFormDescription] = useState(
-    "Please fill out all required fields below."
+  const { state } = useLocation();
+  const initialChecklistData = state?.checklistData || {};
+  const [formDescription, setFormDescription] = useState("");
+  const [formTitle, setFormTitle] = useState(
+    initialChecklistData.name || "New Checklist"
   );
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(
+    initialChecklistData.category || ""
+  );
+  const [selectedSubCategory, setSelectedSubCategory] = useState(
+    initialChecklistData.subcategory || ""
+  );
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [checklistId, setChecklistId] = useState(null);
 
+  const { id } = useParams();
   const navigate = useNavigate();
   const handleDragEnd = (event) => {
     const { active, over } = event;
@@ -136,19 +144,14 @@ export default function FormBuilderPage() {
     return true;
   };
 
-  const handleSubmitFormBtn = () => {
-    if (!validateFieldNames()) return; // Stop if validation fails
-    setIsModalOpen(true);
-  };
+  console.log({ selectedCategory });
 
   const handleSubmit = async () => {
-    if (!selectedCategory) {
-      toast.error("Please select a category");
-      return;
-    }
+    if (!validateFieldNames()) return;
 
-    setIsLoading(true);
     try {
+      setIsLoading(true);
+
       const payload = {
         name: formTitle,
         category: selectedCategory,
@@ -160,29 +163,24 @@ export default function FormBuilderPage() {
           label: field.label || "",
           placeholder: field.placeholder || "",
           required: !!field.required,
-          value: "", // Default empty value for new checklist
-          ...(field.type === "checkbox" ||
-          field.type === "radio" ||
-          field.type === "select"
-            ? {
-                options: field.options || [],
-                name: field.name || "",
-                // For checkbox fields, set value as empty array
-                ...(field.type === "checkbox" ? { value: [] } : {}),
-              }
-            : {}),
           name: field.name || "",
+          options: field.options || [],
+          // Include other necessary field properties
         })),
       };
 
-      const response = await authApi.post(`checklist/store`, payload);
+      const endpoint = isEditing
+        ? `checklist/update/${checklistId}`
+        : `checklist/store`;
+      const method = isEditing ? "put" : "post";
+
+      const response = await authApi[method](endpoint, payload);
 
       if (response.success) {
-        toast.success("Checklist created successfully!");
-        setIsModalOpen(false);
+        toast.success(
+          `Checklist ${isEditing ? "updated" : "created"} successfully!`
+        );
         navigate(ROUTES.PRIVATE.FORMS);
-      } else {
-        toast.error(response.message || "Failed to create checklist");
       }
     } catch (error) {
       console.error("Error submitting form:", error);
@@ -191,7 +189,6 @@ export default function FormBuilderPage() {
       setIsLoading(false);
     }
   };
-
   const addOption = (fieldId) => {
     setCanvasFields((prev) =>
       prev.map((field) =>
@@ -232,35 +229,49 @@ export default function FormBuilderPage() {
     return Yup.object(schema);
   };
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await authApi.get(`category/index`);
+    if (id) {
+      const fetchChecklist = async () => {
+        try {
+          setIsLoading(true);
+          const response = await authApi.get(`checklist/edit/${id}`);
 
-        console.log({ response });
-        if (response.success) {
-          setCategories(response.data);
+          if (response.success) {
+            const checklist = response.data;
+            console.log({ checklist }, "hffufuuuuru");
+            setIsEditing(true);
+            setChecklistId(checklist._id);
+            setFormTitle(checklist.name);
+            setFormDescription(checklist.description || "");
+            setSelectedCategory(checklist.category);
+            setSelectedSubCategory(checklist.subcategory);
+
+            // Convert checklist items to canvas fields
+            const fields = checklist.items.map((item) => ({
+              uniqueId: Date.now() + Math.random(),
+              type: item.type,
+              label: item.label || "",
+              placeholder: item.placeholder || "",
+              required: item.required || false,
+              name: item.name || "",
+              options: item.options || [],
+              ...item,
+            }));
+
+            setCanvasFields(fields);
+          }
+        } catch (error) {
+          console.error("Error loading checklist:", error);
+          toast.error("Failed to load checklist");
+          navigate(ROUTES.PRIVATE.FORMS);
+        } finally {
+          setIsLoading(false);
         }
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-    console.log({ categories });
+      };
 
-    const fetchSubCategories = async () => {
-      try {
-        const response = await authApi.get(`sub-category/index`);
+      fetchChecklist();
+    }
+  }, [id, navigate]);
 
-        if (response.success) {
-          setSubCategories(response.data);
-        }
-      } catch (error) {
-        console.error("Error fetching subcategories:", error);
-      }
-    };
-
-    fetchCategories();
-    fetchSubCategories();
-  }, []);
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -858,8 +869,8 @@ export default function FormBuilderPage() {
                           {/* Submit Button */}
                           <div className="pt-8 border-t border-gray-200">
                             <button
-                              type="button" // Change from "submit" to "button"
-                              onClick={() => handleSubmitFormBtn()}
+                              type="submit" // Change from "submit" to "button"
+                              onClick={() => handleSubmit()}
                               className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                             >
                               <Save size={20} />
@@ -876,73 +887,6 @@ export default function FormBuilderPage() {
           </div>
         </div>
       </div>
-      {isModalOpen && (
-        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-xl font-bold mb-4">
-              Select Category and Subcategory
-            </h2>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Category
-                </label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => {
-                    setSelectedCategory(e.target.value);
-                    setSelectedSubCategory(""); // Reset subcategory when category changes
-                  }}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                >
-                  <option value="">Select a category</option>
-                  {categories.map((category) => (
-                    <option key={category._id} value={category._id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Subcategory
-                </label>
-                <select
-                  value={selectedSubCategory}
-                  onChange={(e) => setSelectedSubCategory(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                  disabled={!selectedCategory}
-                >
-                  <option value="">Select a subcategory</option>
-                  {subCategories.map((subCategory) => (
-                    <option key={subCategory._id} value={subCategory._id}>
-                      {subCategory.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSubmit}
-                disabled={isLoading}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 disabled:opacity-50"
-              >
-                {isLoading ? "Submitting..." : "Submit"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </DndContext>
   );
 }

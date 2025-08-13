@@ -10,19 +10,22 @@ import CompaniesContext from "./contexts/CompaniesContext";
 import MaterialContextProvider, {
   MaterialContext,
 } from "./contexts/MaterialContext";
+import ChecklistContextProvider from "./contexts/ChecklistContext";
 
 const App = () => {
   return (
     <AuthProvider>
       <CategoryContext>
         <MaterialContextProvider>
-          <ActivityContext>
-            <FloorLayoutContextProvider>
-              <PropertyProvider>
-                <RouterConfig />
-              </PropertyProvider>
-            </FloorLayoutContextProvider>
-          </ActivityContext>
+          <ChecklistContextProvider>
+            <ActivityContext>
+              <FloorLayoutContextProvider>
+                <PropertyProvider>
+                  <RouterConfig />
+                </PropertyProvider>
+              </FloorLayoutContextProvider>
+            </ActivityContext>
+          </ChecklistContextProvider>
         </MaterialContextProvider>
       </CategoryContext>
       <Toaster />

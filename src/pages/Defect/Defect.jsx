@@ -9,7 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import useMainCategories from "../../hooks/useMainCategories";
+import useMainCategories from "../../hooks/useDefects";
 
 const Defect = () => {
   const {
@@ -528,6 +528,19 @@ const Defect = () => {
               </div>
 
               <div className="space-y-4">
+                <div>
+                  <select
+                    type="text"
+                    value={modalData.name}
+                    onChange={(e) => updateModalData("name", e.target.value)}
+                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                    placeholder="Activity"
+                  >
+                    <option>Activity</option>
+                    <option>Activity1</option>
+                    <option>Activity2</option>
+                  </select>
+                </div>
                 {/* Name Input */}
                 <div>
                   <input
@@ -535,8 +548,87 @@ const Defect = () => {
                     value={modalData.name}
                     onChange={(e) => updateModalData("name", e.target.value)}
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Name"
+                    placeholder="Defect Name"
                   />
+                </div>
+                {/* Video Input */}
+                <div>
+                  <input
+                    type="url"
+                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                    placeholder="Video Link (To be pasted here)- to educate about defect"
+                    pattern="https?://.*"
+                  />
+                </div>
+                <div className="border border-gray-300 rounded-md p-4 space-y-3 flex gap-6 items-center">
+                  <label className="font-medium text-sm block text-gray-700">
+                    TYPE <span className="text-gray-500">(ISSUE TYPE)</span>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Workmanship</span>
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Material</span>
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Design Deviation</span>
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Method/Process</span>
+                    </label>
+                  </div>
+                </div>
+                <div className="border border-gray-300 rounded-md p-4  flex gap-5 items-center">
+                  <label className="font-medium text-sm block text-gray-700">
+                    NATURE OF ISSUE{" "}
+                  </label>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Minor</span>
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Major</span>
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 text-blue-600"
+                      />
+                      <span>Critical</span>
+                    </label>
+                  </div>
                 </div>
 
                 {/* Description Input */}
