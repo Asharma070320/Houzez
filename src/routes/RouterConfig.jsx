@@ -66,6 +66,9 @@ import Forms from "../pages/Forms/Forms";
 import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
 import FormBuilderPage from "../pages/Forms/FormBuilderPage";
+import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
+import Activities from "../pages/Activity/Activities";
+import Defect from "../pages/Defect/Defect";
 
 const RouterConfig = () => {
   return (
@@ -124,7 +127,22 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.FLOORLAYOUT}
+          element={
+            <ProtectedRoute>
+              <FloorLayouts />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ACTIVITY}
+          element={
+            <ProtectedRoute>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.PRIVATE.MATERIALS}
           element={
@@ -151,7 +169,14 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.DEFECTS}
+          element={
+            <ProtectedRoute>
+              <Defect />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.HOME}
           element={<Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />}

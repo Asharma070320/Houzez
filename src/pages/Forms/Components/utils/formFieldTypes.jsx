@@ -41,7 +41,6 @@ export const formFieldTypes = [
   {
     id: "checkbox",
     type: "checkbox",
-    name: "checkbox",
     label: "Checkbox",
     options: [],
     icon: <FaRegCheckSquare />,

@@ -1,0 +1,459 @@
+import { useState, useMemo, useEffect } from "react";
+import { GetActivityCtx } from "../contexts/ActivityContext";
+import { GetCtx } from "../contexts/CategoryContext"; // Import category context for categories and subcategories
+import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
+
+const useActivities = () => {
+  const {
+    data: activityData,
+    loading,
+    error,
+    setLoading,
+    setError,
+    addActivity,
+    updateActivity,
+    deleteActivity,
+    fetchActivities,
+  } = GetActivityCtx();
+
+  // Get categories and subcategories from CategoryContext
+  const { data: categoryData } = GetCtx();
+
+  // UI State
+  const [activeTab, setActiveTab] = useState("Active");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedSubCategory, setSelectedSubCategory] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingActivity, setEditingActivity] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  const [modalData, setModalData] = useState({
+    activityName: "",
+    category: "",
+    subcategory: "",
+    color: "#6B7280",
+    image: "/api/placeholder/40/40",
+    isActive: true,
+  });
+
+  // Fetch activities on component mount
+  useEffect(() => {
+    fetchActivities();
+  }, []);
+
+  // Extract categories for dropdown (main categories)
+  const categories = useMemo(() => {
+    return (categoryData?.categories || []).map((item) => ({
+      id: item._id || item.id,
+      name: item.name,
+    }));
+  }, [categoryData?.categories]);
+
+  // Extract subcategories based on selected category
+  const subCategories = useMemo(() => {
+    const allSubCategories = categoryData?.subCategories || [];
+
+    if (selectedCategory) {
+      return allSubCategories
+        .filter((subCat) => {
+          const subCatCategoryId =
+            subCat.categoryId?._id ||
+            subCat.categoryId?.id ||
+            subCat.categoryId;
+          return subCatCategoryId === selectedCategory;
+        })
+        .map((item) => ({
+          id: item._id || item.id,
+          name: item.name,
+        }));
+    }
+
+    return allSubCategories.map((item) => ({
+      id: item._id || item.id,
+      name: item.name,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
+    }));
+  }, [categoryData?.subCategories, selectedCategory]);
+
+  // Mapped Activities (UI shape) with proper status handling
+  const activities = useMemo(() => {
+    return (activityData?.activities || []).map((item) => ({
+      id: item._id || item.id,
+      activityName: item.activityName,
+      categoryId: item.category?._id || item.category?.id || item.category,
+      categoryName: item.category?.name || "Unknown",
+      subcategoryId:
+        item.subcategory?._id || item.subcategory?.id || item.subcategory,
+      subcategoryName: item.subcategory?.name || "N/A",
+      image:
+        item.image ||
+        "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
+      color: item.color || "#6B7280",
+      // Proper status mapping - handle both status field and isActive boolean
+      isActive:
+        item.status === "active" ||
+        item.isActive === true ||
+        (item.status !== "inactive" && item.isActive !== false),
+      status: item.status || (item.isActive ? "active" : "inactive"),
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+    }));
+  }, [activityData?.activities]);
+  console.log("activites in ", activities);
+  // Enhanced filtering with proper status handling
+  const filteredActivities = useMemo(() => {
+    return activities.filter((activity) => {
+      const matchesTab =
+        activeTab === "Active" ? activity.isActive : !activity.isActive;
+      const matchesSearch = activity.activityName
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory
+        ? activity.categoryId === selectedCategory
+        : true;
+      const matchesSubCategory = selectedSubCategory
+        ? activity.subcategoryId === selectedSubCategory
+        : true;
+      return (
+        matchesTab && matchesSearch && matchesCategory && matchesSubCategory
+      );
+    });
+  }, [
+    activities,
+    activeTab,
+    searchTerm,
+    selectedCategory,
+    selectedSubCategory,
+  ]);
+
+  // Pagination calculations
+  const totalCount = filteredActivities.length;
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedActivities = filteredActivities.slice(startIndex, endIndex);
+  console.log("paginatied activites", paginatedActivities);
+  console.log("filtered activies in hook", filteredActivities);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    activeTab,
+    searchTerm,
+    selectedCategory,
+    selectedSubCategory,
+    itemsPerPage,
+  ]);
+
+  // Calculate active/inactive counts
+  const activeCount = activities.filter((activity) => activity.isActive).length;
+  const inactiveCount = activities.length - activeCount;
+
+  // Modal operations
+  const openAddModal = () => {
+    setEditingActivity(null);
+    setImageFile(null);
+    setModalData({
+      activityName: "",
+      category: selectedCategory || "",
+      subcategory: selectedSubCategory || "",
+      color: "#6B7280",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (activity) => {
+    setEditingActivity(activity);
+    setImageFile(null);
+    setModalData({
+      activityName: activity.activityName,
+      category: activity.categoryId,
+      subcategory: activity.subcategoryId,
+      color: activity.color,
+      image: activity.image,
+      isActive: activity.isActive,
+    });
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingActivity(null);
+    setImageFile(null);
+    setModalData({
+      activityName: "",
+      category: "",
+      subcategory: "",
+      color: "#6B7280",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
+  };
+
+  // Enhanced CRUD operations with proper error handling and toast notifications
+  const handleSave = async () => {
+    if (!modalData.category) {
+      toast.error("Please select a category");
+      return;
+    }
+
+    if (!modalData.activityName.trim()) {
+      toast.error("Activity name is required");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const activityData = {
+        activityName: modalData.activityName.trim(),
+        category: modalData.category,
+        subcategory: modalData.subcategory,
+        color: modalData.color,
+        isActive: modalData.isActive,
+        status: modalData.isActive ? "active" : "inactive",
+        image: imageFile || modalData.image,
+      };
+
+      const result = editingActivity
+        ? await updateActivity(editingActivity.id, activityData)
+        : await addActivity(activityData);
+
+      if (result.success) {
+        closeModal();
+        toast.success(
+          editingActivity
+            ? "Activity updated successfully"
+            : "Activity added successfully"
+        );
+        // Refresh activities
+        await fetchActivities();
+      } else {
+        toast.error(result.error || "Something went wrong");
+      }
+    } catch (err) {
+      console.error("Error saving activity:", err);
+      toast.error("Failed to save activity");
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const activity = activities.find((act) => act.id === id);
+    if (!activity) {
+      toast.error("Activity not found");
+      return;
+    }
+
+    if (
+      window.confirm(
+        `Are you sure you want to delete "${activity.activityName}"?`
+      )
+    ) {
+      try {
+        setLoading(true);
+        const result = await deleteActivity(id);
+
+        if (result.success) {
+          toast.success("Activity deleted successfully");
+          // Refresh activities
+          await fetchActivities();
+          // Adjust pagination if needed
+          const newTotalCount = activities.length - 1;
+          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+          if (currentPage > newTotalPages && newTotalPages > 0) {
+            setCurrentPage(newTotalPages);
+          }
+        } else {
+          toast.error(result.error || "Failed to delete activity");
+        }
+      } catch (err) {
+        console.error("Error deleting activity:", err);
+        toast.error("Failed to delete activity");
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const toggleActive = async (id) => {
+    const activity = activities.find((act) => act.id === id);
+    if (!activity) {
+      toast.error("Activity not found");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const newStatus = !activity.isActive;
+      const updatedData = {
+        activityName: activity.activityName,
+        category: activity.categoryId,
+        subcategory: activity.subcategoryId,
+        color: activity.color,
+        isActive: newStatus,
+        status: newStatus ? "active" : "inactive",
+        // Don't send image if it's not being updated
+        ...(activity.image instanceof File && { image: activity.image }),
+      };
+
+      const result = await updateActivity(id, updatedData);
+
+      if (result.success) {
+        toast.success(
+          `Activity ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+        // Refresh activities
+        await fetchActivities();
+      } else {
+        toast.error(result.error || "Failed to update activity status");
+      }
+    } catch (err) {
+      console.error("Error toggling activity status:", err);
+      toast.error("Failed to update activity status");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Image upload with enhanced validation
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
+
+    if (!validTypes.includes(file.type)) {
+      toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
+      return;
+    }
+
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setImageFile(file);
+    const imageUrl = URL.createObjectURL(file);
+    setModalData((prev) => ({ ...prev, image: imageUrl }));
+    toast.success("Image uploaded successfully");
+  };
+
+  // Enhanced modal data update with validation
+  const updateModalData = (field, value) => {
+    setModalData((prev) => ({ ...prev, [field]: value }));
+
+    // If category changes, reset subcategory
+    if (field === "category") {
+      setModalData((prev) => ({ ...prev, subcategory: "" }));
+    }
+  };
+
+  // Pagination helpers
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToLastPage = () => setCurrentPage(totalPages);
+  const goToPreviousPage = () => setCurrentPage(Math.max(1, currentPage - 1));
+  const goToNextPage = () =>
+    setCurrentPage(Math.min(totalPages, currentPage + 1));
+
+  // Search and filter helpers
+  const clearSearch = () => {
+    setSearchTerm("");
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setSelectedCategory("");
+    setSelectedSubCategory("");
+    setActiveTab("Active");
+    setCurrentPage(1);
+    setItemsPerPage(10);
+  };
+
+  return {
+    // State
+    activeTab,
+    searchTerm,
+    selectedCategory,
+    selectedSubCategory,
+    isModalOpen,
+    editingActivity,
+    modalData,
+    loading,
+    error,
+    currentPage,
+    itemsPerPage,
+
+    // Computed values
+    filteredActivities: paginatedActivities,
+    totalCount,
+    totalPages,
+    activeCount,
+    inactiveCount,
+    categories,
+    subCategories,
+    allActivities: activities,
+
+    // State setters
+    setActiveTab,
+    setSearchTerm,
+    setSelectedCategory,
+    setSelectedSubCategory,
+    setCurrentPage,
+    setItemsPerPage,
+
+    // Modal operations
+    openAddModal,
+    openEditModal,
+    closeModal,
+
+    // CRUD operations
+    handleSave,
+    handleDelete,
+    toggleActive,
+
+    // Modal data handlers
+    updateModalData,
+    handleImageUpload,
+
+    // Pagination helpers
+    goToPage,
+    goToFirstPage,
+    goToLastPage,
+    goToPreviousPage,
+    goToNextPage,
+
+    // Utility functions
+    clearSearch,
+    resetFilters,
+  };
+};
+
+export default useActivities;
