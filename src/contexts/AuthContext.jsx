@@ -11,11 +11,11 @@ export const AuthProvider = ({ children }) => {
   // Fetch user profile - define before useEffect
   const fetchUserProfile = async () => {
     try {
-      console.log("Fetching user profile...");
+      // console.log("Fetching user profile...");
 
       const response = await authApi.get("/user/profile");
 
-      console.log("Profile response:", response);
+      // console.log("Profile response:", response);
 
       if (response && response.success === true) {
         const profileData = response.data;
@@ -74,7 +74,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userData = localStorage.getItem("userData");
-    console.log("token", token);
+    // console.log("token", token);
 
     if (token && userData) {
       // Set the token in axios defaults first

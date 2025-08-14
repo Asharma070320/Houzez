@@ -15,7 +15,7 @@ const ActivityContext = ({ children }) => {
     try {
       const res = await authApi.get("activity/index");
       const activities = res.data || [];
-      console.log("activities is ", activities);
+      // console.log("activities is ", activities);
 
       // Normalize activity data to ensure consistent status handling
       const normalizedActivities = activities.map((activity) => ({
@@ -177,6 +177,7 @@ const ActivityContext = ({ children }) => {
   const retryFetch = async () => {
     await fetchActivities();
   };
+  
 
   const values = {
     // Data structure

@@ -16,7 +16,7 @@ const CategoryContext = ({ children }) => {
     try {
       const res = await authApi.get("category/index");
       const categories = res.data || [];
-      console.log("categories is ", categories);
+      // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
       const normalizedCategories = categories.map((cat) => ({
         ...cat,
@@ -54,7 +54,7 @@ const CategoryContext = ({ children }) => {
       }));
 
       setSubCategoryData(normalizedSubCategories);
-      console.log("Subcategories fetched:", normalizedSubCategories.length);
+      // console.log("Subcategories fetched:", normalizedSubCategories.length);
     } catch (err) {
       console.error("Error fetching sub categories:", err);
       const errorMessage =
@@ -139,6 +139,7 @@ const CategoryContext = ({ children }) => {
       // Handle image upload
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
+        console.log(" categoryData.image:", categoryData.image);
       }
 
       const response = await authApi.put(`category/update/${id}`, formData, {

@@ -11,7 +11,7 @@ const CompaniesContext = ({ children }) => {
     try {
       const response = await authApi.get(`company/index`);
       setCompaniesData(response.data);
-      console.log("company", response);
+      // console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
     }

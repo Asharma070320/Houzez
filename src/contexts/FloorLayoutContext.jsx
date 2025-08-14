@@ -14,12 +14,12 @@ const FloorLayoutContextProvider = ({ children }) => {
     setError(null);
     try {
       const res = await authApi.get("floor-layout-component/index");
-      console.log("floor layouts are ", res.data);
+      // console.log("floor layouts are ", res.data);
       if (res?.success || res?.data?.success) {
         // Handle both direct success and nested success response
         const layoutsData = res.data?.data || res.data || [];
         setData({ floorLayouts: layoutsData });
-        console.log("Floor layouts fetched:", layoutsData);
+        // console.log("Floor layouts fetched:", layoutsData);
       }
     } catch (err) {
       console.error("Error fetching floor layouts:", err);
