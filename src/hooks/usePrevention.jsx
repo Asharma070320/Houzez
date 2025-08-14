@@ -1,153 +1,91 @@
 import { useState, useMemo, useEffect } from "react";
-
-// Dummy data
-const dummyCategories = [
-  { id: "1", name: "Safety" },
-  { id: "2", name: "Quality" },
-  { id: "3", name: "Maintenance" },
-];
-
-const dummyDefects = [
-  { id: "1", name: "Dimension Variation" },
-  { id: "2", name: "Surface Defect" },
-  { id: "3", name: "Material Defect" },
-];
-
-const dummyActivities = [
-  { id: "1", name: "Shuttering" },
-  { id: "2", name: "Inspection" },
-  { id: "3", name: "Testing" },
-];
-
-const dummyPreventions = [
-  {
-    id: "1",
-    title: "Shuttering Dimension Inaccuracy",
-    defectId: "1",
-    activityId: "1",
-    categoryId: "1",
-    videoLink: null,
-    attachedPdf: null,
-    checkLists: 3,
-    isActive: true,
-    createdAt: "2024-01-15",
-  },
-];
+import { usePreventionContext } from "../contexts/PreventionContext";
+import { toast } from "react-hot-toast";
 
 const usePrevention = () => {
+  const {
+    preventionData,
+    activities,
+    loading,
+    error,
+    fetchPreventionData,
+    addPrevention,
+    updatePrevention,
+    deletePrevention,
+  } = usePreventionContext();
+
+  // UI State
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPrevention, setEditingPrevention] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [preventions, setPreventions] = useState(dummyPreventions);
-  const [videoPreview, setVideoPreview] = useState({
-    open: false,
-    url: null,
-  });
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
+  const [showVideoModal, setShowVideoModal] = useState(false);
 
   const [modalData, setModalData] = useState({
     title: "",
-    defectId: "",
     activityId: "",
-    categoryId: "",
-    videoLink: null,
-    videoFile: null,
-    attachedPdf: null,
-    checkLists: 1,
-    isActive: true,
+    videoLink: "",
+    checklistId: [],
+    status: "active",
+    pdfFile: "",
   });
 
-  const categories = dummyCategories;
-  const defects = dummyDefects;
-  const activities = dummyActivities;
-
-  const enrichedPreventions = useMemo(() => {
-    return preventions.map(prevention => ({
-      ...prevention,
-      defectName: defects.find(d => d.id === prevention.defectId)?.name || "Unknown",
-      activityName: activities.find(a => a.id === prevention.activityId)?.name || "Unknown",
-      categoryName: categories.find(c => c.id === prevention.categoryId)?.name || "Unknown",
+  // Mapped Prevention data
+  const preventions = useMemo(() => {
+    return (preventionData || []).map((item) => ({
+      _id: item._id,
+      title: item.title,
+      activityId: item.activityId,
+      videoLink: item.videoLink,
+      checklistId: item.checklistId || [],
+      status: item.status || "active",
+      pdfFile: item.pdfFile,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
     }));
-  }, [preventions]);
+  }, [preventionData]);
 
+  // Filtered Prevention data
   const filteredPreventions = useMemo(() => {
-    let filtered = enrichedPreventions;
+    return preventions.filter((prevention) => {
+      const matchesTab =
+        activeTab === "Active" ? prevention.status === "active" : prevention.status !== "active";
+      const matchesSearch = prevention.title
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [preventions, activeTab, searchTerm]);
 
-    if (activeTab === "Active") {
-      filtered = filtered.filter(p => p.isActive);
-    } else {
-      filtered = filtered.filter(p => !p.isActive);
-    }
-
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(p => 
-        p.title.toLowerCase().includes(term) ||
-        p.defectName.toLowerCase().includes(term) ||
-        p.activityName.toLowerCase().includes(term)
-      );
-    }
-
-    if (selectedCategory) {
-      filtered = filtered.filter(p => p.categoryId === selectedCategory);
-    }
-
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    
-    return filtered.slice(startIndex, endIndex);
-  }, [enrichedPreventions, activeTab, searchTerm, selectedCategory, currentPage, itemsPerPage]);
-
-  const totalCount = useMemo(() => {
-    let filtered = enrichedPreventions;
-
-    if (activeTab === "Active") {
-      filtered = filtered.filter(p => p.isActive);
-    } else {
-      filtered = filtered.filter(p => !p.isActive);
-    }
-
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(p => 
-        p.title.toLowerCase().includes(term) ||
-        p.defectName.toLowerCase().includes(term) ||
-        p.activityName.toLowerCase().includes(term)
-      );
-    }
-
-    if (selectedCategory) {
-      filtered = filtered.filter(p => p.categoryId === selectedCategory);
-    }
-
-    return filtered.length;
-  }, [enrichedPreventions, activeTab, searchTerm, selectedCategory]);
-
+  // Pagination calculations
+  const totalCount = filteredPreventions.length;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const activeCount = enrichedPreventions.filter(p => p.isActive).length;
-  const inactiveCount = enrichedPreventions.filter(p => !p.isActive).length;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedPreventions = filteredPreventions.slice(startIndex, endIndex);
 
+  // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, searchTerm, selectedCategory, itemsPerPage]);
+  }, [activeTab, searchTerm, itemsPerPage]);
 
+  // Calculate active/inactive counts
+  const activeCount = preventions.filter((prev) => prev.status === "active").length;
+  const inactiveCount = preventions.length - activeCount;
+
+  // Modal operations
   const openAddModal = () => {
     setEditingPrevention(null);
     setModalData({
       title: "",
-      defectId: "",
       activityId: "",
-      categoryId: "",
-      videoLink: null,
-      videoFile: null,
-      attachedPdf: null,
-      checkLists: 1,
-      isActive: true,
+      videoLink: "",
+      checklistId: [],
+      status: "active",
+      pdfFile: "",
     });
     setIsModalOpen(true);
   };
@@ -156,14 +94,11 @@ const usePrevention = () => {
     setEditingPrevention(prevention);
     setModalData({
       title: prevention.title,
-      defectId: prevention.defectId,
-      activityId: prevention.activityId,
-      categoryId: prevention.categoryId,
-      videoLink: prevention.videoLink,
-      videoFile: null,
-      attachedPdf: prevention.attachedPdf,
-      checkLists: prevention.checkLists,
-      isActive: prevention.isActive,
+      activityId: prevention.activityId || "",
+      videoLink: prevention.videoLink || "",
+      checklistId: prevention.checklistId || [],
+      status: prevention.status || "active",
+      pdfFile: prevention.pdfFile || "",
     });
     setIsModalOpen(true);
   };
@@ -173,164 +108,148 @@ const usePrevention = () => {
     setEditingPrevention(null);
     setModalData({
       title: "",
-      defectId: "",
       activityId: "",
-      categoryId: "",
-      videoLink: null,
-      videoFile: null,
-      attachedPdf: null,
-      checkLists: 1,
-      isActive: true,
+      videoLink: "",
+      checklistId: [],
+      status: "active",
+      pdfFile: "",
     });
   };
 
+  const openVideoPreview = (url) => {
+    setVideoPreviewUrl(url);
+    setShowVideoModal(true);
+  };
+
+  const closeVideoModal = () => {
+    setShowVideoModal(false);
+    setVideoPreviewUrl("");
+  };
+
+  const handlePdfUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      updateModalData("pdfFile", file.name);
+    }
+  };
+
+  const handleVideoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      updateModalData("videoLink", url);
+    }
+  };
+
+  // CRUD operations
   const handleSave = async () => {
-    if (!modalData.title.trim() || !modalData.defectId || !modalData.activityId) {
+    if (!modalData.title.trim()) {
+      toast.error("Title is required");
       return;
     }
 
-    setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const data = {
+        title: modalData.title,
+        activityId: modalData.activityId || null,
+        videoLink: modalData.videoLink || "",
+        checklistId: Array.isArray(modalData.checklistId) 
+          ? modalData.checklistId 
+          : modalData.checklistId.split(',').map(item => item.trim()).filter(item => item),
+        status: modalData.status,
+        pdfFile: modalData.pdfFile || "",
+      };
 
       if (editingPrevention) {
-        setPreventions(prev => 
-          prev.map(p => 
-            p.id === editingPrevention.id 
-              ? { 
-                  ...p, 
-                  ...modalData,
-                  videoFile: modalData.videoFile || p.videoFile,
-                  updatedAt: new Date().toISOString() 
-                }
-              : p
-          )
-        );
+        await updatePrevention(editingPrevention._id, data);
+        toast.success("Prevention updated successfully");
       } else {
-        const newPrevention = {
-          ...modalData,
-          id: Date.now().toString(),
-          createdAt: new Date().toISOString(),
-        };
-        setPreventions(prev => [...prev, newPrevention]);
+        await addPrevention(data);
+        toast.success("Prevention added successfully");
       }
-
       closeModal();
     } catch (err) {
-      setError("Failed to save prevention action");
-    } finally {
-      setLoading(false);
+      toast.error(err.response?.data?.message || "Something went wrong");
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this preventive action?")) {
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setPreventions(prev => prev.filter(p => p.id !== id));
-    } catch (err) {
-      setError("Failed to delete prevention action");
-    } finally {
-      setLoading(false);
+    if (window.confirm("Are you sure you want to delete this prevention?")) {
+      try {
+        await deletePrevention(id);
+        toast.success("Prevention deleted successfully");
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to delete prevention");
+      }
     }
   };
 
   const toggleActive = async (id) => {
-    setLoading(true);
+    const prevention = preventions.find((prev) => prev._id === id);
+    if (!prevention) return;
+
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setPreventions(prev => 
-        prev.map(p => 
-          p.id === id 
-            ? { ...p, isActive: !p.isActive, updatedAt: new Date().toISOString() }
-            : p
-        )
+      const newStatus = prevention.status === "active" ? "inactive" : "active";
+      await updatePrevention(id, { ...prevention, status: newStatus });
+      toast.success(
+        `Prevention ${newStatus === "active" ? "activated" : "deactivated"}`
       );
     } catch (err) {
-      setError("Failed to update prevention status");
-    } finally {
-      setLoading(false);
+      toast.error("Failed to update prevention status");
     }
   };
 
   const updateModalData = (field, value) => {
-    setModalData(prev => ({ ...prev, [field]: value }));
+    setModalData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handlePdfUpload = (event) => {
-    const file = event.target.files[0];
-    if (file && file.type === "application/pdf") {
-      const fakeUrl = URL.createObjectURL(file);
-      updateModalData("attachedPdf", fakeUrl);
-    }
-  };
-
-  const handleVideoUpload = (event) => {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith('video/')) {
-      const videoUrl = URL.createObjectURL(file);
-      updateModalData("videoFile", file);
-      updateModalData("videoLink", videoUrl);
-    }
-  };
-
-  const openVideoPreview = (url) => {
-    setVideoPreview({ open: true, url });
-  };
-
-  const closeVideoPreview = () => {
-    setVideoPreview({ open: false, url: null });
-    URL.revokeObjectURL(videoPreview.url);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (videoPreview.url) {
-        URL.revokeObjectURL(videoPreview.url);
-      }
-    };
-  }, [videoPreview.url]);
+  console.log(modalData);
+  
 
   return {
+    // State
     activeTab,
     searchTerm,
     isModalOpen,
     editingPrevention,
     modalData,
-    selectedCategory,
     loading,
     error,
     currentPage,
     itemsPerPage,
-    filteredPreventions,
+    showVideoModal,
+    videoPreviewUrl,
+    activities,
+
+    // Computed values
+    filteredPreventions: paginatedPreventions,
     totalCount,
     totalPages,
     activeCount,
     inactiveCount,
-    categories,
-    defects,
-    activities,
-    videoPreview,
+
+    // State setters
     setActiveTab,
     setSearchTerm,
-    setSelectedCategory,
     setCurrentPage,
     setItemsPerPage,
+
+    // Modal operations
     openAddModal,
     openEditModal,
     closeModal,
+    closeVideoModal,
+
+    // CRUD operations
     handleSave,
     handleDelete,
     toggleActive,
+
+    // Modal data handlers
     updateModalData,
     handlePdfUpload,
     handleVideoUpload,
     openVideoPreview,
-    closeVideoPreview,
   };
 };
 

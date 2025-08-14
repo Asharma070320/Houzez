@@ -4,54 +4,62 @@ import {
   Plus,
   Edit,
   Trash2,
-  Eye,
-  EyeOff,
   ChevronLeft,
   ChevronRight,
-  FileText,
+  Eye,
+  EyeOff,
   Video,
-  Paperclip,
-  X,
+  Paperclip
 } from "lucide-react";
 import usePrevention from "../../hooks/usePrevention";
+import PreventionAddEditModal from "../../modals/PreventionModal/PreventionAddEditModal";
+import PreventionVideoModal from "../../modals/PreventionModal/PreventionVideoModal";
 
 const Prevention = () => {
   const {
+    // State
     activeTab,
     searchTerm,
     isModalOpen,
     editingPrevention,
     modalData,
-    selectedCategory,
     loading,
     error,
     currentPage,
     itemsPerPage,
+    showVideoModal,
+    videoPreviewUrl,
+    activities, // This should now contain the activities from context
+
+    // Computed values
     filteredPreventions,
     totalCount,
     totalPages,
     activeCount,
     inactiveCount,
-    categories,
-    defects,
-    activities,
-    videoPreview,
+
+    // State setters
     setActiveTab,
     setSearchTerm,
-    setSelectedCategory,
     setCurrentPage,
     setItemsPerPage,
+
+    // Modal operations
     openAddModal,
     openEditModal,
     closeModal,
+    closeVideoModal,
+
+    // CRUD operations
     handleSave,
     handleDelete,
     toggleActive,
+
+    // Modal data handlers
     updateModalData,
     handlePdfUpload,
     handleVideoUpload,
     openVideoPreview,
-    closeVideoPreview,
   } = usePrevention();
 
   const getPageNumbers = () => {
@@ -105,10 +113,10 @@ const Prevention = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Manage Preventive Actions ({totalCount})
+                Preventive Action ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Admin</span>
+                <span className="text-sm text-gray-600">Vipin</span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -122,7 +130,7 @@ const Prevention = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search by Title..."
+                placeholder="Search..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -130,7 +138,7 @@ const Prevention = () => {
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Admin</span>
+              <span className="text-sm text-gray-600">Vipin</span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -167,21 +175,19 @@ const Prevention = () => {
               </button>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Show:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                  className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-                <span className="text-sm text-gray-600">per page</span>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Show:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+              <span className="text-sm text-gray-600">per page</span>
             </div>
           </div>
         </div>
@@ -192,27 +198,13 @@ const Prevention = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Title (Preventive Action)
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Defect
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Activity
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Video
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Attached PDF
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Check Lists
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Action
-                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Title</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Activity</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Video</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">PDF</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Checklists</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Status</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -223,88 +215,103 @@ const Prevention = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredPreventions.map((prevention) => (
-                    <tr
-                      key={prevention.id}
-                      className="border-b border-gray-100 hover:bg-gray-50"
-                    >
-                      <td className="py-4 px-4 text-gray-900 font-medium">
-                        {prevention.title}
-                      </td>
-                      <td className="py-4 px-4 text-gray-600">
-                        {prevention.defectName}
-                      </td>
-                      <td className="py-4 px-4 text-gray-600">
-                        {prevention.activityName}
-                      </td>
-                      <td className="py-4 px-4">
-                        {prevention.videoLink ? (
-                          <button
-                            onClick={() => openVideoPreview(prevention.videoLink)}
-                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                          >
-                            <Video className="w-4 h-4" />
-                            <span className="text-sm">View</span>
-                          </button>
-                        ) : (
-                          <span className="text-gray-400 text-sm">No video</span>
-                        )}
-                      </td>
-                      <td className="py-4 px-4">
-                        {prevention.attachedPdf ? (
-                          <a
-                            href={prevention.attachedPdf}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-green-500 hover:text-green-700 flex items-center gap-1"
-                          >
-                            <Paperclip className="w-4 h-4" />
-                            <span className="text-sm">PDF</span>
-                          </a>
-                        ) : (
-                          <span className="text-gray-400 text-sm">No PDF</span>
-                        )}
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm font-medium">
-                          {prevention.checkLists}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => openEditModal(prevention)}
-                            className="text-orange-500 hover:text-orange-700"
-                            title="Edit"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(prevention.id)}
-                            className="text-red-500 hover:text-red-700"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => toggleActive(prevention.id)}
-                            className={`${
-                              prevention.isActive
-                                ? "text-green-500 hover:text-green-700"
-                                : "text-gray-500 hover:text-gray-700"
+                  filteredPreventions.map((prevention) => {
+                    // Find the activity name for display
+                    const activity = activities?.find(act => act._id === prevention.activityId);
+                    const activityName = activity?.activityName || "No activity";
+                    
+                    return (
+                      <tr
+                        key={prevention._id}
+                        className="border-b border-gray-100 hover:bg-gray-50"
+                      >
+                        <td className="py-4 px-4 text-gray-900">{prevention.title}</td>
+                        <td className="py-4 px-4 text-gray-600">
+                          {activityName}
+                        </td>
+                        <td className="py-4 px-4 text-gray-600">
+                          {prevention.videoLink ? (
+                            <button
+                              onClick={() => openVideoPreview(prevention.videoLink)}
+                              className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                            >
+                              <Video className="w-4 h-4" />
+                              <span>View</span>
+                            </button>
+                          ) : (
+                            "No video"
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-gray-600">
+                          {prevention.pdfFile ? (
+                            <a
+                              href={prevention.pdfFile}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                            >
+                              <Paperclip className="w-4 h-4" />
+                              <span>View</span>
+                            </a>
+                          ) : (
+                            "No PDF"
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-gray-600">
+                          {prevention.checklistId.length > 0 ? (
+                            <span className="bg-gray-100 px-2 py-1 rounded-full text-xs">
+                              {prevention.checklistId.length} items
+                            </span>
+                          ) : (
+                            "No checklist"
+                          )}
+                        </td>
+                        <td className="py-4 px-4">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              prevention.status === "active"
+                                ? "bg-green-100 text-green-800"
+                                : "bg-red-100 text-red-800"
                             }`}
-                            title={prevention.isActive ? "Deactivate" : "Activate"}
                           >
-                            {prevention.isActive ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                            {prevention.status === "active" ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => openEditModal(prevention)}
+                              className="text-orange-500 hover:text-orange-700"
+                              title="Edit"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(prevention._id)}
+                              className="text-red-500 hover:text-red-700"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(prevention._id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                prevention.status === "active" ? "bg-green-500" : "bg-gray-300"
+                              }`}
+                              title={prevention.status === "active" ? "Deactivate" : "Activate"}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  prevention.status === "active" ? "translate-x-5" : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -319,108 +326,109 @@ const Prevention = () => {
                 No preventive actions found
               </div>
             ) : (
-              filteredPreventions.map((prevention) => (
-                <div
-                  key={prevention.id}
-                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <h3 className="font-medium text-gray-900 text-sm sm:text-base mb-1">
-                        {prevention.title}
-                      </h3>
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs text-gray-500">
-                          Defect: {prevention.defectName}
-                        </span>
-                        <span className="text-xs text-gray-400">•</span>
-                        <span className="text-xs text-gray-500">
-                          Activity: {prevention.activityName}
-                        </span>
+              filteredPreventions.map((prevention) => {
+                // Find the activity name for display
+                const activity = activities?.find(act => act._id === prevention.activityId);
+                const activityName = activity?.activityName || "No activity";
+                
+                return (
+                  <div
+                    key={prevention._id}
+                    className="bg-gray-50 rounded-lg p-4 border border-gray-200"
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="font-medium text-gray-900 text-sm sm:text-base">
+                          {prevention.title}
+                        </h3>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Activity: {activityName}
+                        </p>
+                        <div className="mt-2">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              prevention.status === "active"
+                                ? "bg-green-100 text-green-800"
+                                : "bg-red-100 text-red-800"
+                            }`}
+                          >
+                            {prevention.status === "active" ? "Active" : "Inactive"}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            prevention.isActive
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => openEditModal(prevention)}
+                          className="text-orange-500 hover:text-orange-700 p-1"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(prevention._id)}
+                          className="text-red-500 hover:text-red-700 p-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => toggleActive(prevention._id)}
+                          className={`p-1 ${
+                            prevention.status === "active"
+                              ? "text-green-500 hover:text-green-700"
+                              : "text-gray-500 hover:text-gray-700"
                           }`}
                         >
-                          {prevention.isActive ? "Active" : "Inactive"}
-                        </span>
-                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
-                          {prevention.checkLists} Lists
-                        </span>
+                          {prevention.status === "active" ? (
+                            <Eye className="w-4 h-4" />
+                          ) : (
+                            <EyeOff className="w-4 h-4" />
+                          )}
+                        </button>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 ml-2">
-                      <button
-                        onClick={() => openEditModal(prevention)}
-                        className="text-orange-500 hover:text-orange-700 p-1"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(prevention.id)}
-                        className="text-red-500 hover:text-red-700 p-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => toggleActive(prevention.id)}
-                        className={`p-1 ${
-                          prevention.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
-                        }`}
-                      >
-                        {prevention.isActive ? (
-                          <Eye className="w-4 h-4" />
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-gray-600">Video:</p>
+                        {prevention.videoLink ? (
+                          <button
+                            onClick={() => openVideoPreview(prevention.videoLink)}
+                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                          >
+                            <Video className="w-4 h-4" />
+                            <span>View</span>
+                          </button>
                         ) : (
-                          <EyeOff className="w-4 h-4" />
+                          <p>No video</p>
                         )}
-                      </button>
+                      </div>
+                      <div>
+                        <p className="text-gray-600">PDF:</p>
+                        {prevention.pdfFile ? (
+                          <a
+                            href={prevention.pdfFile}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                          >
+                            <Paperclip className="w-4 h-4" />
+                            <span>View</span>
+                          </a>
+                        ) : (
+                          <p>No PDF</p>
+                        )}
+                      </div>
+                      <div>
+                        <p className="text-gray-600">Checklists:</p>
+                        <p>
+                          {prevention.checklistId.length > 0
+                            ? `${prevention.checklistId.length} items`
+                            : "No checklist"}
+                        </p>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-between p-3 bg-white rounded border">
-                    <div className="flex items-center gap-4">
-                      {prevention.videoLink ? (
-                        <button
-                          onClick={() => openVideoPreview(prevention.videoLink)}
-                          className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                        >
-                          <Video className="w-4 h-4" />
-                          <span className="text-sm">Video</span>
-                        </button>
-                      ) : (
-                        <span className="text-gray-400 text-sm flex items-center gap-1">
-                          <Video className="w-4 h-4" />
-                          No video
-                        </span>
-                      )}
-
-                      {prevention.attachedPdf ? (
-                        <a
-                          href={prevention.attachedPdf}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-green-500 hover:text-green-700 flex items-center gap-1"
-                        >
-                          <Paperclip className="w-4 h-4" />
-                          <span className="text-sm">PDF</span>
-                        </a>
-                      ) : (
-                        <span className="text-gray-400 text-sm flex items-center gap-1">
-                          <Paperclip className="w-4 h-4" />
-                          No PDF
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -430,10 +438,8 @@ const Prevention = () => {
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
+                Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+                {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount} entries
               </div>
 
               <div className="flex items-center gap-2">
@@ -472,189 +478,26 @@ const Prevention = () => {
         )}
       </div>
 
-      {/* Add/Edit Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
-              <h2 className="text-lg sm:text-xl font-medium text-red-400">
-                {editingPrevention
-                  ? "Edit Preventive Action"
-                  : "Add New Preventive Action"}
-              </h2>
-              <button
-                onClick={closeModal}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
-              <div className="space-y-4">
-                <div>
-                  <input
-                    type="text"
-                    value={modalData.title}
-                    onChange={(e) => updateModalData("title", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Title (Preventive Action)"
-                  />
-                </div>
-
-                <div>
-                  <select
-                    value={modalData.defectId}
-                    onChange={(e) => updateModalData("defectId", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                  >
-                    <option value="">Select from Defect List</option>
-                    {defects.map((defect) => (
-                      <option key={defect.id} value={defect.id}>
-                        {defect.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <select
-                    value={modalData.activityId}
-                    onChange={(e) => updateModalData("activityId", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                  >
-                    <option value="">Select from Activity List</option>
-                    {activities.map((activity) => (
-                      <option key={activity.id} value={activity.id}>
-                        {activity.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="video-upload" className="cursor-pointer">
-                    <div className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base flex items-center gap-2">
-                      <Video className="w-4 h-4" />
-                      <span>
-                        {modalData.videoLink ? "Video attached" : "Upload Video"}
-                      </span>
-                    </div>
-                  </label>
-                  <input
-                    id="video-upload"
-                    type="file"
-                    accept="video/*"
-                    onChange={handleVideoUpload}
-                    className="hidden"
-                  />
-                  {modalData.videoLink && (
-                    <div className="mt-2">
-                      <button
-                        type="button"
-                        onClick={() => openVideoPreview(modalData.videoLink)}
-                        className="text-blue-500 text-sm flex items-center gap-1"
-                      >
-                        <Eye className="w-4 h-4" />
-                        Preview video
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="pdf-upload" className="cursor-pointer">
-                    <div className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base flex items-center gap-2">
-                      <Paperclip className="w-4 h-4" />
-                      <span>
-                        {modalData.attachedPdf ? "PDF attached" : "Attach PDF"}
-                      </span>
-                    </div>
-                  </label>
-                  <input
-                    id="pdf-upload"
-                    type="file"
-                    accept=".pdf"
-                    onChange={handlePdfUpload}
-                    className="hidden"
-                  />
-                </div>
-
-                <div>
-                  <input
-                    type="number"
-                    min="1"
-                    value={modalData.checkLists}
-                    onChange={(e) => updateModalData("checkLists", parseInt(e.target.value) || 1)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Number of Check Lists"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-gray-700">
-                    Status
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateModalData("isActive", !modalData.isActive)
-                    }
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      modalData.isActive ? "bg-green-500" : "bg-gray-300"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        modalData.isActive ? "translate-x-6" : "translate-x-1"
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
-              <button
-                onClick={handleSave}
-                disabled={
-                  loading || !modalData.title.trim() || !modalData.defectId || !modalData.activityId
-                }
-                className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Video Preview Modal */}
-      {videoPreview.open && (
-        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-4xl shadow-2xl">
-            <div className="flex items-center justify-between py-3 px-6 border-b border-gray-200">
-              <h3 className="text-lg font-medium">Video Preview</h3>
-              <button
-                onClick={closeVideoPreview}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-            <div className="p-4">
-              <video 
-                controls 
-                autoPlay 
-                className="w-full max-h-[70vh]"
-                src={videoPreview.url}
-              >
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modals */}
+      <PreventionAddEditModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        isEditing={!!editingPrevention}
+        modalData={modalData}
+        activities={activities || []} // Pass the activities array here
+        loading={loading}
+        updateModalData={updateModalData}
+        handleSave={handleSave}
+        handlePdfUpload={handlePdfUpload}
+        handleVideoUpload={handleVideoUpload}
+        openVideoPreview={openVideoPreview}
+      />
+      
+      <PreventionVideoModal
+        isOpen={showVideoModal}
+        onClose={closeVideoModal}
+        videoUrl={videoPreviewUrl}
+      />
     </div>
   );
 };

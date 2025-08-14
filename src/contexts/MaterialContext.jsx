@@ -18,7 +18,7 @@ const MaterialContextProvider = ({ children }) => {
     try {
       const res = await authApi.get("material/index");
       const materialsData = res.data || [];
-      console.log("materials is ", materialsData);
+      // console.log("materials is ", materialsData);
       
       setMaterials(materialsData);
     } catch (err) {
@@ -50,7 +50,7 @@ const MaterialContextProvider = ({ children }) => {
       const res = await authApi.get("sub-category/index");
       const subCategoriesData = res.data || [];
       setSubCategories(subCategoriesData);
-      console.log("subCategor",subCategories);
+      // console.log("subCategor",subCategories);
       
     } catch (err) {
       console.error("Error fetching subcategories:", err);

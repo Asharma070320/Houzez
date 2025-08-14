@@ -10,6 +10,7 @@ import CompaniesContext from "./contexts/CompaniesContext";
 import MaterialContextProvider, {
   MaterialContext,
 } from "./contexts/MaterialContext";
+import PreventionContext from "./contexts/PreventionContext";
 
 const App = () => {
   return (
@@ -18,6 +19,7 @@ const App = () => {
         <CompaniesContext>
           <MaterialContextProvider>
             <ActivityContext>
+            <PreventionContext>
               <FloorLayoutContextProvider>
                 <PropertyProvider>
                   <Router>
@@ -25,6 +27,7 @@ const App = () => {
                   </Router>
                 </PropertyProvider>
               </FloorLayoutContextProvider>
+            </PreventionContext>
             </ActivityContext>
           </MaterialContextProvider>
         </CompaniesContext>
