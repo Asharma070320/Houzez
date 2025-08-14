@@ -13,15 +13,17 @@ const AddPropertyModal = ({
 }) => {
   const [formData, setFormData] = useState({
     name: "",
-    companyId: "",
+    companyId: userInfo.companyId, // Keep this if you still need it for your logic
     locationCode: "",
-    fullAddress: "",
-    postcode: "",
-    latitude: "",
-    longitude: "",
-    city: "",
-    timezone: "GMT +00:00",
-    isActive: true,
+    timeZone: "GMT +00:00",
+    location: {
+      address: "",
+      latitude: "",
+      longitude: "",
+    },
+    zipcode: "",
+    projectType: "residential", // default value
+    status: "Active", // or "Inactive"
   });
 
   const [addressSuggestions, setAddressSuggestions] = useState([]);
@@ -160,6 +162,40 @@ const AddPropertyModal = ({
     });
   };
 
+  // const reverseGeocode = (lat, lng) => {
+  //   if (window.google) {
+  //     const geocoder = new window.google.maps.Geocoder();
+  //     const latlng = { lat, lng };
+
+  //     geocoder.geocode({ location: latlng }, (results, status) => {
+  //       if (status === "OK" && results[0]) {
+  //         const address = results[0].formatted_address;
+  //         let city = "";
+  //         let postcode = "";
+
+  //         // Extract city and postal code from address components
+  //         results[0].address_components.forEach((component) => {
+  //           if (
+  //             component.types.includes("locality") ||
+  //             component.types.includes("administrative_area_level_2")
+  //           ) {
+  //             city = component.long_name;
+  //           }
+  //           if (component.types.includes("postal_code")) {
+  //             postcode = component.long_name;
+  //           }
+  //         });
+
+  //         setFormData((prev) => ({
+  //           ...prev,
+  //           fullAddress: address,
+  //           city: city || prev.city,
+  //           postcode: postcode || prev.postcode,
+  //         }));
+  //       }
+  //     });
+  //   }
+  // };
   const reverseGeocode = (lat, lng) => {
     if (window.google) {
       const geocoder = new window.google.maps.Geocoder();
@@ -167,7 +203,6 @@ const AddPropertyModal = ({
 
       geocoder.geocode({ location: latlng }, (results, status) => {
         if (status === "OK" && results[0]) {
-          const address = results[0].formatted_address;
           let city = "";
           let postcode = "";
 
@@ -186,15 +221,19 @@ const AddPropertyModal = ({
 
           setFormData((prev) => ({
             ...prev,
-            fullAddress: address,
+            location: {
+              address: results[0].formatted_address,
+              latitude: lat.toString(),
+              longitude: lng.toString(),
+            },
+            zipcode: postcode || prev.zipcode,
+            // Keep city if you need it for other purposes
             city: city || prev.city,
-            postcode: postcode || prev.postcode,
           }));
         }
       });
     }
   };
-
   const handleAddressSearch = async (query) => {
     if (!query.trim() || !window.google) return;
 
@@ -215,6 +254,49 @@ const AddPropertyModal = ({
     );
   };
 
+  // const selectAddress = (prediction) => {
+  //   const service = new window.google.maps.places.PlacesService(
+  //     document.createElement("div")
+  //   );
+
+  //   service.getDetails({ placeId: prediction.place_id }, (place, status) => {
+  //     if (status === window.google.maps.places.PlacesServiceStatus.OK) {
+  //       const location = place.geometry.location;
+  //       let city = "";
+  //       let postcode = "";
+
+  //       // Extract city and postal code
+  //       place.address_components.forEach((component) => {
+  //         if (
+  //           component.types.includes("locality") ||
+  //           component.types.includes("administrative_area_level_2")
+  //         ) {
+  //           city = component.long_name;
+  //         }
+  //         if (component.types.includes("postal_code")) {
+  //           postcode = component.long_name;
+  //         }
+  //       });
+
+  //       setFormData((prev) => ({
+  //         ...prev,
+  //         fullAddress: place.formatted_address,
+  //         latitude: location.lat().toString(),
+  //         longitude: location.lng().toString(),
+  //         city: city || prev.city,
+  //         postcode: postcode || prev.postcode,
+  //       }));
+
+  //       // Update map if visible
+  //       if (showMap && mapInstance.current) {
+  //         mapInstance.current.setCenter(location);
+  //         updateMarkerPosition(location.lat(), location.lng());
+  //       }
+
+  //       setShowSuggestions(false);
+  //     }
+  //   });
+  // };
   const selectAddress = (prediction) => {
     const service = new window.google.maps.places.PlacesService(
       document.createElement("div")
@@ -226,7 +308,6 @@ const AddPropertyModal = ({
         let city = "";
         let postcode = "";
 
-        // Extract city and postal code
         place.address_components.forEach((component) => {
           if (
             component.types.includes("locality") ||
@@ -241,11 +322,13 @@ const AddPropertyModal = ({
 
         setFormData((prev) => ({
           ...prev,
-          fullAddress: place.formatted_address,
-          latitude: location.lat().toString(),
-          longitude: location.lng().toString(),
+          location: {
+            address: place.formatted_address,
+            latitude: location.lat().toString(),
+            longitude: location.lng().toString(),
+          },
+          zipcode: postcode || prev.zipcode,
           city: city || prev.city,
-          postcode: postcode || prev.postcode,
         }));
 
         // Update map if visible
@@ -260,7 +343,7 @@ const AddPropertyModal = ({
   };
 
   const getCoordinates = () => {
-    if (!formData.fullAddress.trim()) {
+    if (!formData.location.address.trim()) {
       toast.error("Please enter an address first");
       return;
     }
@@ -271,29 +354,82 @@ const AddPropertyModal = ({
     }
 
     const geocoder = new window.google.maps.Geocoder();
-    geocoder.geocode({ address: formData.fullAddress }, (results, status) => {
-      if (status === "OK" && results[0]) {
-        const location = results[0].geometry.location;
-        setFormData((prev) => ({
-          ...prev,
-          latitude: location.lat().toString(),
-          longitude: location.lng().toString(),
-        }));
-        toast.success("Coordinates fetched successfully");
-      } else {
-        toast.error("Could not find coordinates for this address");
+    geocoder.geocode(
+      { address: formData.location.address },
+      (results, status) => {
+        if (status === "OK" && results[0]) {
+          const location = results[0].geometry.location;
+          setFormData((prev) => ({
+            ...prev,
+            latitude: location.lat().toString(),
+            longitude: location.lng().toString(),
+          }));
+          toast.success("Coordinates fetched successfully");
+        } else {
+          toast.error("Could not find coordinates for this address");
+        }
       }
-    });
+    );
   };
 
+  // const handleInputChange = (field, value) => {
+  //   setFormData((prev) => ({ ...prev, [field]: value }));
+
+  //   // Handle address autocomplete
+  //   if (field === "fullAddress") {
+  //     handleAddressSearch(value);
+  //   }
+  // };
+
   const handleInputChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (field === "address" || field === "latitude" || field === "longitude") {
+      setFormData((prev) => ({
+        ...prev,
+        location: {
+          ...prev.location,
+          [field]: value,
+        },
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    }
 
     // Handle address autocomplete
-    if (field === "fullAddress") {
+    if (field === "address") {
       handleAddressSearch(value);
     }
   };
+
+  // const handleSubmit = async () => {
+  //   // Validation
+  //   if (!formData.name.trim()) {
+  //     toast.error("Property name is required");
+  //     return;
+  //   }
+
+  //   if (!formData.companyId) {
+  //     toast.error("Please select a company");
+  //     return;
+  //   }
+
+  //   if (!formData.fullAddress.trim()) {
+  //     toast.error("Full address is required");
+  //     return;
+  //   }
+
+  //   try {
+  //     const propertyData = {
+  //       ...formData,
+  //       typeName: "property",
+  //     };
+
+  //     await onSave(propertyData);
+  //     onClose();
+  //     resetForm();
+  //   } catch (error) {
+  //     console.error("Error saving property:", error);
+  //   }
+  // };
 
   const handleSubmit = async () => {
     // Validation
@@ -307,15 +443,27 @@ const AddPropertyModal = ({
       return;
     }
 
-    if (!formData.fullAddress.trim()) {
+    console.log("form data", formData.location.address);
+    if (!formData.location.address.trim()) {
       toast.error("Full address is required");
       return;
     }
 
     try {
       const propertyData = {
-        ...formData,
-        typeName: "property",
+        name: formData.name,
+        locationCode: formData.locationCode,
+        timeZone: formData.timeZone.replace(" ", ""), // Remove space to match API format
+        location: {
+          address: formData.location.address,
+          latitude: parseFloat(formData.location.latitude),
+          longitude: parseFloat(formData.location.longitude),
+        },
+        zipcode: formData.zipcode,
+        projectType: formData.projectType,
+        status: formData.isActive ? "Active" : "Inactive",
+        // Include companyId if your backend needs it
+        // companyId: formData.companyId,
       };
 
       await onSave(propertyData);
@@ -325,25 +473,42 @@ const AddPropertyModal = ({
       console.error("Error saving property:", error);
     }
   };
-
+  // const resetForm = () => {
+  //   setFormData({
+  //     name: "",
+  //     companyId: userInfo?.role === "superuser" ? userInfo.companyId : "",
+  //     locationCode: "",
+  //     fullAddress: "",
+  //     postcode: "",
+  //     latitude: "",
+  //     longitude: "",
+  //     city: "",
+  //     timeZone: "GMT +00:00",
+  //     isActive: true,
+  //   });
+  //   setAddressSuggestions([]);
+  //   setShowSuggestions(false);
+  //   setShowMap(false);
+  // };
   const resetForm = () => {
     setFormData({
       name: "",
       companyId: userInfo?.role === "superuser" ? userInfo.companyId : "",
       locationCode: "",
-      fullAddress: "",
-      postcode: "",
-      latitude: "",
-      longitude: "",
-      city: "",
-      timezone: "GMT +00:00",
-      isActive: true,
+      timeZone: "GMT +00:00",
+      location: {
+        address: "",
+        latitude: "",
+        longitude: "",
+      },
+      zipcode: "",
+      projectType: "residential",
+      status: "Active",
     });
     setAddressSuggestions([]);
     setShowSuggestions(false);
     setShowMap(false);
   };
-
   const handleClose = () => {
     resetForm();
     onClose();
@@ -391,8 +556,8 @@ const AddPropertyModal = ({
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                     >
                       <option value="">
-                        {userInfo?.role === "superuser"
-                          ? userInfo.companyName
+                        {userInfo?.role === "clientadmin"
+                          ? "Tech Nova"
                           : "Select Company"}
                       </option>
                       {userInfo?.role === "superadmin" &&
@@ -442,9 +607,9 @@ const AddPropertyModal = ({
                       Time Zone
                     </label>
                     <select
-                      value={formData.timezone}
+                      value={formData.timeZone}
                       onChange={(e) =>
-                        handleInputChange("timezone", e.target.value)
+                        handleInputChange("timeZone", e.target.value)
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     >
@@ -464,9 +629,9 @@ const AddPropertyModal = ({
                   </label>
                   <div className="relative">
                     <textarea
-                      value={formData.fullAddress}
+                      value={formData.location.address}
                       onChange={(e) =>
-                        handleInputChange("fullAddress", e.target.value)
+                        handleInputChange("address", e.target.value)
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
                       rows="3"
@@ -499,9 +664,9 @@ const AddPropertyModal = ({
                     </label>
                     <input
                       type="text"
-                      value={formData.postcode}
+                      value={formData.zipcode}
                       onChange={(e) =>
-                        handleInputChange("postcode", e.target.value)
+                        handleInputChange("zipcode", e.target.value)
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
                       placeholder="Enter postcode"

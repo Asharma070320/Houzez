@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { usePropertyContext } from "../contexts/PropertyContext";
-import { GetCtx } from "../contexts/CategoryContext"; // For companies
+import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast";
 
 const useProperties = () => {
@@ -16,7 +16,7 @@ const useProperties = () => {
     fetchProperties,
   } = usePropertyContext();
 
-  // Get companies from category context (assuming companies are there)
+  // Get companies from category context
   const { data: categoryData } = GetCtx();
 
   // UI State
@@ -29,14 +29,6 @@ const useProperties = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-
-  // User context - this should come from your auth context
-  // For now, I'll simulate it - you should replace this with actual user context
-  const [userInfo, setUserInfo] = useState({
-    role: "superadmin", // "superadmin" or "superuser"
-    companyId: null,
-    companyName: "",
-  });
 
   // Fetch properties on component mount
   useEffect(() => {
@@ -51,51 +43,42 @@ const useProperties = () => {
     }));
   }, [categoryData?.companies]);
 
-  // Mapped Properties (UI shape) with proper status handling
+  // Mapped Properties with correct company name resolution
+  console.log("property data", data);
   const properties = useMemo(() => {
-    return (data || []).map((item) => ({
-      id: item._id || item.id,
-      name: item.name,
-      company: item.company?.name || item.companyName || "Unknown",
-      companyId: item.companyId?._id || item.companyId?.id || item.companyId,
-      registeredOn: item.createdAt
-        ? new Date(item.createdAt).toLocaleDateString()
-        : "N/A",
-      numberOfUsers: item.numberOfUsers || item.userCount || 0,
-      city: item.city || "N/A",
-      address: item.fullAddress || "N/A",
-      locationCode: item.locationCode || "",
-      postcode: item.postcode || "",
-      latitude: item.latitude || "",
-      longitude: item.longitude || "",
-      timezone: item.timezone || "GMT +00:00",
-      // Proper status mapping
-      isActive:
-        item.status === "active" ||
-        item.isActive === true ||
-        (item.status !== "inactive" && item.isActive !== false),
-      status: item.status || (item.isActive ? "active" : "inactive"),
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt,
-    }));
+    return (data || []).map((item) => {
+      return {
+        id: item._id || item.id,
+        name: item.name,
+        company: item.companyId?.companyName || "Unknown", // Direct access from API response
+        companyId: item.companyId?._id || item.companyId?.id || item.companyId,
+        registeredOn: item.createdAt
+          ? new Date(item.createdAt).toLocaleDateString()
+          : "N/A",
+        numberOfUsers: item.numberOfUsers || item.userCount || 0,
+        city: item.location?.city || "N/A",
+        address: item.location?.address || "N/A",
+        locationCode: item.locationCode || "",
+        postcode: item.zipcode || "",
+        latitude: item.location?.latitude || "",
+        longitude: item.location?.longitude || "",
+        timezone: item.timeZone || "GMT +00:00",
+        projectType: item.projectType || "",
+        isActive:
+          item.status === "Active" ||
+          item.isActive === true ||
+          (item.status !== "inactive" && item.isActive !== false),
+        status: item.status || (item.isActive ? "active" : "inactive"),
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+      };
+    });
   }, [data]);
 
-  // Filter properties based on user role
-  const filteredPropertiesByRole = useMemo(() => {
-    if (userInfo.role === "superadmin") {
-      return properties; // Superadmin can see all properties
-    } else if (userInfo.role === "superuser") {
-      // Superuser can only see properties from their company
-      return properties.filter(
-        (property) => property.companyId === userInfo.companyId
-      );
-    }
-    return properties;
-  }, [properties, userInfo]);
-
-  // Enhanced filtering with proper status handling
+  console.log("properties", properties);
+  // Enhanced filtering with status and search
   const filteredProperties = useMemo(() => {
-    return filteredPropertiesByRole.filter((property) => {
+    return properties.filter((property) => {
       const matchesTab =
         activeTab === "Active" ? property.isActive : !property.isActive;
       const matchesSearch = property.name
@@ -104,9 +87,10 @@ const useProperties = () => {
       const matchesCompany = selectedCompany
         ? property.companyId === selectedCompany
         : true;
+
       return matchesTab && matchesSearch && matchesCompany;
     });
-  }, [filteredPropertiesByRole, activeTab, searchTerm, selectedCompany]);
+  }, [properties, activeTab, searchTerm, selectedCompany]);
 
   // Pagination calculations
   const totalCount = filteredProperties.length;
@@ -121,10 +105,8 @@ const useProperties = () => {
   }, [activeTab, searchTerm, selectedCompany, itemsPerPage]);
 
   // Calculate active/inactive counts
-  const activeCount = filteredPropertiesByRole.filter(
-    (property) => property.isActive
-  ).length;
-  const inactiveCount = filteredPropertiesByRole.length - activeCount;
+  const activeCount = properties.filter((property) => property.isActive).length;
+  const inactiveCount = properties.length - activeCount;
 
   // Modal operations
   const openAddModal = () => {
@@ -149,11 +131,8 @@ const useProperties = () => {
       try {
         setLoading(true);
         const result = await deleteProperty(id);
-
         if (result.success) {
           toast.success("Property deleted successfully");
-          // Refresh properties
-          await fetchProperties();
           // Adjust pagination if needed
           const newTotalCount = properties.length - 1;
           const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
@@ -184,27 +163,24 @@ const useProperties = () => {
       const newStatus = !property.isActive;
       const updatedData = {
         name: property.name,
-        companyId: property.companyId,
         locationCode: property.locationCode,
-        fullAddress: property.address,
-        postcode: property.postcode,
-        latitude: property.latitude,
-        longitude: property.longitude,
-        city: property.city,
-        timezone: property.timezone,
-        isActive: newStatus,
-        status: newStatus ? "active" : "inactive",
-        typeName: "property",
+        timeZone: property.timezone,
+        location: {
+          address: property.address,
+          latitude: property.latitude,
+          longitude: property.longitude,
+        },
+        zipcode: property.postcode,
+        projectType: property.projectType,
+        status: newStatus ? "Active" : "Inactive",
       };
 
       const result = await updateProperty(id, updatedData);
-
+      console.log(result);
       if (result.success) {
         toast.success(
           `Property ${newStatus ? "activated" : "deactivated"} successfully`
         );
-        // Refresh properties
-        await fetchProperties();
       } else {
         toast.error(result.error || "Failed to update property status");
       }
@@ -254,7 +230,6 @@ const useProperties = () => {
     error,
     currentPage,
     itemsPerPage,
-    userInfo,
 
     // Computed values
     filteredProperties: paginatedProperties,
@@ -271,7 +246,6 @@ const useProperties = () => {
     setSelectedCompany,
     setCurrentPage,
     setItemsPerPage,
-    setUserInfo, // For setting user context
 
     // Modal operations
     openAddModal,

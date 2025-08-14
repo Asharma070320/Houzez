@@ -8,6 +8,8 @@ export const ROUTES = {
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
+    PROJECT_DETAILS: "/projects/:projectId", // New route
+    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
