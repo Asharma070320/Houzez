@@ -16,15 +16,18 @@ import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
 import Defect from "../pages/Defect/Defect";
-import RootCause from "../pages/RootCause/RootCause";
-import Prevention from "../pages/Prevention/Prevention";
+// import CategoryContext from "../contexts/CategoryContext";
+// import MaterialContextProvider from "../contexts/MaterialContext";
+// import DefectContextProvider from "../contexts/DefectsContext";
+// import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
+// import ActivityContext from "../contexts/ActivityContext";
+// import ChecklistContextProvider from "../contexts/ChecklistContext";
+// import PreventionContext from "../contexts/PreventionContext";
+// import CompaniesContext from "../contexts/CompaniesContext";
+// import PropertyProvider from "../contexts/PropertyContext";
 import ProjectPageLayoutWrapper from "../pages/Projects/components/ProjectPageLayoutWrapper";
-import CategoryContext from "../contexts/CategoryContext";
-import CompaniesContext from "../contexts/CompaniesContext";
-import MaterialContextProvider from "../contexts/MaterialContext";
-import ActivityContext from "../contexts/ActivityContext";
-import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
-import PropertyProvider from "../contexts/PropertyContext";
+import Prevention from "../pages/Prevention/Prevention";
+
 const RouterConfig = () => {
   return (
     <Routes>
@@ -51,9 +54,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MAIN_CATEGORY}
           element={
             <ProtectedRoute>
-              {/* <CategoryContext> */}
               <MainCategories />
-              {/* </CategoryContext> */}
             </ProtectedRoute>
           }
         />
@@ -62,9 +63,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.SUB_CATEGORY}
           element={
             <ProtectedRoute>
-              {/* <CategoryContext> */}
               <SubCategories />
-              {/* </CategoryContext> */}
             </ProtectedRoute>
           }
         />
@@ -73,9 +72,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.COMPANY}
           element={
             <ProtectedRoute>
-              {/* <CompaniesContext> */}
               <Companies />
-              {/* </CompaniesContext> */}
             </ProtectedRoute>
           }
         />
@@ -84,9 +81,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECTS}
           element={
             <ProtectedRoute>
-              {/* <PropertyProvider> */}
               <Projects />
-              {/* </PropertyProvider> */}
             </ProtectedRoute>
           }
         />
@@ -94,9 +89,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_DETAILS}
           element={
             <ProtectedRoute>
-              {/* <PropertyProvider> */}
               <Navigate to="property-details" replace />
-              {/* </PropertyProvider> */}
             </ProtectedRoute>
           }
         />
@@ -105,9 +98,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              {/* <PropertyProvider> */}
               <ProjectPageLayoutWrapper />
-              {/* </PropertyProvider> */}
             </ProtectedRoute>
           }
         />
@@ -115,9 +106,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FLOORLAYOUT}
           element={
             <ProtectedRoute>
-              {/* <FloorLayoutContextProvider> */}
               <FloorLayouts />
-              {/* </FloorLayoutContextProvider> */}
             </ProtectedRoute>
           }
         />
@@ -125,17 +114,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.ACTIVITY}
           element={
             <ProtectedRoute>
-              {/* <ActivityContext> */}
               <Activities />
-              {/* </ActivityContext> */}
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path={ROUTES.PRIVATE.ROOT_CAUSE}
-          element={
-            <ProtectedRoute>
-              <RootCause />
             </ProtectedRoute>
           }
         />
@@ -143,9 +122,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              {/* <MaterialContextProvider> */}
               <Materials />
-              {/* </MaterialContextProvider> */}
             </ProtectedRoute>
           }
         />
@@ -154,7 +131,6 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FORMS}
           element={
             <ProtectedRoute>
-              
               <Forms />
             </ProtectedRoute>
           }

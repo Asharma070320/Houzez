@@ -109,7 +109,7 @@ const Materials = () => {
                 Manage Materials ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
+                <span className="text-sm text-gray-600"> </span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -133,7 +133,7 @@ const Materials = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
+              <span className="text-sm text-gray-600"> </span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -243,47 +243,57 @@ const Materials = () => {
                 </tr>
               </thead>
               <tbody>
-  {filteredMaterials.length === 0 ? (
-    <tr>
-      <td colSpan="6" className="py-8 text-center text-gray-500">
-        No materials found
-      </td>
-    </tr>
-  ) : (
-    filteredMaterials.map((material) => (
-      <tr key={material.id} className="border-b border-gray-100 hover:bg-gray-50">
-        <td className="py-4 px-4 text-gray-900 font-medium">{material.name}</td>
-        <td className="py-4 px-4 text-gray-600">{material.categoryName}</td>
-        <td className="py-4 px-4 text-gray-600">{material.subcategoryName}</td>
-        <td className="py-4 px-4 text-gray-600">{material.checklistName}</td>
-        <td className="py-4 px-4 text-gray-600">
-          <div className="max-w-xs truncate">
-            {material.description || "No description"}
-          </div>
-        </td>
-        <td className="py-4 px-4">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => openEditModal(material)}
-              className="text-orange-500 hover:text-orange-700"
-              title="Edit"
-            >
-              <Edit className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDelete(material.id)}
-              className="text-red-500 hover:text-red-700"
-              title="Delete"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        </td>
-      </tr>
-    ))
-  )}
-</tbody>
-
+                {filteredMaterials.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="py-8 text-center text-gray-500">
+                      No materials found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredMaterials.map((material) => (
+                    <tr
+                      key={material.id}
+                      className="border-b border-gray-100 hover:bg-gray-50"
+                    >
+                      <td className="py-4 px-4 text-gray-900 font-medium">
+                        {material.name}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {material.categoryName}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {material.subcategoryName}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {material.checklistName}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        <div className="max-w-xs truncate">
+                          {material.description || "No description"}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => openEditModal(material)}
+                            className="text-orange-500 hover:text-orange-700"
+                            title="Edit"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(material.id)}
+                            className="text-red-500 hover:text-red-700"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
             </table>
           </div>
         </div>
@@ -322,24 +332,40 @@ const Materials = () => {
                       </button>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center">
-                      <span className="font-medium text-gray-600 w-24">Category:</span>
-                      <span className="text-gray-900">{material.categoryName}</span>
+                      <span className="font-medium text-gray-600 w-24">
+                        Category:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.categoryName}
+                      </span>
                     </div>
                     <div className="flex items-center">
-                      <span className="font-medium text-gray-600 w-24">Subcategory:</span>
-                      <span className="text-gray-900">{material.subcategoryName}</span>
+                      <span className="font-medium text-gray-600 w-24">
+                        Subcategory:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.subcategoryName}
+                      </span>
                     </div>
                     <div className="flex items-center">
-                      <span className="font-medium text-gray-600 w-24">Checklist:</span>
-                      <span className="text-gray-900">{material.checklistName}</span>
+                      <span className="font-medium text-gray-600 w-24">
+                        Checklist:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.checklistName}
+                      </span>
                     </div>
                     {material.description && (
                       <div className="flex items-start">
-                        <span className="font-medium text-gray-600 w-24">Description:</span>
-                        <span className="text-gray-900 flex-1">{material.description}</span>
+                        <span className="font-medium text-gray-600 w-24">
+                          Description:
+                        </span>
+                        <span className="text-gray-900 flex-1">
+                          {material.description}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -355,10 +381,12 @@ const Materials = () => {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               {/* Results info */}
               <div className="text-sm text-gray-600">
-                Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{' '}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount} results
+                Showing{" "}
+                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
+                {totalCount} results
               </div>
-              
+
               {/* Pagination controls */}
               <div className="flex items-center gap-2">
                 <button
@@ -375,7 +403,7 @@ const Materials = () => {
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                
+
                 {/* Page numbers */}
                 <div className="flex items-center gap-1">
                   {getPageNumbers().map((pageNum) => (
@@ -384,15 +412,15 @@ const Materials = () => {
                       onClick={() => setCurrentPage(pageNum)}
                       className={`px-3 py-1 text-sm rounded-md ${
                         currentPage === pageNum
-                          ? 'bg-red-500 text-white'
-                          : 'bg-white border border-gray-300 hover:bg-gray-50 text-gray-700'
+                          ? "bg-red-500 text-white"
+                          : "bg-white border border-gray-300 hover:bg-gray-50 text-gray-700"
                       }`}
                     >
                       {pageNum}
                     </button>
                   ))}
                 </div>
-                
+
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
@@ -437,7 +465,9 @@ const Materials = () => {
                 <div>
                   <select
                     value={modalData.categoryId}
-                    onChange={(e) => updateModalData("categoryId", e.target.value)}
+                    onChange={(e) =>
+                      updateModalData("categoryId", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                   >
                     <option value="">Select Category</option>
@@ -453,7 +483,9 @@ const Materials = () => {
                 <div>
                   <select
                     value={modalData.subcategoryId}
-                    onChange={(e) => updateModalData("subcategoryId", e.target.value)}
+                    onChange={(e) =>
+                      updateModalData("subcategoryId", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                     disabled={!modalData.categoryId}
                   >
@@ -481,7 +513,9 @@ const Materials = () => {
                 <div>
                   <select
                     value={modalData.checklistId}
-                    onChange={(e) => updateModalData("checklistId", e.target.value)}
+                    onChange={(e) =>
+                      updateModalData("checklistId", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                   >
                     <option value="">Select Checklist</option>
@@ -497,7 +531,9 @@ const Materials = () => {
                 <div>
                   <textarea
                     value={modalData.description}
-                    onChange={(e) => updateModalData("description", e.target.value)}
+                    onChange={(e) =>
+                      updateModalData("description", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base"
                     rows="4"
                     placeholder="Description"
@@ -510,7 +546,13 @@ const Materials = () => {
             <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
               <button
                 onClick={handleSave}
-                disabled={loading || !modalData.name.trim() || !modalData.categoryId || !modalData.subcategoryId || !modalData.checklistId}
+                disabled={
+                  loading ||
+                  !modalData.name.trim() ||
+                  !modalData.categoryId ||
+                  !modalData.subcategoryId ||
+                  !modalData.checklistId
+                }
                 className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Saving..." : "Save"}

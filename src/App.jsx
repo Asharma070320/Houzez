@@ -21,7 +21,6 @@ const App = () => {
           <MaterialContextProvider>
             <ActivityContext>
               <ChecklistContextProvider>
-                {" "}
                 <PreventionContext>
                   <FloorLayoutContextProvider>
                     <PropertyProvider>
