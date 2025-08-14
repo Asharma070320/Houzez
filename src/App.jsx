@@ -11,6 +11,7 @@ import MaterialContextProvider, {
   MaterialContext,
 } from "./contexts/MaterialContext";
 import PreventionContext from "./contexts/PreventionContext";
+import ChecklistContextProvider from "./contexts/ChecklistContext";
 
 const App = () => {
   return (
@@ -19,15 +20,16 @@ const App = () => {
         <CompaniesContext>
           <MaterialContextProvider>
             <ActivityContext>
-            <PreventionContext>
-              <FloorLayoutContextProvider>
-                <PropertyProvider>
-                  <Router>
-                    <RouterConfig />
-                  </Router>
-                </PropertyProvider>
-              </FloorLayoutContextProvider>
-            </PreventionContext>
+              <ChecklistContextProvider>
+                {" "}
+                <PreventionContext>
+                  <FloorLayoutContextProvider>
+                    <PropertyProvider>
+                      <RouterConfig />
+                    </PropertyProvider>
+                  </FloorLayoutContextProvider>
+                </PreventionContext>
+              </ChecklistContextProvider>
             </ActivityContext>
           </MaterialContextProvider>
         </CompaniesContext>

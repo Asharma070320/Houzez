@@ -17,14 +17,20 @@ const PreventionVideoModal = ({ isOpen, onClose, videoUrl }) => {
           </button>
         </div>
         <div className="p-4">
-          <video 
-            controls 
-            autoPlay 
-            className="w-full max-h-[70vh]"
-            src={videoUrl}
-          >
-            Your browser does not support the video tag.
-          </video>
+          {videoUrl ? (
+            <video 
+              controls 
+              autoPlay 
+              className="w-full max-h-[70vh]"
+              src={videoUrl}
+            >
+              Your browser does not support the video tag.
+            </video>
+          ) : (
+            <div className="w-full h-64 flex items-center justify-center bg-gray-100">
+              <p className="text-gray-500">No video available</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

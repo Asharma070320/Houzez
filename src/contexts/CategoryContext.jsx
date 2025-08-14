@@ -139,6 +139,7 @@ const CategoryContext = ({ children }) => {
       // Handle image upload
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
+        console.log(" categoryData.image:", categoryData.image);
       }
 
       const response = await authApi.put(`category/update/${id}`, formData, {

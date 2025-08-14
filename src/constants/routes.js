@@ -26,6 +26,7 @@ export const ROUTES = {
     REPORT_STYLES: "/report-styles",
     ACTIVITY: "/activity",
     QMS: "/qms",
+    MANAGE_CHECKLIST: "/manage-checklist",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -64,12 +65,7 @@ export const getNavItems = (userRole) => {
       icon: "LayoutTemplate",
       path: ROUTES.PRIVATE.FLOORLAYOUT,
     },
-    {
-      id: "forms",
-      label: "Forms/Checklists",
-      icon: "ClipboardList",
-      path: ROUTES.PRIVATE.FORMS,
-    },
+
     {
       id: "activity",
       label: "Activity",
@@ -100,6 +96,13 @@ export const getNavItems = (userRole) => {
       icon: "Search",
       path: ROUTES.PRIVATE.ROOT_CAUSE,
     },
+    {
+      id: "forms",
+      label: "Forms/Checklists",
+      icon: "ClipboardList",
+      path: ROUTES.PRIVATE.FORMS,
+    },
+
     {
       id: "location",
       label: "Location / Area",

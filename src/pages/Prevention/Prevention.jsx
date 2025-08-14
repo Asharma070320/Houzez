@@ -9,7 +9,7 @@ import {
   Eye,
   EyeOff,
   Video,
-  Paperclip
+  Paperclip,
 } from "lucide-react";
 import usePrevention from "../../hooks/usePrevention";
 import PreventionAddEditModal from "../../modals/PreventionModal/PreventionAddEditModal";
@@ -29,7 +29,8 @@ const Prevention = () => {
     itemsPerPage,
     showVideoModal,
     videoPreviewUrl,
-    activities, // This should now contain the activities from context
+    activities,
+    checklists,
 
     // Computed values
     filteredPreventions,
@@ -76,6 +77,44 @@ const Prevention = () => {
       pages.push(i);
     }
     return pages;
+  };
+
+  
+const getActivityName = (activityData) => {
+  // If it's already an object with activityName, return it directly
+  if (typeof activityData === "object" && activityData?.activityName) {
+    return activityData.activityName;
+  }
+
+  // If it's an object with _id, extract the _id and search in activities array
+  const activityId = typeof activityData === "object" ? activityData._id : activityData;
+
+  // Find the activity by ID in the activities array
+  const activity = activities?.find((act) => act._id === activityId);
+  return activity?.activityName || "No activity";
+};
+
+  const getChecklistName = (checklist) => {
+    // If it's already an object with a name property, return the name
+    
+    
+    if (typeof checklist === "object" && checklist?.name) {
+      return checklist.categoryName;
+    }
+
+    // If it's an object with _id, extract the _id and find the checklist
+    const checklistId =
+      typeof checklist === "object" ? checklist._id : checklist;
+
+    // Find the checklist by ID
+    const foundChecklist = checklists?.find((c) => c._id === checklistId);
+
+    if (foundChecklist) {
+      return foundChecklist.name;
+    }
+    
+
+    return "Unknown Checklist";
   };
 
   if (loading) {
@@ -198,13 +237,27 @@ const Prevention = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Title</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Activity</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Video</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">PDF</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Checklists</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Status</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Actions</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Title
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Activity
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Video
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    PDF
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Checklists
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Status
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -215,103 +268,122 @@ const Prevention = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredPreventions.map((prevention) => {
-                    // Find the activity name for display
-                    const activity = activities?.find(act => act._id === prevention.activityId);
-                    const activityName = activity?.activityName || "No activity";
-                    
-                    return (
-                      <tr
-                        key={prevention._id}
-                        className="border-b border-gray-100 hover:bg-gray-50"
-                      >
-                        <td className="py-4 px-4 text-gray-900">{prevention.title}</td>
-                        <td className="py-4 px-4 text-gray-600">
-                          {activityName}
-                        </td>
-                        <td className="py-4 px-4 text-gray-600">
-                          {prevention.videoLink ? (
-                            <button
-                              onClick={() => openVideoPreview(prevention.videoLink)}
-                              className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                            >
-                              <Video className="w-4 h-4" />
-                              <span>View</span>
-                            </button>
-                          ) : (
-                            "No video"
-                          )}
-                        </td>
-                        <td className="py-4 px-4 text-gray-600">
-                          {prevention.pdfFile ? (
-                            <a
-                              href={prevention.pdfFile}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                            >
-                              <Paperclip className="w-4 h-4" />
-                              <span>View</span>
-                            </a>
-                          ) : (
-                            "No PDF"
-                          )}
-                        </td>
-                        <td className="py-4 px-4 text-gray-600">
-                          {prevention.checklistId.length > 0 ? (
-                            <span className="bg-gray-100 px-2 py-1 rounded-full text-xs">
-                              {prevention.checklistId.length} items
-                            </span>
-                          ) : (
-                            "No checklist"
-                          )}
-                        </td>
-                        <td className="py-4 px-4">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              prevention.status === "active"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
+                  filteredPreventions.map((prevention) => (
+                    <tr
+                      key={prevention._id}
+                      className="border-b border-gray-100 hover:bg-gray-50"
+                    >
+                      <td className="py-4 px-4 text-gray-900">
+                        {prevention.title}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {getActivityName(prevention.activityId)}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {prevention.videoLink ? (
+                          <button
+                            // onClick={() =>
+                            //   openVideoPreview(prevention.videoLink)
+                            // }
+                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
                           >
-                            {prevention.status === "active" ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => openEditModal(prevention)}
-                              className="text-orange-500 hover:text-orange-700"
-                              title="Edit"
-                            >
-                              <Edit className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(prevention._id)}
-                              className="text-red-500 hover:text-red-700"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => toggleActive(prevention._id)}
-                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                                prevention.status === "active" ? "bg-green-500" : "bg-gray-300"
-                              }`}
-                              title={prevention.status === "active" ? "Deactivate" : "Activate"}
-                            >
-                              <span
-                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                                  prevention.status === "active" ? "translate-x-5" : "translate-x-1"
-                                }`}
-                              />
-                            </button>
+                            <Video className="w-4 h-4" />
+                            <span>View</span>
+                          </button>
+                        ) : (
+                          "No video"
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {prevention.pdfFile ? (
+                          <a
+                            // href={prevention.pdfFile}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                          >
+                            <Paperclip className="w-4 h-4" />
+                            <span>View</span>
+                          </a>
+                        ) : (
+                          "No PDF"
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {prevention.checklistId.length > 0 ? (
+                          <div className="flex flex-wrap gap-1 max-w-xs">
+                            {prevention.checklistId.map(
+                              (checklistItem, index) => (
+                                <span
+                                  key={`${prevention._id}-checklist-${index}`}
+                                  className="bg-gray-100 px-2 py-1 rounded-full text-xs"
+                                >
+                                  {typeof checklistItem === "object"
+                                    ? checklistItem.name
+                                    : getChecklistName(checklistItem)}
+                                </span>
+                              )
+                            )}
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                        ) : (
+                          "No checklist"
+                        )}
+                      </td>
+                      <td className="py-4 px-4">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            prevention.status === "active"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {prevention.status === "active"
+                            ? "Active"
+                            : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => openEditModal(prevention)}
+                            className="text-orange-500 hover:text-orange-700"
+                            title="Edit"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(prevention._id)}
+                            className="text-red-500 hover:text-red-700"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleActive(prevention._id)}
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                              prevention.status === "active"
+                                ? "bg-green-500"
+                                : "bg-gray-300"
+                            }`}
+                            title={
+                              prevention.status === "active"
+                                ? "Deactivate"
+                                : "Activate"
+                            }
+                          >
+                            <span
+                              className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                prevention.status === "active"
+                                  ? "translate-x-5"
+                                  : "translate-x-1"
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
@@ -326,109 +398,116 @@ const Prevention = () => {
                 No preventive actions found
               </div>
             ) : (
-              filteredPreventions.map((prevention) => {
-                // Find the activity name for display
-                const activity = activities?.find(act => act._id === prevention.activityId);
-                const activityName = activity?.activityName || "No activity";
-                
-                return (
-                  <div
-                    key={prevention._id}
-                    className="bg-gray-50 rounded-lg p-4 border border-gray-200"
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <h3 className="font-medium text-gray-900 text-sm sm:text-base">
-                          {prevention.title}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-1">
-                          Activity: {activityName}
-                        </p>
-                        <div className="mt-2">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              prevention.status === "active"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {prevention.status === "active" ? "Active" : "Inactive"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => openEditModal(prevention)}
-                          className="text-orange-500 hover:text-orange-700 p-1"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(prevention._id)}
-                          className="text-red-500 hover:text-red-700 p-1"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => toggleActive(prevention._id)}
-                          className={`p-1 ${
+              filteredPreventions.map((prevention) => (
+                <div
+                  key={prevention._id}
+                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base">
+                        {prevention.title}
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Activity: {getActivityName(prevention.activityId)}
+                      </p>
+                      <div className="mt-2">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
                             prevention.status === "active"
-                              ? "text-green-500 hover:text-green-700"
-                              : "text-gray-500 hover:text-gray-700"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {prevention.status === "active" ? (
-                            <Eye className="w-4 h-4" />
-                          ) : (
-                            <EyeOff className="w-4 h-4" />
-                          )}
-                        </button>
+                          {prevention.status === "active"
+                            ? "Active"
+                            : "Inactive"}
+                        </span>
                       </div>
                     </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => openEditModal(prevention)}
+                        className="text-orange-500 hover:text-orange-700 p-1"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(prevention._id)}
+                        className="text-red-500 hover:text-red-700 p-1"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => toggleActive(prevention._id)}
+                        className={`p-1 ${
+                          prevention.status === "active"
+                            ? "text-green-500 hover:text-green-700"
+                            : "text-gray-500 hover:text-gray-700"
+                        }`}
+                      >
+                        {prevention.status === "active" ? (
+                          <Eye className="w-4 h-4" />
+                        ) : (
+                          <EyeOff className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p className="text-gray-600">Video:</p>
-                        {prevention.videoLink ? (
-                          <button
-                            onClick={() => openVideoPreview(prevention.videoLink)}
-                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-600">Video:</p>
+                      {prevention.videoLink ? (
+                        <button
+                          onClick={() => openVideoPreview(prevention.videoLink)}
+                          className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                        >
+                          <Video className="w-4 h-4" />
+                          <span>View</span>
+                        </button>
+                      ) : (
+                        <p>No video</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-gray-600">PDF:</p>
+                      {prevention.pdfFile ? (
+                        <a
+                          href={prevention.pdfFile}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                        >
+                          <Paperclip className="w-4 h-4" />
+                          <span>View</span>
+                        </a>
+                      ) : (
+                        <p>No PDF</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Checklists:</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {prevention.checklistId.map((checklistItem) => (
+                          <span
+                            key={
+                              typeof checklistItem === "object"
+                                ? checklistItem._id
+                                : checklistItem
+                            }
+                            className="bg-gray-100 px-2 py-1 rounded-full text-xs"
                           >
-                            <Video className="w-4 h-4" />
-                            <span>View</span>
-                          </button>
-                        ) : (
-                          <p>No video</p>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-gray-600">PDF:</p>
-                        {prevention.pdfFile ? (
-                          <a
-                            href={prevention.pdfFile}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                          >
-                            <Paperclip className="w-4 h-4" />
-                            <span>View</span>
-                          </a>
-                        ) : (
-                          <p>No PDF</p>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-gray-600">Checklists:</p>
-                        <p>
-                          {prevention.checklistId.length > 0
-                            ? `${prevention.checklistId.length} items`
-                            : "No checklist"}
-                        </p>
+                            {typeof checklistItem === "object"
+                              ? checklistItem.name
+                              : getChecklistName(checklistItem)}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </div>
-                );
-              })
+                </div>
+              ))
             )}
           </div>
         </div>
@@ -438,8 +517,10 @@ const Prevention = () => {
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm text-gray-600">
-                Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount} entries
+                Showing{" "}
+                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
+                {totalCount} entries
               </div>
 
               <div className="flex items-center gap-2">
@@ -484,7 +565,8 @@ const Prevention = () => {
         onClose={closeModal}
         isEditing={!!editingPrevention}
         modalData={modalData}
-        activities={activities || []} // Pass the activities array here
+        activities={activities || []}
+        checklists={checklists || []}
         loading={loading}
         updateModalData={updateModalData}
         handleSave={handleSave}
@@ -492,7 +574,7 @@ const Prevention = () => {
         handleVideoUpload={handleVideoUpload}
         openVideoPreview={openVideoPreview}
       />
-      
+
       <PreventionVideoModal
         isOpen={showVideoModal}
         onClose={closeVideoModal}

@@ -65,8 +65,10 @@ import Materials from "../pages/Materials/Materials";
 import Forms from "../pages/Forms/Forms";
 import NotFound from "../pages/NotFound/NotFound";
 import { ROUTES } from "../constants/routes";
+import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
+import Defect from "../pages/Defect/Defect";
 import RootCause from "../pages/RootCause/RootCause";
 import Prevention from "../pages/Prevention/Prevention";
 
@@ -164,7 +166,28 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FORMS}
           element={
             <ProtectedRoute>
+              
               <Forms />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={`${ROUTES.PRIVATE.MANAGE_CHECKLIST}/:id`}
+          element={<FormBuilderPage />}
+        />
+        <Route
+          path={ROUTES.PRIVATE.MANAGE_CHECKLIST}
+          element={
+            <ProtectedRoute>
+              <FormBuilderPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.DEFECTS}
+          element={
+            <ProtectedRoute>
+              <Defect />
             </ProtectedRoute>
           }
         />

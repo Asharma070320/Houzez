@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { usePreventionContext } from "../contexts/PreventionContext";
+import { useChecklistContext } from "../contexts/ChecklistContext";
 import { toast } from "react-hot-toast";
 
 const usePrevention = () => {
@@ -14,6 +15,8 @@ const usePrevention = () => {
     deletePrevention,
   } = usePreventionContext();
 
+  const { checklists } = useChecklistContext();
+
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
@@ -23,6 +26,7 @@ const usePrevention = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
 
   const [modalData, setModalData] = useState({
     title: "",
@@ -30,7 +34,8 @@ const usePrevention = () => {
     videoLink: "",
     checklistId: [],
     status: "active",
-    pdfFile: "",
+    pdfFile: "", // This stores the filename/URL as string
+    pdfFileObject: null, // This stores the actual file object for upload
   });
 
   // Mapped Prevention data
@@ -86,26 +91,39 @@ const usePrevention = () => {
       checklistId: [],
       status: "active",
       pdfFile: "",
+      pdfFileObject: null,
     });
     setIsModalOpen(true);
   };
 
   const openEditModal = (prevention) => {
+    console.log(prevention, "prev");
     setEditingPrevention(prevention);
+
     setModalData({
       title: prevention.title,
-      activityId: prevention.activityId || "",
+      activityId: prevention.activityId?._id || "",
       videoLink: prevention.videoLink || "",
-      checklistId: prevention.checklistId || [],
+      checklistId: Array.isArray(prevention.checklistId)
+        ? prevention.checklistId.map(item => item._id) 
+        : [],
       status: prevention.status || "active",
       pdfFile: prevention.pdfFile || "",
+      pdfFileObject: null, // Reset file object when editing
     });
+
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingPrevention(null);
+    
+    // Clean up blob URLs if they exist
+    if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+      URL.revokeObjectURL(modalData.videoLink);
+    }
+    
     setModalData({
       title: "",
       activityId: "",
@@ -113,6 +131,7 @@ const usePrevention = () => {
       checklistId: [],
       status: "active",
       pdfFile: "",
+      pdfFileObject: null,
     });
   };
 
@@ -126,12 +145,30 @@ const usePrevention = () => {
     setVideoPreviewUrl("");
   };
 
-  const handlePdfUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      updateModalData("pdfFile", file.name);
-    }
-  };
+  const handlePdfUpload = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.type !== 'application/pdf') {
+    toast.error('Please upload a PDF file');
+    return;
+  }
+
+  try {
+    setUploadingPdf(true);
+    
+    // Store the actual file object for upload
+    updateModalData("pdfFileObject", file);
+    // Store filename for display purposes
+    updateModalData("pdfFile", file.name);
+
+    toast.success('PDF uploaded successfully');
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to upload PDF");
+  } finally {
+    setUploadingPdf(false);
+  }
+};
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
@@ -149,22 +186,32 @@ const usePrevention = () => {
     }
 
     try {
-      const data = {
-        title: modalData.title,
-        activityId: modalData.activityId || null,
-        videoLink: modalData.videoLink || "",
-        checklistId: Array.isArray(modalData.checklistId) 
-          ? modalData.checklistId 
-          : modalData.checklistId.split(',').map(item => item.trim()).filter(item => item),
-        status: modalData.status,
-        pdfFile: modalData.pdfFile || "",
-      };
+      const formData = new FormData();
+      formData.append("title", modalData?.title);
+      formData.append("activityId", modalData?.activityId || "");
+      formData.append("videoLink", modalData?.videoLink || "");
+      formData.append("status", modalData?.status);
+
+      // Append checklist array
+      if (Array.isArray(modalData?.checklistId)) {
+        modalData.checklistId.forEach((id, index) => {
+          formData.append(`checklistId[${index}]`, id);
+        });
+      }
+
+      // Append the actual file object if it exists (for new uploads)
+      if (modalData?.pdfFileObject) {
+        formData.append("pdfFile", modalData?.pdfFileObject);
+      } else if (modalData?.pdfFile && !modalData?.pdfFileObject && editingPrevention) {
+        // If editing and no new file selected, send the existing pdfFile string
+        formData.append("pdfFile", modalData?.pdfFile);
+      }
 
       if (editingPrevention) {
-        await updatePrevention(editingPrevention._id, data);
+        await updatePrevention(editingPrevention._id, formData);
         toast.success("Prevention updated successfully");
       } else {
-        await addPrevention(data);
+        await addPrevention(formData);
         toast.success("Prevention added successfully");
       }
       closeModal();
@@ -200,11 +247,20 @@ const usePrevention = () => {
   };
 
   const updateModalData = (field, value) => {
+    console.log(value, "]]]");
     setModalData((prev) => ({ ...prev, [field]: value }));
   };
 
-  console.log(modalData);
-  
+  // Clean up blob URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+        URL.revokeObjectURL(modalData.videoLink);
+      }
+    };
+  }, [modalData.videoLink]);
+
+  console.log({modalData});
 
   return {
     // State
@@ -220,6 +276,8 @@ const usePrevention = () => {
     showVideoModal,
     videoPreviewUrl,
     activities,
+    checklists,
+    uploadingPdf,
 
     // Computed values
     filteredPreventions: paginatedPreventions,

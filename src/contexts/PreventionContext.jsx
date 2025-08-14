@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { authApi } from "../api/axiosConfig";
 import { GetActivityCtx } from "../contexts/ActivityContext";
+import {useChecklistContext} from "../contexts/ChecklistContext"
 
 export const UserPreventionContext = createContext({});
 
@@ -12,7 +13,9 @@ const PreventionContext = ({ children }) => {
   // Get activities from ActivityContext
   const { activities, loading: activitiesLoading } = GetActivityCtx();
 
-  // console.log({activities});
+  const {checklists} = useChecklistContext();
+
+  console.log({checklists});
   
 
   const fetchPreventionData = async () => {
@@ -47,7 +50,7 @@ const PreventionContext = ({ children }) => {
     try {
       setLoading(true);
       const response = await authApi.put(`preventiveAction/update/${id}`, data);
-      // console.log("put Data",data,id,response);
+      console.log("put Data",data,id,response);
       
       await fetchPreventionData();
       return response.data;

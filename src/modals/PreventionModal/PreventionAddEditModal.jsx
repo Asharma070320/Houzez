@@ -1,5 +1,5 @@
 import React from "react";
-import { Video, Paperclip, Eye, X } from "lucide-react";
+import { Video, Paperclip, Eye, X, ChevronDown, Check, Loader2 } from "lucide-react";
 
 const PreventionAddEditModal = ({
   isOpen,
@@ -7,14 +7,46 @@ const PreventionAddEditModal = ({
   isEditing,
   modalData,
   activities,
+  checklists,
   loading,
+  uploadingPdf,
   updateModalData,
   handleSave,
   handlePdfUpload,
   handleVideoUpload,
   openVideoPreview,
 }) => {
+  const [dropdownOpen, setDropdownOpen] = React.useState(false);
+
   if (!isOpen) return null;
+
+  const toggleChecklist = (checklistId) => {
+    const currentChecklists = [...modalData.checklistId];
+    const index = currentChecklists.indexOf(checklistId);
+    
+    if (index === -1) {
+      currentChecklists.push(checklistId);
+    } else {
+      currentChecklists.splice(index, 1);
+    }
+    
+    updateModalData("checklistId", currentChecklists);
+  };
+
+  const getChecklistName = (id) => {
+    const checklist = checklists?.find(c => c._id === id);
+    return checklist ? checklist.title : "Unknown Checklist";
+  };
+
+  // Function to handle manual PDF URL input
+  const handlePdfUrlChange = (e) => {
+    const url = e.target.value;
+    updateModalData("pdfFile", url);
+    // Clear the file object if user is typing a URL
+    if (url && modalData.pdfFileObject) {
+      updateModalData("pdfFileObject", null);
+    }
+  };
 
   return (
     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
@@ -74,7 +106,7 @@ const PreventionAddEditModal = ({
                   className="flex-1 px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
                   placeholder="Enter video URL"
                 />
-                <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center">
+                {/* <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center">
                   <Video className="w-4 h-4 mr-2" />
                   Upload
                   <input
@@ -83,9 +115,9 @@ const PreventionAddEditModal = ({
                     onChange={handleVideoUpload}
                     className="hidden"
                   />
-                </label>
+                </label> */}
               </div>
-              {modalData.videoLink && (
+              {/* {modalData.videoLink && (
                 <button
                   type="button"
                   onClick={() => openVideoPreview(modalData.videoLink)}
@@ -94,7 +126,7 @@ const PreventionAddEditModal = ({
                   <Eye className="w-4 h-4" />
                   Preview video
                 </button>
-              )}
+              )} */}
             </div>
 
             <div>
@@ -105,34 +137,94 @@ const PreventionAddEditModal = ({
                 <input
                   type="text"
                   value={modalData.pdfFile || ""}
-                  onChange={(e) => updateModalData("pdfFile", e.target.value)}
+                  onChange={handlePdfUrlChange}
                   className="flex-1 px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
-                  placeholder="Enter PDF URL"
+                  placeholder="Enter PDF URL or upload a file"
+                  disabled={uploadingPdf}
                 />
-                <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center">
-                  <Paperclip className="w-4 h-4 mr-2" />
-                  Upload
+                <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center ${uploadingPdf ? 'opacity-50' : ''}`}>
+                  {uploadingPdf ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Paperclip className="w-4 h-4 mr-2" />
+                  )}
+                  {uploadingPdf ? 'Uploading...' : 'Upload'}
                   <input
                     type="file"
                     accept=".pdf"
                     onChange={handlePdfUpload}
                     className="hidden"
+                    disabled={uploadingPdf}
                   />
                 </label>
               </div>
+              {modalData.pdfFileObject && (
+                <div className="mt-2 text-green-600 text-sm flex items-center gap-1">
+                  <Paperclip className="w-4 h-4" />
+                  File ready for upload: {modalData.pdfFile}
+                </div>
+              )}
+              {modalData.pdfFile && !modalData.pdfFileObject && modalData.pdfFile.startsWith('http') && (
+                <a
+                  href={modalData.pdfFile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
+                >
+                  <Eye className="w-4 h-4" />
+                  View PDF
+                </a>
+              )}
             </div>
 
-            <div>
+            <div className="relative">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Checklists (Comma separated)
+                Checklists
               </label>
-              <textarea
-                value={modalData.checklistId.join(", ")}
-                onChange={(e) => updateModalData("checklistId", e.target.value.split(",").map(item => item.trim()))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
-                placeholder="Enter checklist items, separated by commas"
-                rows="3"
-              />
+              <div
+                className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base cursor-pointer flex items-center justify-between"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+              >
+                <span>
+                  {modalData.checklistId.length > 0
+                    ? `${modalData.checklistId.length} selected`
+                    : "Select checklists"}
+                </span>
+                <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+              </div>
+              
+              {dropdownOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 border border-gray-200 max-h-60 overflow-auto">
+                  {checklists?.length > 0 ? (
+                    checklists.map((checklist) => (
+                      <div
+                        key={checklist._id}
+                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center"
+                        onClick={() => toggleChecklist(checklist._id)}
+                      >
+                        <div className={`w-4 h-4 border rounded-sm mr-2 flex items-center justify-center ${modalData.checklistId.includes(checklist._id) ? "bg-red-500 border-red-500" : "border-gray-300"}`}>
+                          {modalData.checklistId.includes(checklist._id) && (
+                            <Check className="w-3 h-3 text-white" />
+                          )}
+                        </div>
+                        {checklist.categoryName}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="px-4 py-2 text-gray-500">No checklists available</div>
+                  )}
+                </div>
+              )}
+              
+              {modalData.checklistId.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {modalData.checklistId.map(id => (
+                    <span key={id} className="bg-gray-100 px-2 py-1 rounded-full text-xs">
+                      {getChecklistName(id)}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between pt-2">
@@ -162,7 +254,7 @@ const PreventionAddEditModal = ({
         <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
           <button
             onClick={handleSave}
-            disabled={loading || !modalData.title.trim()}
+            disabled={loading || !modalData.title.trim() || uploadingPdf}
             className="w-full py-3 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
