@@ -13,9 +13,13 @@ const useActivities = () => {
     addActivity,
     updateActivity,
     deleteActivity,
-    fetchActivities,
+    fetchActivities: contextFetchActivities,
   } = GetActivityCtx();
-
+  const fetchActivities =
+    contextFetchActivities ||
+    (async () => {
+      console.warn("fetchActivities not implemented in ActivityContext");
+    });
   // Get categories and subcategories from CategoryContext
   const { data: categoryData } = GetCtx();
 
@@ -43,8 +47,12 @@ const useActivities = () => {
 
   // Fetch activities on component mount
   useEffect(() => {
-    fetchActivities();
-  }, []);
+    if (typeof fetchActivities === "function") {
+      fetchActivities();
+    } else {
+      console.error("fetchActivities is not a function in ActivityContext");
+    }
+  }, [fetchActivities]);
 
   // Extract categories for dropdown (main categories)
   const categories = useMemo(() => {

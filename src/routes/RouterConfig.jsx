@@ -69,6 +69,12 @@ import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
 import Defect from "../pages/Defect/Defect";
+import CategoryContext from "../contexts/CategoryContext";
+import MaterialContextProvider from "../contexts/MaterialContext";
+import DefectContextProvider from "../contexts/DefectsContext";
+import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
+import ActivityContext from "../contexts/ActivityContext";
+import ChecklistContextProvider from "../contexts/ChecklistContext";
 
 const RouterConfig = () => {
   return (
@@ -96,7 +102,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MAIN_CATEGORY}
           element={
             <ProtectedRoute>
-              <MainCategories />
+              <CategoryContext>
+                <MainCategories />
+              </CategoryContext>
             </ProtectedRoute>
           }
         />
@@ -131,7 +139,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FLOORLAYOUT}
           element={
             <ProtectedRoute>
-              <FloorLayouts />
+              <FloorLayoutContextProvider>
+                <FloorLayouts />
+              </FloorLayoutContextProvider>
             </ProtectedRoute>
           }
         />
@@ -139,7 +149,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.ACTIVITY}
           element={
             <ProtectedRoute>
-              <Activities />
+              <ActivityContext>
+                <Activities />
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -147,7 +159,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              <Materials />
+              <MaterialContextProvider>
+                <Materials />
+              </MaterialContextProvider>
             </ProtectedRoute>
           }
         />
@@ -156,7 +170,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FORMS}
           element={
             <ProtectedRoute>
-              <Forms />
+              <ChecklistContextProvider>
+                <Forms />
+              </ChecklistContextProvider>
             </ProtectedRoute>
           }
         />
@@ -176,7 +192,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.DEFECTS}
           element={
             <ProtectedRoute>
-              <Defect />
+              <DefectContextProvider>
+                <Defect />
+              </DefectContextProvider>
             </ProtectedRoute>
           }
         />

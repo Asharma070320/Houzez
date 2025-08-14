@@ -34,7 +34,7 @@ const Activities = () => {
     inactiveCount,
     categories,
     subCategories,
-
+    allActivities,
     // State setters
     setActiveTab,
     setSearchTerm,
@@ -57,7 +57,7 @@ const Activities = () => {
     updateModalData,
     handleImageUpload,
   } = useActivities();
-  console.log("fitered activities", filteredActivities);
+  console.log("allActivities", allActivities);
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];

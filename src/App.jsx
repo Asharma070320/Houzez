@@ -11,23 +11,26 @@ import MaterialContextProvider, {
   MaterialContext,
 } from "./contexts/MaterialContext";
 import ChecklistContextProvider from "./contexts/ChecklistContext";
+import DefectContextProvider from "./contexts/DefectsContext";
 
 const App = () => {
   return (
     <AuthProvider>
-      <CategoryContext>
-        <MaterialContextProvider>
-          <ChecklistContextProvider>
-            <ActivityContext>
-              <FloorLayoutContextProvider>
-                <PropertyProvider>
-                  <RouterConfig />
-                </PropertyProvider>
-              </FloorLayoutContextProvider>
-            </ActivityContext>
-          </ChecklistContextProvider>
-        </MaterialContextProvider>
-      </CategoryContext>
+      {/* <CategoryContext> */}
+      {/* <MaterialContextProvider> */}
+      {/* <ChecklistContextProvider> */}
+      {/* <ActivityContext> */}
+      {/* <DefectContextProvider> */}
+      {/* <FloorLayoutContextProvider> */}
+      <PropertyProvider>
+        <RouterConfig />
+      </PropertyProvider>
+      {/* </FloorLayoutContextProvider> */}
+      {/* </DefectContextProvider> */}
+      {/* </ActivityContext> */}
+      {/* </ChecklistContextProvider> */}
+      {/* </MaterialContextProvider> */}
+      {/* </CategoryContext> */}
       <Toaster />
     </AuthProvider>
   );
