@@ -98,7 +98,7 @@ const Checklists = () => {
 
   if (loading && !filteredChecklists.length === 0) {
     return (
-      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+      <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading checklists...</p>
@@ -109,7 +109,7 @@ const Checklists = () => {
 
   if (error) {
     return (
-      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+      <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-500">Error: {error}</p>
           <button
@@ -125,8 +125,8 @@ const Checklists = () => {
   console.log({ filteredChecklists });
 
   return (
-    <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
-      <div className="bg-white rounded-lg shadow-sm max-w-7xl mx-auto">
+    <div className="bg-gray-50 min-h-screen p-4">
+      <div className="bg-white rounded-lg shadow-sm mx-auto w-full">
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -146,7 +146,7 @@ const Checklists = () => {
             </div>
 
             {/* Search Bar */}
-            <div className="relative w-full sm:w-1/2 md:w-1/3">
+            <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
@@ -161,9 +161,10 @@ const Checklists = () => {
             <div className="hidden sm:flex items-center gap-2">
               <button
                 onClick={openAddModal}
-                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
+                className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md transition-colors flex items-center gap-1 text-sm"
               >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Plus className="w-4 h-4" />
+                <span>Add New</span>
               </button>
             </div>
           </div>
@@ -172,10 +173,10 @@ const Checklists = () => {
         {/* Tab Buttons and Items Per Page */}
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex">
+            <div className="flex overflow-x-auto pb-2 sm:pb-0">
               <button
                 onClick={() => setActiveTab("Active")}
-                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
+                className={`px-4 py-2 text-sm font-medium rounded-l-md border ${
                   activeTab === "Active"
                     ? "bg-red-500 text-white border-red-500"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
@@ -185,7 +186,7 @@ const Checklists = () => {
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
-                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
+                className={`px-4 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
                   activeTab === "Inactive"
                     ? "bg-red-500 text-white border-red-500"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
@@ -214,33 +215,24 @@ const Checklists = () => {
         </div>
 
         {/* Desktop Table View */}
-        <div className="hidden lg:block p-6">
+        <div className="hidden md:block p-4 sm:p-6">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900 whitespace-nowrap">
                     Checklist Name
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900 whitespace-nowrap">
                     Category
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900 whitespace-nowrap">
                     Subcategory
                   </th>
-                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
-                      QMS Type
-                    </th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-900">
-                      Items Count
-                    </th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-900">
-                      Status
-                    </th> */}
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900 whitespace-nowrap">
                     Created Date
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4 font-medium text-gray-900 whitespace-nowrap">
                     Action
                   </th>
                 </tr>
@@ -258,31 +250,35 @@ const Checklists = () => {
                       key={checklist.id}
                       className="border-b border-gray-100 hover:bg-gray-50"
                     >
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-gray-400" />
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-gray-900 truncate max-w-xs">
                             {checklist.name}
                           </span>
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      <td className="py-4 px-4 text-gray-600 whitespace-nowrap">
                         <div className="flex items-center gap-1">
                           <Tag className="w-3 h-3 text-gray-400" />
-                          {checklist.categoryName}
+                          <span className="truncate max-w-xs">
+                            {checklist.categoryName}
+                          </span>
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      <td className="py-4 px-4 text-gray-600 whitespace-nowrap">
                         <div className="flex items-center gap-1">
                           <Layers className="w-3 h-3 text-gray-400" />
-                          {checklist.subcategoryName}
+                          <span className="truncate max-w-xs">
+                            {checklist.subcategoryName}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 text-gray-600">
+                      <td className="py-4 px-4 text-gray-600 whitespace-nowrap">
                         {new Date(checklist.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() =>
@@ -337,8 +333,8 @@ const Checklists = () => {
         </div>
 
         {/* Mobile/Tablet Card View */}
-        <div className="lg:hidden p-4 sm:p-6">
-          <div className="space-y-4">
+        <div className="md:hidden p-4">
+          <div className="space-y-3">
             {filteredChecklists.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 No checklists found
@@ -347,28 +343,28 @@ const Checklists = () => {
               filteredChecklists.map((checklist) => (
                 <div
                   key={checklist.id}
-                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
+                  className="bg-gray-50 rounded-lg p-3 border border-gray-200"
                 >
                   {/* Card Header */}
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-white rounded-lg border">
-                        <FileText className="w-5 h-5 text-gray-600" />
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <div className="p-1.5 bg-white rounded-lg border">
+                        <FileText className="w-4 h-4 text-gray-600" />
                       </div>
-                      <div>
-                        <h3 className="font-medium text-gray-900 text-sm sm:text-base">
+                      <div className="min-w-0">
+                        <h3 className="font-medium text-gray-900 text-sm truncate">
                           {checklist.name}
                         </h3>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-1 mt-1 flex-wrap">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium uppercase ${getQmsTypeBadge(
+                            className={`px-1.5 py-0.5 rounded-full text-xs font-medium uppercase ${getQmsTypeBadge(
                               checklist.qmsType
                             )}`}
                           >
                             {checklist.qmsType}
                           </span>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            className={`px-1.5 py-0.5 rounded-full text-xs font-medium ${
                               checklist.isActive
                                 ? "bg-green-100 text-green-800"
                                 : "bg-red-100 text-red-800"
@@ -383,13 +379,17 @@ const Checklists = () => {
                     {/* Action Buttons */}
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={() => openEditModal(checklist)}
+                        onClick={() =>
+                          navigate(
+                            `${ROUTES.PRIVATE.MANAGE_CHECKLIST}/${checklist.id}`
+                          )
+                        }
                         className="text-orange-500 hover:text-orange-700 p-1"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => openEditModal(checklist)}
+                        onClick={() => openEditModal(checklist, true)}
                         className="text-orange-500 hover:text-orange-700 p-1"
                       >
                         <Bolt className="w-4 h-4" />
@@ -400,27 +400,13 @@ const Checklists = () => {
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                      <button
-                        onClick={() => toggleActive(checklist.id)}
-                        className={`p-1 ${
-                          checklist.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
-                        }`}
-                      >
-                        {checklist.isActive ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
-                      </button>
                     </div>
                   </div>
 
                   {/* Card Details */}
-                  <div className="grid grid-cols-2 gap-4 mb-3">
-                    <div className="text-center p-2 bg-white rounded border">
-                      <div className="text-sm text-gray-500 flex items-center justify-center gap-1">
+                  <div className="grid grid-cols-2 gap-2 mb-2">
+                    <div className="text-center p-1.5 bg-white rounded border">
+                      <div className="text-xs text-gray-500 flex items-center justify-center gap-1">
                         <Tag className="w-3 h-3" />
                         Category
                       </div>
@@ -428,8 +414,8 @@ const Checklists = () => {
                         {checklist.categoryName}
                       </div>
                     </div>
-                    <div className="text-center p-2 bg-white rounded border">
-                      <div className="text-sm text-gray-500 flex items-center justify-center gap-1">
+                    <div className="text-center p-1.5 bg-white rounded border">
+                      <div className="text-xs text-gray-500 flex items-center justify-center gap-1">
                         <Layers className="w-3 h-3" />
                         Subcategory
                       </div>
@@ -439,17 +425,31 @@ const Checklists = () => {
                     </div>
                   </div>
 
-                  {/* Card Stats */}
-                  <div className="flex items-center justify-between text-sm text-gray-600">
+                  {/* Card Footer */}
+                  <div className="flex items-center justify-between text-xs text-gray-600">
                     <div className="flex items-center gap-1">
                       <span>Items:</span>
-                      <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
+                      <span className="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full text-xs font-medium">
                         {checklist.itemsCount}
                       </span>
                     </div>
                     <div className="text-xs">
                       {new Date(checklist.createdAt).toLocaleDateString()}
                     </div>
+                    <button
+                      onClick={() => toggleActive(checklist.id)}
+                      className={`p-1 ${
+                        checklist.isActive
+                          ? "text-green-500 hover:text-green-700"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                    >
+                      {checklist.isActive ? (
+                        <Eye className="w-4 h-4" />
+                      ) : (
+                        <EyeOff className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
               ))
@@ -462,7 +462,7 @@ const Checklists = () => {
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               {/* Pagination Info */}
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 whitespace-nowrap">
                 Showing{" "}
                 {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
                 {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
@@ -470,12 +470,12 @@ const Checklists = () => {
               </div>
 
               {/* Pagination Controls */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto justify-center sm:justify-start">
                 {/* Previous Button */}
                 <button
                   onClick={() => setCurrentPage(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -485,7 +485,7 @@ const Checklists = () => {
                   <button
                     key={page}
                     onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md ${
+                    className={`px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium rounded-md ${
                       currentPage === page
                         ? "bg-red-500 text-white"
                         : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
@@ -499,7 +499,7 @@ const Checklists = () => {
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -512,15 +512,15 @@ const Checklists = () => {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl max-h-[90vh] flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
-              <h2 className="text-lg sm:text-xl font-medium text-red-400">
+            <div className="flex items-center justify-between py-3 px-4 sm:py-4 sm:px-6 border-b border-gray-200 flex-shrink-0">
+              <h2 className="text-lg font-medium text-red-400">
                 {modalData.editCategoriesOnly
                   ? "Edit Categories"
                   : editingChecklist
                   ? "Edit Checklist"
-                  : "Add New Checklist"}{" "}
+                  : "Add New Checklist"}
               </h2>
               <button
                 onClick={closeModal}
@@ -531,14 +531,14 @@ const Checklists = () => {
             </div>
 
             {/* Content */}
-            <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
-              <div className="space-y-4">
+            <div className="px-4 sm:px-6 py-4 flex-1 overflow-y-auto">
+              <div className="space-y-3">
                 {/* Auto-generated ID */}
-                <div className="mb-4">
+                <div className="mb-3">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Checklist ID
                   </label>
-                  <div className="px-4 py-2 bg-gray-100 rounded-md text-sm text-gray-700">
+                  <div className="px-3 py-1.5 bg-gray-100 rounded-md text-sm text-gray-700">
                     {editingChecklist
                       ? editingChecklist.id
                       : "Will be generated"}
@@ -555,7 +555,7 @@ const Checklists = () => {
                       type="text"
                       value={modalData.name}
                       onChange={(e) => updateModalData("name", e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
                       placeholder="Enter checklist name"
                     />
                   </div>
@@ -569,9 +569,8 @@ const Checklists = () => {
                     value={modalData.category || ""}
                     onChange={(e) => {
                       updateModalData("category", e.target.value || null);
-                      // updateModalData("subcategory", null);
                     }}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
                     disabled={loadingCategories}
                     required={!modalData.editCategoriesOnly}
                   >
@@ -595,7 +594,7 @@ const Checklists = () => {
                       updateModalData("subcategory", e.target.value || null)
                     }
                     disabled={!modalData.category || loadingCategories}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm disabled:bg-gray-100"
                   >
                     <option value="">Select Subcategory</option>
                     {subCategories.map((subcategory) => (
@@ -609,20 +608,18 @@ const Checklists = () => {
             </div>
 
             {/* Footer with Next Button */}
-            <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0 flex justify-end gap-3">
+            <div className="px-4 sm:px-6 py-3 border-t border-gray-200 flex-shrink-0 flex justify-end gap-2">
               <button
                 onClick={closeModal}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
               >
                 Cancel
               </button>
               <button
                 onClick={() => {
                   if (modalData.editCategoriesOnly) {
-                    // Directly save categories without going to form builder
                     handleSave();
                   } else {
-                    // Original behavior - go to form builder
                     if (!modalData.name.trim()) {
                       toast.error("Please enter a checklist name");
                       return;
@@ -638,7 +635,7 @@ const Checklists = () => {
                   loading ||
                   (!modalData.editCategoriesOnly && !modalData.name.trim())
                 }
-                className="px-4 py-2 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading
                   ? "Saving..."

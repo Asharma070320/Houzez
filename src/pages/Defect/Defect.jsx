@@ -107,7 +107,6 @@ const Defect = () => {
                 Manage Category ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -131,7 +130,6 @@ const Defect = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -196,23 +194,23 @@ const Defect = () => {
                     Image
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Name
+                    Defect
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Total Sub Category
+                    Video Link{" "}
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Total Items
+                    Activity{" "}
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Color
+                    Type
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Status
+                    Nature
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Description
-                  </th>
+                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Action
                   </th>
@@ -264,11 +262,11 @@ const Defect = () => {
                           {category.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         <div className="max-w-xs truncate">
                           {category.description || "NA"}
                         </div>
-                      </td>
+                      </td> */}
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-2">
                           <button
@@ -484,6 +482,7 @@ const Defect = () => {
             </div>
 
             {/* Content */}
+            {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
@@ -528,156 +527,212 @@ const Defect = () => {
               </div>
 
               <div className="space-y-4">
+                {/* Activity Dropdown */}
                 <div>
                   <select
-                    type="text"
-                    value={modalData.name}
-                    onChange={(e) => updateModalData("name", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Activity"
+                    value={modalData.activity || "Activity"}
+                    onChange={(e) =>
+                      updateModalData("activity", e.target.value)
+                    }
+                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base appearance-none"
                   >
-                    <option>Activity</option>
-                    <option>Activity1</option>
-                    <option>Activity2</option>
+                    <option value="Activity">Activity</option>
+                    <option value="Activity1">Activity1</option>
+                    <option value="Activity2">Activity2</option>
                   </select>
                 </div>
-                {/* Name Input */}
+
+                {/* Defect Name Input */}
                 <div>
                   <input
                     type="text"
                     value={modalData.name}
                     onChange={(e) => updateModalData("name", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base"
                     placeholder="Defect Name"
                   />
                 </div>
-                {/* Video Input */}
+
+                {/* Video Link Input */}
                 <div>
                   <input
                     type="url"
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                    className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base"
                     placeholder="Video Link (To be pasted here)- to educate about defect"
                     pattern="https?://.*"
                   />
                 </div>
-                <div className="border border-gray-300 rounded-md p-4 space-y-3 flex gap-6 items-center">
-                  <label className="font-medium text-sm block text-gray-700">
+
+                {/* Type (Issue Type) */}
+                <div className="border border-gray-300 rounded-md p-4">
+                  <label className="font-medium text-sm text-gray-700 mb-3 block">
                     TYPE <span className="text-gray-500">(ISSUE TYPE)</span>
                   </label>
-
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        defaultChecked
+                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
                       <span>Workmanship</span>
                     </label>
-
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
                       <span>Material</span>
                     </label>
-
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
                       <span>Design Deviation</span>
                     </label>
-
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
                       <span>Method/Process</span>
                     </label>
                   </div>
                 </div>
-                <div className="border border-gray-300 rounded-md p-4  flex gap-5 items-center">
-                  <label className="font-medium text-sm block text-gray-700">
-                    NATURE OF ISSUE{" "}
-                  </label>
 
-                  <div className="grid grid-cols-3 gap-2">
+                {/* Nature of Issue */}
+                <div className="border border-gray-300 rounded-md p-4">
+                  <label className="font-medium text-sm text-gray-700 mb-3 block">
+                    NATURE OF ISSUE
+                  </label>
+                  <div className="flex gap-4 text-sm">
                     <label className="flex items-center gap-2">
                       <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        type="radio"
+                        name="nature"
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
                       <span>Minor</span>
                     </label>
-
                     <label className="flex items-center gap-2">
                       <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        type="radio"
+                        name="nature"
+                        defaultChecked
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
                       <span>Major</span>
                     </label>
-
                     <label className="flex items-center gap-2">
                       <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600"
+                        type="radio"
+                        name="nature"
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
                       <span>Critical</span>
                     </label>
                   </div>
                 </div>
 
-                {/* Description Input */}
-                <div>
-                  <textarea
-                    value={modalData.description}
-                    onChange={(e) =>
-                      updateModalData("description", e.target.value)
-                    }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base"
-                    rows="4"
-                    placeholder="Description"
-                  />
-                </div>
-
-                {/* Color Input */}
-                <div>
-                  <input
-                    type="color"
-                    value={modalData.color}
-                    onChange={(e) => updateModalData("color", e.target.value)}
-                    className="w-full h-12 bg-gray-100 border-0 rounded-md cursor-pointer"
-                  />
-                </div>
-
-                {/* Status Toggle */}
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-gray-700">
-                    Status
+                {/* Root Cause Section */}
+                <div className="bg-red-50 rounded-md p-4">
+                  <label className="font-medium text-sm text-gray-700 mb-3 block">
+                    Root Cause
                   </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateModalData("isActive", !modalData.isActive)
-                    }
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      modalData.isActive ? "bg-green-500" : "bg-gray-300"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        modalData.isActive ? "translate-x-6" : "translate-x-1"
-                      }`}
-                    />
-                  </button>
+
+                  {/* Dropdown for Root Cause */}
+                  <div className="mb-3">
+                    <select className="w-full px-4 py-3 bg-blue-500 text-white rounded-md text-sm">
+                      <option>
+                        Select from the existing list of Root Cause
+                      </option>
+                    </select>
+                  </div>
+
+                  {/* Root Cause Item */}
+                  <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
+                    <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
+                      <span className="text-white text-xs font-bold">O</span>
+                    </div>
+                    <span className="text-sm text-gray-700 flex-1">
+                      Root Cause-1
+                    </span>
+                    <button className="text-blue-500 hover:text-blue-700">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                        ></path>
+                      </svg>
+                    </button>
+                    <button className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs">
+                      WATCH VIDEO
+                    </button>
+                  </div>
+                </div>
+
+                {/* Preventive Action Section */}
+                <div className="bg-red-50 rounded-md p-4">
+                  <label className="font-medium text-sm text-gray-700 mb-3 block">
+                    Preventive Action
+                  </label>
+
+                  {/* Dropdown for Preventive Action */}
+                  <div className="mb-3">
+                    <select className="w-full px-4 py-3 bg-blue-500 text-white rounded-md text-sm">
+                      <option>
+                        Select from the existing list of Preventive Action
+                      </option>
+                    </select>
+                  </div>
+
+                  {/* Preventive Action Item */}
+                  <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
+                    <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
+                      <span className="text-white text-xs">●</span>
+                    </div>
+                    <span className="text-sm text-gray-700 flex-1">
+                      Preventive Action
+                    </span>
+                    <div className="w-6 h-6 bg-blue-100 rounded flex items-center justify-center">
+                      <svg
+                        className="w-4 h-4 text-blue-500"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                    </div>
+                    <button className="text-blue-500 hover:text-blue-700">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                        ></path>
+                      </svg>
+                    </button>
+                    <button className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs">
+                      WATCH VIDEO
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-
             {/* Footer with Save Button */}
             <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
               <button
