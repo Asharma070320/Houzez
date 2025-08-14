@@ -1,468 +1,6 @@
-// import { useState, useEffect } from "react";
-// import {
-//   GetCtx,
-//   addCategory,
-//   updateCategory,
-//   deleteCategory,
-// } from "../contexts/CategoryContext";
-
-// const useMainCategories = () => {
-//   const ctx = GetCtx();
-//   const { loading, setLoading, error, setError } = ctx;
-//   const [categories, setCategories] = useState([]);
-
-//   useEffect(() => {
-//     if (ctx && ctx.data && Array.isArray(ctx.data)) {
-//       const mappedCategories = ctx.data.map((item) => ({
-//         id: item._id || item.id,
-//         image:
-//           item.image ||
-//           "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
-//         name: item.name,
-//         totalSubCategory: item.totalSubCategory || 0,
-//         totalItems: item.totalItems || 0,
-//         color: item.color || "#6B7280",
-//         description: item.description || "",
-//         isActive: item.status === "active" || item.isActive || true,
-//         createdAt: item.createdAt,
-//         updatedAt: item.updatedAt,
-//       }));
-//       setCategories(mappedCategories);
-//     }
-//   }, [ctx]);
-
-//   // UI State
-//   const [activeTab, setActiveTab] = useState("Active");
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [isModalOpen, setIsModalOpen] = useState(false);
-//   const [editingCategory, setEditingCategory] = useState(null);
-//   const [imageFile, setImageFile] = useState(null);
-//   const [modalData, setModalData] = useState({
-//     name: "",
-//     totalSubCategory: 0,
-//     totalItems: 0,
-//     color: "#6B7280",
-//     description: "",
-//     image: "/api/placeholder/40/40",
-//     // parentCategory: "",
-//     // isActive: true,
-//   });
-
-//   // Computed values
-//   const filteredCategories = categories.filter((category) => {
-//     const matchesTab =
-//       activeTab === "Active" ? category.isActive : !category.isActive;
-//     const matchesSearch = category.name
-//       .toLowerCase()
-//       .includes(searchTerm.toLowerCase());
-//     return matchesTab && matchesSearch;
-//   });
-
-//   const activeCount = categories.filter((cat) => cat.isActive).length;
-//   const totalCount = categories.length;
-
-//   // Modal operations
-//   const openAddModal = () => {
-//     setEditingCategory(null);
-//     setImageFile(null);
-//     setModalData({
-//       name: "",
-//       //   totalSubCategory: 0,
-//       //   totalItems: 0,
-//       color: "#6B7280",
-//       description: "",
-//       image: "/api/placeholder/40/40",
-//       //   parentCategory: "",
-//       //   isActive: true,
-//     });
-//     setIsModalOpen(true);
-//   };
-
-//   const openEditModal = (category) => {
-//     setEditingCategory(category);
-//     setImageFile(null);
-//     setModalData({
-//       name: category.name,
-//       totalSubCategory: category.totalSubCategory,
-//       totalItems: category.totalItems,
-//       color: category.color,
-//       description: category.description,
-//       image: category.image,
-//       parentCategory: category.parentCategory || "",
-//       isActive: category.isActive,
-//     });
-//     setIsModalOpen(true);
-//   };
-
-//   const closeModal = () => {
-//     setIsModalOpen(false);
-//     setEditingCategory(null);
-//     setImageFile(null);
-//   };
-
-//   // CRUD operations
-//   const handleSave = async () => {
-//     try {
-//       setLoading(true);
-//       setError(null);
-
-//       const categoryData = {
-//         name: modalData.name,
-//         description: modalData.description,
-//         color: modalData.color,
-//         isActive: modalData.isActive,
-//         image: imageFile, // This will be the File object if a new image is selected
-//       };
-
-//       let response;
-
-//       if (editingCategory) {
-//         // Update existing category
-//         response = await updateCategory(editingCategory.id, categoryData);
-//       } else {
-//         // Add new category
-//         response = await addCategory(categoryData);
-//       }
-
-//       if (response.success) {
-//         // Reload categories to get the latest data
-//         // await loadCategories();
-//         closeModal();
-
-//         // Show success message (optional)
-//         console.log(
-//           editingCategory
-//             ? "Category updated successfully!"
-//             : "Category added successfully!"
-//         );
-//       }
-//     } catch (err) {
-//       setError(err.message);
-//       console.error("Failed to save category:", err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const handleDelete = async (id) => {
-//     if (window.confirm("Are you sure you want to delete this category?")) {
-//       try {
-//         setLoading(true);
-//         setError(null);
-
-//         const response = await deleteCategory(id);
-
-//         if (response.success) {
-//           // Remove from local state immediately for better UX
-//           setCategories(categories.filter((cat) => cat.id !== id));
-//           console.log("Category deleted successfully!");
-//         }
-//       } catch (err) {
-//         setError(err.message);
-//         console.error("Failed to delete category:", err);
-//         // Optionally reload categories if delete fails
-//         // loadCategories();
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-//   };
-
-//   const toggleActive = async (id) => {
-//     try {
-//       const category = categories.find((cat) => cat.id === id);
-//       if (!category) return;
-
-//       const updatedData = {
-//         ...category,
-//         isActive: !category.isActive,
-//       };
-
-//       const response = await updateCategory(id, updatedData);
-
-//       if (response.success) {
-//         // Update local state immediately
-//         setCategories(
-//           categories.map((cat) =>
-//             cat.id === id ? { ...cat, isActive: !cat.isActive } : cat
-//           )
-//         );
-//       }
-//     } catch (err) {
-//       setError(err.message);
-//       console.error("Failed to toggle category status:", err);
-//     }
-//   };
-
-//   // Modal data handlers
-//   const updateModalData = (field, value) => {
-//     setModalData((prev) => ({ ...prev, [field]: value }));
-//   };
-
-//   const handleModalDataChange = (updates) => {
-//     setModalData((prev) => ({ ...prev, ...updates }));
-//   };
-
-//   // Image upload handler
-//   const handleImageUpload = (event) => {
-//     const file = event.target.files[0];
-//     if (file) {
-//       // Validate file type
-//       const validTypes = [
-//         "image/jpeg",
-//         "image/jpg",
-//         "image/png",
-//         "image/gif",
-//         "image/webp",
-//       ];
-//       if (!validTypes.includes(file.type)) {
-//         alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-//         return;
-//       }
-
-//       // Validate file size (max 5MB)
-//       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-//       if (file.size > maxSize) {
-//         alert("Please select an image smaller than 5MB");
-//         return;
-//       }
-
-//       // Store the file for API upload
-//       setImageFile(file);
-
-//       // Create URL for preview
-//       const imageUrl = URL.createObjectURL(file);
-//       setModalData((prev) => ({ ...prev, image: imageUrl }));
-//     }
-//   };
-
-//   return {
-//     // State
-//     categories,
-//     activeTab,
-//     searchTerm,
-//     isModalOpen,
-//     editingCategory,
-//     modalData,
-//     loading,
-//     error,
-
-//     // Computed values
-//     filteredCategories,
-//     activeCount,
-//     totalCount,
-
-//     // State setters
-//     setActiveTab,
-//     setSearchTerm,
-
-//     // Modal operations
-//     openAddModal,
-//     openEditModal,
-//     closeModal,
-
-//     // CRUD operations
-//     handleSave,
-//     handleDelete,
-//     toggleActive,
-//     // loadCategories,
-
-//     // Modal data handlers
-//     updateModalData,
-//     handleModalDataChange,
-//     handleImageUpload,
-//     setModalData,
-//   };
-// };
-
-// export default useMainCategories;
-
-// import { useState, useMemo } from "react";
-// import { GetCtx } from "../contexts/CategoryContext";
-
-// const useMainCategories = () => {
-//   const {
-//     data,
-//     loading,
-//     error,
-//     setLoading,
-//     setError,
-//     addCategory,
-//     updateCategory,
-//     deleteCategory,
-//   } = GetCtx();
-
-//   // UI State
-//   const [activeTab, setActiveTab] = useState("Active");
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [isModalOpen, setIsModalOpen] = useState(false);
-//   const [editingCategory, setEditingCategory] = useState(null);
-//   const [imageFile, setImageFile] = useState(null);
-//   const [modalData, setModalData] = useState({
-//     name: "",
-//     color: "#6B7280",
-//     description: "",
-//     image: "/api/placeholder/40/40",
-//     isActive: true,
-//   });
-
-//   // Mapped Categories (UI shape)
-//   const categories = useMemo(() => {
-//     return (data || []).map((item) => ({
-//       id: item._id || item.id,
-//       image:
-//         item.image ||
-//         "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
-//       name: item.name,
-//       totalSubCategory: item.totalSubCategory || 0,
-//       totalItems: item.totalItems || 0,
-//       color: item.color || "#6B7280",
-//       description: item.description || "",
-//       isActive: item.status === "active" || item.isActive || true,
-//       createdAt: item.createdAt,
-//       updatedAt: item.updatedAt,
-//     }));
-//   }, [data]);
-
-//   // Filtering
-//   const filteredCategories = useMemo(() => {
-//     return categories.filter((category) => {
-//       const matchesTab =
-//         activeTab === "Active" ? category.isActive : !category.isActive;
-//       const matchesSearch = category.name
-//         .toLowerCase()
-//         .includes(searchTerm.toLowerCase());
-//       return matchesTab && matchesSearch;
-//     });
-//   }, [categories, activeTab, searchTerm]);
-
-//   const activeCount = categories.filter((cat) => cat.isActive).length;
-//   const totalCount = categories.length;
-
-//   // Modal operations
-//   const openAddModal = () => {
-//     setEditingCategory(null);
-//     setImageFile(null);
-//     setModalData({
-//       name: "",
-//       color: "#6B7280",
-//       description: "",
-//       image: "/api/placeholder/40/40",
-//       isActive: true,
-//     });
-//     setIsModalOpen(true);
-//   };
-
-//   const openEditModal = (category) => {
-//     setEditingCategory(category);
-//     setImageFile(null);
-//     setModalData({
-//       name: category.name,
-//       totalSubCategory: category.totalSubCategory,
-//       totalItems: category.totalItems,
-//       color: category.color,
-//       description: category.description,
-//       image: category.image,
-//       isActive: category.isActive,
-//     });
-//     setIsModalOpen(true);
-//   };
-
-//   const closeModal = () => {
-//     setIsModalOpen(false);
-//     setEditingCategory(null);
-//     setImageFile(null);
-//   };
-
-//   // CRUD
-//   const handleSave = async () => {
-//     try {
-//       setLoading(true);
-//       setError(null);
-//       const categoryData = {
-//         name: modalData.name,
-//         description: modalData.description,
-//         color: modalData.color,
-//         isActive: modalData.isActive,
-//         image: imageFile || modalData.image,
-//       };
-//       const res = editingCategory
-//         ? await updateCategory(editingCategory.id, categoryData)
-//         : await addCategory(categoryData);
-
-//       if (res.success) closeModal();
-//     } catch (err) {
-//       setError(err.message);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const handleDelete = async (id) => {
-//     if (window.confirm("Are you sure you want to delete this category?")) {
-//       await deleteCategory(id);
-//     }
-//   };
-
-//   const toggleActive = async (id) => {
-//     const category = categories.find((cat) => cat.id === id);
-//     if (!category) return;
-//     await updateCategory(id, { ...category, isActive: !category.isActive });
-//   };
-
-//   // Image upload
-//   const handleImageUpload = (event) => {
-//     const file = event.target.files[0];
-//     if (!file) return;
-//     const validTypes = [
-//       "image/jpeg",
-//       "image/jpg",
-//       "image/png",
-//       "image/gif",
-//       "image/webp",
-//     ];
-//     if (!validTypes.includes(file.type)) {
-//       alert("Please select a valid image file");
-//       return;
-//     }
-//     if (file.size > 5 * 1024 * 1024) {
-//       alert("Image must be smaller than 5MB");
-//       return;
-//     }
-//     setImageFile(file);
-//     setModalData((prev) => ({ ...prev, image: URL.createObjectURL(file) }));
-//   };
-
-//   return {
-//     activeTab,
-//     searchTerm,
-//     isModalOpen,
-//     editingCategory,
-//     modalData,
-//     loading,
-//     error,
-//     filteredCategories,
-//     activeCount,
-//     totalCount,
-//     setActiveTab,
-//     setSearchTerm,
-//     openAddModal,
-//     openEditModal,
-//     closeModal,
-//     handleSave,
-//     handleDelete,
-//     toggleActive,
-//     updateModalData: (field, value) =>
-//       setModalData((prev) => ({ ...prev, [field]: value })),
-//     handleImageUpload,
-//   };
-// };
-
-// export default useMainCategories;
-
-// UPDATES MADES
 import { useState, useMemo, useEffect } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
+import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 
 const useMainCategories = () => {
   const {
@@ -474,6 +12,7 @@ const useMainCategories = () => {
     addCategory,
     updateCategory,
     deleteCategory,
+    fetchCategories,
   } = GetCtx();
 
   // UI State
@@ -495,9 +34,8 @@ const useMainCategories = () => {
     isActive: true,
   });
 
-  // Mapped Categories (UI shape)
+  // Mapped Categories (UI shape) with proper status handling
   const categories = useMemo(() => {
-    // Handle both old structure (data as array) and new structure (data.categories)
     const categoriesArray = data?.categories || data || [];
     return categoriesArray.map((item) => ({
       id: item._id || item.id,
@@ -509,13 +47,18 @@ const useMainCategories = () => {
       totalItems: item.totalItems || 0,
       color: item.color || "#6B7280",
       description: item.description || "",
-      isActive: item.status === "active" || item.isActive || true,
+      // Proper status mapping - handle both status field and isActive boolean
+      isActive:
+        item.status === "active" ||
+        item.isActive === true ||
+        (item.status !== "inactive" && item.isActive !== false),
+      status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
   }, [data]);
 
-  // Filtering
+  // Enhanced filtering with proper status handling
   const filteredCategories = useMemo(() => {
     return categories.filter((category) => {
       const matchesTab =
@@ -539,7 +82,9 @@ const useMainCategories = () => {
     setCurrentPage(1);
   }, [activeTab, searchTerm, itemsPerPage]);
 
+  // Calculate active/inactive counts
   const activeCount = categories.filter((cat) => cat.isActive).length;
+  const inactiveCount = categories.length - activeCount;
 
   // Modal operations
   const openAddModal = () => {
@@ -574,29 +119,56 @@ const useMainCategories = () => {
     setIsModalOpen(false);
     setEditingCategory(null);
     setImageFile(null);
+    setModalData({
+      name: "",
+      color: "#6B7280",
+      description: "",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
   };
 
-  // CRUD
+  // Enhanced CRUD operations with proper error handling and toast notifications
   const handleSave = async () => {
+    if (!modalData.name.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
+
       const categoryData = {
-        name: modalData.name,
-        description: modalData.description,
+        name: modalData.name.trim(),
+        description: modalData.description.trim(),
         color: modalData.color,
         isActive: modalData.isActive,
+        status: modalData.isActive ? "active" : "inactive",
         image: imageFile || modalData.image,
       };
-      const res = editingCategory
+
+      const result = editingCategory
         ? await updateCategory(editingCategory.id, categoryData)
         : await addCategory(categoryData);
 
-      if (res.success) {
+      if (result.success) {
         closeModal();
-        toast.success("Category Added");
+        toast.success(
+          editingCategory
+            ? "Category updated successfully"
+            : "Category added successfully"
+        );
+        // Refresh data
+        if (fetchCategories) {
+          await fetchCategories();
+        }
+      } else {
+        toast.error(result.error || "Something went wrong");
       }
     } catch (err) {
+      console.error("Error saving category:", err);
+      toast.error("Failed to save category");
       setError(err.message);
     } finally {
       setLoading(false);
@@ -604,21 +176,84 @@ const useMainCategories = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this category?")) {
-      await deleteCategory(id);
+    const category = categories.find((cat) => cat.id === id);
+    if (!category) {
+      toast.error("Category not found");
+      return;
+    }
+
+    if (window.confirm(`Are you sure you want to delete "${category.name}"?`)) {
+      try {
+        setLoading(true);
+        const result = await deleteCategory(id);
+
+        if (result.success) {
+          toast.success("Category deleted successfully");
+          // Refresh data
+          if (fetchCategories) {
+            await fetchCategories();
+          }
+          // Adjust pagination if needed
+          const newTotalCount = categories.length - 1;
+          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+          if (currentPage > newTotalPages && newTotalPages > 0) {
+            setCurrentPage(newTotalPages);
+          }
+        } else {
+          toast.error(result.error || "Failed to delete category");
+        }
+      } catch (err) {
+        console.error("Error deleting category:", err);
+        toast.error("Failed to delete category");
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
   const toggleActive = async (id) => {
     const category = categories.find((cat) => cat.id === id);
-    if (!category) return;
-    await updateCategory(id, { ...category, isActive: !category.isActive });
+    if (!category) {
+      toast.error("Category not found");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const newStatus = !category.isActive;
+      const updatedData = {
+        ...category,
+        isActive: newStatus,
+        status: newStatus ? "active" : "inactive",
+      };
+
+      const result = await updateCategory(id, updatedData);
+
+      if (result.success) {
+        toast.success(
+          `Category ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+        // Refresh data
+        if (fetchCategories) {
+          await fetchCategories();
+        }
+      } else {
+        toast.error(result.error || "Failed to update category status");
+      }
+    } catch (err) {
+      console.error("Error toggling category status:", err);
+      toast.error("Failed to update category status");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Image upload
+  // Image upload with enhanced validation
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
+
+    // Validate file type
     const validTypes = [
       "image/jpeg",
       "image/jpg",
@@ -627,15 +262,51 @@ const useMainCategories = () => {
       "image/webp",
     ];
     if (!validTypes.includes(file.type)) {
-      alert("Please select a valid image file");
+      toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
       return;
     }
+
+    // Validate file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
-      alert("Image must be smaller than 5MB");
+      toast.error("Image must be smaller than 5MB");
       return;
     }
+
     setImageFile(file);
-    setModalData((prev) => ({ ...prev, image: URL.createObjectURL(file) }));
+    const imageUrl = URL.createObjectURL(file);
+    setModalData((prev) => ({ ...prev, image: imageUrl }));
+    toast.success("Image uploaded successfully");
+  };
+
+  // Enhanced modal data update with validation
+  const updateModalData = (field, value) => {
+    setModalData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Pagination helpers
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToLastPage = () => setCurrentPage(totalPages);
+  const goToPreviousPage = () => setCurrentPage(Math.max(1, currentPage - 1));
+  const goToNextPage = () =>
+    setCurrentPage(Math.min(totalPages, currentPage + 1));
+
+  // Search and filter helpers
+  const clearSearch = () => {
+    setSearchTerm("");
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setActiveTab("Active");
+    setCurrentPage(1);
+    setItemsPerPage(10);
   };
 
   return {
@@ -651,10 +322,12 @@ const useMainCategories = () => {
     itemsPerPage,
 
     // Computed values
-    filteredCategories: paginatedCategories, // Return paginated results
+    filteredCategories: paginatedCategories,
     totalCount,
     totalPages,
     activeCount,
+    inactiveCount,
+    allCategories: categories,
 
     // State setters
     setActiveTab,
@@ -673,9 +346,19 @@ const useMainCategories = () => {
     toggleActive,
 
     // Modal data handlers
-    updateModalData: (field, value) =>
-      setModalData((prev) => ({ ...prev, [field]: value })),
+    updateModalData,
     handleImageUpload,
+
+    // Pagination helpers
+    goToPage,
+    goToFirstPage,
+    goToLastPage,
+    goToPreviousPage,
+    goToNextPage,
+
+    // Utility functions
+    clearSearch,
+    resetFilters,
   };
 };
 

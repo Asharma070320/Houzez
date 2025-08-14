@@ -8,7 +8,10 @@ export const ROUTES = {
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
+    PROJECT_DETAILS: "/projects/:projectId", // New route
+    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
     MATERIALS: "/materials",
+    FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
     LOCATION: "/location-area",
     DEFECTS: "/defects",
@@ -23,6 +26,7 @@ export const ROUTES = {
     LEARNINGS: "/learnings",
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
+    ACTIVITY: "/activity",
     QMS: "/qms",
     MANAGE_CHECKLIST: "/manage-checklist",
   },
@@ -58,6 +62,19 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.COMPANY,
     },
     {
+      id: "floorlayout",
+      label: "Floor Layouts",
+      icon: "LayoutTemplate",
+      path: ROUTES.PRIVATE.FLOORLAYOUT,
+    },
+
+    {
+      id: "activity",
+      label: "Activity",
+      icon: "SquareActivity",
+      path: ROUTES.PRIVATE.ACTIVITY,
+    },
+    {
       id: "projects",
       label: "Projects",
       icon: "ClipboardList",
@@ -68,6 +85,18 @@ export const getNavItems = (userRole) => {
       label: "Materials/Items",
       icon: "Package",
       path: ROUTES.PRIVATE.MATERIALS,
+    },
+    {
+      id: "prevention",
+      label: "Preventive Action",
+      icon: "ShieldCheck",
+      path: ROUTES.PRIVATE.PREVENTION,
+    },
+    {
+      id: "root-cause",
+      label: "Root Cause",
+      icon: "Search",
+      path: ROUTES.PRIVATE.ROOT_CAUSE,
     },
     {
       id: "forms",
@@ -105,18 +134,6 @@ export const getNavItems = (userRole) => {
       label: "SOPs / ITPs / MS",
       icon: "FileText",
       path: ROUTES.PRIVATE.SOPS_ITP_MS,
-    },
-    {
-      id: "prevention",
-      label: "Preventive Action",
-      icon: "ShieldCheck",
-      path: ROUTES.PRIVATE.PREVENTION,
-    },
-    {
-      id: "root-cause",
-      label: "Root Cause",
-      icon: "Search",
-      path: ROUTES.PRIVATE.ROOT_CAUSE,
     },
     {
       id: "broadcast",
@@ -163,7 +180,7 @@ export const getNavItems = (userRole) => {
   ];
 
   // Role-based filtering (adjust logic as needed)
-  if (userRole === "super_user") {
+  if (userRole === "clientadmin") {
     return allItems.filter((item) =>
       ["dashboard", "projects", "materials"].includes(item.id)
     );

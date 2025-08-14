@@ -1,28 +1,3 @@
-// import { Navigate, useLocation } from "react-router";
-// import { useAuth } from "../contexts/AuthContext";
-// import { ROUTES } from "../constent/routes";
-
-// const ProtectedRoute = ({ children }) => {
-//   const { isAuthenticated, loading } = useAuth();
-//   const location = useLocation();
-
-//   if (loading) {
-//     return (
-//       <div className="flex items-center justify-center h-screen">
-//         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-//       </div>
-//     );
-//   }
-
-//   return isAuthenticated ? (
-//     children
-//   ) : (
-//     <Navigate to={ROUTES.PUBLIC.SIGN_IN} state={{ from: location }} replace />
-//   );
-// };
-
-// export default ProtectedRoute;
-
 import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import { ROUTES } from "../constants/routes";

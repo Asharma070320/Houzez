@@ -1,0 +1,224 @@
+import { createContext, useContext, useEffect, useState } from "react";
+import { authApi } from "../api/axiosConfig";
+
+export const MaterialContext = createContext({});
+
+const MaterialContextProvider = ({ children }) => {
+  const [materials, setMaterials] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [subCategories, setSubCategories] = useState([]);
+  const [checklists, setChecklists] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Fetch materials with enhanced error handling
+  const fetchMaterials = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.get("material/index");
+      const materialsData = res.data || [];
+      // console.log("materials is ", materialsData);
+      
+      setMaterials(materialsData);
+    } catch (err) {
+      console.error("Error fetching materials:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch materials";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch categories for dropdown
+  const fetchCategories = async () => {
+    try {
+      const res = await authApi.get("category/index");
+      const categoriesData = res.data || [];
+      setCategories(categoriesData);
+    } catch (err) {
+      console.error("Error fetching categories:", err);
+    }
+  };
+
+  // Fetch subcategories for dropdown
+  const fetchSubCategories = async () => {
+    try {
+      const res = await authApi.get("sub-category/index");
+      const subCategoriesData = res.data || [];
+      setSubCategories(subCategoriesData);
+      // console.log("subCategor",subCategories);
+      
+    } catch (err) {
+      console.error("Error fetching subcategories:", err);
+    }
+  };
+
+  // Fetch checklists for dropdown
+  const fetchChecklists = async () => {
+    try {
+      const res = await authApi.get("checklist/index");
+      const checklistsData = res.data || [];
+      setChecklists(checklistsData);
+    } catch (err) {
+      console.error("Error fetching checklists:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchMaterials();
+    fetchCategories();
+    fetchSubCategories();
+    fetchChecklists();
+  }, []);
+
+  // Add material
+  const addMaterial = async (materialData) => {
+    try {
+      setError(null);
+      
+      const payload = {
+        categoryId: materialData.categoryId,
+        subcategoryId: materialData.subcategoryId,
+        name: materialData.name?.trim() || "",
+        description: materialData.description?.trim() || "",
+        checklistId: materialData.checklistId,
+      };
+
+      const response = await authApi.post("material/store", payload);
+
+      console.log("Material added successfully:", response.data);
+      await fetchMaterials(); // refresh after add
+      return { success: true, data: response.data };
+    } catch (err) {
+      console.error("Error adding material:", err);
+      const errorMessage =
+        err.response?.data?.message || err.message || "Failed to add material";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Update material
+  const updateMaterial = async (id, materialData) => {
+    try {
+      setError(null);
+      
+      const payload = {
+        categoryId: materialData.categoryId,
+        subcategoryId: materialData.subcategoryId,
+        name: materialData.name?.trim() || "",
+        description: materialData.description?.trim() || "",
+        checklistId: materialData.checklistId,
+      };
+
+      const response = await authApi.put(`material/update/${id}`, payload);
+
+      console.log("Material updated successfully:", response.data);
+      await fetchMaterials(); // refresh after update
+      return { success: true, data: response.data };
+    } catch (err) {
+      console.error("Error updating material:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to update material";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Delete material
+  const deleteMaterial = async (id) => {
+    try {
+      setError(null);
+      const response = await authApi.delete(`material/delete/${id}`);
+      console.log("Material deleted successfully:", response.data);
+      await fetchMaterials(); // refresh after delete
+      return { success: true, data: response.data };
+    } catch (err) {
+      console.error("Error deleting material:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to delete material";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Get single material for editing
+  const getMaterial = async (id) => {
+    try {
+      setError(null);
+      const response = await authApi.get(`material/edit/${id}`);
+      const material = response.data;
+
+      return { success: true, data: material };
+    } catch (err) {
+      console.error("Error fetching material:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch material";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Clear error function
+  const clearError = () => setError(null);
+
+  // Retry function
+  const retryFetch = async () => {
+    await Promise.all([
+      fetchMaterials(),
+      fetchCategories(),
+      fetchSubCategories(),
+      fetchChecklists(),
+    ]);
+  };
+
+  const values = {
+    // Data
+    materials,
+    categories,
+    subCategories,
+    checklists,
+
+    // State
+    loading,
+    error,
+
+    // Fetch functions
+    fetchMaterials,
+    fetchCategories,
+    fetchSubCategories,
+    fetchChecklists,
+    retryFetch,
+
+    // Material CRUD
+    addMaterial,
+    updateMaterial,
+    deleteMaterial,
+    getMaterial,
+
+    // Utility functions
+    setLoading,
+    setError,
+    clearError,
+  };
+
+  return (
+    <MaterialContext.Provider value={values}>
+      {children}
+    </MaterialContext.Provider>
+  );
+};
+
+export const useMaterialContext = () => useContext(MaterialContext);
+
+export default MaterialContextProvider;

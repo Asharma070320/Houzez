@@ -3,9 +3,9 @@ import axios from 'axios';
 // Common configuration
 const commonConfig = {
   baseURL: import.meta.env.VITE_API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  // headers: {
+  //   'Content-Type': 'application/json',
+  // },
 };
 
 // Instance for authenticated requests
