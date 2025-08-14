@@ -281,15 +281,24 @@ const getActivityName = (activityData) => {
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {prevention.videoLink ? (
-                          <button
-                            // onClick={() =>
-                            //   openVideoPreview(prevention.videoLink)
-                            // }
+                          // <button
+                          //   // onClick={() =>
+                          //   //   openVideoPreview(prevention.videoLink)
+                          //   // }
+                          //   className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                          // >
+                          //   <Video className="w-4 h-4" />
+                          //   <span>View</span>
+                          // </button>
+                          <a
+                            href={prevention.videoLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
                           >
                             <Video className="w-4 h-4" />
                             <span>View</span>
-                          </button>
+                          </a>
                         ) : (
                           "No video"
                         )}
