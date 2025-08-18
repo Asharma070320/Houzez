@@ -15,7 +15,7 @@ const PreventionContext = ({ children }) => {
 
   const {checklists} = useChecklistContext();
 
-  console.log({checklists});
+  // console.log({checklists});
   
 
   const fetchPreventionData = async () => {
@@ -34,7 +34,7 @@ const PreventionContext = ({ children }) => {
     try {
       setLoading(true);
       const response = await authApi.post('preventiveAction/store', data);
-      console.log("post data",response,data);
+      // console.log("post data",response,data);
       
       await fetchPreventionData();
       return response.data;
@@ -50,7 +50,7 @@ const PreventionContext = ({ children }) => {
     try {
       setLoading(true);
       const response = await authApi.put(`preventiveAction/update/${id}`, data);
-      console.log("put Data",data,id,response);
+      // console.log("put Data",data,id,response);
       
       await fetchPreventionData();
       return response.data;

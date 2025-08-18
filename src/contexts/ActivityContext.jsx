@@ -177,6 +177,9 @@ const ActivityContext = ({ children }) => {
   const retryFetch = async () => {
     await fetchActivities();
   };
+
+  // console.log(data,"As");
+  
   
 
   const values = {

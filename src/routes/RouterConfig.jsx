@@ -27,6 +27,8 @@ import PreventionContext from "../contexts/PreventionContext";
 import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
 import PropertyProvider from "../contexts/PropertyContext";
 import DefectContextProvider from "../contexts/DefectsContext";
+import RootCause from "../pages/RootCause/RootCause";
+import RootCauseContext from "../contexts/RootCauseContext";
 
 const RouterConfig = () => {
   return (
@@ -181,6 +183,18 @@ const RouterConfig = () => {
                 <PreventionContext>
                   <Prevention />
                 </PreventionContext>
+              </ActivityContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ROOT_CAUSE}
+          element={
+            <ProtectedRoute>
+              <ActivityContext>
+                <RootCauseContext>
+                  <RootCause />
+                </RootCauseContext>
               </ActivityContext>
             </ProtectedRoute>
           }
