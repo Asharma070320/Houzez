@@ -153,7 +153,6 @@ const Prevention = () => {
                 Preventive Action ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -175,7 +174,6 @@ const Prevention = () => {
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"

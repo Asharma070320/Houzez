@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import useCompanies from "../../hooks/useCompanies";
 import AddCompanyModal from "../../modals/AddCompanyModal";
 import ActionDropdown from "../../Components/ActionDropdown";
+import Pagination from "../../Components/Pagination";
 
 const Companies = () => {
   const {
@@ -21,6 +22,10 @@ const Companies = () => {
     setEditingCompany,
     restoreCompany,
     permanentlyDeleteCompany,
+    currentPage,
+    itemPerPage,
+    total,
+    setPage
   } = useCompanies();
 
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -430,6 +435,11 @@ const Companies = () => {
             </>
           )}
         </div>
+        <Pagination
+        pageNo={currentPage}
+                setPageNo={setPage}
+                totalPages={total}
+        />
       </div>
 
       <AddCompanyModal

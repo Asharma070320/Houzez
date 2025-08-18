@@ -181,9 +181,9 @@ const RouterConfig = () => {
             <ProtectedRoute>
               <ActivityContext>
                 <ChecklistContextProvider>
-                <PreventionContext>
-                  <Prevention />
-                </PreventionContext>
+                  <PreventionContext>
+                    <Prevention />
+                  </PreventionContext>
                 </ChecklistContextProvider>
               </ActivityContext>
             </ProtectedRoute>

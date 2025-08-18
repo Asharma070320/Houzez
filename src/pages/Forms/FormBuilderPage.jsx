@@ -11,6 +11,8 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
+// import SignaturePad from "./SignaturePad";
+
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
 import FieldPalette from "./Components/Builder/FieldPalette";
@@ -23,6 +25,7 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { ROUTES } from "../../constants/routes";
 import toast, { ToastBar, Toaster } from "react-hot-toast";
 import { authApi } from "../../api/axiosConfig";
+import { RenderField } from "./Components/utils/formFieldTypes";
 export default function FormBuilderPage() {
   const [canvasFields, setCanvasFields] = useState([]);
   const { state } = useLocation();
@@ -109,11 +112,7 @@ export default function FormBuilderPage() {
     const key = `placeholder_${field.uniqueId}`;
     const nameKey = `name_${field.uniqueId}`;
 
-    if (field.type === "checkbox") {
-      acc[key] = []; // store selected checkboxes
-    } else {
-      acc[key] = "";
-    }
+    acc[key] = field.value || ""; // Include existing value if editing
     acc[nameKey] = field.name || "";
 
     return acc;
@@ -146,8 +145,11 @@ export default function FormBuilderPage() {
 
   console.log({ selectedCategory });
 
-  const handleSubmit = async () => {
-    if (!validateFieldNames()) return;
+  const handleSubmit = async (values, setSubmitting) => {
+    if (!validateFieldNames()) {
+      setSubmitting(false);
+      return;
+    }
 
     try {
       setIsLoading(true);
@@ -158,15 +160,28 @@ export default function FormBuilderPage() {
         subcategory: selectedSubCategory || null,
         status: "active",
         qmsType: "socm",
-        items: canvasFields.map((field) => ({
-          type: field.type,
-          label: field.label || "",
-          placeholder: field.placeholder || "",
-          required: !!field.required,
-          name: field.name || "",
-          options: field.options || [],
-          // Include other necessary field properties
-        })),
+        items: canvasFields.map((field) => {
+          const fieldValue = values[`placeholder_${field.uniqueId}`];
+          if (field.type === "signature") {
+            return {
+              type: field.type,
+              label: field.label || "",
+              required: !!field.required,
+              name: field.name || "",
+              value: fieldValue, // This will be the data URL
+              isImage: true, // Flag to indicate this is an image
+            };
+          }
+          return {
+            type: field.type,
+            label: field.label || "",
+            placeholder: field.placeholder || "",
+            required: !!field.required,
+            name: field.name || "", // Make sure this is populated
+            options: field.options || [],
+            value: fieldValue, // Include the field value
+          };
+        }),
       };
 
       const endpoint = isEditing
@@ -174,7 +189,10 @@ export default function FormBuilderPage() {
         : `checklist/store`;
       const method = isEditing ? "put" : "post";
 
-      const response = await authApi[method](endpoint, payload);
+      const response = await authApi[method](endpoint, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      console.log({ response });
 
       if (response.success) {
         toast.success(
@@ -187,8 +205,21 @@ export default function FormBuilderPage() {
       toast.error(error.response?.data?.message || "Error submitting form");
     } finally {
       setIsLoading(false);
+      setSubmitting(false);
     }
   };
+  // Helper function to convert data URL to blob
+  function dataURLtoBlob(dataURL) {
+    const arr = dataURL.split(",");
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
+  }
   const addOption = (fieldId) => {
     setCanvasFields((prev) =>
       prev.map((field) =>
@@ -487,6 +518,17 @@ export default function FormBuilderPage() {
                                       className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200 resize-none"
                                     />
                                   )}
+                                  {
+                                    <div
+                                      key={field.id}
+                                      className="mb-4  rounded-md "
+                                    >
+                                      <RenderField
+                                        field={field}
+                                        onChange={handleChange}
+                                      />
+                                    </div>
+                                  }
 
                                   {field.type === "checkbox" && (
                                     <div className="space-y-3">
@@ -639,7 +681,41 @@ export default function FormBuilderPage() {
                                       </div>
                                     </div>
                                   )}
-
+                                  {field.type === "image" && (
+                                    <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-gray-400 transition-colors duration-200">
+                                      <div className="space-y-2 text-center">
+                                        <svg
+                                          className="mx-auto h-12 w-12 text-gray-400"
+                                          stroke="currentColor"
+                                          fill="none"
+                                          viewBox="0 0 48 48"
+                                        >
+                                          <path
+                                            d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        </svg>
+                                        <div className="flex text-sm text-gray-600">
+                                          <label className="relative cursor-pointer bg-white rounded-md font-medium text-red-600 hover:text-red-500">
+                                            <span>Upload a image</span>
+                                            <input
+                                              type="file"
+                                              accept=".png,.jpg,.jpeg"
+                                              className="sr-only"
+                                            />
+                                          </label>
+                                          <p className="pl-1 inline">
+                                            or drag and drop
+                                          </p>
+                                        </div>
+                                        <p className="text-xs text-gray-500">
+                                          PNG, JPG, JPEG up to 10MB
+                                        </p>
+                                      </div>
+                                    </div>
+                                  )}
                                   {field.type === "number" && (
                                     <input
                                       name={`placeholder_${field.uniqueId}`}
@@ -736,6 +812,8 @@ export default function FormBuilderPage() {
                                           "checkbox",
                                           "radio",
                                           "select",
+                                          "signature",
+                                          "file",
                                         ].includes(field.type) && (
                                           <div>
                                             <label className="block text-xs font-medium text-gray-600 mb-1">
@@ -870,7 +948,7 @@ export default function FormBuilderPage() {
                           <div className="pt-8 border-t border-gray-200">
                             <button
                               type="submit" // Change from "submit" to "button"
-                              onClick={() => handleSubmit()}
+                              // onClick={() => handleSubmit()}
                               className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                             >
                               <Save size={20} />
