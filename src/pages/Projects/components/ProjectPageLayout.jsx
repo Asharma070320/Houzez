@@ -1,86 +1,3 @@
-// import React, { useEffect, useState } from "react";
-// import { useParams, useNavigate } from "react-router-dom";
-// import ProjectNavBar from "./ProjectNavBar";
-// import { PropertyDetailsPage } from "../ProjectDetails/PropertyDetailsPage";
-// import { UsersPage } from "../ProjectDetails/UsersPage";
-// import ConfigurationPage from "../ProjectDetails/ConfigurationPage";
-// import { usePropertyContext } from "../../../contexts/PropertyContext";
-
-// const ProjectPageLayout = () => {
-//   const { projectId, tab } = useParams();
-//   const navigate = useNavigate();
-
-//   const { getProperty } = usePropertyContext();
-
-//   const [companyId, setCompanyId] = useState(null);
-
-//   const activeTab = tab || "property-details";
-
-//   useEffect(() => {
-//     const fetchCompanyId = async () => {
-//       const res = await getProperty(projectId);
-//       // console.log("res for company", res);
-//       console.log("id", res.data?.companyId._id);
-//       if (res.success) {
-//         setCompanyId(res.data?.companyId?._id); // adjust key name if API returns differently
-//       }
-//     };
-
-//     if (projectId) {
-//       fetchCompanyId();
-//     }
-//   }, [projectId, getProperty]);
-//   console.log("company id ", companyId);
-//   const handleTabChange = (tabId) => {
-//     // Navigate to the new tab
-//     navigate(`/projects/${projectId}/${tabId}`);
-//   };
-
-//   const handleBack = () => {
-//     // Navigate back to projects list
-//     navigate("/projects");
-//   };
-
-//   // Function to render the active component based on the current tab
-//   const renderActiveComponent = () => {
-//     switch (activeTab) {
-//       case "property-details":
-//         return <PropertyDetailsPage projectId={projectId} />;
-//       case "configuration":
-//         return <ConfigurationPage projectId={projectId} />;
-
-//       case "users":
-//         return <UsersPage projectId={projectId} companyId={companyId} />;
-//       // case "report-style":
-//       //   return <ReportStylePage projectId={projectId} />;
-//       // case "email-templates":
-//       //   return <EmailTemplatesPage projectId={projectId} />;
-//       // case "project-analytics":
-//       //   return <ProjectAnalyticsPage projectId={projectId} />;
-//       // default:
-//       //   return <UsersPage projectId={projectId} />;
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gray-50">
-//       <ProjectNavBar
-//         activeTab={activeTab}
-//         onTabChange={handleTabChange}
-//         projectId={projectId}
-//         onBack={handleBack}
-//       />
-
-//       {/* Content Area */}
-//       <div className="bg-white min-h-[calc(100vh-200px)]">
-//         {renderActiveComponent()}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ProjectPageLayout;
-
 //improved
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -91,7 +8,7 @@ import ConfigurationPage from "../ProjectDetails/ConfigurationPage";
 import { usePropertyContext } from "../../../contexts/PropertyContext";
 
 const ProjectPageLayout = () => {
-  const { projectId, tab } = useParams();
+  const { projectId, tab, configTab } = useParams();
   const navigate = useNavigate();
   const { getProperty } = usePropertyContext();
 
@@ -100,6 +17,11 @@ const ProjectPageLayout = () => {
   const [error, setError] = useState(null);
 
   const activeTab = tab || "property-details";
+  const activeConfigTab = configTab || "details";
+
+  // FIX: if tab is "configuration" OR configTab exists, treat as configuration
+  const navActiveTab =
+    tab === "configuration" || configTab ? "configuration" : activeTab;
 
   // Fetch property data once and pass it down to child components
   useEffect(() => {
@@ -128,7 +50,11 @@ const ProjectPageLayout = () => {
   }, [projectId, getProperty]);
 
   const handleTabChange = (tabId) => {
-    navigate(`/projects/${projectId}/${tabId}`);
+    if (tabId === "configuration") {
+      navigate(`/projects/${projectId}/${tabId}`);
+    } else {
+      navigate(`/projects/${projectId}/${tabId}`);
+    }
   };
 
   const handleBack = () => {
@@ -176,11 +102,18 @@ const ProjectPageLayout = () => {
       property, // Pass the complete property object
     };
 
-    switch (activeTab) {
+    const isConfigurationRoute = tab === "configuration" || configTab;
+
+    switch (isConfigurationRoute ? "configuration" : activeTab) {
       case "property-details":
         return <PropertyDetailsPage {...commonProps} />;
       case "configuration":
-        return <ConfigurationPage {...commonProps} />;
+        return (
+          <ConfigurationPage
+            {...commonProps}
+            activeConfigTab={activeConfigTab}
+          />
+        );
       case "users":
         return <UsersPage {...commonProps} />;
       default:
@@ -191,7 +124,7 @@ const ProjectPageLayout = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <ProjectNavBar
-        activeTab={activeTab}
+        activeTab={navActiveTab}
         onTabChange={handleTabChange}
         property={property}
         onBack={handleBack}

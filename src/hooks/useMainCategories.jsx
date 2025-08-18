@@ -373,6 +373,7 @@ const useMainCategories = () => {
     // Utility functions
     clearSearch,
     resetFilters,
+    fetchCategories,
   };
 };
 

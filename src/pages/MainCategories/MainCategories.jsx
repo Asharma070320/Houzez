@@ -51,6 +51,7 @@ const MainCategories = () => {
     // Modal data handlers
     updateModalData,
     handleImageUpload,
+    fetchCategories,
   } = useMainCategories();
   console.log("Filtered categories", filteredCategories);
   // Pagination helpers
@@ -87,7 +88,7 @@ const MainCategories = () => {
         <div className="text-center">
           <p className="text-red-500">Error: {error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={fetchCategories}
             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
           >
             Retry

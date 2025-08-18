@@ -26,9 +26,13 @@ import ChecklistContextProvider from "../contexts/ChecklistContext";
 import PreventionContext from "../contexts/PreventionContext";
 import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
 import PropertyProvider from "../contexts/PropertyContext";
+import CategoryContext from "../contexts/CategoryContext";
+import ProjectConfigProvider, {
+  ProjectConfigContext,
+} from "../contexts/ProjectConfigContext";
 import DefectContextProvider from "../contexts/DefectsContext";
-import RootCause from "../pages/RootCause/RootCause";
 import RootCauseContext from "../contexts/RootCauseContext";
+import RootCause from "../pages/RootCause/RootCause";
 
 const RouterConfig = () => {
   return (
@@ -88,6 +92,9 @@ const RouterConfig = () => {
               <PropertyProvider>
                 <Projects />
               </PropertyProvider>
+              <PropertyProvider>
+                <Projects />
+              </PropertyProvider>
             </ProtectedRoute>
           }
         />
@@ -104,12 +111,28 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              <PropertyProvider>
-                <ProjectPageLayoutWrapper />
-              </PropertyProvider>
+              <ProjectConfigProvider>
+                <PropertyProvider>
+                  <ProjectPageLayoutWrapper />
+                </PropertyProvider>
+              </ProjectConfigProvider>
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_CONFIG}
+          element={
+            <ProtectedRoute>
+              <ProjectConfigProvider>
+                <PropertyProvider>
+                  <ProjectPageLayoutWrapper />
+                </PropertyProvider>
+              </ProjectConfigProvider>
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path={ROUTES.PRIVATE.FLOORLAYOUT}
           element={

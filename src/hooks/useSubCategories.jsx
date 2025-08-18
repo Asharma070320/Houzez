@@ -400,6 +400,7 @@ const useSubCategories = () => {
     // Utility functions
     clearSearch,
     resetFilters,
+    fetchSubCategories,
   };
 };
 
