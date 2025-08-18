@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 // import { useMaterialContext } from "../contexts/MaterialContext";
-import {useMaterialContext} from '../contexts/MaterialContext'
+import { useMaterialContext } from "../contexts/MaterialContext";
 import { toast } from "react-hot-toast";
 
 const useMaterials = () => {
@@ -17,6 +17,12 @@ const useMaterials = () => {
     updateMaterial,
     deleteMaterial,
     fetchMaterials,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
   } = useMaterialContext();
 
   // UI State
@@ -25,11 +31,9 @@ const useMaterials = () => {
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
-//   console.log("sub in hook",subCategories);
-  
+  //   console.log("sub in hook",subCategories);
+
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     categoryId: "",
@@ -57,21 +61,20 @@ const useMaterials = () => {
     const allSubCategories = (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
-
 
     // Filter by selected category if one is selected
     if (selectedCategory) {
-      return allSubCategories.filter((subCat) => subCat.categoryId === selectedCategory);
+      return allSubCategories.filter(
+        (subCat) => subCat.categoryId === selectedCategory
+      );
     }
 
     return allSubCategories;
   }, [subCategories, selectedCategory]);
 
-
-  
-  
   // Transform checklists for dropdown
   const checklistsOptions = useMemo(() => {
     return (checklists || []).map((item) => ({
@@ -84,11 +87,14 @@ const useMaterials = () => {
   const materialsData = useMemo(() => {
     return (materials || []).map((item) => ({
       id: item._id || item.id,
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
       categoryName: item.categoryId?.name || "Unknown Category",
-      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
+      subcategoryId:
+        item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
       subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
-      checklistId: item.checklistId?._id || item.checklistId?.id || item.checklistId,
+      checklistId:
+        item.checklistId?._id || item.checklistId?.id || item.checklistId,
       checklistName: item.checklistId?.name || "Unknown Checklist",
       name: item.name,
       description: item.description || "",
@@ -109,14 +115,14 @@ const useMaterials = () => {
       const matchesSubCategory = selectedSubCategory
         ? material.subcategoryId === selectedSubCategory
         : true;
-      
+
       return matchesSearch && matchesCategory && matchesSubCategory;
     });
   }, [materialsData, searchTerm, selectedCategory, selectedSubCategory]);
 
   // Pagination calculations
   const totalCount = filteredMaterials.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedMaterials = filteredMaterials.slice(startIndex, endIndex);
@@ -134,8 +140,8 @@ const useMaterials = () => {
     );
   }, [subCategoriesOptions, modalData.categoryId]);
 
-//   console.log("available", availableSubCategories);
-  
+  //   console.log("available", availableSubCategories);
+
   // Modal operations
   const openAddModal = () => {
     setEditingMaterial(null);
@@ -239,9 +245,7 @@ const useMaterials = () => {
       return;
     }
 
-    if (
-      window.confirm(`Are you sure you want to delete "${material.name}"?`)
-    ) {
+    if (window.confirm(`Are you sure you want to delete "${material.name}"?`)) {
       try {
         setLoading(true);
         const result = await deleteMaterial(id);
@@ -272,12 +276,12 @@ const useMaterials = () => {
   const updateModalData = (field, value) => {
     setModalData((prev) => {
       const newData = { ...prev, [field]: value };
-      
+
       // Reset subcategory when category changes
       if (field === "categoryId" && value !== prev.categoryId) {
         newData.subcategoryId = "";
       }
-      
+
       return newData;
     });
   };
@@ -327,9 +331,14 @@ const useMaterials = () => {
     error,
     currentPage,
     itemsPerPage,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // Computed values
-    filteredMaterials: paginatedMaterials,
+    filteredMaterials,
     totalCount,
     totalPages,
     categoriesOptions,

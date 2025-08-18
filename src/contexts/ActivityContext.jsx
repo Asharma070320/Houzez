@@ -7,15 +7,22 @@ const ActivityContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [totalPages, setTotalPages] = useState(0);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch activities with enhanced error handling
   const fetchActivities = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("activity/index");
+      const res = await authApi.get(
+        `activity/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const activities = res.data || [];
       // console.log("activities is ", activities);
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize activity data to ensure consistent status handling
       const normalizedActivities = activities.map((activity) => ({
@@ -39,7 +46,7 @@ const ActivityContext = ({ children }) => {
 
   useEffect(() => {
     fetchActivities();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // ---------- ACTIVITY CRUD ----------
   const addActivity = async (activityData) => {
@@ -179,8 +186,6 @@ const ActivityContext = ({ children }) => {
   };
 
   // console.log(data,"As");
-  
-  
 
   const values = {
     // Data structure
@@ -204,7 +209,12 @@ const ActivityContext = ({ children }) => {
     updateActivity,
     deleteActivity,
     getActivity,
-
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+    currentPage,
+    totalPages,
+    itemsPerPage,
     // Utility functions
     setLoading,
     setError,

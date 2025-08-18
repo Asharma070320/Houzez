@@ -16,6 +16,12 @@ const useActivities = () => {
     updateActivity,
     deleteActivity,
     fetchActivities,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -31,9 +37,6 @@ const useActivities = () => {
   const [imageFile, setImageFile] = useState(null);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-
   const [modalData, setModalData] = useState({
     activityName: "",
     category: "",
@@ -136,7 +139,7 @@ const useActivities = () => {
 
   // Pagination calculations
   const totalCount = filteredActivities.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedActivities = filteredActivities.slice(startIndex, endIndex);
@@ -414,7 +417,7 @@ const useActivities = () => {
     itemsPerPage,
 
     // Computed values
-    filteredActivities: paginatedActivities,
+    filteredActivities,
     totalCount,
     totalPages,
     activeCount,
@@ -428,9 +431,12 @@ const useActivities = () => {
     setSearchTerm,
     setSelectedCategory,
     setSelectedSubCategory,
+    currentPage,
+    itemsPerPage,
+    totalPages,
     setCurrentPage,
     setItemsPerPage,
-
+    setTotalPages,
     // Modal operations
     openAddModal,
     openEditModal,

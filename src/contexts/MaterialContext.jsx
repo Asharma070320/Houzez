@@ -11,15 +11,22 @@ const MaterialContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch materials with enhanced error handling
   const fetchMaterials = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("material/index");
+      const res = await authApi.get(
+        `material/index?pages=${currentPage}&limit=${itemsPerPage}`
+      );
+      setTotalPages(res.pagination.totalPages);
       const materialsData = res.data || [];
       // console.log("materials is ", materialsData);
-      
+
       setMaterials(materialsData);
     } catch (err) {
       console.error("Error fetching materials:", err);
@@ -51,7 +58,6 @@ const MaterialContextProvider = ({ children }) => {
       const subCategoriesData = res.data || [];
       setSubCategories(subCategoriesData);
       // console.log("subCategor",subCategories);
-      
     } catch (err) {
       console.error("Error fetching subcategories:", err);
     }
@@ -79,7 +85,7 @@ const MaterialContextProvider = ({ children }) => {
   const addMaterial = async (materialData) => {
     try {
       setError(null);
-      
+
       const payload = {
         categoryId: materialData.categoryId,
         subcategoryId: materialData.subcategoryId,
@@ -106,7 +112,7 @@ const MaterialContextProvider = ({ children }) => {
   const updateMaterial = async (id, materialData) => {
     try {
       setError(null);
-      
+
       const payload = {
         categoryId: materialData.categoryId,
         subcategoryId: materialData.subcategoryId,
@@ -188,7 +194,12 @@ const MaterialContextProvider = ({ children }) => {
     categories,
     subCategories,
     checklists,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // State
     loading,
     error,

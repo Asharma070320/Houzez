@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import useActivities from "../../hooks/useActivities";
+import Pagination from "../../Components/Pagination";
 
 const Activities = () => {
   const {
@@ -114,7 +115,6 @@ const Activities = () => {
                 Manage Activities ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -138,7 +138,6 @@ const Activities = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -459,57 +458,24 @@ const Activities = () => {
             )}
           </div>
         </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Pagination Info */}
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              {/* Pagination Controls */}
-              <div className="flex items-center gap-2">
-                {/* Previous Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {/* Page Numbers */}
-                {getPageNumbers().map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md ${
-                      currentPage === page
-                        ? "bg-red-500 text-white"
-                        : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                {/* Next Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
+        {console.log(currentPage, "currentttttt")}
+        {/* Pagination */}
       </div>
 
       {/* Modal */}

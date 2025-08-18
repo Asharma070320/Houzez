@@ -53,8 +53,11 @@ const CategoryContext = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("sub-category/index");
+      const res = await authApi.get(
+        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const subCategories = res.data || [];
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize subcategory data
       const normalizedSubCategories = subCategories.map((subCat) => ({
