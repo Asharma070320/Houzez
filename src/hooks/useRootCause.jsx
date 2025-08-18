@@ -1,151 +1,96 @@
 import { useState, useMemo, useEffect } from "react";
-
-// Dummy data
-const dummyDefects = [
-  { id: "1", name: "Dimension Variation" },
-  { id: "2", name: "Surface Defect" },
-  { id: "3", name: "Material Defect" },
-];
-
-const dummyActivities = [
-  { id: "1", name: "Shuttering" },
-  { id: "2", name: "Inspection" },
-  { id: "3", name: "Testing" },
-];
-
-const dummyRootCauses = [
-  {
-    id: "1",
-    title: "Inadequate Material Quality Control",
-    defectId: "3",
-    activityId: "2",
-    videoLink: null,
-    attachedPdf: null,
-    action: "Implement stricter material testing protocols",
-    isActive: true,
-    createdAt: "2024-01-15",
-  },
-  {
-    id: "2",
-    title: "Poor Dimension Measurement Technique",
-    defectId: "1",
-    activityId: "1",
-    videoLink: null,
-    attachedPdf: null,
-    action: "Train workers on proper measurement procedures",
-    isActive: true,
-    createdAt: "2024-01-20",
-  },
-];
+import { useRootCauseContext } from "../contexts/RootCauseContext";
+import { useChecklistContext } from "../contexts/ChecklistContext";
+import { toast } from "react-hot-toast";
 
 const useRootCause = () => {
+  const {
+    rootCauseData,
+    activities,
+    checklists,
+    loading,
+    error,
+    fetchRootCauseData,
+    addRootCause,
+    updateRootCause,
+    deleteRootCause,
+  } = useRootCauseContext();
+
+  // UI State
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRootCause, setEditingRootCause] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [rootCauses, setRootCauses] = useState(dummyRootCauses);
-  const [videoPreview, setVideoPreview] = useState({
-    open: false,
-    url: null,
-  });
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
 
   const [modalData, setModalData] = useState({
     title: "",
-    defectId: "",
     activityId: "",
-    videoLink: null,
-    videoFile: null,
-    attachedPdf: null,
-    action: "",
-    isActive: true,
+    videoLink: "",
+    checklistId: [],
+    status: "active",
+    pdfFile: "",
+    pdfFileObject: null,
   });
 
-  const defects = dummyDefects;
-  const activities = dummyActivities;
-
-  const enrichedRootCauses = useMemo(() => {
-    return rootCauses.map((rootCause) => ({
-      ...rootCause,
-      defectName:
-        defects.find((d) => d.id === rootCause.defectId)?.name || "Unknown",
-      activityName:
-        activities.find((a) => a.id === rootCause.activityId)?.name ||
-        "Unknown",
+  // Mapped RootCause data
+  const rootCauses = useMemo(() => {
+    return (rootCauseData || []).map((item) => ({
+      _id: item._id,
+      title: item.title,
+      activityId: item.activityId,
+      videoLink: item.videoLink,
+      checklistId: item.checklistId || [],
+      status: item.status || "active",
+      pdfFile: item.pdfFile,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
     }));
-  }, [rootCauses]);
+  }, [rootCauseData]);
 
+  // Filtered RootCause data
   const filteredRootCauses = useMemo(() => {
-    let filtered = enrichedRootCauses;
+    return rootCauses.filter((rootCause) => {
+      const matchesTab =
+        activeTab === "Active" ? rootCause.status === "active" : rootCause.status !== "active";
+      const matchesSearch = rootCause.title
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [rootCauses, activeTab, searchTerm]);
 
-    if (activeTab === "Active") {
-      filtered = filtered.filter((rc) => rc.isActive);
-    } else {
-      filtered = filtered.filter((rc) => !rc.isActive);
-    }
-
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (rc) =>
-          rc.title.toLowerCase().includes(term) ||
-          rc.defectName.toLowerCase().includes(term) ||
-          rc.activityName.toLowerCase().includes(term) ||
-          rc.action.toLowerCase().includes(term)
-      );
-    }
-
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-
-    return filtered.slice(startIndex, endIndex);
-  }, [enrichedRootCauses, activeTab, searchTerm, currentPage, itemsPerPage]);
-
-  const totalCount = useMemo(() => {
-    let filtered = enrichedRootCauses;
-
-    if (activeTab === "Active") {
-      filtered = filtered.filter((rc) => rc.isActive);
-    } else {
-      filtered = filtered.filter((rc) => !rc.isActive);
-    }
-
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (rc) =>
-          rc.title.toLowerCase().includes(term) ||
-          rc.defectName.toLowerCase().includes(term) ||
-          rc.activityName.toLowerCase().includes(term) ||
-          rc.action.toLowerCase().includes(term)
-      );
-    }
-
-    return filtered.length;
-  }, [enrichedRootCauses, activeTab, searchTerm]);
-
+  // Pagination calculations
+  const totalCount = filteredRootCauses.length;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const activeCount = enrichedRootCauses.filter((rc) => rc.isActive).length;
-  const inactiveCount = enrichedRootCauses.filter((rc) => !rc.isActive).length;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedRootCauses = filteredRootCauses.slice(startIndex, endIndex);
 
+  // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [activeTab, searchTerm, itemsPerPage]);
 
+  // Calculate active/inactive counts
+  const activeCount = rootCauses.filter((rc) => rc.status === "active").length;
+  const inactiveCount = rootCauses.length - activeCount;
+
+  // Modal operations
   const openAddModal = () => {
     setEditingRootCause(null);
     setModalData({
       title: "",
-      defectId: "",
       activityId: "",
-      videoLink: null,
-      videoFile: null,
-      attachedPdf: null,
-      action: "",
-      isActive: true,
+      videoLink: "",
+      checklistId: [],
+      status: "active",
+      pdfFile: "",
+      pdfFileObject: null,
     });
     setIsModalOpen(true);
   };
@@ -154,13 +99,14 @@ const useRootCause = () => {
     setEditingRootCause(rootCause);
     setModalData({
       title: rootCause.title,
-      defectId: rootCause.defectId,
-      activityId: rootCause.activityId,
-      videoLink: rootCause.videoLink,
-      videoFile: null,
-      attachedPdf: rootCause.attachedPdf,
-      action: rootCause.action,
-      isActive: rootCause.isActive,
+      activityId: rootCause.activityId?._id || "",
+      videoLink: rootCause.videoLink || "",
+      checklistId: Array.isArray(rootCause.checklistId)
+        ? rootCause.checklistId.map(item => item._id) 
+        : [],
+      status: rootCause.status || "active",
+      pdfFile: rootCause.pdfFile || "",
+      pdfFileObject: null,
     });
     setIsModalOpen(true);
   };
@@ -168,97 +114,123 @@ const useRootCause = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingRootCause(null);
+    
+    if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+      URL.revokeObjectURL(modalData.videoLink);
+    }
+    
     setModalData({
       title: "",
-      defectId: "",
       activityId: "",
-      videoLink: null,
-      videoFile: null,
-      attachedPdf: null,
-      action: "",
-      isActive: true,
+      videoLink: "",
+      checklistId: [],
+      status: "active",
+      pdfFile: "",
+      pdfFileObject: null,
     });
   };
 
-  const handleSave = async () => {
-    if (
-      !modalData.title.trim() ||
-      !modalData.defectId ||
-      !modalData.activityId ||
-      !modalData.action.trim()
-    ) {
+  const openVideoPreview = (url) => {
+    setVideoPreviewUrl(url);
+    setShowVideoModal(true);
+  };
+
+  const closeVideoModal = () => {
+    setShowVideoModal(false);
+    setVideoPreviewUrl("");
+  };
+
+  const handlePdfUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      toast.error('Please upload a PDF file');
       return;
     }
 
-    setLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setUploadingPdf(true);
+      updateModalData("pdfFileObject", file);
+      updateModalData("pdfFile", file.name);
+      toast.success('PDF uploaded successfully');
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to upload PDF");
+    } finally {
+      setUploadingPdf(false);
+    }
+  };
 
-      if (editingRootCause) {
-        setRootCauses((prev) =>
-          prev.map((rc) =>
-            rc.id === editingRootCause.id
-              ? {
-                  ...rc,
-                  ...modalData,
-                  videoFile: modalData.videoFile || rc.videoFile,
-                  updatedAt: new Date().toISOString(),
-                }
-              : rc
-          )
-        );
-      } else {
-        const newRootCause = {
-          ...modalData,
-          id: Date.now().toString(),
-          createdAt: new Date().toISOString(),
-        };
-        setRootCauses((prev) => [...prev, newRootCause]);
+  const handleVideoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      updateModalData("videoLink", url);
+    }
+  };
+
+  // CRUD operations
+  const handleSave = async () => {
+    if (!modalData.title.trim()) {
+      toast.error("Title is required");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("title", modalData?.title);
+      formData.append("activityId", modalData?.activityId || "");
+      formData.append("videoLink", modalData?.videoLink || "");
+      formData.append("status", modalData?.status);
+
+      if (Array.isArray(modalData?.checklistId)) {
+        modalData.checklistId.forEach((id, index) => {
+          formData.append(`checklistId[${index}]`, id);
+        });
       }
 
+      if (modalData?.pdfFileObject) {
+        formData.append("pdfFile", modalData?.pdfFileObject);
+      } else if (modalData?.pdfFile && !modalData?.pdfFileObject && editingRootCause) {
+        formData.append("pdfFile", modalData?.pdfFile);
+      }
+
+      if (editingRootCause) {
+        await updateRootCause(editingRootCause._id, formData);
+        toast.success("Root cause updated successfully");
+      } else {
+        await addRootCause(formData);
+        toast.success("Root cause added successfully");
+      }
       closeModal();
     } catch (err) {
-      setError("Failed to save root cause");
-    } finally {
-      setLoading(false);
+      toast.error(err.response?.data?.message || "Something went wrong");
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this root cause?")) {
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setRootCauses((prev) => prev.filter((rc) => rc.id !== id));
-    } catch (err) {
-      setError("Failed to delete root cause");
-    } finally {
-      setLoading(false);
+    if (window.confirm("Are you sure you want to delete this root cause?")) {
+      try {
+        await deleteRootCause(id);
+        toast.success("Root cause deleted successfully");
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to delete root cause");
+      }
     }
   };
 
   const toggleActive = async (id) => {
-    setLoading(true);
+    const rootCause = rootCauses.find((rc) => rc._id === id);
+    if (!rootCause) return;
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setRootCauses((prev) =>
-        prev.map((rc) =>
-          rc.id === id
-            ? {
-                ...rc,
-                isActive: !rc.isActive,
-                updatedAt: new Date().toISOString(),
-              }
-            : rc
-        )
+      const newStatus = rootCause.status === "active" ? "inactive" : "active";
+      await updateRootCause(id, { ...rootCause, status: newStatus });
+      toast.success(
+        `Root cause ${newStatus === "active" ? "activated" : "deactivated"}`
       );
     } catch (err) {
-      setError("Failed to update root cause status");
-    } finally {
-      setLoading(false);
+      toast.error("Failed to update root cause status");
     }
   };
 
@@ -266,43 +238,17 @@ const useRootCause = () => {
     setModalData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handlePdfUpload = (event) => {
-    const file = event.target.files[0];
-    if (file && file.type === "application/pdf") {
-      const fakeUrl = URL.createObjectURL(file);
-      updateModalData("attachedPdf", fakeUrl);
-    }
-  };
-
-  const handleVideoUpload = (event) => {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith("video/")) {
-      const videoUrl = URL.createObjectURL(file);
-      updateModalData("videoFile", file);
-      updateModalData("videoLink", videoUrl);
-    }
-  };
-
-  const openVideoPreview = (url) => {
-    setVideoPreview({ open: true, url });
-  };
-
-  const closeVideoPreview = () => {
-    setVideoPreview({ open: false, url: null });
-    if (videoPreview.url) {
-      URL.revokeObjectURL(videoPreview.url);
-    }
-  };
-
+  // Clean up blob URLs when component unmounts
   useEffect(() => {
     return () => {
-      if (videoPreview.url) {
-        URL.revokeObjectURL(videoPreview.url);
+      if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+        URL.revokeObjectURL(modalData.videoLink);
       }
     };
-  }, [videoPreview.url]);
+  }, [modalData.videoLink]);
 
   return {
+    // State
     activeTab,
     searchTerm,
     isModalOpen,
@@ -312,29 +258,41 @@ const useRootCause = () => {
     error,
     currentPage,
     itemsPerPage,
-    filteredRootCauses,
+    showVideoModal,
+    videoPreviewUrl,
+    activities,
+    checklists,
+    uploadingPdf,
+
+    // Computed values
+    filteredRootCauses: paginatedRootCauses,
     totalCount,
     totalPages,
     activeCount,
     inactiveCount,
-    defects,
-    activities,
-    videoPreview,
+
+    // State setters
     setActiveTab,
     setSearchTerm,
     setCurrentPage,
     setItemsPerPage,
+
+    // Modal operations
     openAddModal,
     openEditModal,
     closeModal,
+    closeVideoModal,
+
+    // CRUD operations
     handleSave,
     handleDelete,
     toggleActive,
+
+    // Modal data handlers
     updateModalData,
     handlePdfUpload,
     handleVideoUpload,
     openVideoPreview,
-    closeVideoPreview,
   };
 };
 

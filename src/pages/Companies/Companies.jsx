@@ -174,10 +174,10 @@ const Companies = () => {
                     </button>
                   )}
 
-                  <button className="bg-white hover:bg-gray-50 text-gray-600 px-3 sm:px-4 py-2 rounded-md border border-gray-300 flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
+                  {/* <button className="bg-white hover:bg-gray-50 text-gray-600 px-3 sm:px-4 py-2 rounded-md border border-gray-300 flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
                     <span>🎓</span>
                     <span className="hidden lg:inline">Learn</span>
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>

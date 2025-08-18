@@ -81,13 +81,14 @@ const Prevention = () => {
 
   
 const getActivityName = (activityData) => {
+
   // If it's already an object with activityName, return it directly
   if (typeof activityData === "object" && activityData?.activityName) {
     return activityData.activityName;
   }
 
   // If it's an object with _id, extract the _id and search in activities array
-  const activityId = typeof activityData === "object" ? activityData._id : activityData;
+  const activityId = typeof activityData === "object" ? activityData?._id : activityData;
 
   // Find the activity by ID in the activities array
   const activity = activities?.find((act) => act._id === activityId);

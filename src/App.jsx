@@ -12,6 +12,7 @@ import MaterialContextProvider, {
 } from "./contexts/MaterialContext";
 import PreventionContext from "./contexts/PreventionContext";
 import ChecklistContextProvider from "./contexts/ChecklistContext";
+import RootCauseContext from "./contexts/RootCauseContext";
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
         <CompaniesContext>
           <MaterialContextProvider>
             <ActivityContext>
+           <RootCauseContext>
               <ChecklistContextProvider>
                 {" "}
                 <PreventionContext>
@@ -30,6 +32,7 @@ const App = () => {
                   </FloorLayoutContextProvider>
                 </PreventionContext>
               </ChecklistContextProvider>
+            </RootCauseContext>
             </ActivityContext>
           </MaterialContextProvider>
         </CompaniesContext>

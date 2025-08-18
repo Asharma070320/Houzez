@@ -14,7 +14,7 @@ const ChecklistContextProvider = ({ children }) => {
     setError(null);
     try {
       const res = await authApi.get("/checklist/index");
-      console.log({ res });
+      // console.log({ res });
       const checklists = res.data?.data || res.data || [];
       // console.log("checklistschecklists", checklists);
 
