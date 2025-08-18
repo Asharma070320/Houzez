@@ -4,6 +4,8 @@ import { GetCtx } from "../contexts/CategoryContext"; // Import category context
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 
 const useActivities = () => {
+  const activityCtx = GetActivityCtx();
+
   const {
     data: activityData,
     loading,

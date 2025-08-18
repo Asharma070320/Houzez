@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
-
+import { useAuth } from "./AuthContext";
 export const UserCategoryContext = createContext({});
 
 const CategoryContext = ({ children }) => {
@@ -8,7 +8,8 @@ const CategoryContext = ({ children }) => {
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const { isAuthenticated } = useAuth();
+  const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
     setLoading(true);
@@ -68,9 +69,11 @@ const CategoryContext = ({ children }) => {
   };
 
   useEffect(() => {
-    fetchCategories();
-    fetchSubCategories();
-  }, []);
+    if (isAuthenticated) {
+      fetchCategories();
+      fetchSubCategories();
+    }
+  }, [isAuthenticated]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
