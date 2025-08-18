@@ -8,15 +8,23 @@ const ChecklistContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [totalPages, setTotalPages] = useState(0);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch checklists with enhanced error handling
   const fetchChecklists = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("/checklist/index");
+      const res = await authApi.get(
+        `/checklist/index?limit=${itemsPerPage}&page=${currentPage}`
+      );
       console.log({ res });
       const checklists = res.data?.data || res.data || [];
-      // console.log("checklistschecklists", checklists);
+      setTotalPages(res.pagination.totalPages);
+      console.log("totalPages", totalPages);
 
       // Normalize checklist data to ensure consistent status handling
       const normalizedChecklists = checklists.map((checklist) => ({
@@ -29,6 +37,8 @@ const ChecklistContextProvider = ({ children }) => {
         subcategoryName: checklist.subcategory?.name || "No Subcategory",
         itemsCount: checklist.items?.length || 0,
       }));
+
+      // console.log({ normalizedChecklists });
 
       setData(normalizedChecklists);
     } catch (err) {
@@ -45,7 +55,7 @@ const ChecklistContextProvider = ({ children }) => {
 
   useEffect(() => {
     fetchChecklists();
-  }, []);
+  }, [itemsPerPage, currentPage]);
 
   // Add checklist
   const addChecklist = async (checklistData) => {
@@ -71,7 +81,7 @@ const ChecklistContextProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
       });
 
-      console.log("Checklist added successfully:", response.data);
+      console.log({ response });
       await fetchChecklists(); // refresh after add
       return { success: true, data: response.data };
     } catch (err) {
@@ -180,6 +190,8 @@ const ChecklistContextProvider = ({ children }) => {
     await fetchChecklists();
   };
 
+  console.log({ data }, "jjfjjfjfjfj");
+
   const values = {
     // Data structure
     data: {
@@ -192,7 +204,12 @@ const ChecklistContextProvider = ({ children }) => {
     // State
     loading,
     error,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // Fetch functions
     fetchChecklists,
     retryFetch,

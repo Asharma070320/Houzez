@@ -15,6 +15,12 @@ const useChecklists = () => {
     deleteChecklist,
     getChecklist,
     fetchChecklists,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
   } = useChecklistContext();
 
   // UI State
@@ -25,10 +31,11 @@ const useChecklists = () => {
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
+  // const [totalPages, setTotalPages] = useState();
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  // // Pagination state
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -79,6 +86,7 @@ const useChecklists = () => {
   const checklists = useMemo(() => {
     // Handle both array and object responses
     const checklistsArray = Array.isArray(data) ? data : data?.checklists || [];
+    console.log("checklistsArraychecklistsArray", checklistsArray);
 
     return checklistsArray.map((item) => ({
       id: item._id || item.id,
@@ -100,7 +108,7 @@ const useChecklists = () => {
       updatedAt: item.updatedAt || new Date().toISOString(),
     }));
   }, [data]);
-  console.log("Raw data from context:", data);
+  console.log("Raw data from context:", checklists);
 
   // Enhanced filtering with proper status handling
   const filteredChecklists = useMemo(() => {
@@ -113,13 +121,16 @@ const useChecklists = () => {
       return matchesTab && matchesSearch;
     });
   }, [checklists, activeTab, searchTerm]);
+  console.log("filteredChecklistsfilteredChecklists", { filteredChecklists });
 
   // Pagination calculations
   const totalCount = filteredChecklists.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedChecklists = filteredChecklists.slice(startIndex, endIndex);
+
+  // console.log({ paginatedChecklists });
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -140,12 +151,13 @@ const useChecklists = () => {
         authApi.get("/category/index"),
         authApi.get("/sub-category/index"),
       ]);
+      console.log({ categoriesRes });
 
       setCategories(categoriesRes.data?.data || categoriesRes.data || []);
       setSubCategories(
         subCategoriesRes.data?.data || subCategoriesRes.data || []
       );
-
+      // setTotalPages(categoriesRes.data)
       setEditingChecklist(null);
       setModalData({
         name: "",
@@ -325,6 +337,8 @@ const useChecklists = () => {
 
   const toggleActive = async (id) => {
     const checklist = checklists.find((item) => item.id === id);
+    console.log("checklistchecklist", checklist);
+
     if (!checklist) {
       toast.error("Checklist not found");
       return;
@@ -333,18 +347,21 @@ const useChecklists = () => {
     try {
       setLoading(true);
       const newStatus = !checklist.isActive;
+
       const updatedData = {
         ...checklist,
-        isActive: newStatus,
         status: newStatus ? "active" : "inactive",
+        isActive: newStatus,
       };
 
+      console.log("updatedData", updatedData);
       const result = await updateChecklist(id, updatedData);
 
       if (result.success) {
         toast.success(
           `Checklist ${newStatus ? "activated" : "deactivated"} successfully`
         );
+
         // Refresh data
         if (fetchChecklists) {
           await fetchChecklists();
@@ -416,7 +433,7 @@ const useChecklists = () => {
     loadingCategories,
 
     // Computed values
-    filteredChecklists: paginatedChecklists,
+    filteredChecklists,
     totalCount,
     totalPages,
     activeCount,

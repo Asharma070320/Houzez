@@ -46,19 +46,19 @@ export const getNavItems = (userRole) => {
     },
     {
       id: "main-category",
-      label: "Main Categories",
+      label: "Category",
       icon: "FolderTree",
       path: ROUTES.PRIVATE.MAIN_CATEGORY,
     },
     {
       id: "sub-category",
-      label: "Sub Categories",
+      label: "Sub Category",
       icon: "Layers3",
       path: ROUTES.PRIVATE.SUB_CATEGORY,
     },
     {
       id: "company",
-      label: "Companies",
+      label: "Company",
       icon: "Building2",
       path: ROUTES.PRIVATE.COMPANY,
     },

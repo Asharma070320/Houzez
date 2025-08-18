@@ -30,6 +30,9 @@ import CategoryContext from "../contexts/CategoryContext";
 import ProjectConfigProvider, {
   ProjectConfigContext,
 } from "../contexts/ProjectConfigContext";
+import DefectContextProvider from "../contexts/DefectsContext";
+import RootCauseContext from "../contexts/RootCauseContext";
+import RootCause from "../pages/RootCause/RootCause";
 
 const RouterConfig = () => {
   return (
@@ -86,6 +89,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECTS}
           element={
             <ProtectedRoute>
+              <PropertyProvider>
+                <Projects />
+              </PropertyProvider>
               <PropertyProvider>
                 <Projects />
               </PropertyProvider>
@@ -184,7 +190,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.DEFECTS}
           element={
             <ProtectedRoute>
-              <Defect />
+              <ActivityContext>
+                <DefectContextProvider>
+                  <Defect />
+                </DefectContextProvider>
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -193,9 +203,23 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <ActivityContext>
-                <PreventionContext>
-                  <Prevention />
-                </PreventionContext>
+                <ChecklistContextProvider>
+                  <PreventionContext>
+                    <Prevention />
+                  </PreventionContext>
+                </ChecklistContextProvider>
+              </ActivityContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ROOT_CAUSE}
+          element={
+            <ProtectedRoute>
+              <ActivityContext>
+                <RootCauseContext>
+                  <RootCause />
+                </RootCauseContext>
               </ActivityContext>
             </ProtectedRoute>
           }

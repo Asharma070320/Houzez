@@ -8,6 +8,7 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  Video,
 } from "lucide-react";
 import useDefect from "../../hooks/useDefects";
 import useActivities from "../../hooks/useActivities";
@@ -257,9 +258,10 @@ const Defect = () => {
                             href={defect.videoLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-red-500 hover:text-red-700 truncate max-w-[150px] block"
+                            className="text-blue-500 hover:text-blue-700 truncate flex  max-w-[150px] items-center gap-1"
                           >
-                            Video Link
+                            <Video className="w-4 h-4" />
+                            <span>View</span>
                           </a>
                         ) : (
                           "No Video"

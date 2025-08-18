@@ -13,6 +13,12 @@ const useMainCategories = () => {
     updateCategory,
     deleteCategory,
     fetchCategories,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
   } = GetCtx();
 
   // UI State
@@ -23,8 +29,8 @@ const useMainCategories = () => {
   const [imageFile, setImageFile] = useState(null);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -72,7 +78,7 @@ const useMainCategories = () => {
 
   // Pagination calculations
   const totalCount = filteredCategories.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
@@ -318,13 +324,16 @@ const useMainCategories = () => {
     modalData,
     loading,
     error,
+    totalPages,
     currentPage,
     itemsPerPage,
-
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // Computed values
-    filteredCategories: paginatedCategories,
+    filteredCategories,
     totalCount,
-    totalPages,
+
     activeCount,
     inactiveCount,
     allCategories: categories,

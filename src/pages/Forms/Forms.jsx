@@ -16,6 +16,7 @@ import {
 import { ROUTES } from "../../constants/routes";
 import { useNavigate } from "react-router";
 import useChecklists from "../../hooks/useChecklist";
+import Pagination from "../../Components/Pagination";
 
 const Checklists = () => {
   const {
@@ -122,7 +123,7 @@ const Checklists = () => {
       </div>
     );
   }
-  console.log({ filteredChecklists });
+  console.log("filteredChecklistsssss", { totalPages });
 
   return (
     <div className="bg-gray-50 min-h-screen p-4">
@@ -305,7 +306,7 @@ const Checklists = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button
+                          {/* <button
                             onClick={() => toggleActive(checklist.id)}
                             className={`${
                               checklist.isActive
@@ -321,7 +322,26 @@ const Checklists = () => {
                             ) : (
                               <EyeOff className="w-4 h-4" />
                             )}
-                          </button>
+                          </button> */}
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(checklist.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                checklist.isActive
+                                  ? "bg-green-500 focus:ring-green-500"
+                                  : "bg-gray-300 focus:ring-gray-500"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  checklist.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -436,7 +456,7 @@ const Checklists = () => {
                     <div className="text-xs">
                       {new Date(checklist.createdAt).toLocaleDateString()}
                     </div>
-                    <button
+                    {/* <button
                       onClick={() => toggleActive(checklist.id)}
                       className={`p-1 ${
                         checklist.isActive
@@ -449,7 +469,24 @@ const Checklists = () => {
                       ) : (
                         <EyeOff className="w-4 h-4" />
                       )}
-                    </button>
+                    </button> */}
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(checklist.id)}
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          checklist.isActive ? "bg-green-500" : "bg-gray-300"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            checklist.isActive
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))
@@ -458,10 +495,14 @@ const Checklists = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        <Pagination
+          pageNo={currentPage}
+          setPageNo={setCurrentPage}
+          totalPages={totalPages}
+        />
+        {/* {totalPages > 1 && (
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Pagination Info */}
               <div className="text-sm text-gray-600 whitespace-nowrap">
                 Showing{" "}
                 {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
@@ -469,9 +510,7 @@ const Checklists = () => {
                 {totalCount} entries
               </div>
 
-              {/* Pagination Controls */}
               <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto justify-center sm:justify-start">
-                {/* Previous Button */}
                 <button
                   onClick={() => setCurrentPage(currentPage - 1)}
                   disabled={currentPage === 1}
@@ -480,7 +519,6 @@ const Checklists = () => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                {/* Page Numbers */}
                 {getPageNumbers().map((page) => (
                   <button
                     key={page}
@@ -495,7 +533,6 @@ const Checklists = () => {
                   </button>
                 ))}
 
-                {/* Next Button */}
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
@@ -506,7 +543,7 @@ const Checklists = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
       </div>
 
       {/* Modal */}
