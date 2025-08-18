@@ -58,6 +58,7 @@ const useFloorLayouts = () => {
   }, [data?.floorLayouts]);
 
   // Filtering
+
   const filteredLayouts = useMemo(() => {
     return floorLayouts.filter((layout) => {
       const matchesTab =

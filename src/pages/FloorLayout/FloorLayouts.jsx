@@ -61,6 +61,8 @@ const FloorLayouts = () => {
     // Modal data handlers
     updateModalData,
   } = useFloorLayouts();
+  console.log({ filteredLayouts });
+  console.log({ paginatedLayouts });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">

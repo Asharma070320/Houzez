@@ -52,6 +52,7 @@ const SubCategories = () => {
     // Modal data handlers
     updateModalData,
     handleImageUpload,
+    fetchSubCategories,
   } = useSubCategories();
 
   // Pagination helpers
@@ -88,7 +89,7 @@ const SubCategories = () => {
         <div className="text-center">
           <p className="text-red-500">Error: {error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={fetchSubCategories}
             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
           >
             Retry

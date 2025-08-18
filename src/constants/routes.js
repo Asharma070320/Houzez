@@ -10,6 +10,7 @@ export const ROUTES = {
     PROJECTS: "/projects",
     PROJECT_DETAILS: "/projects/:projectId", // New route
     PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
+    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab", //configuration sub-tabs
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",

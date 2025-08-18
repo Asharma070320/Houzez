@@ -6,11 +6,7 @@ import { AuthProvider } from "./contexts/AuthContext.jsx";
 import { BrowserRouter } from "react-router";
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter basename="/Houzez">
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>
+  <BrowserRouter basename="/Houzez">
+    <App />
+  </BrowserRouter>
 );
