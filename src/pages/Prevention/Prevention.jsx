@@ -79,26 +79,24 @@ const Prevention = () => {
     return pages;
   };
 
-  
-const getActivityName = (activityData) => {
+  const getActivityName = (activityData) => {
+    // If it's already an object with activityName, return it directly
+    if (typeof activityData === "object" && activityData?.activityName) {
+      return activityData.activityName;
+    }
 
-  // If it's already an object with activityName, return it directly
-  if (typeof activityData === "object" && activityData?.activityName) {
-    return activityData.activityName;
-  }
+    // If it's an object with _id, extract the _id and search in activities array
+    const activityId =
+      typeof activityData === "object" ? activityData?._id : activityData;
 
-  // If it's an object with _id, extract the _id and search in activities array
-  const activityId = typeof activityData === "object" ? activityData?._id : activityData;
-
-  // Find the activity by ID in the activities array
-  const activity = activities?.find((act) => act._id === activityId);
-  return activity?.activityName || "No activity";
-};
+    // Find the activity by ID in the activities array
+    const activity = activities?.find((act) => act._id === activityId);
+    return activity?.activityName || "No activity";
+  };
 
   const getChecklistName = (checklist) => {
     // If it's already an object with a name property, return the name
-    
-    
+
     if (typeof checklist === "object" && checklist?.name) {
       return checklist.categoryName;
     }
@@ -113,7 +111,6 @@ const getActivityName = (activityData) => {
     if (foundChecklist) {
       return foundChecklist.name;
     }
-    
 
     return "Unknown Checklist";
   };

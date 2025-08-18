@@ -30,7 +30,6 @@ const RootCause = () => {
     showVideoModal,
     videoPreviewUrl,
     activities,
-    checklists,
 
     // Computed values
     filteredRootCauses,
@@ -84,7 +83,8 @@ const RootCause = () => {
       return activityData.activityName;
     }
 
-    const activityId = typeof activityData === "object" ? activityData?._id : activityData;
+    const activityId =
+      typeof activityData === "object" ? activityData?._id : activityData;
     const activity = activities?.find((act) => act._id === activityId);
     return activity?.activityName || "No activity";
   };
@@ -94,8 +94,9 @@ const RootCause = () => {
       return checklist.categoryName;
     }
 
-    const checklistId = typeof checklist === "object" ? checklist._id : checklist;
-    const foundChecklist = checklists?.find((c) => c._id === checklistId);
+    const checklistId =
+      typeof checklist === "object" ? checklist._id : checklist;
+    // const foundChecklist = checklists?.find((c) => c._id === checklistId);
     return foundChecklist?.name || "Unknown Checklist";
   };
 
@@ -126,8 +127,7 @@ const RootCause = () => {
     );
   }
 
-  console.log(activities,"Roott");
-  
+  console.log(activities, "Roott");
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -140,7 +140,6 @@ const RootCause = () => {
                 Root Cause Analysis ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -162,7 +161,6 @@ const RootCause = () => {
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -551,7 +549,6 @@ const RootCause = () => {
         isEditing={!!editingRootCause}
         modalData={modalData}
         activities={activities || []}
-        checklists={checklists || []}
         loading={loading}
         updateModalData={updateModalData}
         handleSave={handleSave}

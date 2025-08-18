@@ -1,56 +1,3 @@
-// import { Routes, Route, Navigate } from "react-router";
-// import Layout from "../../src/layout/Layout";
-// import ProtectedRoute from "./ProtectedRoute";
-// import SignIn from "../pages/Auth/SignIn";
-// import Dashboard from "../pages/Auth/Dashboard/Dashboard";
-// import AuthRoute from "./AuthRoute";
-// import NotFound from "../pages/Auth/NotFound/NotFound";
-// import { ROUTES } from "../constent/routes";
-
-// const RouterConfig = () => {
-//   return (
-//     <Routes>
-//       <Route
-//         path={ROUTES.PUBLIC.SIGN_IN}
-//         element={
-//           <AuthRoute>
-//             <SignIn />
-//           </AuthRoute>
-//         }
-//       />
-//       <Route element={<Layout />}>
-//         <Route
-//           path={ROUTES.PRIVATE.DASHBOARD}
-//           element={
-//             <ProtectedRoute>
-//               <Dashboard />
-//             </ProtectedRoute>
-//           }
-//         />
-//         <Route
-//           path="/"
-//           element={
-//             // <ProtectedRoute>
-//             <Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />
-//             // </ProtectedRoute>
-//           }
-//         />
-//       </Route>
-
-//       <Route
-//         path="*"
-//         element={
-//           <ProtectedRoute>
-//             <NotFound />
-//           </ProtectedRoute>
-//         }
-//       />
-//     </Routes>
-//   );
-// };
-
-// export default RouterConfig;
-
 import { Routes, Route, Navigate } from "react-router";
 import Layout from "../layout/Layout";
 import ProtectedRoute from "./ProtectedRoute";
@@ -69,8 +16,19 @@ import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
 import Defect from "../pages/Defect/Defect";
-import RootCause from "../pages/RootCause/RootCause";
+
+import ProjectPageLayoutWrapper from "../pages/Projects/components/ProjectPageLayoutWrapper";
 import Prevention from "../pages/Prevention/Prevention";
+import CompaniesContext from "../contexts/CompaniesContext";
+import ActivityContext from "../contexts/ActivityContext";
+import MaterialContextProvider from "../contexts/MaterialContext";
+import ChecklistContextProvider from "../contexts/ChecklistContext";
+import PreventionContext from "../contexts/PreventionContext";
+import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
+import PropertyProvider from "../contexts/PropertyContext";
+import DefectContextProvider from "../contexts/DefectsContext";
+import RootCause from "../pages/RootCause/RootCause";
+import RootCauseContext from "../contexts/RootCauseContext";
 
 const RouterConfig = () => {
   return (
@@ -116,7 +74,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.COMPANY}
           element={
             <ProtectedRoute>
-              <Companies />
+              <CompaniesContext>
+                <Companies />
+              </CompaniesContext>
             </ProtectedRoute>
           }
         />
@@ -125,7 +85,28 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECTS}
           element={
             <ProtectedRoute>
-              <Projects />
+              <PropertyProvider>
+                <Projects />
+              </PropertyProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_DETAILS}
+          element={
+            <ProtectedRoute>
+              <Navigate to="property-details" replace />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_TAB}
+          element={
+            <ProtectedRoute>
+              <PropertyProvider>
+                <ProjectPageLayoutWrapper />
+              </PropertyProvider>
             </ProtectedRoute>
           }
         />
@@ -133,7 +114,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FLOORLAYOUT}
           element={
             <ProtectedRoute>
-              <FloorLayouts />
+              <FloorLayoutContextProvider>
+                <FloorLayouts />
+              </FloorLayoutContextProvider>
             </ProtectedRoute>
           }
         />
@@ -141,15 +124,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.ACTIVITY}
           element={
             <ProtectedRoute>
-              <Activities />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path={ROUTES.PRIVATE.ROOT_CAUSE}
-          element={
-            <ProtectedRoute>
-              <RootCause />
+              <ActivityContext>
+                <Activities />
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -157,7 +134,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              <Materials />
+              <MaterialContextProvider>
+                <Materials />
+              </MaterialContextProvider>
             </ProtectedRoute>
           }
         />
@@ -166,8 +145,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FORMS}
           element={
             <ProtectedRoute>
-              
-              <Forms />
+              <ChecklistContextProvider>
+                <Forms />
+              </ChecklistContextProvider>
             </ProtectedRoute>
           }
         />
@@ -187,7 +167,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.DEFECTS}
           element={
             <ProtectedRoute>
-              <Defect />
+              <ActivityContext>
+                <DefectContextProvider>
+                  <Defect />
+                </DefectContextProvider>
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -195,7 +179,25 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PREVENTION}
           element={
             <ProtectedRoute>
-              <Prevention />
+              <ActivityContext>
+                <ChecklistContextProvider>
+                <PreventionContext>
+                  <Prevention />
+                </PreventionContext>
+                </ChecklistContextProvider>
+              </ActivityContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ROOT_CAUSE}
+          element={
+            <ProtectedRoute>
+              <ActivityContext>
+                <RootCauseContext>
+                  <RootCause />
+                </RootCauseContext>
+              </ActivityContext>
             </ProtectedRoute>
           }
         />

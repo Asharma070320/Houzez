@@ -110,7 +110,7 @@ const SubCategories = () => {
                 Manage Sub Category ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
+                <span className="text-sm text-gray-600"> </span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -134,7 +134,7 @@ const SubCategories = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
+              <span className="text-sm text-gray-600"> </span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"

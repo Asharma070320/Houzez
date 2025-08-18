@@ -1,20 +1,28 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
-
+import { useAuth } from "./AuthContext";
 export const UserCategoryContext = createContext({});
 
 const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
-
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
+  const { isAuthenticated } = useAuth();
+  const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("category/index");
+      const res = await authApi.get(`category/index?page=${currentPage}`);
       const categories = res.data || [];
       // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
@@ -25,6 +33,13 @@ const CategoryContext = ({ children }) => {
       }));
 
       setData(normalizedCategories);
+      setPagination({
+        page: res?.pagination?.page,
+        limit: res?.pagination?.limit,
+        total: res?.pagination?.total,
+        totalPages: res?.pagination?.totalPages,
+      });
+      
     } catch (err) {
       console.error("Error fetching categories:", err);
       const errorMessage =
@@ -36,7 +51,7 @@ const CategoryContext = ({ children }) => {
       setLoading(false);
     }
   };
-  // console.log(data);
+  console.log(pagination,"Aman");
 
   // Fetch subcategories with enhanced error handling
   const fetchSubCategories = async () => {
@@ -68,9 +83,11 @@ const CategoryContext = ({ children }) => {
   };
 
   useEffect(() => {
-    fetchCategories();
-    fetchSubCategories();
-  }, []);
+    if (isAuthenticated) {
+      fetchCategories();
+      fetchSubCategories();
+    }
+  }, [isAuthenticated,currentPage]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -362,12 +379,14 @@ const CategoryContext = ({ children }) => {
     // State
     loading,
     error,
-
+    pagination,
+    setPagination,
     // Fetch functions
     fetchCategories,
     fetchSubCategories,
     retryFetch,
-
+    currentPage, 
+    setCurrentPage,
     // Main Category CRUD
     addCategory,
     updateCategory,

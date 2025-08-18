@@ -8,6 +8,8 @@ export const ROUTES = {
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
+    PROJECT_DETAILS: "/projects/:projectId", // New route
+    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
@@ -43,19 +45,19 @@ export const getNavItems = (userRole) => {
     },
     {
       id: "main-category",
-      label: "Main Categories",
+      label: "Category",
       icon: "FolderTree",
       path: ROUTES.PRIVATE.MAIN_CATEGORY,
     },
     {
       id: "sub-category",
-      label: "Sub Categories",
+      label: "Sub Category",
       icon: "Layers3",
       path: ROUTES.PRIVATE.SUB_CATEGORY,
     },
     {
       id: "company",
-      label: "Companies",
+      label: "Company",
       icon: "Building2",
       path: ROUTES.PRIVATE.COMPANY,
     },

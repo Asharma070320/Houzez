@@ -8,8 +8,10 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  Video,
 } from "lucide-react";
-import useMainCategories from "../../hooks/useDefects";
+import useDefect from "../../hooks/useDefects";
+import useActivities from "../../hooks/useActivities";
 
 const Defect = () => {
   const {
@@ -17,13 +19,15 @@ const Defect = () => {
     activeTab,
     searchTerm,
     isModalOpen,
-    editingCategory,
+    editingDefect,
     modalData,
     loading,
     error,
     currentPage,
     itemsPerPage,
-
+    activity,
+    preventiveAction,
+    rootCause,
     // Computed values
     filteredCategories,
     totalCount,
@@ -41,6 +45,7 @@ const Defect = () => {
     openAddModal,
     openEditModal,
     closeModal,
+
     // CRUD operations
     handleSave,
     handleDelete,
@@ -49,8 +54,16 @@ const Defect = () => {
     // Modal data handlers
     updateModalData,
     handleImageUpload,
-  } = useMainCategories();
-  console.log("Filtered categories", filteredCategories);
+    handleIssueTypeChange,
+
+    // Context functions
+    retryFetch,
+  } = useDefect();
+  const { allActivities } = useActivities();
+  console.log("rootCause", rootCause);
+
+  console.log({ activity });
+
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -68,24 +81,24 @@ const Defect = () => {
     return pages;
   };
 
-  if (loading) {
+  if (loading && filteredCategories.length === 0) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading categories...</p>
+          <p className="mt-4 text-gray-600">Loading defects...</p>
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (error && filteredCategories.length === 0) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-500">Error: {error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={retryFetch}
             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
           >
             Retry
@@ -104,7 +117,7 @@ const Defect = () => {
             {/* Title and User Info - Mobile Layout */}
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Manage Category ({totalCount})
+                Manage Defects ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
                 <button
@@ -122,7 +135,7 @@ const Defect = () => {
               <input
                 type="text"
                 placeholder="Search by Name..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
+                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent w-full text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -174,10 +187,12 @@ const Defect = () => {
                 onChange={(e) => setItemsPerPage(Number(e.target.value))}
                 className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
               >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
+                <option value="">Select Activity</option>
+                {activity?.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.activityName}
+                  </option>
+                ))}
               </select>
               <span className="text-sm text-gray-600">per page</span>
             </div>
@@ -197,20 +212,20 @@ const Defect = () => {
                     Defect
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Video Link{" "}
+                    Video Link
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Activity{" "}
+                    Activity
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Type
+                    Issue Type
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Nature
+                    Severity
                   </th>
-                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Description
-                  </th> */}
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Status
+                  </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Action
                   </th>
@@ -220,81 +235,96 @@ const Defect = () => {
                 {filteredCategories.length === 0 ? (
                   <tr>
                     <td colSpan="8" className="py-8 text-center text-gray-500">
-                      No categories found
+                      No defects found
                     </td>
                   </tr>
                 ) : (
-                  filteredCategories.map((category) => (
+                  filteredCategories.map((defect) => (
                     <tr
-                      key={category.id}
+                      key={defect.id}
                       className="border-b border-gray-100 hover:bg-gray-50"
                     >
                       <td className="py-4 px-4">
                         <img
-                          src={category.image}
-                          alt={category.name}
+                          src={defect.image}
+                          alt={defect.name}
                           className="w-10 h-10 rounded-full object-cover"
                         />
                       </td>
-                      <td className="py-4 px-4 text-gray-900">
-                        {category.name}
+                      <td className="py-4 px-4 text-gray-900">{defect.name}</td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {defect.videoLink ? (
+                          <a
+                            href={defect.videoLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:text-blue-700 truncate flex  max-w-[150px] items-center gap-1"
+                          >
+                            <Video className="w-4 h-4" />
+                            <span>View</span>
+                          </a>
+                        ) : (
+                          "No Video"
+                        )}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {category.totalSubCategory}
+                        {defect.activityId || "N/A"}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {category.totalItems}
-                      </td>
-                      <td className="py-4 px-4">
-                        <div
-                          className="w-6 h-6 rounded-full"
-                          style={{ backgroundColor: category.color }}
-                        ></div>
+                        <span className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
+                          {defect.issueType || "N/A"}
+                        </span>
                       </td>
                       <td className="py-4 px-4">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            category.isActive
+                            defect.severity === "Critical"
+                              ? "bg-red-100 text-red-800"
+                              : defect.severity === "Major"
+                              ? "bg-orange-100 text-orange-800"
+                              : "bg-yellow-100 text-yellow-800"
+                          }`}
+                        >
+                          {defect.severity}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            defect.isActive
                               ? "bg-green-100 text-green-800"
                               : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {category.isActive ? "Active" : "Inactive"}
+                          {defect.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      {/* <td className="py-4 px-4 text-gray-600">
-                        <div className="max-w-xs truncate">
-                          {category.description || "NA"}
-                        </div>
-                      </td> */}
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => openEditModal(category)}
+                            onClick={() => openEditModal(defect)}
                             className="text-orange-500 hover:text-orange-700"
                             title="Edit"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(category.id)}
+                            onClick={() => handleDelete(defect.id)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => toggleActive(category.id)}
+                            onClick={() => toggleActive(defect)}
                             className={`${
-                              category.isActive
+                              defect.isActive
                                 ? "text-green-500 hover:text-green-700"
                                 : "text-gray-500 hover:text-gray-700"
                             }`}
-                            title={
-                              category.isActive ? "Deactivate" : "Activate"
-                            }
+                            title={defect.isActive ? "Deactivate" : "Activate"}
                           >
-                            {category.isActive ? (
+                            {defect.isActive ? (
                               <Eye className="w-4 h-4" />
                             ) : (
                               <EyeOff className="w-4 h-4" />
@@ -315,39 +345,46 @@ const Defect = () => {
           <div className="space-y-4">
             {filteredCategories.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
-                No categories found
+                No defects found
               </div>
             ) : (
-              filteredCategories.map((category) => (
+              filteredCategories.map((defect) => (
                 <div
-                  key={category.id}
+                  key={defect.id}
                   className="bg-gray-50 rounded-lg p-4 border border-gray-200"
                 >
                   {/* Card Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <img
-                        src={category.image}
-                        alt={category.name}
+                        src={defect.image}
+                        alt={defect.name}
                         className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover"
                       />
                       <div>
                         <h3 className="font-medium text-gray-900 text-sm sm:text-base">
-                          {category.name}
+                          {defect.name}
                         </h3>
                         <div className="flex items-center gap-2 mt-1">
-                          <div
-                            className="w-4 h-4 rounded-full"
-                            style={{ backgroundColor: category.color }}
-                          ></div>
                           <span
                             className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              category.isActive
+                              defect.severity === "Critical"
+                                ? "bg-red-100 text-red-800"
+                                : defect.severity === "Major"
+                                ? "bg-orange-100 text-orange-800"
+                                : "bg-yellow-100 text-yellow-800"
+                            }`}
+                          >
+                            {defect.severity}
+                          </span>
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              defect.isActive
                                 ? "bg-green-100 text-green-800"
                                 : "bg-red-100 text-red-800"
                             }`}
                           >
-                            {category.isActive ? "Active" : "Inactive"}
+                            {defect.isActive ? "Active" : "Inactive"}
                           </span>
                         </div>
                       </div>
@@ -356,26 +393,26 @@ const Defect = () => {
                     {/* Action Buttons */}
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={() => openEditModal(category)}
+                        onClick={() => openEditModal(defect)}
                         className="text-orange-500 hover:text-orange-700 p-1"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(category.id)}
+                        onClick={() => handleDelete(defect.id)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => toggleActive(category.id)}
+                        onClick={() => toggleActive(defect)}
                         className={`p-1 ${
-                          category.isActive
+                          defect.isActive
                             ? "text-green-500 hover:text-green-700"
                             : "text-gray-500 hover:text-gray-700"
                         }`}
                       >
-                        {category.isActive ? (
+                        {defect.isActive ? (
                           <Eye className="w-4 h-4" />
                         ) : (
                           <EyeOff className="w-4 h-4" />
@@ -384,27 +421,33 @@ const Defect = () => {
                     </div>
                   </div>
 
-                  {/* Card Stats */}
-                  <div className="grid grid-cols-2 gap-4 mb-3">
-                    <div className="text-center p-2 bg-white rounded border">
-                      <div className="text-lg font-semibold text-gray-900">
-                        {category.totalSubCategory}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        Sub Categories
-                      </div>
+                  {/* Card Content */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Issue Type:</span>
+                      <span className="text-sm font-medium text-gray-900">
+                        {defect.issueType || "N/A"}
+                      </span>
                     </div>
-                    <div className="text-center p-2 bg-white rounded border">
-                      <div className="text-lg font-semibold text-gray-900">
-                        {category.totalItems}
-                      </div>
-                      <div className="text-xs text-gray-500">Total Items</div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Activity:</span>
+                      <span className="text-sm font-medium text-gray-900">
+                        {defect.activityId || "N/A"}
+                      </span>
                     </div>
-                  </div>
-
-                  {/* Description */}
-                  <div className="text-sm text-gray-600">
-                    {category.description || "No description available"}
+                    {defect.videoLink && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Video:</span>
+                        <a
+                          href={defect.videoLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-red-500 hover:text-red-700"
+                        >
+                          Watch Video
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))
@@ -471,7 +514,7 @@ const Defect = () => {
             {/* Header */}
             <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
               <h2 className="text-lg sm:text-xl font-medium text-red-400">
-                {editingCategory ? "Edit Category" : "Add New Category"}
+                {editingDefect ? "Edit Defect" : "Add New Defect"}
               </h2>
               <button
                 onClick={closeModal}
@@ -482,17 +525,15 @@ const Defect = () => {
             </div>
 
             {/* Content */}
-            {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <label htmlFor="image-upload" className="cursor-pointer">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors relative overflow-hidden">
-                    {modalData.image &&
-                    modalData.image !== "/api/placeholder/40/40" ? (
+                    {modalData.imagePreview || modalData.image ? (
                       <img
-                        src={modalData.image}
-                        alt="Category preview"
+                        src={modalData.imagePreview || modalData.image}
+                        alt="Defect preview"
                         className="w-full h-full object-cover rounded-full"
                       />
                     ) : (
@@ -530,15 +571,20 @@ const Defect = () => {
                 {/* Activity Dropdown */}
                 <div>
                   <select
-                    value={modalData.activity || "Activity"}
+                    value={modalData.activityId || ""}
                     onChange={(e) =>
-                      updateModalData("activity", e.target.value)
+                      updateModalData("activityId", e.target.value)
                     }
                     className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base appearance-none"
                   >
-                    <option value="Activity">Activity</option>
-                    <option value="Activity1">Activity1</option>
-                    <option value="Activity2">Activity2</option>
+                    <option value="" disabled>
+                      Select activity
+                    </option>
+                    {activity?.map((item) => (
+                      <option key={item._id} value={item._id}>
+                        {item.activityName}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -550,6 +596,7 @@ const Defect = () => {
                     onChange={(e) => updateModalData("name", e.target.value)}
                     className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base"
                     placeholder="Defect Name"
+                    required
                   />
                 </div>
 
@@ -557,6 +604,10 @@ const Defect = () => {
                 <div>
                   <input
                     type="url"
+                    value={modalData.videoLink}
+                    onChange={(e) =>
+                      updateModalData("videoLink", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm sm:text-base"
                     placeholder="Video Link (To be pasted here)- to educate about defect"
                     pattern="https?://.*"
@@ -569,35 +620,28 @@ const Defect = () => {
                     TYPE <span className="text-gray-500">(ISSUE TYPE)</span>
                   </label>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        defaultChecked
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span>Workmanship</span>
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span>Material</span>
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span>Design Deviation</span>
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span>Method/Process</span>
-                    </label>
+                    {[
+                      "Workmanship",
+                      "Material",
+                      "Design Deviation",
+                      "Method/Process",
+                    ].map((type) => (
+                      <label key={type} className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={
+                            Array.isArray(modalData.issueType)
+                              ? modalData.issueType.includes(type)
+                              : modalData.issueType === type
+                          }
+                          onChange={(e) =>
+                            handleIssueTypeChange(type, e.target.checked)
+                          }
+                          className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
+                        />
+                        <span>{type}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
@@ -607,31 +651,21 @@ const Defect = () => {
                     NATURE OF ISSUE
                   </label>
                   <div className="flex gap-4 text-sm">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="nature"
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span>Minor</span>
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="nature"
-                        defaultChecked
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span>Major</span>
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="nature"
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span>Critical</span>
-                    </label>
+                    {["Minor", "Major", "Critical"].map((severity) => (
+                      <label key={severity} className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="severity"
+                          value={severity}
+                          checked={modalData.severity === severity}
+                          onChange={(e) =>
+                            updateModalData("severity", e.target.value)
+                          }
+                          className="h-4 w-4 text-red-600 focus:ring-red-500"
+                        />
+                        <span>{severity}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
@@ -643,40 +677,45 @@ const Defect = () => {
 
                   {/* Dropdown for Root Cause */}
                   <div className="mb-3">
-                    <select className="w-full px-4 py-3 bg-blue-500 text-white rounded-md text-sm">
-                      <option>
+                    <select
+                      value={modalData.rootCauseId || ""}
+                      onChange={(e) =>
+                        updateModalData("rootCauseId", e.target.value)
+                      }
+                      className="w-full px-4 py-3 border rounded-md text-sm"
+                    >
+                      <option value="" disabled>
                         Select from the existing list of Root Cause
                       </option>
+                      {rootCause?.map((item) => (
+                        <option key={item._id} value={item._id}>
+                          {item.title}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   {/* Root Cause Item */}
-                  <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
-                    <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
-                      <span className="text-white text-xs font-bold">O</span>
-                    </div>
-                    <span className="text-sm text-gray-700 flex-1">
-                      Root Cause-1
-                    </span>
-                    <button className="text-blue-500 hover:text-blue-700">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                  {modalData.rootCauseId && (
+                    <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
+                      <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">R</span>
+                      </div>
+                      <span className="text-sm text-gray-700 flex-1">
+                        Root Cause-1
+                      </span>
+                      <button className="text-red-500 hover:text-red-700">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <a
+                        href={rootCause.videoLink}
+                        target="_blank"
+                        className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                        ></path>
-                      </svg>
-                    </button>
-                    <button className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs">
-                      WATCH VIDEO
-                    </button>
-                  </div>
+                        WATCH VIDEO
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Preventive Action Section */}
@@ -687,52 +726,58 @@ const Defect = () => {
 
                   {/* Dropdown for Preventive Action */}
                   <div className="mb-3">
-                    <select className="w-full px-4 py-3 bg-blue-500 text-white rounded-md text-sm">
-                      <option>
+                    <select
+                      value={modalData.preventiveActionId || ""}
+                      onChange={(e) =>
+                        updateModalData("preventiveActionId", e.target.value)
+                      }
+                      className="w-full px-4 py-3 border rounded-md text-sm"
+                    >
+                      <option value="">
                         Select from the existing list of Preventive Action
                       </option>
+                      {preventiveAction?.map((item) => (
+                        <option key={item._id} value={item._id}>
+                          {item.title}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   {/* Preventive Action Item */}
-                  <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
-                    <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
-                      <span className="text-white text-xs">●</span>
-                    </div>
-                    <span className="text-sm text-gray-700 flex-1">
-                      Preventive Action
-                    </span>
-                    <div className="w-6 h-6 bg-blue-100 rounded flex items-center justify-center">
-                      <svg
-                        className="w-4 h-4 text-blue-500"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
+                  {modalData.preventiveActionId && (
+                    <div className="flex items-center gap-3 bg-white rounded-md p-3 border border-gray-200">
+                      <div className="w-8 h-8 bg-orange-400 rounded flex items-center justify-center">
+                        <span className="text-white text-xs">●</span>
+                      </div>
+                      <span className="text-sm text-gray-700 flex-1">
+                        Preventive Action
+                      </span>
+                      <div className="w-6 h-6 bg-red-100 rounded flex items-center justify-center">
+                        <svg
+                          className="w-4 h-4 text-red-500"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                      </div>
+                      <button className="text-red-500 hover:text-red-700">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <a
+                        href={preventiveAction.videoLink}
+                        target="_blank"
+                        className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs"
                       >
-                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                      </svg>
+                        WATCH VIDEO
+                      </a>
                     </div>
-                    <button className="text-blue-500 hover:text-blue-700">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                        ></path>
-                      </svg>
-                    </button>
-                    <button className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs">
-                      WATCH VIDEO
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
+
             {/* Footer with Save Button */}
             <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
               <button

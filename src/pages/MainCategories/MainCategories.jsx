@@ -23,6 +23,8 @@ const MainCategories = () => {
     error,
     currentPage,
     itemsPerPage,
+    pagination,
+    setPagination,
 
     // Computed values
     filteredCategories,
@@ -107,7 +109,7 @@ const MainCategories = () => {
                 Manage Category ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                <span className="text-sm text-gray-600">Vipin</span>
+                <span className="text-sm text-gray-600"> </span>
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -131,7 +133,7 @@ const MainCategories = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-sm text-gray-600">Vipin</span>
+              <span className="text-sm text-gray-600"> </span>
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -451,14 +453,14 @@ const MainCategories = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {pagination.totalPages > 1 && (
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               {/* Pagination Info */}
               <div className="text-sm text-gray-600">
                 Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
+                {Math.min((currentPage - 1) * itemsPerPage + 1, pagination?.page)} to{" "}
+                {Math.min(currentPage * itemsPerPage, pagination?.total)} of{" "}
                 {totalCount} entries
               </div>
 
@@ -491,7 +493,7 @@ const MainCategories = () => {
                 {/* Next Button */}
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === pagination?.totalPages}
                   className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-4 h-4" />

@@ -1,38 +1,37 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { authApi } from "../api/axiosConfig";
-import { useChecklistContext } from "../contexts/ChecklistContext";
 import { GetActivityCtx } from "./ActivityContext";
-
 export const UserRootCauseContext = createContext({});
 
 const RootCauseContext = ({ children }) => {
   const [rootCauseData, setRootCauseData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
+
   // Get activities from ActivityContext
   const { activities, loading: activitiesLoading } = GetActivityCtx();
-  console.log({},"Aman");
-  
+  console.log({ activities }, "Aman");
 
-  const { checklists } = useChecklistContext();
+  // const { checklists } = useChecklistContext();
 
   const fetchRootCauseData = async () => {
     try {
       setLoading(true);
-      const response = await authApi.get('rootCause/index');
+      const response = await authApi.get("rootCause/index");
       setRootCauseData(response?.data);
     } catch (err) {
       setError(err.message);
+      console.log(err);
     } finally {
       setLoading(false);
     }
   };
+  console.log({ rootCauseData });
 
   const addRootCause = async (data) => {
     try {
       setLoading(true);
-      const response = await authApi.post('rootCause/store', data);
+      const response = await authApi.post("rootCause/store", data);
       await fetchRootCauseData();
       return response.data;
     } catch (err) {
@@ -78,7 +77,7 @@ const RootCauseContext = ({ children }) => {
   const value = {
     rootCauseData,
     activities,
-    checklists,
+
     loading: loading || activitiesLoading,
     error,
     fetchRootCauseData,

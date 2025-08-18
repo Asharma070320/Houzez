@@ -35,13 +35,14 @@ export const AuthProvider = ({ children }) => {
           profileImage: profileData.profile_image,
           timeZone: profileData.timeZone,
           companyId: profileData.companyId,
+          companyName: profileData.companyId.companyName,
           contractorId: profileData.contractorId,
           location: profileData.location,
           isEmailVerify: profileData.isEmailVerify,
           welcomeEmail: profileData.welcomeEmail,
           deleteAuditReports: profileData.deleteAuditReports,
         };
-
+        console.log("user data", userData);
         // Update localStorage and state
         localStorage.setItem("userData", JSON.stringify(userData));
         setUser(userData);

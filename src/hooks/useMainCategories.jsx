@@ -12,7 +12,11 @@ const useMainCategories = () => {
     addCategory,
     updateCategory,
     deleteCategory,
+    currentPage, 
+    setCurrentPage,
     fetchCategories,
+    pagination,
+    setPagination,
   } = GetCtx();
 
   // UI State
@@ -23,7 +27,6 @@ const useMainCategories = () => {
   const [imageFile, setImageFile] = useState(null);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
@@ -70,17 +73,20 @@ const useMainCategories = () => {
     });
   }, [categories, activeTab, searchTerm]);
 
-  // Pagination calculations
+  // ---------Pagination calculations -------------
   const totalCount = filteredCategories.length;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
 
+  // console.log({totalCount,totalPages,startIndex,endIndex});
+  
+
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
 
   // Calculate active/inactive counts
   const activeCount = categories.filter((cat) => cat.isActive).length;
@@ -334,6 +340,8 @@ const useMainCategories = () => {
     setSearchTerm,
     setCurrentPage,
     setItemsPerPage,
+    pagination,
+    setPagination,
 
     // Modal operations
     openAddModal,

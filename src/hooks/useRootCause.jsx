@@ -1,13 +1,12 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRootCauseContext } from "../contexts/RootCauseContext";
-import { useChecklistContext } from "../contexts/ChecklistContext";
 import { toast } from "react-hot-toast";
 
 const useRootCause = () => {
   const {
     rootCauseData,
     activities,
-    checklists,
+
     loading,
     error,
     fetchRootCauseData,
@@ -56,7 +55,9 @@ const useRootCause = () => {
   const filteredRootCauses = useMemo(() => {
     return rootCauses.filter((rootCause) => {
       const matchesTab =
-        activeTab === "Active" ? rootCause.status === "active" : rootCause.status !== "active";
+        activeTab === "Active"
+          ? rootCause.status === "active"
+          : rootCause.status !== "active";
       const matchesSearch = rootCause.title
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
@@ -102,7 +103,7 @@ const useRootCause = () => {
       activityId: rootCause.activityId?._id || "",
       videoLink: rootCause.videoLink || "",
       checklistId: Array.isArray(rootCause.checklistId)
-        ? rootCause.checklistId.map(item => item._id) 
+        ? rootCause.checklistId.map((item) => item._id)
         : [],
       status: rootCause.status || "active",
       pdfFile: rootCause.pdfFile || "",
@@ -114,11 +115,11 @@ const useRootCause = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingRootCause(null);
-    
-    if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+
+    if (modalData.videoLink && modalData.videoLink.startsWith("blob:")) {
       URL.revokeObjectURL(modalData.videoLink);
     }
-    
+
     setModalData({
       title: "",
       activityId: "",
@@ -144,8 +145,8 @@ const useRootCause = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (file.type !== 'application/pdf') {
-      toast.error('Please upload a PDF file');
+    if (file.type !== "application/pdf") {
+      toast.error("Please upload a PDF file");
       return;
     }
 
@@ -153,7 +154,7 @@ const useRootCause = () => {
       setUploadingPdf(true);
       updateModalData("pdfFileObject", file);
       updateModalData("pdfFile", file.name);
-      toast.success('PDF uploaded successfully');
+      toast.success("PDF uploaded successfully");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to upload PDF");
     } finally {
@@ -191,7 +192,11 @@ const useRootCause = () => {
 
       if (modalData?.pdfFileObject) {
         formData.append("pdfFile", modalData?.pdfFileObject);
-      } else if (modalData?.pdfFile && !modalData?.pdfFileObject && editingRootCause) {
+      } else if (
+        modalData?.pdfFile &&
+        !modalData?.pdfFileObject &&
+        editingRootCause
+      ) {
         formData.append("pdfFile", modalData?.pdfFile);
       }
 
@@ -214,7 +219,9 @@ const useRootCause = () => {
         await deleteRootCause(id);
         toast.success("Root cause deleted successfully");
       } catch (err) {
-        toast.error(err.response?.data?.message || "Failed to delete root cause");
+        toast.error(
+          err.response?.data?.message || "Failed to delete root cause"
+        );
       }
     }
   };
@@ -241,7 +248,7 @@ const useRootCause = () => {
   // Clean up blob URLs when component unmounts
   useEffect(() => {
     return () => {
-      if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+      if (modalData.videoLink && modalData.videoLink.startsWith("blob:")) {
         URL.revokeObjectURL(modalData.videoLink);
       }
     };
@@ -261,7 +268,7 @@ const useRootCause = () => {
     showVideoModal,
     videoPreviewUrl,
     activities,
-    checklists,
+
     uploadingPdf,
 
     // Computed values
