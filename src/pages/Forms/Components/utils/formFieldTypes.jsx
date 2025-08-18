@@ -1,3 +1,4 @@
+import { Image, Pilcrow, Signature } from "lucide-react";
 import { FaRegCheckSquare, FaRegListAlt } from "react-icons/fa";
 import { FiPhone } from "react-icons/fi";
 import {
@@ -9,7 +10,34 @@ import {
   MdOutlineRadioButtonChecked,
 } from "react-icons/md";
 import { RxText } from "react-icons/rx";
-
+import SignaturePad from "../Builder/SignaturePad";
+export const RenderField = ({ field, onChange }) => {
+  switch (field.id) {
+    case "signature":
+      return (
+        <SignaturePad
+          onChange={(val) => onChange(`placeholder_${field.uniqueId}`, val)}
+        />
+      );
+    case "textarea":
+      return (
+        <textarea
+          placeholder={field.placeholder}
+          className="border p-2 rounded w-full"
+          onChange={(e) => onChange(field.name, e.target.value)}
+        />
+      );
+    default:
+      return (
+        <input
+          type={field.type}
+          placeholder={field.placeholder}
+          className="border p-2 rounded w-full"
+          onChange={(e) => onChange(field.name, e.target.value)}
+        />
+      );
+  }
+};
 export const formFieldTypes = [
   {
     id: "text",
@@ -30,6 +58,15 @@ export const formFieldTypes = [
     name: "",
   },
   {
+    id: "Paragraph Text",
+    type: "textarea",
+    label: "Paragraph Text",
+    placeholder: "Enter Paragraph",
+    icon: <Pilcrow />,
+    category: "Input",
+    name: "",
+  },
+  {
     id: "phone",
     type: "text",
     label: "Phone",
@@ -38,6 +75,7 @@ export const formFieldTypes = [
     category: "Input",
     name: "",
   },
+
   {
     id: "checkbox",
     type: "checkbox",
@@ -74,6 +112,14 @@ export const formFieldTypes = [
     name: "",
   },
   {
+    id: "signature",
+    type: "signature",
+    label: "Signature",
+    icon: <Signature />,
+    category: "Special",
+    name: "",
+  },
+  {
     id: "email",
     type: "email",
     label: "Email",
@@ -87,6 +133,14 @@ export const formFieldTypes = [
     type: "file",
     label: "File",
     icon: <MdAttachFile />,
+    category: "Special",
+    name: "",
+  },
+  {
+    id: "file",
+    type: "file",
+    label: "Image",
+    icon: <Image />,
     category: "Special",
     name: "",
   },

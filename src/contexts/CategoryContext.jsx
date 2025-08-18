@@ -9,14 +9,23 @@ const CategoryContext = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { isAuthenticated } = useAuth();
+  const [totalPages, setTotalPages] = useState(0);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("category/index");
+      const res = await authApi.get(
+        `category/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const categories = res.data || [];
+      setTotalPages(res.pagination.totalPages);
+
       // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
       const normalizedCategories = categories.map((cat) => ({
@@ -73,7 +82,7 @@ const CategoryContext = ({ children }) => {
       fetchCategories();
       fetchSubCategories();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, itemsPerPage, currentPage]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -149,7 +158,7 @@ const CategoryContext = ({ children }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("Category updated successfully:", response.data);
+      console.log({ response });
       await fetchCategories(); // refresh after update
       return { success: true, data: response.data };
     } catch (err) {
@@ -365,6 +374,12 @@ const CategoryContext = ({ children }) => {
     // State
     loading,
     error,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
 
     // Fetch functions
     fetchCategories,
