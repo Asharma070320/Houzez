@@ -12,7 +12,7 @@ const RootCauseContext = ({ children }) => {
   
   // Get activities from ActivityContext
   const { activities, loading: activitiesLoading } = GetActivityCtx();
-  console.log({activities},"Aman");
+  console.log({},"Aman");
   
 
   const { checklists } = useChecklistContext();
