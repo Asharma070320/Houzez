@@ -119,7 +119,7 @@ const FloorLayoutContextProvider = ({ children }) => {
 
   useEffect(() => {
     fetchFloorLayouts();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // Add floor layout
   const addFloorLayout = async (layoutData) => {

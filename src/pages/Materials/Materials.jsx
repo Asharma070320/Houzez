@@ -45,8 +45,7 @@ const Materials = () => {
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
-    setMaterialType,
-    materialType,
+
     // Modal operations
     openAddModal,
     openEditModal,
@@ -103,6 +102,8 @@ const Materials = () => {
       </div>
     );
   }
+  console.log({ filteredMaterials });
+  console.log({ modalData });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -437,12 +438,51 @@ const Materials = () => {
                     </div>
                   </div>
 
-                  {/* Description */}
-                  {material.description && (
-                    <div className="text-sm text-gray-600">
-                      {material.description}
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-600 w-24">
+                        Category:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.categoryName}
+                      </span>
                     </div>
-                  )}
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-600 w-24">
+                        Subcategory:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.subcategoryName}
+                      </span>
+                    </div>
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-600 w-24">
+                        Checklist:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.checklistName}
+                      </span>
+                    </div>
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-600 w-24">
+                        Type:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.materialsAndType}
+                      </span>
+                    </div>
+
+                    {material.description && (
+                      <div className="flex items-start">
+                        <span className="font-medium text-gray-600 w-24">
+                          Description:
+                        </span>
+                        <span className="text-gray-900 flex-1">
+                          {material.description}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))
             )}
@@ -489,12 +529,15 @@ const Materials = () => {
                 {/*type selection */}
                 <div>
                   <select
-                    onChange={(e) => setMaterialType(e.target.value)}
+                    value={modalData.materialsAndType}
+                    onChange={(e) =>
+                      updateModalData("materialsAndType", e.target.value)
+                    }
                     className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                   >
                     <option value="">Select Type</option>
-                    <option>Material</option>
-                    <option>Type</option>
+                    <option value="Material">Material</option>
+                    <option value="Type">Type</option>
                   </select>
                 </div>
                 {/* Category Selection */}
