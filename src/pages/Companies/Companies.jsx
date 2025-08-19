@@ -58,6 +58,7 @@ const Companies = () => {
   // Handle edit action
   const handleEdit = (company) => {
     editCompany(company);
+    console.log(company,"Company set");
   };
 
   // Handle delete action

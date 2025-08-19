@@ -180,7 +180,7 @@ const useCompanies = () => {
     setIsModalOpen(true);
   };
 
-  console.log(companies);
+  console.log({editingCompany},"AWA");
 
   return {
     // Original returns
