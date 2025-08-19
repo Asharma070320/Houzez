@@ -13,6 +13,12 @@ const usePrevention = () => {
     addPrevention,
     updatePrevention,
     deletePrevention,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages
   } = usePreventionContext();
 
   const { checklists } = useChecklistContext();
@@ -22,8 +28,8 @@ const usePrevention = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPrevention, setEditingPrevention] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(10);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -66,16 +72,16 @@ const usePrevention = () => {
   }, [preventions, activeTab, searchTerm]);
 
   // Pagination calculations
-  const totalCount = filteredPreventions.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedPreventions = filteredPreventions.slice(startIndex, endIndex);
+  // const totalCount = filteredPreventions.length;
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedPreventions = filteredPreventions.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
 
   // Calculate active/inactive counts
   const activeCount = preventions.filter((prev) => prev.status === "active").length;
@@ -271,8 +277,6 @@ const usePrevention = () => {
     modalData,
     loading,
     error,
-    currentPage,
-    itemsPerPage,
     showVideoModal,
     videoPreviewUrl,
     activities,
@@ -280,11 +284,14 @@ const usePrevention = () => {
     uploadingPdf,
 
     // Computed values
-    filteredPreventions: paginatedPreventions,
-    totalCount,
+    filteredPreventions,
+    // totalCount,
     totalPages,
     activeCount,
     inactiveCount,
+     currentPage,
+    itemsPerPage,
+    totalPages,
 
     // State setters
     setActiveTab,

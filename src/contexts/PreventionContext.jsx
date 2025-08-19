@@ -9,6 +9,10 @@ const PreventionContext = ({ children }) => {
   const [preventionData, setPreventionData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+    const [currentPage, setCurrentPage] = useState(1);
+   const [totalPages, setTotalPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   
   // Get activities from ActivityContext
   const { activities, loading: activitiesLoading } = GetActivityCtx();
@@ -21,8 +25,9 @@ const PreventionContext = ({ children }) => {
   const fetchPreventionData = async () => {
     try {
       setLoading(true);
-      const response = await authApi.get('preventiveAction/index');
+      const response = await authApi.get(`preventiveAction/index?page=${currentPage}&limit=${itemsPerPage}`);
       setPreventionData(response?.data);
+      setTotalPages(response?.pagination?.totalPages)
     } catch (err) {
       setError(err.message);
     } finally {
@@ -78,7 +83,7 @@ const PreventionContext = ({ children }) => {
 
   useEffect(() => {
     fetchPreventionData();
-  }, []);
+  }, [itemsPerPage,currentPage]);
 
   const value = {
     preventionData,
@@ -89,6 +94,12 @@ const PreventionContext = ({ children }) => {
     addPrevention,
     updatePrevention,
     deletePrevention,
+    itemsPerPage,
+    currentPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages
   };
 
   return (

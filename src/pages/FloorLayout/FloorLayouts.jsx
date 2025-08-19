@@ -60,6 +60,7 @@ const FloorLayouts = () => {
 
     // Modal data handlers
     updateModalData,
+    checklists,
   } = useFloorLayouts();
 
   return (
@@ -525,6 +526,7 @@ const FloorLayouts = () => {
           updateModalData={updateModalData}
           handleSave={handleSave}
           loading={loading}
+          checklists={checklists}
         />
       )}
 
