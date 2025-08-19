@@ -110,6 +110,7 @@ const Defect = () => {
       </div>
     );
   }
+  console.log({ filteredCategories });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">

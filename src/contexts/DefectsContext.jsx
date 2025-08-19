@@ -44,7 +44,7 @@ const DefectContextProvider = ({ children }) => {
 
   useEffect(() => {
     fetchDefects();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {

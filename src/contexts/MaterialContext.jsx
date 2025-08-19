@@ -21,7 +21,7 @@ const MaterialContextProvider = ({ children }) => {
     setError(null);
     try {
       const res = await authApi.get(
-        `material/index?pages=${currentPage}&limit=${itemsPerPage}`
+        `material/index?page=${currentPage}&limit=${itemsPerPage}`
       );
       setTotalPages(res.pagination.totalPages);
       const materialsData = res.data || [];
@@ -79,12 +79,13 @@ const MaterialContextProvider = ({ children }) => {
     fetchCategories();
     fetchSubCategories();
     fetchChecklists();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // Add material
   const addMaterial = async (materialData) => {
     try {
       setError(null);
+      console.log("materialData", materialData);
 
       const payload = {
         categoryId: materialData.categoryId,

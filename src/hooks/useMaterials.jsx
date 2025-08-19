@@ -38,6 +38,7 @@ const useMaterials = () => {
   // Pagination state
 
   const [modalData, setModalData] = useState({
+    materialsAndType: "",
     categoryId: "",
     subcategoryId: "",
     name: "",
@@ -89,7 +90,7 @@ const useMaterials = () => {
   const materialsData = useMemo(() => {
     return (materials || []).map((item) => ({
       id: item._id || item.id,
-      materialsAndType: materialType || "",
+      materialsAndType: item.materialsAndType || "",
       categoryId:
         item.categoryId?._id || item.categoryId?.id || item.categoryId,
       categoryName: item.categoryId?.name || "Unknown Category",
@@ -149,7 +150,7 @@ const useMaterials = () => {
   const openAddModal = () => {
     setEditingMaterial(null);
     setModalData({
-      materialsAndType: materialType || "",
+      materialsAndType: "",
       categoryId: selectedCategory || "",
       subcategoryId: "",
       name: "",
@@ -162,7 +163,7 @@ const useMaterials = () => {
   const openEditModal = (material) => {
     setEditingMaterial(material);
     setModalData({
-      materialsAndType: materialType || "",
+      materialsAndType: material.materialsAndType || "",
       categoryId: material.categoryId,
       subcategoryId: material.subcategoryId,
       name: material.name,
@@ -217,7 +218,7 @@ const useMaterials = () => {
         name: modalData.name.trim(),
         description: modalData.description.trim(),
         checklistId: modalData.checklistId,
-        materialsAndType: materialType || "",
+        materialsAndType: modalData.materialsAndType || "",
       };
 
       const result = editingMaterial
