@@ -5,10 +5,10 @@ const useCompanies = () => {
   const ctx = GetCtx();
 
   const currentPage = ctx.currentPage;
-  const itemPerPage = ctx.itemsPerPage;
-  const total = ctx.totalPages;
-  const setPage = ctx.setCurrentPage;
-  const setItemPerPage = ctx.setItemsPerPage;
+  const itemsPerPage = ctx.itemsPerPage;
+  const totalPages = ctx.totalPages;
+  const setCurrentPage = ctx.setCurrentPage;
+  const setItemsPerPage = ctx.setItemsPerPage;
 
   const [companies, setCompanies] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -204,10 +204,10 @@ const useCompanies = () => {
     latitude,
     longitude,
     currentPage,
-    itemPerPage,
-    total,
-    setPage,
-    setItemPerPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
     
     // New returns like Prevention
     filteredCompanies,
