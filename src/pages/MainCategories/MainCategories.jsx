@@ -454,26 +454,22 @@ const MainCategories = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Pagination Info */}
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              {/* Pagination Controls */}
-              <Pagination
-                pageNo={currentPage}
-                setPageNo={setCurrentPage}
-                totalPages={totalPages}
-              />
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
 
       {/* Modal */}

@@ -17,6 +17,12 @@ const useMaterials = () => {
     deleteMaterial,
     toggleMaterialStatus,
     fetchMaterials,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
   } = useMaterialContext();
 
   // UI State
@@ -26,10 +32,11 @@ const useMaterials = () => {
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
+  const [materialType, setMaterialType] = useState("");
+
+  //   console.log("sub in hook",subCategories);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     categoryId: "",
@@ -58,6 +65,8 @@ const useMaterials = () => {
     const allSubCategories = (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
       categoryId:
         item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
@@ -89,7 +98,11 @@ const useMaterials = () => {
       categoryName: item.categoryId?.name || "Unknown Category",
       subcategoryId:
         item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
+      subcategoryId:
+        item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
       subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
+      checklistId:
+        item.checklistId?._id || item.checklistId?.id || item.checklistId,
       checklistId:
         item.checklistId?._id || item.checklistId?.id || item.checklistId,
       checklistName: item.checklistId?.name || "Unknown Checklist",
@@ -135,7 +148,7 @@ const useMaterials = () => {
 
   // Pagination calculations
   const totalCount = filteredMaterials.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedMaterials = filteredMaterials.slice(startIndex, endIndex);
@@ -165,10 +178,13 @@ const useMaterials = () => {
     );
   }, [subCategoriesOptions, modalData.categoryId]);
 
+  //   console.log("available", availableSubCategories);
+
   // Modal operations
   const openAddModal = () => {
     setEditingMaterial(null);
     setModalData({
+      materialsAndType: materialType || "",
       categoryId: selectedCategory || "",
       subcategoryId: "",
       name: "",
@@ -182,6 +198,7 @@ const useMaterials = () => {
   const openEditModal = (material) => {
     setEditingMaterial(material);
     setModalData({
+      materialsAndType: materialType || "",
       categoryId: material.categoryId,
       subcategoryId: material.subcategoryId,
       name: material.name,
@@ -195,6 +212,7 @@ const useMaterials = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingMaterial(null);
+    setMaterialType("");
     setModalData({
       categoryId: "",
       subcategoryId: "",
@@ -239,6 +257,7 @@ const useMaterials = () => {
         checklistId: modalData.checklistId,
         isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
+        materialsAndType: materialType || "",
       };
 
       const result = editingMaterial
@@ -391,9 +410,14 @@ const useMaterials = () => {
     error,
     currentPage,
     itemsPerPage,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // Computed values
-    filteredMaterials: paginatedMaterials,
+    filteredMaterials,
     totalCount,
     totalPages,
     activeCount,
@@ -411,7 +435,8 @@ const useMaterials = () => {
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
-
+    setMaterialType,
+    materialType,
     // Modal operations
     openAddModal,
     openEditModal,

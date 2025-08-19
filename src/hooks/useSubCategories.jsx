@@ -14,6 +14,12 @@ const useSubCategories = () => {
     deleteSubCategory,
     fetchSubCategories,
     toggleSubStatus,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
   } = GetCtx();
 
   // UI State
@@ -23,10 +29,6 @@ const useSubCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubCategory, setEditingSubCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
-
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     categoryId: "",
@@ -92,7 +94,7 @@ const useSubCategories = () => {
 
   // Pagination calculations
   const totalCount = filteredSubCategories.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedSubCategories = filteredSubCategories.slice(
@@ -354,13 +356,15 @@ const useSubCategories = () => {
     modalData,
     loading,
     error,
+    totalPages,
     currentPage,
     itemsPerPage,
-
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // Computed values
-    filteredSubCategories: paginatedSubCategories,
+    filteredSubCategories,
     totalCount,
-    totalPages,
     activeCount,
     inactiveCount,
     categories,

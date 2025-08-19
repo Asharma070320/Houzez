@@ -7,18 +7,26 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [data, setData] = useState({ floorLayouts: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
 
+  // Pagination state
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch floor layouts
   const fetchFloorLayouts = async () => {
     // setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("floor-layout-component/index");
+      const res = await authApi.get(
+        `floor-layout-component/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       // console.log("floor layouts are ", res.data);
       if (res?.success || res?.data?.success) {
         // Handle both direct success and nested success response
         const layoutsData = res.data?.data || res.data || [];
         setData({ floorLayouts: layoutsData });
+        setTotalPages(res.pagination.totalPages);
+
         // console.log("Floor layouts fetched:", layoutsData);
       }
     } catch (err) {
@@ -261,6 +269,12 @@ const FloorLayoutContextProvider = ({ children }) => {
     data,
     loading,
     error,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     setLoading,
     setError,
     fetchFloorLayouts,

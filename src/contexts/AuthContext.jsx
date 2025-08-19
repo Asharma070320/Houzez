@@ -199,67 +199,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Fetch user profile
-  // const fetchUserProfile = async () => {
-  //   try {
-  //     console.log("Fetching user profile...");
-
-  //     const response = await authApi.get("/user/profile");
-
-  //     console.log("Profile response:", response);
-
-  //     if (response && response.success === true) {
-  //       const profileData = response.data;
-
-  //       // Create comprehensive user object
-  //       const userData = {
-  //         _id: profileData._id,
-  //         userId: profileData._id, // Keep both for compatibility
-  //         email: profileData.email,
-  //         firstName: profileData.firstName,
-  //         lastName: profileData.lastName,
-  //         shortName: profileData.shortName,
-  //         phone: profileData.phone,
-  //         jobTitle: profileData.jobTitle,
-  //         role: profileData.role,
-  //         status: profileData.status,
-  //         profileImage: profileData.profile_image,
-  //         timeZone: profileData.timeZone,
-  //         companyId: profileData.companyId,
-  //         contractorId: profileData.contractorId,
-  //         location: profileData.location,
-  //         isEmailVerify: profileData.isEmailVerify,
-  //         welcomeEmail: profileData.welcomeEmail,
-  //         deleteAuditReports: profileData.deleteAuditReports,
-  //       };
-
-  //       // Update localStorage and state
-  //       localStorage.setItem("userData", JSON.stringify(userData));
-  //       setUser(userData);
-
-  //       return { success: true, data: userData };
-  //     } else {
-  //       console.error("Profile fetch failed:", response);
-  //       return {
-  //         success: false,
-  //         error: response?.message || "Failed to fetch user profile",
-  //       };
-  //     }
-  //   } catch (error) {
-  //     console.error("Profile fetch error:", error);
-  //     console.error("Error response:", error.response);
-
-  //     return {
-  //       success: false,
-  //       error:
-  //         error.response?.data?.message ||
-  //         error.response?.data?.error ||
-  //         error.message ||
-  //         "Failed to fetch user profile",
-  //     };
-  //   }
-  // };
-
   // Update user profile (optional method for future use)
   const updateUserProfile = async (profileData) => {
     try {

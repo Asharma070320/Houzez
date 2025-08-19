@@ -7,12 +7,12 @@ const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
+
   const { isAuthenticated } = useAuth();
   const [totalPages, setTotalPages] = useState(0);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
@@ -81,8 +81,11 @@ const CategoryContext = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("sub-category/index");
+      const res = await authApi.get(
+        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const subCategories = res.data || [];
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize subcategory data
       const normalizedSubCategories = subCategories.map((subCat) => ({
@@ -413,7 +416,8 @@ const CategoryContext = ({ children }) => {
     fetchCategories,
     fetchSubCategories,
     retryFetch,
-
+    currentPage,
+    setCurrentPage,
     // Main Category CRUD
     addCategory,
     updateCategory,

@@ -13,6 +13,7 @@ import {
 import useFloorLayouts from "../../hooks/useFloorLayout";
 import FloorLayoutModal from "./components/FloorLayoutModal";
 import ChecklistModal from "./components/CheckListModal";
+import Pagination from "../../Components/Pagination";
 
 const FloorLayouts = () => {
   const {
@@ -420,101 +421,22 @@ const FloorLayouts = () => {
           </div>
         )}
 
-        {/* Pagination */}
-        {totalCount > 0 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Items per page selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Items per page:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                  className="px-2 py-1 border border-gray-300 rounded text-sm"
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-
-              {/* Pagination info */}
-              <div className="text-sm text-gray-600">
-                Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              {/* Pagination controls */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(1, prev - 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-1">
-                  {[...Array(totalPages)].map((_, index) => {
-                    const page = index + 1;
-                    if (
-                      totalPages <= 7 ||
-                      page <= 3 ||
-                      page >= totalPages - 2 ||
-                      Math.abs(page - currentPage) <= 1
-                    ) {
-                      return (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          className={`px-3 py-1 text-sm rounded ${
-                            currentPage === page
-                              ? "bg-red-500 text-white"
-                              : "text-gray-600 hover:text-gray-900"
-                          }`}
-                        >
-                          {page}
-                        </button>
-                      );
-                    }
-                    if (page === 4 && currentPage > 4) {
-                      return (
-                        <span key={page} className="px-2 text-gray-400">
-                          ...
-                        </span>
-                      );
-                    }
-                    if (
-                      page === totalPages - 3 &&
-                      currentPage < totalPages - 3
-                    ) {
-                      return (
-                        <span key={page} className="px-2 text-gray-400">
-                          ...
-                        </span>
-                      );
-                    }
-                    return null;
-                  })}
-                </div>
-
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
 
       {/* Floor Layout Modal */}

@@ -6,11 +6,16 @@ export const UserCompanyContext = createContext({});
 const CompaniesContext = ({ children }) => {
   const [companiesData, setCompaniesData] = useState([]);
 
+  const [currentPage, setCurrentPage] = useState(1);
+   const [totalPages, setTotalPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // GET: Fetch all companies
   const getAllCompanies = async () => {
     try {
-      const response = await authApi.get(`company/index`);
+      const response = await authApi.get(`company/index?page=${currentPage}&limit=${itemsPerPage}`);
       setCompaniesData(response.data);
+      setTotalPages(response.pagination.totalPages);
       // console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
@@ -115,11 +120,17 @@ const CompaniesContext = ({ children }) => {
     restoreCompany,
     permanentDeleteCompany,
     addCompanyAdmin,
+    itemsPerPage,
+    currentPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages
   };
 
   useEffect(() => {
     getAllCompanies();
-  }, []);
+  }, [itemsPerPage, currentPage]);
 
   return (
     <UserCompanyContext.Provider value={completeData}>

@@ -4,6 +4,14 @@ import { useState, useEffect } from "react";
 const useCompanies = () => {
   const ctx = GetCtx();
 
+  console.log(ctx,"ASSSm");
+  const currentPage = ctx.currentPage;
+  const itemPerPage = ctx.itemsPerPage;
+  const total = ctx.totalPages;
+  const setPage = ctx.setCurrentPage;
+  console.log(currentPage,itemPerPage,total,"qwwqw");
+  
+
   const [companies, setCompanies] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -156,6 +164,10 @@ const useCompanies = () => {
     permanentlyDeleteCompany,
     latitude,
     longitude,
+    currentPage,
+    itemPerPage,
+    total,
+    setPage
   };
 };
 

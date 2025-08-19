@@ -11,22 +11,23 @@ const MaterialContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch materials with enhanced error handling
   const fetchMaterials = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("material/index");
+      const res = await authApi.get(
+        `material/index?pages=${currentPage}&limit=${itemsPerPage}`
+      );
+      setTotalPages(res.pagination.totalPages);
       const materialsData = res.data || [];
+      // console.log("materials is ", materialsData);
 
-      // Normalize material data to ensure consistent status handling
-      const normalizedMaterials = materialsData.map((material) => ({
-        ...material,
-        isActive: material.status === "active" || material.isActive === true,
-        status: material.status || (material.isActive ? "active" : "inactive"),
-      }));
-
-      setMaterials(normalizedMaterials);
+      setMaterials(materialsData);
     } catch (err) {
       console.error("Error fetching materials:", err);
       const errorMessage =
@@ -56,6 +57,7 @@ const MaterialContextProvider = ({ children }) => {
       const res = await authApi.get("sub-category/index");
       const subCategoriesData = res.data || [];
       setSubCategories(subCategoriesData);
+      // console.log("subCategor",subCategories);
     } catch (err) {
       console.error("Error fetching subcategories:", err);
     }
@@ -97,6 +99,7 @@ const MaterialContextProvider = ({ children }) => {
               ? "active"
               : "inactive"
             : materialData.status || "active",
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.post("material/store", payload);
@@ -131,6 +134,7 @@ const MaterialContextProvider = ({ children }) => {
               ? "active"
               : "inactive"
             : materialData.status || "active",
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.put(`material/update/${id}`, payload);
@@ -235,7 +239,12 @@ const MaterialContextProvider = ({ children }) => {
     categories,
     subCategories,
     checklists,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // State
     loading,
     error,
