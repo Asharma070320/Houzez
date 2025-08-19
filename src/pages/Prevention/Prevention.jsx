@@ -63,7 +63,7 @@ const Prevention = () => {
     handleVideoUpload,
     openVideoPreview,
   } = usePrevention();
-
+  console.log("total preventive", totalCount);
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;
@@ -80,7 +80,7 @@ const Prevention = () => {
     return pages;
   };
 
-  console.log({currentPage,itemsPerPage,totalPages,totalCount});
+  console.log({ currentPage, itemsPerPage, totalPages, totalCount });
 
   const getActivityName = (activityData) => {
     // If it's already an object with activityName, return it directly
@@ -521,7 +521,7 @@ const Prevention = () => {
         </div>
 
         {/* Pagination */}
-       <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Results info */}
             <div className="text-sm text-gray-600">

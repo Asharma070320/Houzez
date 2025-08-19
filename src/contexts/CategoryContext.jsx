@@ -26,7 +26,7 @@ const CategoryContext = ({ children }) => {
       const categories = res.data || [];
       setTotalPages(res.pagination.totalPages);
 
-      // console.log("categories is ", categories);
+      console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
       const normalizedCategories = categories.map((cat) => ({
         ...cat,

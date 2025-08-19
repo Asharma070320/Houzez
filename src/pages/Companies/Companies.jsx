@@ -25,7 +25,7 @@ const Companies = () => {
     currentPage,
     itemPerPage,
     total,
-    setPage
+    setPage,
   } = useCompanies();
 
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -363,7 +363,9 @@ const Companies = () => {
                                   />
                                 ) : (
                                   <div className="h-10 w-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-medium">
-                                    {company.companyName?.charAt(0).toUpperCase()}
+                                    {company.companyName
+                                      ?.charAt(0)
+                                      .toUpperCase()}
                                   </div>
                                 )}
                               </div>
@@ -389,11 +391,14 @@ const Companies = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {new Date(company.createdAt).toLocaleDateString("en-GB", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })}
+                            {new Date(company.createdAt).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {company.numberOfProjects || 0}
@@ -401,7 +406,9 @@ const Companies = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div className="relative">
                               <button
-                                onClick={(e) => handleDropdownToggle(company._id, e)}
+                                onClick={(e) =>
+                                  handleDropdownToggle(company._id, e)
+                                }
                                 className="p-1 text-gray-400 hover:text-gray-600"
                               >
                                 <svg
@@ -435,14 +442,12 @@ const Companies = () => {
             </>
           )}
         </div>
-       <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Results info */}
             <div className="text-sm text-gray-600">
-              Showing{" "}
-              {Math.min((currentPage - 1) * itemPerPage + 1, total)} to{" "}
-              {Math.min(currentPage * itemPerPage, total)} of {total}{" "}
-              results
+              Showing {Math.min((currentPage - 1) * itemPerPage + 1, total)} to{" "}
+              {Math.min(currentPage * itemPerPage, total)} of {total} results
             </div>
             <Pagination
               pageNo={currentPage}

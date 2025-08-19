@@ -18,7 +18,8 @@ const useRootCause = () => {
     totalPages,
     setCurrentPage,
     setItemsPerPage,
-    setTotalPages
+    setTotalPages,
+    totalCount,
   } = useRootCauseContext();
 
   // UI State
@@ -279,7 +280,7 @@ const useRootCause = () => {
 
     // Computed values
     filteredRootCauses,
-    // totalCount,
+    totalCount,
     totalPages,
     activeCount,
     inactiveCount,

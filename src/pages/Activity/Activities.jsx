@@ -176,18 +176,18 @@ const Activities = () => {
             </div>
 
             {/* Filter Controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              {/* Left side filters */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex flex-col gap-4">
+              {/* Top row: Category and SubCategory filters */}
+              <div className="flex flex-col sm:flex-row gap-4">
                 {/* Category Filter */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="text-sm text-gray-600 whitespace-nowrap">
                     Category:
                   </span>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-0"
                   >
                     <option value="">All Categories</option>
                     {categories.map((category) => (
@@ -199,14 +199,14 @@ const Activities = () => {
                 </div>
 
                 {/* SubCategory Filter */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="text-sm text-gray-600 whitespace-nowrap">
                     SubCategory:
                   </span>
                   <select
                     value={selectedSubCategory}
                     onChange={(e) => setSelectedSubCategory(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-0"
                     disabled={!selectedCategory}
                   >
                     <option value="">All SubCategories</option>
@@ -219,9 +219,11 @@ const Activities = () => {
                 </div>
               </div>
 
-              {/* Items per page selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Show:</span>
+              {/* Bottom row: Items per page selector */}
+              <div className="flex items-center justify-end gap-2">
+                <span className="text-sm text-gray-600 whitespace-nowrap">
+                  Show:
+                </span>
                 <select
                   value={itemsPerPage}
                   onChange={(e) => setItemsPerPage(Number(e.target.value))}
@@ -232,7 +234,9 @@ const Activities = () => {
                   <option value={25}>25</option>
                   <option value={50}>50</option>
                 </select>
-                <span className="text-sm text-gray-600">per page</span>
+                <span className="text-sm text-gray-600 whitespace-nowrap">
+                  per page
+                </span>
               </div>
             </div>
           </div>

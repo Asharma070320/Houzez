@@ -8,10 +8,10 @@ const RootCauseContext = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-   const [currentPage, setCurrentPage] = useState(1);
-   const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-
+  const [totalCount, setTotalCount] = useState(0);
   // Get activities from ActivityContext
   const { activities, loading: activitiesLoading } = GetActivityCtx();
   console.log({ activities }, "Aman");
@@ -21,9 +21,12 @@ const RootCauseContext = ({ children }) => {
   const fetchRootCauseData = async () => {
     try {
       setLoading(true);
-      const response = await authApi.get(`rootCause/index?page=${currentPage}&limit=${itemsPerPage}`);
+      const response = await authApi.get(
+        `rootCause/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       setRootCauseData(response?.data);
-      setTotalPages(response?.pagination?.totalPages)
+      setTotalPages(response?.pagination?.totalPages);
+      setTotalCount(response?.pagination?.total);
     } catch (err) {
       setError(err.message);
       console.log(err);
@@ -77,7 +80,7 @@ const RootCauseContext = ({ children }) => {
 
   useEffect(() => {
     fetchRootCauseData();
-  }, [itemsPerPage,currentPage]);
+  }, [itemsPerPage, currentPage]);
 
   const value = {
     rootCauseData,
@@ -94,7 +97,8 @@ const RootCauseContext = ({ children }) => {
     totalPages,
     setCurrentPage,
     setItemsPerPage,
-    setTotalPages
+    setTotalPages,
+    totalCount,
   };
 
   return (

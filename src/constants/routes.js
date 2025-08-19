@@ -107,16 +107,16 @@ export const getNavItems = (userRole) => {
     },
 
     {
-      id: "location",
-      label: "Location / Area",
-      icon: "MapPin",
-      path: ROUTES.PRIVATE.LOCATION,
-    },
-    {
       id: "defects",
       label: "Defects",
       icon: "AlertCircle",
       path: ROUTES.PRIVATE.DEFECTS,
+    },
+    {
+      id: "location",
+      label: "Location / Area",
+      icon: "MapPin",
+      path: ROUTES.PRIVATE.LOCATION,
     },
     {
       id: "dictionary",
