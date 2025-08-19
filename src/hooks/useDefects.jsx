@@ -5,7 +5,12 @@ import { authApi } from "../api/axiosConfig";
 
 const useDefect = () => {
   const ctx = useDefectContext();
+  const currentPage = ctx.currentPage;
+  const itemsPerPage = ctx.itemsPerPage;
+  const setItemsPerPage = ctx.setItemsPerPage;
 
+  const totalPages = ctx.totalPages;
+  const setCurrentPage = ctx.setCurrentPage;
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
   const [activity, setActivity] = useState([]);
@@ -88,8 +93,6 @@ const useDefect = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDefect, setEditingDefect] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [modalData, setModalData] = useState({
     name: "",
     videoLink: "",
@@ -114,7 +117,7 @@ const useDefect = () => {
 
   // Pagination
   const totalCount = filteredDefects.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedDefects = filteredDefects.slice(startIndex, endIndex);

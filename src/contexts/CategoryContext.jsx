@@ -7,18 +7,12 @@ const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
-  });
+
   const { isAuthenticated } = useAuth();
   const [totalPages, setTotalPages] = useState(0);
 
-  // Pagination state
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
@@ -41,13 +35,6 @@ const CategoryContext = ({ children }) => {
       }));
 
       setData(normalizedCategories);
-      setPagination({
-        page: res?.pagination?.page,
-        limit: res?.pagination?.limit,
-        total: res?.pagination?.total,
-        totalPages: res?.pagination?.totalPages,
-      });
-      
     } catch (err) {
       console.error("Error fetching categories:", err);
       const errorMessage =
@@ -59,7 +46,6 @@ const CategoryContext = ({ children }) => {
       setLoading(false);
     }
   };
-  console.log(pagination,"Aman");
 
   // Fetch subcategories with enhanced error handling
   const fetchSubCategories = async () => {
@@ -401,7 +387,7 @@ const CategoryContext = ({ children }) => {
     fetchCategories,
     fetchSubCategories,
     retryFetch,
-    currentPage, 
+    currentPage,
     setCurrentPage,
     // Main Category CRUD
     addCategory,

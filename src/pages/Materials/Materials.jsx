@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -40,7 +40,8 @@ const Materials = () => {
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
-
+    setMaterialType,
+    materialType,
     // Modal operations
     openAddModal,
     openEditModal,
@@ -53,7 +54,6 @@ const Materials = () => {
     // Modal data handlers
     updateModalData,
   } = useMaterials();
-
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -233,6 +233,9 @@ const Materials = () => {
                     Subcategory
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Type
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Checklist
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
@@ -261,6 +264,12 @@ const Materials = () => {
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {material.categoryName}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {material.subcategoryName}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {material.materialsAndType}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {material.subcategoryName}
@@ -413,6 +422,17 @@ const Materials = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               <div className="space-y-4">
+                {/*type selection */}
+                <div>
+                  <select
+                    onChange={(e) => setMaterialType(e.target.value)}
+                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                  >
+                    <option value="">Select Type</option>
+                    <option>Material</option>
+                    <option>Type</option>
+                  </select>
+                </div>
                 {/* Category Selection */}
                 <div>
                   <select

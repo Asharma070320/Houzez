@@ -31,6 +31,8 @@ const useMaterials = () => {
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
+  const [materialType, setMaterialType] = useState("");
+
   //   console.log("sub in hook",subCategories);
 
   // Pagination state
@@ -87,6 +89,7 @@ const useMaterials = () => {
   const materialsData = useMemo(() => {
     return (materials || []).map((item) => ({
       id: item._id || item.id,
+      materialsAndType: materialType || "",
       categoryId:
         item.categoryId?._id || item.categoryId?.id || item.categoryId,
       categoryName: item.categoryId?.name || "Unknown Category",
@@ -146,6 +149,7 @@ const useMaterials = () => {
   const openAddModal = () => {
     setEditingMaterial(null);
     setModalData({
+      materialsAndType: materialType || "",
       categoryId: selectedCategory || "",
       subcategoryId: "",
       name: "",
@@ -158,6 +162,7 @@ const useMaterials = () => {
   const openEditModal = (material) => {
     setEditingMaterial(material);
     setModalData({
+      materialsAndType: materialType || "",
       categoryId: material.categoryId,
       subcategoryId: material.subcategoryId,
       name: material.name,
@@ -170,6 +175,7 @@ const useMaterials = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingMaterial(null);
+    setMaterialType("");
     setModalData({
       categoryId: "",
       subcategoryId: "",
@@ -211,6 +217,7 @@ const useMaterials = () => {
         name: modalData.name.trim(),
         description: modalData.description.trim(),
         checklistId: modalData.checklistId,
+        materialsAndType: materialType || "",
       };
 
       const result = editingMaterial
@@ -353,7 +360,8 @@ const useMaterials = () => {
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
-
+    setMaterialType,
+    materialType,
     // Modal operations
     openAddModal,
     openEditModal,

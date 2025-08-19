@@ -92,6 +92,7 @@ const MaterialContextProvider = ({ children }) => {
         name: materialData.name?.trim() || "",
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.post("material/store", payload);
@@ -119,6 +120,7 @@ const MaterialContextProvider = ({ children }) => {
         name: materialData.name?.trim() || "",
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.put(`material/update/${id}`, payload);

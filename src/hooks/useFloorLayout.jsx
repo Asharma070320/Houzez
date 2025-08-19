@@ -12,6 +12,12 @@ const useFloorLayouts = () => {
     updateFloorLayout,
     deleteFloorLayout,
     fetchFloorLayouts,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -23,8 +29,6 @@ const useFloorLayouts = () => {
   const [selectedLayout, setSelectedLayout] = useState(null);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -72,7 +76,7 @@ const useFloorLayouts = () => {
 
   // Pagination calculations
   const totalCount = filteredLayouts.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
@@ -237,9 +241,12 @@ const useFloorLayouts = () => {
     // State setters
     setActiveTab,
     setSearchTerm,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
     setCurrentPage,
     setItemsPerPage,
-
     // Modal operations
     openAddModal,
     openEditModal,

@@ -7,15 +7,21 @@ const DefectContextProvider = ({ children }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   // Fetch all defects with enhanced error handling
   const fetchDefects = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("defect/index");
+      const res = await authApi.get(
+        `defect/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const defects = res.data || [];
       console.log("defects is ", defects);
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize defect data to ensure consistent status handling
       const normalizedDefects = defects.map((defect) => ({
@@ -213,7 +219,12 @@ const DefectContextProvider = ({ children }) => {
     // State
     loading,
     error,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     // Fetch functions
     fetchDefects,
     retryFetch,
