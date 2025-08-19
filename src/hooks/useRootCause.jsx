@@ -13,6 +13,12 @@ const useRootCause = () => {
     addRootCause,
     updateRootCause,
     deleteRootCause,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages
   } = useRootCauseContext();
 
   // UI State
@@ -20,8 +26,8 @@ const useRootCause = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRootCause, setEditingRootCause] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(10);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -66,16 +72,16 @@ const useRootCause = () => {
   }, [rootCauses, activeTab, searchTerm]);
 
   // Pagination calculations
-  const totalCount = filteredRootCauses.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedRootCauses = filteredRootCauses.slice(startIndex, endIndex);
+  // const totalCount = filteredRootCauses.length;
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedRootCauses = filteredRootCauses.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
 
   // Calculate active/inactive counts
   const activeCount = rootCauses.filter((rc) => rc.status === "active").length;
@@ -272,8 +278,8 @@ const useRootCause = () => {
     uploadingPdf,
 
     // Computed values
-    filteredRootCauses: paginatedRootCauses,
-    totalCount,
+    filteredRootCauses,
+    // totalCount,
     totalPages,
     activeCount,
     inactiveCount,

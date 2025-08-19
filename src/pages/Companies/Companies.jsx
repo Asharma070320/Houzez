@@ -435,11 +435,22 @@ const Companies = () => {
             </>
           )}
         </div>
-        <Pagination
-        pageNo={currentPage}
-                setPageNo={setPage}
-                totalPages={total}
-        />
+       <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemPerPage + 1, total)} to{" "}
+              {Math.min(currentPage * itemPerPage, total)} of {total}{" "}
+              results
+            </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setPage}
+              totalPages={total}
+            />
+          </div>
+        </div>
       </div>
 
       <AddCompanyModal

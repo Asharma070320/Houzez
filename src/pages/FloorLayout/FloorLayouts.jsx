@@ -61,6 +61,7 @@ const FloorLayouts = () => {
 
     // Modal data handlers
     updateModalData,
+    checklists,
   } = useFloorLayouts();
   console.log({ filteredLayouts });
   console.log({ paginatedLayouts });
@@ -449,6 +450,7 @@ const FloorLayouts = () => {
           updateModalData={updateModalData}
           handleSave={handleSave}
           loading={loading}
+          checklists={checklists}
         />
       )}
 

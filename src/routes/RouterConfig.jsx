@@ -135,7 +135,9 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <FloorLayoutContextProvider>
+                <ChecklistContextProvider>
                 <FloorLayouts />
+                </ChecklistContextProvider>
               </FloorLayoutContextProvider>
             </ProtectedRoute>
           }

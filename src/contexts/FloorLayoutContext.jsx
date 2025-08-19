@@ -129,7 +129,7 @@ const FloorLayoutContextProvider = ({ children }) => {
       formData.append("name", layoutData.name);
       formData.append("type", layoutData.type || "residential");
       formData.append("description", layoutData.description || "");
-      formData.append("status", layoutData.status);
+      // formData.append("status", layoutData.status);
 
       if (layoutData.image) {
         formData.append("image", layoutData.image);
@@ -192,7 +192,7 @@ const FloorLayoutContextProvider = ({ children }) => {
       formData.append("name", layoutData.name);
       formData.append("type", layoutData.type || "residential");
       formData.append("description", layoutData.description || "");
-      formData.append("status", layoutData.status);
+      // formData.append("status", layoutData.status);
 
       if (layoutData.image && typeof layoutData.image !== "string") {
         formData.append("image", layoutData.image);
