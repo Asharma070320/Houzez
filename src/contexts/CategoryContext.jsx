@@ -46,7 +46,35 @@ const CategoryContext = ({ children }) => {
       setLoading(false);
     }
   };
-  // console.log(data);
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`category/toggle-status/${id}`);
+
+      await fetchCategories(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleSubStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`sub-category/toggle-status/${id}`);
+
+      await fetchCategories(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Fetch subcategories with enhanced error handling
   const fetchSubCategories = async () => {
@@ -391,6 +419,8 @@ const CategoryContext = ({ children }) => {
     updateCategory,
     deleteCategory,
     getCategory,
+    toggleStatus,
+    toggleSubStatus,
 
     // SubCategory CRUD
     addSubCategory,

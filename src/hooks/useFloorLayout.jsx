@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetFloorLayoutCtx } from "../contexts/FloorLayoutContext";
+import toast from "react-hot-toast";
 
 const useFloorLayouts = () => {
   const {
@@ -12,6 +13,7 @@ const useFloorLayouts = () => {
     updateFloorLayout,
     deleteFloorLayout,
     fetchFloorLayouts,
+    toggleStatus,
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -76,10 +78,13 @@ const useFloorLayouts = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
-  const activeCount = filteredLayouts.filter(
-    (layout) => layout.isActive
-  ).length;
-  const inactiveCount = filteredLayouts.length - activeCount;
+  // const activeCount = filteredLayouts.filter(
+  //   (layout) => layout.isActive
+  // ).length;
+  // console.log("active count", activeCount);
+  // const inactiveCount = filteredLayouts.length - activeCount;
+  const activeCount = floorLayouts.filter((layout) => layout.isActive).length;
+  const inactiveCount = floorLayouts.length - activeCount;
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
@@ -186,21 +191,54 @@ const useFloorLayouts = () => {
     }
   };
 
+  // const toggleActive = async (id) => {
+  //   const layout = floorLayouts.find((layout) => layout.id === id);
+  //   if (!layout) return;
+
+  //   const res = await toggleStatus(id);
+  //   console.log("res", res);
+
+  //   if (!res.success) {
+  //     toast.error(result.error || "Failed to update category status");
+  //   } else {
+  //     toast.success(`Activated successfully`);
+  //   }
+  // };
+
   const toggleActive = async (id) => {
     const layout = floorLayouts.find((layout) => layout.id === id);
-    if (!layout) return;
+    if (!layout) {
+      toast.error("Layout not found");
+      return;
+    }
 
-    const res = await updateFloorLayout(id, {
-      name: layout.name,
-      type: layout.type,
-      description: layout.description,
-      //   checklist_ids: layout.checklist_ids,
-      //   image: layout.image,
-      status: !layout.isActive,
-    });
+    try {
+      setLoading(true);
+      const newStatus = !layout.isActive;
+      const updatedData = {
+        ...layout,
+        isActive: newStatus,
+        status: newStatus ? "active" : "inactive",
+      };
 
-    if (!res.success) {
-      alert(res.error || "Failed to update status");
+      const result = await toggleStatus(id);
+
+      if (result.success) {
+        toast.success(
+          `Layout ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+        // Refresh data if you have a fetchLayouts function
+        // if (fetchLayouts) {
+        //   await fetchLayouts();
+        // }
+      } else {
+        toast.error(result.error || "Failed to update layout status");
+      }
+    } catch (err) {
+      console.error("Error toggling layout status:", err);
+      toast.error("Failed to update layout status");
+    } finally {
+      setLoading(false);
     }
   };
 

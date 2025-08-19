@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-// import { useMaterialContext } from "../contexts/MaterialContext";
-import {useMaterialContext} from '../contexts/MaterialContext'
+import { useMaterialContext } from "../contexts/MaterialContext";
 import { toast } from "react-hot-toast";
 
 const useMaterials = () => {
@@ -16,17 +15,18 @@ const useMaterials = () => {
     addMaterial,
     updateMaterial,
     deleteMaterial,
+    toggleMaterialStatus,
     fetchMaterials,
   } = useMaterialContext();
 
   // UI State
+  const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
-//   console.log("sub in hook",subCategories);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -37,6 +37,7 @@ const useMaterials = () => {
     name: "",
     description: "",
     checklistId: "",
+    isActive: true,
   });
 
   // Fetch materials on component mount
@@ -57,21 +58,20 @@ const useMaterials = () => {
     const allSubCategories = (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
-
 
     // Filter by selected category if one is selected
     if (selectedCategory) {
-      return allSubCategories.filter((subCat) => subCat.categoryId === selectedCategory);
+      return allSubCategories.filter(
+        (subCat) => subCat.categoryId === selectedCategory
+      );
     }
 
     return allSubCategories;
   }, [subCategories, selectedCategory]);
 
-
-  
-  
   // Transform checklists for dropdown
   const checklistsOptions = useMemo(() => {
     return (checklists || []).map((item) => ({
@@ -80,26 +80,37 @@ const useMaterials = () => {
     }));
   }, [checklists]);
 
-  // Mapped Materials with proper structure
+  // Mapped Materials with proper status handling
   const materialsData = useMemo(() => {
     return (materials || []).map((item) => ({
       id: item._id || item.id,
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
       categoryName: item.categoryId?.name || "Unknown Category",
-      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
+      subcategoryId:
+        item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
       subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
-      checklistId: item.checklistId?._id || item.checklistId?.id || item.checklistId,
+      checklistId:
+        item.checklistId?._id || item.checklistId?.id || item.checklistId,
       checklistName: item.checklistId?.name || "Unknown Checklist",
       name: item.name,
       description: item.description || "",
+      // Proper status mapping - handle both status field and isActive boolean
+      isActive:
+        item.status === "active" ||
+        item.isActive === true ||
+        (item.status !== "inactive" && item.isActive !== false),
+      status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
   }, [materials]);
 
-  // Enhanced filtering
+  // Enhanced filtering with proper status handling
   const filteredMaterials = useMemo(() => {
     return materialsData.filter((material) => {
+      const matchesTab =
+        activeTab === "Active" ? material.isActive : !material.isActive;
       const matchesSearch = material.name
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
@@ -109,10 +120,18 @@ const useMaterials = () => {
       const matchesSubCategory = selectedSubCategory
         ? material.subcategoryId === selectedSubCategory
         : true;
-      
-      return matchesSearch && matchesCategory && matchesSubCategory;
+
+      return (
+        matchesTab && matchesSearch && matchesCategory && matchesSubCategory
+      );
     });
-  }, [materialsData, searchTerm, selectedCategory, selectedSubCategory]);
+  }, [
+    materialsData,
+    activeTab,
+    searchTerm,
+    selectedCategory,
+    selectedSubCategory,
+  ]);
 
   // Pagination calculations
   const totalCount = filteredMaterials.length;
@@ -124,7 +143,19 @@ const useMaterials = () => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory, selectedSubCategory, itemsPerPage]);
+  }, [
+    activeTab,
+    searchTerm,
+    selectedCategory,
+    selectedSubCategory,
+    itemsPerPage,
+  ]);
+
+  // Calculate active/inactive counts
+  const activeCount = materialsData.filter(
+    (material) => material.isActive
+  ).length;
+  const inactiveCount = materialsData.length - activeCount;
 
   // Filter subcategories when category changes in modal
   const availableSubCategories = useMemo(() => {
@@ -134,8 +165,6 @@ const useMaterials = () => {
     );
   }, [subCategoriesOptions, modalData.categoryId]);
 
-//   console.log("available", availableSubCategories);
-  
   // Modal operations
   const openAddModal = () => {
     setEditingMaterial(null);
@@ -145,6 +174,7 @@ const useMaterials = () => {
       name: "",
       description: "",
       checklistId: "",
+      isActive: true,
     });
     setIsModalOpen(true);
   };
@@ -157,6 +187,7 @@ const useMaterials = () => {
       name: material.name,
       description: material.description,
       checklistId: material.checklistId,
+      isActive: material.isActive,
     });
     setIsModalOpen(true);
   };
@@ -170,6 +201,7 @@ const useMaterials = () => {
       name: "",
       description: "",
       checklistId: "",
+      isActive: true,
     });
   };
 
@@ -205,6 +237,8 @@ const useMaterials = () => {
         name: modalData.name.trim(),
         description: modalData.description.trim(),
         checklistId: modalData.checklistId,
+        isActive: modalData.isActive,
+        status: modalData.isActive ? "active" : "inactive",
       };
 
       const result = editingMaterial
@@ -239,9 +273,7 @@ const useMaterials = () => {
       return;
     }
 
-    if (
-      window.confirm(`Are you sure you want to delete "${material.name}"?`)
-    ) {
+    if (window.confirm(`Are you sure you want to delete "${material.name}"?`)) {
       try {
         setLoading(true);
         const result = await deleteMaterial(id);
@@ -268,16 +300,46 @@ const useMaterials = () => {
     }
   };
 
+  const toggleActive = async (id) => {
+    const material = materialsData.find((mat) => mat.id === id);
+    if (!material) {
+      toast.error("Material not found");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const newStatus = !material.isActive;
+
+      const result = await toggleMaterialStatus(id);
+
+      if (result.success) {
+        toast.success(
+          `Material ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+        // Refresh materials
+        await fetchMaterials();
+      } else {
+        toast.error(result.error || "Failed to update material status");
+      }
+    } catch (err) {
+      console.error("Error toggling material status:", err);
+      toast.error("Failed to update material status");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Enhanced modal data update with validation
   const updateModalData = (field, value) => {
     setModalData((prev) => {
       const newData = { ...prev, [field]: value };
-      
+
       // Reset subcategory when category changes
       if (field === "categoryId" && value !== prev.categoryId) {
         newData.subcategoryId = "";
       }
-      
+
       return newData;
     });
   };
@@ -305,6 +367,7 @@ const useMaterials = () => {
     setSearchTerm("");
     setSelectedCategory("");
     setSelectedSubCategory("");
+    setActiveTab("Active");
     setCurrentPage(1);
     setItemsPerPage(10);
   };
@@ -317,6 +380,7 @@ const useMaterials = () => {
 
   return {
     // State
+    activeTab,
     searchTerm,
     selectedCategory,
     selectedSubCategory,
@@ -332,6 +396,8 @@ const useMaterials = () => {
     filteredMaterials: paginatedMaterials,
     totalCount,
     totalPages,
+    activeCount,
+    inactiveCount,
     categoriesOptions,
     subCategoriesOptions,
     checklistsOptions,
@@ -339,6 +405,7 @@ const useMaterials = () => {
     allMaterials: materialsData,
 
     // State setters
+    setActiveTab,
     setSearchTerm,
     setSelectedCategory: handleCategoryFilterChange,
     setSelectedSubCategory,
@@ -353,6 +420,7 @@ const useMaterials = () => {
     // CRUD operations
     handleSave,
     handleDelete,
+    toggleActive,
 
     // Modal data handlers
     updateModalData,

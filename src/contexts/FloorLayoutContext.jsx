@@ -158,6 +158,24 @@ const FloorLayoutContextProvider = ({ children }) => {
     }
   };
 
+  //toggle Active
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(
+        `floor-layout-component/toggle-status/${id}`
+      );
+
+      await fetchFloorLayouts(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Update floor layout
   const updateFloorLayout = async (id, layoutData) => {
     setLoading(true);
@@ -250,6 +268,7 @@ const FloorLayoutContextProvider = ({ children }) => {
     updateFloorLayout,
     deleteFloorLayout,
     editFloorLayout,
+    toggleStatus,
   };
 
   return (
