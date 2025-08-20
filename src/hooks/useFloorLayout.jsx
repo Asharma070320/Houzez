@@ -100,6 +100,8 @@ const useFloorLayouts = () => {
   // console.log("active count", activeCount);
   // const inactiveCount = filteredLayouts.length - activeCount;
   const activeCount = floorLayouts.filter((layout) => layout.isActive).length;
+  console.log("floorLayouts.length", floorLayouts.length);
+
   const inactiveCount = floorLayouts.length - activeCount;
   // Reset to first page when filters change
   useEffect(() => {
@@ -308,7 +310,7 @@ const useFloorLayouts = () => {
     filteredLayouts,
     totalCount,
     totalPages,
-    paginatedLayouts,
+    // paginatedLayouts,
 
     // State setters
     setActiveTab,

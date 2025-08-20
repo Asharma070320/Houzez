@@ -1,13 +1,13 @@
 import React from "react";
 
-const ActionDropdown = ({ 
-  company, 
-  onEdit, 
-  onDelete, 
-  onRestore, 
-  onPermanentDelete, 
-  onClose, 
-  isDeleted 
+const ActionDropdown = ({
+  company,
+  onEdit,
+  onDelete,
+  onRestore,
+  onPermanentDelete,
+  onClose,
+  isDeleted,
 }) => {
   const handleAction = (e, action) => {
     e.stopPropagation();
@@ -16,7 +16,7 @@ const ActionDropdown = ({
   };
 
   return (
-    <div 
+    <div
       className="absolute right-0 top-8 bg-white border border-gray-200 rounded-md shadow-lg z-50 min-w-[120px]"
       onClick={(e) => e.stopPropagation()}
     >
@@ -83,7 +83,9 @@ const ActionDropdown = ({
             <span>Restore</span>
           </button>
           <button
-            onClick={(e) => handleAction(e, () => onPermanentDelete(company._id))}
+            onClick={(e) =>
+              handleAction(e, () => onPermanentDelete(company._id))
+            }
             className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2 rounded-b-md"
           >
             <svg

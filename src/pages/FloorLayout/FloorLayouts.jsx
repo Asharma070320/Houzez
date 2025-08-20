@@ -25,21 +25,21 @@ const FloorLayouts = () => {
     editingLayout,
     modalData,
     selectedLayout,
+    loading,
+    totalPages,
     currentPage,
     itemsPerPage,
-    loading,
-
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     // Computed values
     filteredLayouts,
     totalCount,
-    totalPages,
     paginatedLayouts,
 
     // State setters
     setActiveTab,
     setSearchTerm,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,
@@ -192,7 +192,7 @@ const FloorLayouts = () => {
                 </tr>
               </thead>
               <tbody>
-                {paginatedLayouts.map((layout) => (
+                {filteredLayouts.map((layout) => (
                   <tr
                     key={layout.id}
                     className="border-b border-gray-100 hover:bg-gray-50"
@@ -292,7 +292,7 @@ const FloorLayouts = () => {
         {/* Mobile/Tablet Card View */}
         <div className="lg:hidden p-4 sm:p-6">
           <div className="space-y-4">
-            {paginatedLayouts.map((layout) => (
+            {filteredLayouts.map((layout) => (
               <div
                 key={layout.id}
                 className="bg-gray-50 rounded-lg p-4 border border-gray-200"
@@ -411,7 +411,7 @@ const FloorLayouts = () => {
         </div>
 
         {/* Empty State */}
-        {!loading && paginatedLayouts.length === 0 && (
+        {!loading && filteredLayouts.length === 0 && (
           <div className="text-center py-12">
             <div className="text-gray-500 mb-2">No floor layouts found</div>
             <p className="text-sm text-gray-400">

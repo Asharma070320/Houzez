@@ -259,7 +259,7 @@ const useMaterials = () => {
         checklistId: modalData.checklistId,
         isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
-        materialsAndType: modalData.materialsAndType || "",
+        materialsAndType: materialType || "",
       };
 
       const result = editingMaterial

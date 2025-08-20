@@ -302,9 +302,7 @@ const Materials = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {material.materialsAndType}
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
-                        {material.subcategoryName}
-                      </td>
+
                       <td className="py-4 px-4 text-gray-600">
                         {material.checklistName}
                       </td>

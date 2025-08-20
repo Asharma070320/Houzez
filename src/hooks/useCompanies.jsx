@@ -1,22 +1,21 @@
 import { GetCtx } from "../contexts/CompaniesContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const useCompanies = () => {
   const ctx = GetCtx();
 
-  console.log(ctx,"ASSSm");
   const currentPage = ctx.currentPage;
   const itemPerPage = ctx.itemsPerPage;
   const total = ctx.totalPages;
   const setPage = ctx.setCurrentPage;
-  console.log(currentPage,itemPerPage,total,"qwwqw");
-  
+  const setItemPerPage = ctx.setItemsPerPage;
 
   const [companies, setCompanies] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("list");
-  const [activeTab, setActiveTab] = useState("companies");
+  // Changed from "companies"/"deleted" to "Active"/"Inactive"
+  const [activeTab, setActiveTab] = useState("Active");
   const [editingCompany, setEditingCompany] = useState(null);
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
@@ -42,6 +41,27 @@ const useCompanies = () => {
       setCompanies(ctx.companiesData);
     }
   }, [ctx?.companiesData]);
+
+  // Filtered companies based on active/inactive status (like Prevention)
+  const filteredCompanies = useMemo(() => {
+    return companies.filter((company) => {
+      const matchesTab =
+        activeTab === "Active"
+          ? company.status === "active"
+          : company.status !== "active";
+      const matchesSearch =
+        company.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        company.shortName?.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [companies, activeTab, searchTerm]);
+
+  // Calculate counts like Prevention
+  const totalCount = filteredCompanies.length;
+  const activeCount = companies.filter(
+    (company) => company.status === "active"
+  ).length;
+  const inactiveCount = companies.length - activeCount;
 
   const addCompany = async (companyData) => {
     try {
@@ -89,16 +109,50 @@ const useCompanies = () => {
     }
   };
 
-  const deleteCompany = async (companyId) => {
+  // Toggle company status function (like Prevention's toggleActive)
+  const toggleCompanyStatus = async (company) => {
     try {
-      await ctx.deleteCompany(companyId);
-      const updatedCompanies = companies.map((company) =>
-        company._id === companyId ? { ...company, isDeleted: true } : company
+      const newStatus = company.status === "active" ? "inactive" : "active";
+
+      const updateData = new FormData();
+      updateData.append("companyName", company.companyName);
+      updateData.append("shortName", company.shortName);
+      updateData.append("status", newStatus);
+      updateData.append("location[address]", company.location?.address || "");
+      updateData.append("location[latitude]", company.location?.latitude || "");
+      updateData.append(
+        "location[longitude]",
+        company.location?.longitude || ""
       );
-      setCompanies(updatedCompanies);
+
+      if (company.logo && typeof company.logo === "string") {
+        // For existing logo URLs, we don't append to FormData as it's already stored
+      }
+
+      await ctx.updateCompany(company._id, updateData);
+
+      // Show success message like Prevention
+      console.log(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
     } catch (error) {
-      console.error("Error deleting company:", error);
-      alert("Error deleting company. Please try again.");
+      console.error("Error toggling company status:", error);
+      alert("Error updating company status. Please try again.");
+    }
+  };
+
+  const deleteCompany = async (companyId) => {
+    if (window.confirm("Are you sure you want to delete this company?")) {
+      try {
+        await ctx.deleteCompany(companyId);
+        const updatedCompanies = companies.map((company) =>
+          company._id === companyId ? { ...company, isDeleted: true } : company
+        );
+        setCompanies(updatedCompanies);
+      } catch (error) {
+        console.error("Error deleting company:", error);
+        alert("Error deleting company. Please try again.");
+      }
     }
   };
 
@@ -116,13 +170,19 @@ const useCompanies = () => {
   };
 
   const permanentlyDeleteCompany = async (companyId) => {
-    try {
-      await ctx.permanentDeleteCompany(companyId);
-      const updatedCompanies = companies.filter((c) => c._id !== companyId);
-      setCompanies(updatedCompanies);
-    } catch (error) {
-      console.error("Error permanently deleting company:", error);
-      alert("Error permanently deleting company. Please try again.");
+    if (
+      window.confirm(
+        "Are you sure you want to permanently delete this company? This action cannot be undone."
+      )
+    ) {
+      try {
+        await ctx.permanentDeleteCompany(companyId);
+        const updatedCompanies = companies.filter((c) => c._id !== companyId);
+        setCompanies(updatedCompanies);
+      } catch (error) {
+        console.error("Error permanently deleting company:", error);
+        alert("Error permanently deleting company. Please try again.");
+      }
     }
   };
 
@@ -131,21 +191,11 @@ const useCompanies = () => {
     setIsModalOpen(true);
   };
 
-  const activeCompanies = companies.filter((c) => c && !c.isDeleted);
-  const deletedCompanies = companies.filter((c) => c && c.isDeleted);
-
-  const filteredCompanies = (
-    activeTab === "companies" ? activeCompanies : deletedCompanies
-  ).filter(
-    (c) =>
-      c.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.shortName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  console.log(companies);
+  console.log({ editingCompany }, "AWA");
 
   return {
-    companies: filteredCompanies,
+    // Original returns
+    companies: filteredCompanies, // Now returns filtered companies
     allCompanies: companies,
     isModalOpen,
     setIsModalOpen,
@@ -167,7 +217,15 @@ const useCompanies = () => {
     currentPage,
     itemPerPage,
     total,
-    setPage
+    setPage,
+    setItemPerPage,
+
+    // New returns like Prevention
+    filteredCompanies,
+    totalCount,
+    activeCount,
+    inactiveCount,
+    toggleCompanyStatus, // New toggle function
   };
 };
 
