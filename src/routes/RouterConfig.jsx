@@ -38,9 +38,13 @@ import ReportContext from "../contexts/ReportContext";
 import Socm from "../Components/ReportPages/SOCM/Socm";
 import Mar from "../Components/ReportPages/MAR/Mar";
 import Mir from "../Components/ReportPages/MIR/Mir";
-import Wms from "../Components/ReportPages/WMS/Wms"
+import Wms from "../Components/ReportPages/WMS/Wms";
 import Ncr from "../Components/ReportPages/NCR/Ncr";
 import Wir from "../Components/ReportPages/WIR/Wir";
+import SocmDetail from "../Components/ReportPages/SOCM/SocmDetails";
+import SocmContextProvider, {
+  SocmContext,
+} from "../Components/ReportPages/SOCM/SocmContext";
 
 const RouterConfig = () => {
   return (
@@ -82,61 +86,86 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_SOCM}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Socm/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM}
+          element={
+            <ProtectedRoute>
+              <SocmContextProvider>
+                <Socm />
+              </SocmContextProvider>
+            </ProtectedRoute>
+          }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_MAR}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Mar/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM_SOCMDETAILS}
+          element={
+            <ProtectedRoute>
+              <SocmContextProvider>
+                <SocmDetail />
+              </SocmContextProvider>
+            </ProtectedRoute>
+          }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_MIR}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Mir/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM_SOCM_EDIT}
+          element={
+            <ProtectedRoute>
+              {/* <SocmContext> */}
+              <div>SOCM EDIT</div>
+              {/* </SocmContext> */}
+            </ProtectedRoute>
+          }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_WMS}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Wms/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MAR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Mar />
+              </ReportContext>
+            </ProtectedRoute>
+          }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_NCR}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Ncr/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MIR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Mir />
+              </ReportContext>
+            </ProtectedRoute>
+          }
         />
-        <Route path={ROUTES.PRIVATE.REPORT_WIR}
-        element={
-          <ProtectedRoute>
-            <ReportContext>
-              <Wir/>
-            </ReportContext>
-          </ProtectedRoute>
-        }
+        <Route
+          path={ROUTES.PRIVATE.REPORT_WMS}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Wms />
+              </ReportContext>
+            </ProtectedRoute>
+          }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.REPORT_NCR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Ncr />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_WIR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Wir />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path={ROUTES.PRIVATE.SUB_CATEGORY}
