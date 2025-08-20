@@ -33,6 +33,7 @@ import ProjectConfigProvider, {
 import DefectContextProvider from "../contexts/DefectsContext";
 import RootCauseContext from "../contexts/RootCauseContext";
 import RootCause from "../pages/RootCause/RootCause";
+import Report from "../pages/Report/Report";
 
 const RouterConfig = () => {
   return (
@@ -61,6 +62,14 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <MainCategories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT}
+          element={
+            <ProtectedRoute>
+              <Report />
             </ProtectedRoute>
           }
         />

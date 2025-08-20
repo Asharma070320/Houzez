@@ -4,6 +4,7 @@ export const ROUTES = {
   },
   PRIVATE: {
     DASHBOARD: "/dashboard",
+    REPORT: "/report",
     MAIN_CATEGORY: "/main-category",
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
@@ -43,6 +44,12 @@ export const getNavItems = (userRole) => {
       label: "Dashboard",
       icon: "BarChart3",
       path: ROUTES.PRIVATE.DASHBOARD,
+    },
+    {
+      id: "report",
+      label: "Report",
+      icon: "BarChart3",
+      path: ROUTES.PRIVATE.REPORT,
     },
     {
       id: "main-category",
