@@ -1,58 +1,75 @@
-import React, { useEffect, useState } from "react";
-import { GetCtx } from "../contexts/CompaniesContext";
+import { useEffect } from "react";
+import { ReportCtx } from "../contexts/ReportContext";
 
 const useReport = () => {
-  const { companiesData, getAllCompanies, setCurrentPage, setItemsPerPage } =
-    GetCtx();
+  const ctx = ReportCtx();
 
-  console.log({ companiesData });
+  // Add error handling for context
+  if (!ctx) {
+    throw new Error("useReport must be used within a ReportContext Provider");
+  }
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  // Fetch companies data when hook is used
-  const fetchCompaniesData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      await getAllCompanies();
-    } catch (err) {
-      setError(err.message || "Failed to fetch companies");
-      console.error("Error in useReport hook:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Initialize data fetch on mount
+  // Fetch companies when hook is first used
   useEffect(() => {
-    if (!companiesData || companiesData.length === 0) {
-      fetchCompaniesData();
+    if (
+      ctx.companies &&
+      ctx.companies.length === 0 &&
+      !ctx.loading?.companies &&
+      ctx.fetchCompanies
+    ) {
+      ctx.fetchCompanies();
     }
-  }, []);
+  }, []); // Empty dependency array - only run once on mount
 
-  // Find specific company by ID
-  const getCompanyById = (id) => {
-    if (!companiesData || !Array.isArray(companiesData)) {
-      return null;
-    }
-    return companiesData.find((company) => company.id === id);
+  // Helper function to get selected company details
+  const getSelectedCompanyDetails = () => {
+    if (!ctx.selectedCompany || !ctx.companies) return null;
+    return ctx.companies.find((company) => company._id === ctx.selectedCompany);
   };
 
-  // Refresh companies data
-  const refreshCompanies = () => {
-    fetchCompaniesData();
+  // Helper function to get selected project details
+  const getSelectedProjectDetails = () => {
+    if (!ctx.selectedProject || !ctx.projects) return null;
+    return ctx.projects.find((project) => project._id === ctx.selectedProject);
+  };
+
+  // Helper function to reset selections
+  const resetSelections = () => {
+    if (ctx.handleCompanyChange && ctx.handleProjectChange) {
+      ctx.handleCompanyChange("");
+      ctx.handleProjectChange("");
+    }
   };
 
   return {
-    companiesData,
-    loading,
-    error,
-    refreshCompanies,
-    getCompanyById,
-    fetchCompaniesData,
-    setCurrentPage,
-    setItemsPerPage,
+    // Data
+    companies: ctx.companies || [],
+    projects: ctx.projects || [],
+    selectedCompany: ctx.selectedCompany || "",
+    selectedProject: ctx.selectedProject || "",
+
+    // Loading states
+    isLoadingCompanies: ctx.loading?.companies || false,
+    isLoadingProjects: ctx.loading?.projects || false,
+
+    // Error states
+    companiesError: ctx.errors?.companies || null,
+    projectsError: ctx.errors?.projects || null,
+
+    // Actions
+    handleCompanyChange: ctx.handleCompanyChange,
+    handleProjectChange: ctx.handleProjectChange,
+    fetchCompanies: ctx.fetchCompanies,
+    fetchProjects: ctx.fetchProjects,
+    resetSelections,
+
+    // Helper functions
+    getSelectedCompanyDetails,
+    getSelectedProjectDetails,
+
+    // Report data
+    reportData: ctx.reportData,
+    setReportData: ctx.setReportData,
   };
 };
 
