@@ -16,6 +16,7 @@ import {
 import { useProjectConfigContext } from "../../../../contexts/ProjectConfigContext";
 import { authApi } from "../../../../api/axiosConfig";
 import { toast } from "react-hot-toast";
+import LayoutModal from "./LayoutModal";
 
 const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   const { data: components, loading: componentsLoading } =
@@ -99,6 +100,25 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
     }
   };
 
+  // Add this function to your LayoutsPage component
+  const fetchLayoutDetails = async (layoutIds) => {
+    if (!layoutIds || layoutIds.length === 0) return [];
+
+    try {
+      // Fetch all layouts first (you might already have this in your layouts state)
+      const allLayouts = layouts; // Your existing layouts state
+
+      // Filter layouts that match the IDs from the floor
+      const floorLayouts = allLayouts.filter((layout) =>
+        layoutIds.includes(layout._id || layout.id)
+      );
+
+      return floorLayouts;
+    } catch (err) {
+      console.error("Error fetching layout details:", err);
+      return [];
+    }
+  };
   // Effects
   useEffect(() => {
     fetchLayouts();
@@ -120,10 +140,6 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
       fetchFloors(selectedComponent);
     }
   }, [selectedComponent]);
-
-  //   useEffect(() => {
-  //     fetchLayouts();
-  //   }, []);
 
   // Handle component selection
   const handleComponentChange = (componentId) => {
@@ -277,9 +293,22 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   };
 
   // Show popup
-  const showPopup = (floor, type) => {
+  // const showPopup = (floor, type) => {
+  //   setPopupData(floor);
+  //   setPopupType(type);
+  //   setIsPopupOpen(true);
+  // };
+  // Update your showPopup function
+  const showPopup = async (floor, type) => {
     setPopupData(floor);
     setPopupType(type);
+
+    if (type === "layouts") {
+      // Fetch the actual layout details
+      const layoutDetails = await fetchLayoutDetails(floor.layout);
+      setPopupData({ ...floor, layoutDetails });
+    }
+
     setIsPopupOpen(true);
   };
 
@@ -861,83 +890,13 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
         )}
 
         {/* Popup Modal for Layouts/Checklist */}
-        {isPopupOpen && (
-          <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg w-full max-w-md shadow-2xl max-h-[70vh] flex flex-col">
-              <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
-                <h2 className="text-lg font-medium text-gray-900">
-                  {popupType === "layouts"
-                    ? "Assigned Layout Components"
-                    : "Assigned Checklist"}
-                </h2>
-                <button
-                  onClick={() => setIsPopupOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="px-6 py-4 flex-1 overflow-y-auto">
-                {popupType === "layouts" ? (
-                  <div className="space-y-2">
-                    {popupData?.layout && popupData.layout.length > 0 ? (
-                      popupData.layout.map((layoutId, index) => {
-                        const layout = layouts.find(
-                          (l) => (l.id || l._id) === layoutId
-                        );
-                        return (
-                          <div
-                            key={layoutId}
-                            className="p-3 bg-gray-50 rounded-md border"
-                          >
-                            <div className="flex items-center gap-2">
-                              <CheckSquare className="w-4 h-4 text-green-500" />
-                              <span className="text-sm font-medium">
-                                {layout?.name || `Layout ${index + 1}`}
-                              </span>
-                            </div>
-                            <p className="text-xs text-gray-500 mt-1">
-                              ID: {layoutId}
-                            </p>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="text-center py-8 text-gray-500">
-                        No layout components assigned
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {popupData?.checklist && popupData.checklist.length > 0 ? (
-                      popupData.checklist.map((item, index) => (
-                        <div
-                          key={index}
-                          className="p-3 bg-gray-50 rounded-md border"
-                        >
-                          <div className="flex items-center gap-2">
-                            <CheckSquare className="w-4 h-4 text-green-500" />
-                            <span className="text-sm font-medium">
-                              {item.name || `Checklist item ${index + 1}`}
-                            </span>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {item.description || "No description"}
-                          </p>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-8 text-gray-500">
-                        No checklist items assigned
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+        {isPopupOpen && popupType === "layouts" && (
+          <LayoutModal
+            isOpen={isPopupOpen}
+            onClose={() => setIsPopupOpen(false)}
+            floor={popupData}
+            layouts={popupData?.layoutDetails || []}
+          />
         )}
       </div>
     </div>

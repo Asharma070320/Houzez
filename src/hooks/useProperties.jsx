@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { usePropertyContext } from "../contexts/PropertyContext";
 import { GetCtx } from "../contexts/CategoryContext";
+import { useAuth } from "../contexts/AuthContext"; // Import useAuth
 import { toast } from "react-hot-toast";
 
 const useProperties = () => {
@@ -16,6 +17,9 @@ const useProperties = () => {
     fetchProperties,
   } = usePropertyContext();
 
+  // Get user data from auth context
+  const { user } = useAuth();
+  console.log("user role in properties", user?.role);
   // Get companies from category context
   const { data: categoryData } = GetCtx();
 
@@ -43,10 +47,29 @@ const useProperties = () => {
     }));
   }, [categoryData?.companies]);
 
-  // Mapped Properties with correct company name resolution
+  // Mapped Properties with correct company name resolution and role-based filtering
   console.log("property data", data[0]);
+  console.log("user data", user);
+
   const properties = useMemo(() => {
-    return (data || []).map((item) => {
+    let filteredData = data || [];
+
+    // Filter based on user role
+    if (user?.role === "clientadmin" && user?.companyId) {
+      // For clientadmin, only show properties of their company
+      filteredData = filteredData.filter((item) => {
+        const itemCompanyId =
+          item.companyId?._id || item.companyId?.id || item.companyId;
+        const userCompanyId =
+          user.companyId._id || user.companyId.id || user.companyId;
+        return itemCompanyId === userCompanyId;
+      });
+
+      console.log("Filtered properties for clientadmin:", filteredData);
+    }
+    // For other roles (admin, superadmin, etc.), show all properties
+
+    return filteredData.map((item) => {
       return {
         id: item._id || item.id,
         name: item.name,
@@ -65,7 +88,7 @@ const useProperties = () => {
         timezone: item.timeZone || "GMT +00:00",
         projectType: item.projectType || "",
         isActive:
-          item.status === "Active" ||
+          item.status === "active" ||
           item.isActive === true ||
           (item.status !== "inactive" && item.isActive !== false),
         status: item.status || (item.isActive ? "active" : "inactive"),
@@ -73,9 +96,10 @@ const useProperties = () => {
         updatedAt: item.updatedAt,
       };
     });
-  }, [data]);
+  }, [data, user]);
 
   console.log("properties", properties);
+
   // Enhanced filtering with status and search
   const filteredProperties = useMemo(() => {
     return properties.filter((property) => {
@@ -127,6 +151,16 @@ const useProperties = () => {
       return;
     }
 
+    // Check if clientadmin is trying to delete a property from another company
+    if (user?.role === "clientadmin" && user?.companyId) {
+      const userCompanyId =
+        user.companyId._id || user.companyId.id || user.companyId;
+      if (property.companyId !== userCompanyId) {
+        toast.error("You can only delete properties from your company");
+        return;
+      }
+    }
+
     if (window.confirm(`Are you sure you want to delete "${property.name}"?`)) {
       try {
         setLoading(true);
@@ -158,6 +192,16 @@ const useProperties = () => {
       return;
     }
 
+    // Check if clientadmin is trying to update a property from another company
+    if (user?.role === "clientadmin" && user?.companyId) {
+      const userCompanyId =
+        user.companyId._id || user.companyId.id || user.companyId;
+      if (property.companyId !== userCompanyId) {
+        toast.error("You can only update properties from your company");
+        return;
+      }
+    }
+
     try {
       setLoading(true);
       const newStatus = !property.isActive;
@@ -172,7 +216,7 @@ const useProperties = () => {
         },
         zipcode: property.postcode,
         projectType: property.projectType,
-        status: newStatus ? "Active" : "Inactive",
+        status: newStatus ? "active" : "inactive",
       };
 
       const result = await updateProperty(id, updatedData);
@@ -217,6 +261,25 @@ const useProperties = () => {
     setActiveTab("Active");
     setCurrentPage(1);
     setItemsPerPage(10);
+  };
+
+  // Helper function to check if user can perform actions on property
+  const canModifyProperty = (property) => {
+    if (!user) return false;
+
+    // Admin and superadmin can modify all properties
+    if (user.role === "admin" || user.role === "superadmin") {
+      return true;
+    }
+
+    // Clientadmin can only modify properties from their company
+    if (user.role === "clientadmin" && user.companyId) {
+      const userCompanyId =
+        user.companyId._id || user.companyId.id || user.companyId;
+      return property.companyId === userCompanyId;
+    }
+
+    return false;
   };
 
   return {
@@ -265,10 +328,15 @@ const useProperties = () => {
     // Utility functions
     clearSearch,
     resetFilters,
+    canModifyProperty, // New helper function
 
     // Context functions
     addProperty,
     fetchProperties,
+
+    // User info
+    currentUser: user,
+    isClientAdmin: user?.role === "clientadmin",
   };
 };
 

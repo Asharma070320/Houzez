@@ -23,7 +23,7 @@ export const ROUTES = {
     ROOT_CAUSE: "/root-cause",
     BROADCAST: "/broadcast",
     SETTINGS: "/settings",
-    USER_PERMISSIONS: "/user-permissions",
+    USERS: "/users",
     LEARNINGS: "/learnings",
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
@@ -113,6 +113,12 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.DEFECTS,
     },
     {
+      id: "users",
+      label: "Users",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.USERS,
+    },
+    {
       id: "location",
       label: "Location / Area",
       icon: "MapPin",
@@ -149,12 +155,6 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.SETTINGS,
     },
     {
-      id: "user-permissions",
-      label: "User Permissions",
-      icon: "Users2",
-      path: ROUTES.PRIVATE.USER_PERMISSIONS,
-    },
-    {
       id: "learnings",
       label: "Learnings",
       icon: "GraduationCap",
@@ -184,7 +184,7 @@ export const getNavItems = (userRole) => {
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects", "materials"].includes(item.id)
+      ["dashboard", "projects"].includes(item.id)
     );
   }
 

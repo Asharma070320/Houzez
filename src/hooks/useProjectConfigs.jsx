@@ -231,7 +231,7 @@ const useProjectConfigs = (projectId) => {
         towerName: component.towerName,
         floors: component.floors,
         status: newStatus ? "active" : "inactive",
-        isActive: newStatus,
+        // isActive: newStatus,
       };
 
       const result = await updateProjectConfig(id, updatedData);

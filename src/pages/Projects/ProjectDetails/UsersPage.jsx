@@ -138,26 +138,34 @@ export const UsersPage = ({ projectId, property }) => {
   const { getProperty } = usePropertyContext();
   const [activeTab, setActiveTab] = useState("user"); // Default to user tab
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [contractorId, setContractorId] = useState(null);
+  const [hasContractor, setHasContractor] = useState(
+    property?.contractorId && property.contractorId.length > 0
+  );
+
+  useEffect(() => {
+    const exists = property?.contractorId && property.contractorId.length > 0;
+    setHasContractor(exists);
+    if (exists) {
+      setContractorId(property.contractorId[0]._id || property.contractorId[0]);
+    }
+  }, [property]);
 
   const handleContractorSuccess = (newContractor) => {
-    // Trigger a refresh by updating the refresh trigger
-    setRefreshTrigger((prev) => prev + 1);
+    // Immediately update local state
+    setHasContractor(true);
+    setContractorId(newContractor._id);
+
     toast.success("You can now enroll users for this contractor!");
+
     // Auto-switch to users tab
     setTimeout(() => {
       setActiveTab("user");
     }, 1500);
   };
 
-  // Check if project has a contractor
-  const hasContractor =
-    property?.contractorId && property.contractorId.length > 0;
-  const contractorId = hasContractor
-    ? property.contractorId[0]._id || property.contractorId[0]
-    : null;
   const companyId = property?.companyId?._id || property?.companyId;
 
-  // Set default tab based on contractor availability
   useState(() => {
     if (!hasContractor) {
       setActiveTab("contractor");
@@ -209,9 +217,9 @@ export const UsersPage = ({ projectId, property }) => {
               }`}
             >
               {tab.label}
-              {tab.count !== undefined && (
+              {/* {tab.count !== undefined && (
                 <span className="ml-2 text-xs">({tab.count})</span>
-              )}
+              )} */}
             </button>
           );
         })}
