@@ -13,6 +13,7 @@ const useSubCategories = () => {
     updateSubCategory,
     deleteSubCategory,
     fetchSubCategories,
+    toggleSubStatus,
     totalPages,
     currentPage,
     itemsPerPage,
@@ -263,7 +264,7 @@ const useSubCategories = () => {
         ...(subCategory.image instanceof File && { image: subCategory.image }),
       };
 
-      const result = await updateSubCategory(id, updatedData);
+      const result = await toggleSubStatus(id);
 
       if (result.success) {
         toast.success(

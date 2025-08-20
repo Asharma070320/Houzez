@@ -7,13 +7,15 @@ const CompaniesContext = ({ children }) => {
   const [companiesData, setCompaniesData] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(1);
-   const [totalPages, setTotalPages] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   // GET: Fetch all companies
   const getAllCompanies = async () => {
     try {
-      const response = await authApi.get(`company/index?page=${currentPage}&limit=${itemsPerPage}`);
+      const response = await authApi.get(
+        `company/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       setCompaniesData(response.data);
       setTotalPages(response.pagination.totalPages);
       // console.log("company", response);
@@ -95,14 +97,18 @@ const CompaniesContext = ({ children }) => {
 
   // PUT: Add admin to company
   const addCompanyAdmin = async (companyId, adminData) => {
-    console.log("Asignee",companyId,{adminData});
+    console.log("Asignee", companyId, { adminData });
     try {
-      const response = await authApi.put(`company/admin/${companyId}`, adminData, {
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await authApi.put(
+        `company/admin/${companyId}`,
+        adminData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
         }
-      });
-      
+      );
+
       return response.data;
     } catch (err) {
       console.log("Error adding company admin:", err);
@@ -125,7 +131,7 @@ const CompaniesContext = ({ children }) => {
     totalPages,
     setCurrentPage,
     setItemsPerPage,
-    setTotalPages
+    setTotalPages,
   };
 
   useEffect(() => {

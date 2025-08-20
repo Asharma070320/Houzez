@@ -92,9 +92,6 @@ const RouterConfig = () => {
               <PropertyProvider>
                 <Projects />
               </PropertyProvider>
-              <PropertyProvider>
-                <Projects />
-              </PropertyProvider>
             </ProtectedRoute>
           }
         />
@@ -138,7 +135,9 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <FloorLayoutContextProvider>
+                <ChecklistContextProvider>
                 <FloorLayouts />
+                </ChecklistContextProvider>
               </FloorLayoutContextProvider>
             </ProtectedRoute>
           }

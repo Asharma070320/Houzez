@@ -20,6 +20,7 @@ const useMainCategories = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    toggleStatus,
   } = GetCtx();
 
   // UI State
@@ -237,7 +238,7 @@ const useMainCategories = () => {
         status: newStatus ? "active" : "inactive",
       };
 
-      const result = await updateCategory(id, updatedData);
+      const result = await toggleStatus(id);
 
       if (result.success) {
         toast.success(

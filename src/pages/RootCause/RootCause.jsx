@@ -14,6 +14,7 @@ import {
 import useRootCause from "../../hooks/useRootCause";
 import RootCauseAddEditModal from "../../modals/RootCauseModal/RootCauseAddEditModal";
 import RootCauseVideoModal from "../../modals/RootCauseModal/RootCauseVideoModal";
+import Pagination from "../../Components/Pagination";
 
 const RootCause = () => {
   const {
@@ -496,7 +497,7 @@ const RootCause = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {/* {totalPages > 1 && (
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm text-gray-600">
@@ -539,7 +540,23 @@ const RootCause = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalPages)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalPages)} of {totalPages}{" "}
+              results
+            </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Modals */}

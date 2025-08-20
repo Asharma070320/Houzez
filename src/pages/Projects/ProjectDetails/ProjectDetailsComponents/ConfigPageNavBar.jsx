@@ -21,16 +21,16 @@ const ConfigPageNavBar = ({ activeTab, onTabChange, projectId, onBack }) => {
       label: "Layouts",
       icon: Settings,
     },
-    {
-      id: "floor-layout-component",
-      label: "Floor Layout Component",
-      icon: Users,
-    },
-    {
-      id: "building-elements",
-      label: "Building Elements",
-      icon: FileText,
-    },
+    // {
+    //   id: "floor-layout-component",
+    //   label: "Floor Layout Component",
+    //   icon: Users,
+    // },
+    // {
+    //   id: "building-elements",
+    //   label: "Building Elements",
+    //   icon: FileText,
+    // },
   ];
 
   return (

@@ -1,26 +1,26 @@
 import React, { useState } from "react";
-import { GetCtx } from "../contexts/CompaniesContext"; 
+import { GetCtx } from "../contexts/CompaniesContext";
 
 const AddAssignModal = ({ isOpen, onClose, companyId }) => {
   const { addCompanyAdmin } = GetCtx();
-  
+
   const [formData, setFormData] = useState({
     firstName: "",
     email: "",
     phone: "",
     role: "clientadmin",
-    status: "active"
+    status: "active",
   });
-  
+
   const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -40,23 +40,22 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
 
     try {
       setLoading(true);
-      
+
       await addCompanyAdmin(companyId, formData);
-      
+
       // Reset form
       setFormData({
         firstName: "",
         email: "",
         phone: "",
         role: "clientadmin",
-        status: "active"
+        status: "active",
       });
-      
+
       // Close modal
       onClose();
-      
+
       alert("Admin added successfully!");
-      
     } catch (error) {
       console.error("Error adding admin:", error);
       alert("Failed to add admin. Please try again.");
@@ -72,13 +71,12 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
       email: "",
       phone: "",
       role: "clientadmin",
-      status: "active"
+      status: "active",
     });
     onClose();
   };
 
-//   console.log("Asignee-->>",{formData});
-  
+  //   console.log("Asignee-->>",{formData});
 
   return (
     <div className="fixed inset-0 backdrop-blur-[4px] flex items-center justify-center z-50">
@@ -126,7 +124,7 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
           />
 
           <div className="w-full flex justify-end">
-            <button 
+            <button
               className="bg-blue-500 hover:bg-blue-600 text-white w-[50%] py-2 mt-4 rounded-md text-sm disabled:opacity-50"
               disabled={loading}
             >
@@ -135,7 +133,7 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
           </div>
 
           <div className="flex gap-2 mt-4">
-            <button 
+            <button
               className="bg-green-500 hover:bg-green-600 text-white px-5 py-1.5 rounded-md text-sm disabled:opacity-50"
               onClick={handleSave}
               disabled={loading}

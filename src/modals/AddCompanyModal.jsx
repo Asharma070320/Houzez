@@ -17,7 +17,16 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
   useEffect(() => {
     if (editingCompany) {
-      setFormData(editingCompany);
+      setFormData({
+        companyName: editingCompany?.companyName,
+        shortName: editingCompany?.shortName,
+        logo: editingCompany?.image,
+        address: editingCompany?.location?.address,
+        city: editingCompany?.location?.address,
+        state: editingCompany?.location?.address,
+        country: editingCompany?.location?.address,
+        status: editingCompany?.status,
+      });
       setLogoPreview(editingCompany.logo);
     } else {
       resetForm();
@@ -75,6 +84,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
   if (!isOpen) return null;
 
+  console.log({ formData });
   return (
     <>
       <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
