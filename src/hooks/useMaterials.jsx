@@ -355,6 +355,7 @@ const useMaterials = () => {
   const updateModalData = (field, value) => {
     setModalData((prev) => {
       const newData = { ...prev, [field]: value };
+      console.log("newData", newData);
 
       // Reset subcategory when category changes
       if (field === "categoryId" && value !== prev.categoryId) {

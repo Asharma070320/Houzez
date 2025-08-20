@@ -1,40 +1,42 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { authApi } from "../api/axiosConfig";
+import { createContext, useContext, useState } from "react";
 
 export const UserReportContext = createContext({});
 
 const ReportContext = ({ children }) => {
+  const [reportData, setReportData] = useState([]);
   const [companies, setCompanies] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [selectedCompany, setSelectedCompany] = useState("");
+  const [selectedProject, setSelectedProject] = useState("");
+  const [loading, setLoading] = useState({
+    companies: false,
+    projects: false,
+  });
+  const [errors, setErrors] = useState({
+    companies: null,
+    projects: null,
+  });
 
-  // Function to fetch companies
-  const fetchCompanies = async () => {
-    try {
-      setLoading(true);
-      const response = await authApi.get('client/report/companies');
-      setCompanies(response?.data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
- 
-  useEffect(() => {
-    fetchCompanies();
-  }, []);
-
-  const completeData = {
+  const contextValue = {
+    // State
+    reportData,
+    setReportData,
     companies,
     setCompanies,
+    projects,
+    setProjects,
+    selectedCompany,
+    setSelectedCompany,
+    selectedProject,
+    setSelectedProject,
     loading,
-    error,
-    fetchCompanies, 
+    setLoading,
+    errors,
+    setErrors,
   };
 
   return (
-    <UserReportContext.Provider value={completeData}>
+    <UserReportContext.Provider value={contextValue}>
       {children}
     </UserReportContext.Provider>
   );
@@ -42,6 +44,9 @@ const ReportContext = ({ children }) => {
 
 export const ReportCtx = () => {
   const ctx = useContext(UserReportContext);
+  if (!ctx) {
+    throw new Error("ReportCtx must be used within a ReportContext Provider");
+  }
   return ctx;
 };
 
