@@ -1,66 +1,48 @@
-import React, { useEffect, useState } from 'react'
-import { GetCtx } from '../contexts/CompaniesContext'
+import React, { useEffect, useState } from "react";
+import { GetCtx } from "../contexts/CompaniesContext";
 
 const useReport = () => {
-  const { 
-    companiesData, 
-    getAllCompanies,
-    setCurrentPage,
-    setItemsPerPage 
-  } = GetCtx()
+  const { companiesData, getAllCompanies, setCurrentPage, setItemsPerPage } =
+    GetCtx();
 
-  console.log({companiesData});
-  
-  
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  console.log({ companiesData });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   // Fetch companies data when hook is used
   const fetchCompaniesData = async () => {
     try {
-      setLoading(true)
-      setError(null)
-      await getAllCompanies()
+      setLoading(true);
+      setError(null);
+      await getAllCompanies();
     } catch (err) {
-      setError(err.message || 'Failed to fetch companies')
-      console.error('Error in useReport hook:', err)
+      setError(err.message || "Failed to fetch companies");
+      console.error("Error in useReport hook:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   // Initialize data fetch on mount
   useEffect(() => {
     if (!companiesData || companiesData.length === 0) {
-      fetchCompaniesData()
+      fetchCompaniesData();
     }
-  }, [])
-
-  // Extract company names for dropdown
-  const getCompanyNames = () => {
-    if (!companiesData || !Array.isArray(companiesData)) {
-      return []
-    }
-    
-    return companiesData.map(company => ({
-      id: company.id,
-      name: company.name || company.company_name || company.title, // Handle different possible name fields
-      ...company // Include full company data if needed
-    }))
-  }
+  }, []);
 
   // Find specific company by ID
   const getCompanyById = (id) => {
     if (!companiesData || !Array.isArray(companiesData)) {
-      return null
+      return null;
     }
-    return companiesData.find(company => company.id === id)
-  }
+    return companiesData.find((company) => company.id === id);
+  };
 
   // Refresh companies data
   const refreshCompanies = () => {
-    fetchCompaniesData()
-  }
+    fetchCompaniesData();
+  };
 
   return {
     companiesData,
@@ -70,8 +52,8 @@ const useReport = () => {
     getCompanyById,
     fetchCompaniesData,
     setCurrentPage,
-    setItemsPerPage
-  }
-}
+    setItemsPerPage,
+  };
+};
 
-export default useReport
+export default useReport;
