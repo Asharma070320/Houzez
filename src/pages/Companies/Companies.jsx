@@ -35,8 +35,13 @@ const Companies = () => {
     permanentlyDeleteCompany,
     toggleCompanyStatus,
     currentPage,
-    itemPerPage,
-    total,
+
+    itemsPerPage,
+
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+    totalPages,
     setPage,
     // New computed values
     filteredCompanies,
@@ -160,8 +165,8 @@ const Companies = () => {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Show:</span>
                 <select
-                  value={itemPerPage}
-                  onChange={(e) => setItemPerPage(Number(e.target.value))}
+                  value={itemsPerPage}
+                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
                   className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 >
                   <option value={5}>5</option>
@@ -398,16 +403,17 @@ const Companies = () => {
         {/* Pagination */}
         <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
             <div className="text-sm text-gray-600">
-              Showing {Math.min((currentPage - 1) * itemPerPage + 1, total)} to{" "}
-              {Math.min(currentPage * itemPerPage, total)} of {total} results
-              Showing {Math.min((currentPage - 1) * itemPerPage + 1, total)} to{" "}
-              {Math.min(currentPage * itemPerPage, total)} of {total} results
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
             <Pagination
               pageNo={currentPage}
-              setPageNo={setPage}
-              totalPages={total}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
             />
           </div>
         </div>

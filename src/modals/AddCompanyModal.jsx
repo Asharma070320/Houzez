@@ -18,6 +18,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
   useEffect(() => {
     if (editingCompany) {
       setFormData({
+        id: editingCompany?._id,
         companyName: editingCompany?.companyName,
         shortName: editingCompany?.shortName,
         logo: editingCompany?.image,
@@ -32,6 +33,8 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       resetForm();
     }
   }, [editingCompany, isOpen]);
+
+  console.log({ formData });
 
   const resetForm = () => {
     setFormData({
@@ -84,7 +87,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
   if (!isOpen) return null;
 
-  console.log({ formData });
   return (
     <>
       <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
@@ -300,7 +302,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       </div>
 
       <AddAssignModal
-        companyId={formData?._id}
+        companyId={formData?.id}
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
       />
