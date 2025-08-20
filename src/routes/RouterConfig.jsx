@@ -69,7 +69,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT}
           element={
             <ProtectedRoute>
+              <CompaniesContext>
               <Report />
+              </CompaniesContext>
             </ProtectedRoute>
           }
         />
