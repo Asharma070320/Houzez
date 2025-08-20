@@ -88,7 +88,9 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   // Fetch all layouts for selection
   const fetchLayouts = async () => {
     try {
-      const res = await authApi.get(`client/layouts`); // Adjust endpoint as needed
+      const res = await authApi.get(
+        `client/projectConfig/floor-layout-component`
+      ); // Adjust endpoint as needed
       if (res?.success) {
         setLayouts(res.data || []);
       }
@@ -98,6 +100,9 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   };
 
   // Effects
+  useEffect(() => {
+    fetchLayouts();
+  }, []);
   useEffect(() => {
     if (selectedComponentId && availableComponents.length > 0) {
       const component = availableComponents.find(

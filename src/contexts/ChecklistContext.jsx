@@ -57,6 +57,21 @@ const ChecklistContextProvider = ({ children }) => {
     fetchChecklists();
   }, [itemsPerPage, currentPage]);
 
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`checklist/toggle-status/${id}`);
+
+      await fetchChecklists(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling checklist status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Add checklist
   const addChecklist = async (checklistData) => {
     try {
@@ -219,7 +234,7 @@ const ChecklistContextProvider = ({ children }) => {
     updateChecklist,
     deleteChecklist,
     getChecklist,
-
+    toggleStatus,
     // Utility functions
     setLoading,
     setError,

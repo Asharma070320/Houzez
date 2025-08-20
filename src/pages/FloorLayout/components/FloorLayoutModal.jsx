@@ -13,9 +13,9 @@
 // }) => {
 //   const fileInputRef = useRef(null);
 //   const [dropdownOpen, setDropdownOpen] = React.useState(false);
-  
+
 //   console.log("modalData", modalData);
-  
+
 //   if (!isOpen) return null;
 
 //   const handleImageChange = (e) => {
@@ -51,13 +51,13 @@
 //   const toggleChecklist = (checklistId) => {
 //     const currentChecklists = [...(modalData.checklist_ids || [])];
 //     const index = currentChecklists.indexOf(checklistId);
-    
+
 //     if (index === -1) {
 //       currentChecklists.push(checklistId);
 //     } else {
 //       currentChecklists.splice(index, 1);
 //     }
-    
+
 //     updateModalData("checklist_ids", currentChecklists);
 //   };
 
@@ -68,7 +68,6 @@
 
 //   const imagePreview = getImagePreview();
 
-  
 //   return (
 //     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
 //       <div className="bg-white rounded-lg w-full max-w-4xl shadow-2xl max-h-[90vh] flex flex-col">
@@ -210,7 +209,7 @@
 //                 </span>
 //                 <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
 //               </div>
-              
+
 //               {dropdownOpen && (
 //                 <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 border border-gray-200 max-h-60 overflow-auto">
 //                   {checklists?.length > 0 ? (
@@ -233,7 +232,7 @@
 //                   )}
 //                 </div>
 //               )}
-              
+
 //               {(modalData.checklist_ids?.length || 0) > 0 && (
 //                 <div className="mt-2 flex flex-wrap gap-2">
 //                   {modalData.checklist_ids.map(id => (
@@ -291,7 +290,13 @@
 // export default FloorLayoutModal;
 
 import React, { useRef, useEffect } from "react";
-import { X, Upload, Image as ImageIcon, ChevronDown, Check } from "lucide-react";
+import {
+  X,
+  Upload,
+  Image as ImageIcon,
+  ChevronDown,
+  Check,
+} from "lucide-react";
 
 const FloorLayoutModal = ({
   isOpen,
@@ -305,24 +310,27 @@ const FloorLayoutModal = ({
 }) => {
   const fileInputRef = useRef(null);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
-  
+
   console.log("modalData", modalData);
   console.log("checklists in modal", checklists);
-  
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownOpen && !event.target.closest('.checklist-dropdown-container')) {
+      if (
+        dropdownOpen &&
+        !event.target.closest(".checklist-dropdown-container")
+      ) {
         setDropdownOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [dropdownOpen]);
-  
+
   if (!isOpen) return null;
 
   const handleImageChange = (e) => {
@@ -357,36 +365,38 @@ const FloorLayoutModal = ({
   // Fixed: Ensure checklist_ids is always an array of strings/IDs only
   const toggleChecklist = (checklistId) => {
     const currentChecklists = [...(modalData.checklist_ids || [])];
-    
+
     // Ensure we're working with string IDs only
-    const cleanedChecklists = currentChecklists.map(id => 
-      typeof id === 'object' && id._id ? id._id : id
-    ).filter(id => typeof id === 'string');
-    
+    const cleanedChecklists = currentChecklists
+      .map((id) => (typeof id === "object" && id._id ? id._id : id))
+      .filter((id) => typeof id === "string");
+
     const index = cleanedChecklists.indexOf(checklistId);
-    
+
     if (index === -1) {
       cleanedChecklists.push(checklistId);
     } else {
       cleanedChecklists.splice(index, 1);
     }
-    
+
     updateModalData("checklist_ids", cleanedChecklists);
   };
 
   const getChecklistName = (id) => {
     // Handle both string IDs and objects
-    const checklistId = typeof id === 'object' && id._id ? id._id : id;
-    const checklist = checklists?.find(c => c._id === checklistId);
-    return checklist ? (checklist.title || checklist.categoryName || checklist.name) : "Unknown Checklist";
+    const checklistId = typeof id === "object" && id._id ? id._id : id;
+    const checklist = checklists?.find((c) => c._id === checklistId);
+    return checklist
+      ? checklist.title || checklist.categoryName || checklist.name
+      : "Unknown Checklist";
   };
 
   // Get clean array of selected checklist IDs
   const getSelectedChecklistIds = () => {
     if (!modalData.checklist_ids) return [];
-    return modalData.checklist_ids.map(id => 
-      typeof id === 'object' && id._id ? id._id : id
-    ).filter(id => typeof id === 'string');
+    return modalData.checklist_ids
+      .map((id) => (typeof id === "object" && id._id ? id._id : id))
+      .filter((id) => typeof id === "string");
   };
 
   const selectedIds = getSelectedChecklistIds();
@@ -528,12 +538,18 @@ const FloorLayoutModal = ({
               >
                 <span>
                   {selectedIds.length > 0
-                    ? `${selectedIds.length} checklist${selectedIds.length > 1 ? 's' : ''} selected`
+                    ? `${selectedIds.length} checklist${
+                        selectedIds.length > 1 ? "s" : ""
+                      } selected`
                     : "Select checklists"}
                 </span>
-                <ChevronDown className={`w-4 h-4 transition-transform flex-shrink-0 ${dropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform flex-shrink-0 ${
+                    dropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
               </div>
-              
+
               {dropdownOpen && (
                 <div className="absolute z-50 mt-1 w-full bg-white shadow-lg rounded-md py-1 border border-gray-200 max-h-60 overflow-auto">
                   {checklists && checklists.length > 0 ? (
@@ -548,17 +564,22 @@ const FloorLayoutModal = ({
                             toggleChecklist(checklist._id);
                           }}
                         >
-                          <div className={`w-4 h-4 border rounded-sm mr-3 flex items-center justify-center flex-shrink-0 ${
-                            isSelected 
-                              ? "bg-red-500 border-red-500" 
-                              : "border-gray-300 hover:border-red-300"
-                          }`}>
+                          <div
+                            className={`w-4 h-4 border rounded-sm mr-3 flex items-center justify-center flex-shrink-0 ${
+                              isSelected
+                                ? "bg-red-500 border-red-500"
+                                : "border-gray-300 hover:border-red-300"
+                            }`}
+                          >
                             {isSelected && (
                               <Check className="w-3 h-3 text-white" />
                             )}
                           </div>
                           <span className="flex-1 text-sm">
-                            {checklist.title || checklist.categoryName || checklist.name || 'Unnamed Checklist'}
+                            {checklist.title ||
+                              checklist.categoryName ||
+                              checklist.name ||
+                              "Unnamed Checklist"}
                           </span>
                         </div>
                       );
@@ -570,13 +591,16 @@ const FloorLayoutModal = ({
                   )}
                 </div>
               )}
-              
+
               {/* Selected checklists display */}
               {selectedIds.length > 0 && (
                 <div className="mt-3">
                   <div className="flex flex-wrap gap-2">
-                    {selectedIds.map(id => (
-                      <span key={id} className="inline-flex items-center bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium">
+                    {selectedIds.map((id) => (
+                      <span
+                        key={id}
+                        className="inline-flex items-center bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium"
+                      >
                         {getChecklistName(id)}
                         <button
                           type="button"

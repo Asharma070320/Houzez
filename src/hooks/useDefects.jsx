@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 
 import { useDefectContext } from "../contexts/DefectsContext";
 import { authApi } from "../api/axiosConfig";
+import toast from "react-hot-toast";
 
 const useDefect = () => {
   const ctx = useDefectContext();
@@ -76,7 +77,7 @@ const useDefect = () => {
         activityId: activity._id,
         rootCauseId: item.rootCauseId,
         preventiveActionId: item.preventiveActionId,
-        isActive: item.status === "active" || item.isActive || true,
+        isActive: item.status === "active" ? true : false,
         status: item.status || (item.isActive ? "active" : "inactive"),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
@@ -105,6 +106,7 @@ const useDefect = () => {
     isActive: true,
   });
 
+  console.log({ defects, activeTab }, "kkdutkkkdiiek");
   // Computed values
   const filteredDefects = defects.filter((defect) => {
     const matchesTab =
@@ -112,6 +114,7 @@ const useDefect = () => {
     const matchesSearch = defect.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
+    console.log({ matchesTab, matchesSearch }, "jjfjfjjfkfk");
     return matchesTab && matchesSearch;
   });
 
@@ -224,16 +227,60 @@ const useDefect = () => {
     }
   };
 
-  const toggleActive = async (defect) => {
-    const updatedData = {
-      ...defect,
-      isActive: !defect.isActive,
-      status: !defect.isActive ? "active" : "inactive",
-    };
-    await ctx.updateDefect(defect._id || defect.id, updatedData);
-  };
+  // const toggleActive = async (defect) => {
+  //   const updatedData = {
+  //     ...defect,
+  //     isActive: !defect.isActive,
+  //     status: !defect.isActive ? "active" : "inactive",
+  //   };
+  //   await ctx.updateDefect(defect._id || defect.id, updatedData);
+  // };
 
   // Modal data handlers
+  console.log("defects", defects);
+
+  const toggleActive = async (id) => {
+    const defect = defects.find((item) => item.id === id);
+    console.log("defects", defect);
+
+    if (!defect) {
+      toast.error("Defect not found");
+      return;
+    }
+
+    try {
+      ctx.setLoading?.(true);
+      const newStatus = !defect.isActive;
+
+      const updatedData = {
+        ...defect,
+        status: newStatus ? "active" : "inactive",
+        isActive: newStatus,
+      };
+
+      // Assuming you have ctx.toggleStatus like in checklist
+      const result = await ctx.toggleStatus(id);
+      console.log({ updatedData });
+      if (result.success) {
+        toast.success(
+          `Defect ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+
+        // Refresh list if context provides fetch function
+        if (ctx.fetchDefects) {
+          await ctx.fetchDefects();
+        }
+      } else {
+        toast.error(result.error || "Failed to update defect status");
+      }
+    } catch (err) {
+      console.error("Error toggling defect status:", err);
+      toast.error("Failed to update defect status");
+    } finally {
+      ctx.setLoading?.(false);
+    }
+  };
+
   const updateModalData = (field, value) => {
     setModalData((prev) => ({ ...prev, [field]: value }));
   };

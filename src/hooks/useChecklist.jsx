@@ -21,6 +21,7 @@ const useChecklists = () => {
     setTotalPages,
     setCurrentPage,
     setItemsPerPage,
+    toggleStatus,
   } = useChecklistContext();
 
   // UI State
@@ -355,7 +356,7 @@ const useChecklists = () => {
       };
 
       console.log("updatedData", updatedData);
-      const result = await updateChecklist(id, updatedData);
+      const result = await toggleStatus(id);
 
       if (result.success) {
         toast.success(

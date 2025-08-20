@@ -22,6 +22,7 @@ const useActivities = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    toggleStatus,
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -314,7 +315,7 @@ const useActivities = () => {
         ...(activity.image instanceof File && { image: activity.image }),
       };
 
-      const result = await updateActivity(id, updatedData);
+      const result = await toggleStatus(id);
 
       if (result.success) {
         toast.success(

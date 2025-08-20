@@ -36,6 +36,21 @@ const RootCauseContext = ({ children }) => {
   };
   console.log({ rootCauseData });
 
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`rootCause/toggle-status/${id}`);
+
+      await fetchRootCauseData(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling checklist status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const addRootCause = async (data) => {
     try {
       setLoading(true);
@@ -99,6 +114,7 @@ const RootCauseContext = ({ children }) => {
     setItemsPerPage,
     setTotalPages,
     totalCount,
+    toggleStatus,
   };
 
   return (

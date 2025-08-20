@@ -59,7 +59,6 @@ const Properties = () => {
     // Context functions
     addProperty,
   } = useProperties();
-  console.log("Properties component rendering");
   console.log("filtered", filteredProperties);
   // Handle property save
   const handleSaveProperty = async (propertyData) => {

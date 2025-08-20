@@ -20,6 +20,7 @@ const useRootCause = () => {
     setItemsPerPage,
     setTotalPages,
     totalCount,
+    toggleStatus,
   } = useRootCauseContext();
 
   // UI State
@@ -239,7 +240,7 @@ const useRootCause = () => {
 
     try {
       const newStatus = rootCause.status === "active" ? "inactive" : "active";
-      await updateRootCause(id, { ...rootCause, status: newStatus });
+      await toggleStatus(id);
       toast.success(
         `Root cause ${newStatus === "active" ? "activated" : "deactivated"}`
       );

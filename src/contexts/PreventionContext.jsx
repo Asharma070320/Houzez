@@ -37,6 +37,22 @@ const PreventionContext = ({ children }) => {
     }
   };
 
+  //toggle status
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`preventiveAction/toggle-status/${id}`);
+
+      await fetchPreventionData(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling checklist status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const addPrevention = async (data) => {
     try {
       setLoading(true);
@@ -103,6 +119,7 @@ const PreventionContext = ({ children }) => {
     setItemsPerPage,
     setTotalPages,
     totalCount,
+    toggleStatus,
   };
 
   return (

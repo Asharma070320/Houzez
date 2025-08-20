@@ -110,7 +110,7 @@ const Defect = () => {
       </div>
     );
   }
-  console.log({ filteredCategories });
+  console.log({ filteredCategories }, "jujgjuturjjjrj");
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -319,21 +319,23 @@ const Defect = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => toggleActive(defect)}
-                            className={`${
-                              defect.isActive
-                                ? "text-green-500 hover:text-green-700"
-                                : "text-gray-500 hover:text-gray-700"
-                            }`}
-                            title={defect.isActive ? "Deactivate" : "Activate"}
-                          >
-                            {defect.isActive ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </button>
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(defect.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                defect.isActive ? "bg-green-500" : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  defect.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>

@@ -11,6 +11,8 @@ const DefectContextProvider = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
+  console.log({ data }, "data defect");
+
   // Fetch all defects with enhanced error handling
   const fetchDefects = async () => {
     setLoading(true);
@@ -45,6 +47,21 @@ const DefectContextProvider = ({ children }) => {
   useEffect(() => {
     fetchDefects();
   }, [currentPage, itemsPerPage]);
+
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`defect/toggle-status/${id}`);
+
+      await fetchDefects(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling Defect status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {
@@ -234,6 +251,7 @@ const DefectContextProvider = ({ children }) => {
     updateDefect,
     deleteDefect,
     getDefect,
+    toggleStatus,
 
     // Utility functions
     setLoading,

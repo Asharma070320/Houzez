@@ -20,6 +20,7 @@ const usePrevention = () => {
     setItemsPerPage,
     setTotalPages,
     totalCount,
+    toggleStatus,
   } = usePreventionContext();
 
   const { checklists } = useChecklistContext();
@@ -254,7 +255,7 @@ const usePrevention = () => {
 
     try {
       const newStatus = prevention.status === "active" ? "inactive" : "active";
-      await updatePrevention(id, { ...prevention, status: newStatus });
+      await toggleStatus(id);
       toast.success(
         `Prevention ${newStatus === "active" ? "activated" : "deactivated"}`
       );

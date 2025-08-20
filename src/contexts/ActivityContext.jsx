@@ -48,6 +48,21 @@ const ActivityContext = ({ children }) => {
     fetchActivities();
   }, [currentPage, itemsPerPage]);
 
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`activity/toggle-status/${id}`);
+
+      await fetchActivities(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // ---------- ACTIVITY CRUD ----------
   const addActivity = async (activityData) => {
     try {
@@ -215,6 +230,7 @@ const ActivityContext = ({ children }) => {
     currentPage,
     totalPages,
     itemsPerPage,
+    toggleStatus,
     // Utility functions
     setLoading,
     setError,

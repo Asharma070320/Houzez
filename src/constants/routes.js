@@ -180,6 +180,7 @@ export const getNavItems = (userRole) => {
     },
   ];
 
+  console.log("userRole", userRole);
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
