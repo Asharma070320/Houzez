@@ -8,9 +8,9 @@ export const ROUTES = {
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
-    PROJECT_DETAILS: "/projects/:projectId", // New route
-    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
-    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab", //configuration sub-tabs
+    PROJECT_DETAILS: "/projects/:projectId",
+    PROJECT_TAB: "/projects/:projectId/:tab",
+    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab",
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
