@@ -4,13 +4,20 @@ export const ROUTES = {
   },
   PRIVATE: {
     DASHBOARD: "/dashboard",
+    REPORT: "/report",
+    REPORT_SOCM:"/report/:projectId/socm",
+    REPORT_MAR:"/report/:projectId/mar",
+    REPORT_MIR:"/report/:projectId/mir",
+    REPORT_WMS:"/report/:projectId/wms",
+    REPORT_NCR:"/report/:projectId/ncr",
+    REPORT_WIR:"/report/:projectId/wir",
     MAIN_CATEGORY: "/main-category",
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
-    PROJECT_DETAILS: "/projects/:projectId", // New route
-    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
-    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab", //configuration sub-tabs
+    PROJECT_DETAILS: "/projects/:projectId",
+    PROJECT_TAB: "/projects/:projectId/:tab",
+    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab",
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
@@ -43,6 +50,12 @@ export const getNavItems = (userRole) => {
       label: "Dashboard",
       icon: "BarChart3",
       path: ROUTES.PRIVATE.DASHBOARD,
+    },
+    {
+      id: "report",
+      label: "Report",
+      icon: "BarChart3",
+      path: ROUTES.PRIVATE.REPORT,
     },
     {
       id: "main-category",
