@@ -1,13 +1,36 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
+import { authApi } from "../api/axiosConfig";
 
 export const UserReportContext = createContext({});
 
 const ReportContext = ({ children }) => {
-  const [reportData, setReportData] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Function to fetch companies
+  const fetchCompanies = async () => {
+    try {
+      setLoading(true);
+      const response = await authApi.get('client/report/companies');
+      setCompanies(response?.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+ 
+  useEffect(() => {
+    fetchCompanies();
+  }, []);
 
   const completeData = {
-    reportData,
-    setReportData,
+    companies,
+    setCompanies,
+    loading,
+    error,
+    fetchCompanies, 
   };
 
   return (

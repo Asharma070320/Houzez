@@ -1,12 +1,15 @@
-import React from 'react'
-import { ReportCtx } from '../contexts/ReportContext'
+import { ReportCtx } from '../contexts/ReportContext';
 
 const useReport = () => {
-    const ctx = ReportCtx();
-    console.log(ctx);
-  return (
-    <div>useReport</div>
-  )
-}
+  const { companies, loading, error, fetchCompanies } = ReportCtx();
 
-export default useReport
+  // Return all the values so components can destructure
+  return {
+    companies,
+    loading,
+    error,
+    fetchCompanies,
+  };
+};
+
+export default useReport;

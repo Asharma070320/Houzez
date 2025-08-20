@@ -1,7 +1,13 @@
 import React, { useState } from 'react'
+import useReport from '../../hooks/useReport'
 
 const Report = () => {
  
+    const {
+        companies,
+    } = useReport();
+
+    console.log(companies);
 
   return (
     <div className="p-2 w-full mx-auto ">
