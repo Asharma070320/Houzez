@@ -115,7 +115,7 @@ const useMaterials = () => {
         item.status === "active" ||
         item.isActive === true ||
         (item.status !== "inactive" && item.isActive !== false),
-      status: item.status || (item.isActive ? "active" : "inactive"),
+      // status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
@@ -225,6 +225,9 @@ const useMaterials = () => {
     });
   };
 
+  console.log({modalData},"MAt");
+  
+
   // Enhanced CRUD operations with proper error handling and toast notifications
   const handleSave = async () => {
     if (!modalData.categoryId) {
@@ -258,9 +261,12 @@ const useMaterials = () => {
         description: modalData.description.trim(),
         checklistId: modalData.checklistId,
         isActive: modalData.isActive,
-        status: modalData.isActive ? "active" : "inactive",
-        materialsAndType: materialType || "",
+        // status: modalData.isActive ? "active" : "inactive",
+        materialsAndType: materialType || modalData.materialsAndType || "",
       };
+
+      console.log({materialData});
+      
 
       const result = editingMaterial
         ? await updateMaterial(editingMaterial.id, materialData)

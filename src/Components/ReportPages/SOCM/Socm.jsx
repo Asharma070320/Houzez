@@ -109,7 +109,7 @@ const Socm = () => {
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* Tab Buttons */}
-            <div className="flex">
+            {/* <div className="flex">
               <button
                 onClick={() => setActiveTab("All")}
                 className={`px-4 sm:px-6 py-2 text-sm font-medium border ${
@@ -140,7 +140,7 @@ const Socm = () => {
               >
                 Non-NCR ({nonNcrCount})
               </button>
-            </div>
+            </div> */}
 
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
