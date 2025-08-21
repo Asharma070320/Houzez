@@ -6,11 +6,18 @@ export const UserCompanyContext = createContext({});
 const CompaniesContext = ({ children }) => {
   const [companiesData, setCompaniesData] = useState([]);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // GET: Fetch all companies
   const getAllCompanies = async () => {
     try {
-      const response = await authApi.get(`company/index`);
+      const response = await authApi.get(
+        `company/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       setCompaniesData(response.data);
+      setTotalPages(response.pagination.totalPages);
       // console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
@@ -20,11 +27,7 @@ const CompaniesContext = ({ children }) => {
   // PUT: Update company data
   const updateCompany = async (id, companyData) => {
     try {
-      const response = await authApi.put(`company/update/${id}`, companyData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await authApi.put(`company/update/${id}`, companyData);
 
       // Refresh the companies list
       await getAllCompanies();
@@ -38,12 +41,10 @@ const CompaniesContext = ({ children }) => {
 
   // POST: Create new company
   const createCompany = async (companyData) => {
+    console.log({ companyData });
+
     try {
-      const response = await authApi.post(`company/store`, companyData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await authApi.post(`company/store`, companyData);
 
       // Refresh the companies list
       await getAllCompanies();
@@ -55,6 +56,20 @@ const CompaniesContext = ({ children }) => {
     }
   };
 
+  const toggleStatus = async (id) => {
+    // setLoading(true);
+    // setError(null);
+    try {
+      const res = await authApi.patch(`company/toggle-status/${id}`);
+
+      await getAllCompanies(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling company status:", err);
+    } finally {
+      // setLoading(false);
+    }
+  };
   // DELETE: Soft delete/archive company
   const deleteCompany = async (id) => {
     try {
@@ -78,26 +93,30 @@ const CompaniesContext = ({ children }) => {
   };
 
   // DELETE: Permanently delete company
-  const permanentDeleteCompany = async (id) => {
-    try {
-      await authApi.delete(`company/permanent-delete/${id}`);
-      await getAllCompanies();
-    } catch (err) {
-      console.log("Error permanently deleting company:", err);
-      throw err;
-    }
-  };
+  // const permanentDeleteCompany = async (id) => {
+  //   try {
+  //     await authApi.delete(`company/permanent-delete/${id}`);
+  //     await getAllCompanies();
+  //   } catch (err) {
+  //     console.log("Error permanently deleting company:", err);
+  //     throw err;
+  //   }
+  // };
 
   // PUT: Add admin to company
   const addCompanyAdmin = async (companyId, adminData) => {
-    console.log("Asignee",companyId,{adminData});
+    console.log("Asignee", companyId, { adminData });
     try {
-      const response = await authApi.put(`company/admin/${companyId}`, adminData, {
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await authApi.put(
+        `company/admin/${companyId}`,
+        adminData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
         }
-      });
-      
+      );
+
       return response.data;
     } catch (err) {
       console.log("Error adding company admin:", err);
@@ -113,13 +132,20 @@ const CompaniesContext = ({ children }) => {
     deleteCompany,
     createCompany,
     restoreCompany,
-    permanentDeleteCompany,
+    // permanentDeleteCompany,
     addCompanyAdmin,
+    itemsPerPage,
+    currentPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+    toggleStatus,
   };
 
   useEffect(() => {
     getAllCompanies();
-  }, []);
+  }, [itemsPerPage, currentPage]);
 
   return (
     <UserCompanyContext.Provider value={completeData}>

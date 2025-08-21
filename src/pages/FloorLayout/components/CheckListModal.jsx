@@ -4,7 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 const ChecklistModal = ({ isOpen, onClose, layout }) => {
   console.log("selected layout", layout);
 
-  // ✅ Get checklists directly from layout
+  // Get checklists directly from layout
   const checklists = layout?.checklist_ids || [];
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;

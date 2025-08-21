@@ -17,12 +17,24 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
   useEffect(() => {
     if (editingCompany) {
-      setFormData(editingCompany);
+      setFormData({
+        id: editingCompany?._id,
+        companyName: editingCompany?.companyName,
+        shortName: editingCompany?.shortName,
+        logo: editingCompany?.image,
+        address: editingCompany?.location?.address,
+        city: editingCompany?.location?.address,
+        state: editingCompany?.location?.address,
+        country: editingCompany?.location?.address,
+        status: editingCompany?.status,
+      });
       setLogoPreview(editingCompany.logo);
     } else {
       resetForm();
     }
   }, [editingCompany, isOpen]);
+
+  console.log({ formData });
 
   const resetForm = () => {
     setFormData({
@@ -46,24 +58,86 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     }));
   };
 
-  const handleLogoUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setLogoPreview(reader.result);
+  console.log(logoPreview,'logo')
+
+
+  // const handleLogoUpload = (e) => {
+  //   const file = e.target.files[0];
+  //   console.log(file);
+    
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = () => {
+  //       setLogoPreview(reader.result);
+  //       setFormData((prev) => ({
+  //         ...prev,
+  //         logo: file,
+  //       }));
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
+
+   const handleLogoUpload = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
+
+  reader.onload = (e) => {
+    const img = new Image();
+    img.src = e.target.result;
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      // 🔹 Resize dimensions (reduce width if too big)
+      const MAX_WIDTH = 800;  // adjust as needed
+      const MAX_HEIGHT = 800;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height) {
+        if (width > MAX_WIDTH) {
+          height = Math.round((height *= MAX_WIDTH / width));
+          width = MAX_WIDTH;
+        }
+      } else {
+        if (height > MAX_HEIGHT) {
+          width = Math.round((width *= MAX_HEIGHT / height));
+          height = MAX_HEIGHT;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // 🔹 Compress image to ~60% quality
+      const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+ setLogoPreview(reader.result);
         setFormData((prev) => ({
           ...prev,
           logo: file,
         }));
-      };
-      reader.readAsDataURL(file);
-    }
+      // Store compressed image
+      // setModalData((prev) => ({
+      //   ...prev,
+      //   image: compressedBase64,  // much smaller base64 string
+      //   // imagePreview: URL.createObjectURL(file), // preview (optional)
+      // }));
+    };
   };
+};
+
 
   const handleSubmit = () => {
     if (formData.companyName.trim()) {
-      onSave(formData);
+      console.log({...formData,imageUrl : logoPreview},'runununrunr')
+      const obj = {...formData,imageUrl : logoPreview}
+      onSave(obj);
       resetForm();
     }
   };
@@ -290,7 +364,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       </div>
 
       <AddAssignModal
-        companyId={formData?._id}
+        companyId={formData?.id}
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
       />

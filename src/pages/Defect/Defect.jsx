@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import useDefect from "../../hooks/useDefects";
 import useActivities from "../../hooks/useActivities";
+import Pagination from "../../Components/Pagination";
 
 const Defect = () => {
   const {
@@ -23,24 +24,25 @@ const Defect = () => {
     modalData,
     loading,
     error,
-    currentPage,
-    itemsPerPage,
     activity,
     preventiveAction,
     rootCause,
     // Computed values
     filteredCategories,
     totalCount,
-    totalPages,
+
     activeCount,
     inactiveCount,
 
     // State setters
     setActiveTab,
     setSearchTerm,
+
+    totalPages,
+    currentPage,
+    itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
-
     // Modal operations
     openAddModal,
     openEditModal,
@@ -107,6 +109,7 @@ const Defect = () => {
       </div>
     );
   }
+  console.log({ filteredCategories }, "jujgjuturjjjrj");
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -180,7 +183,7 @@ const Defect = () => {
             </div>
 
             {/* Items per page selector */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show:</span>
               <select
                 value={itemsPerPage}
@@ -193,6 +196,20 @@ const Defect = () => {
                     {item.activityName}
                   </option>
                 ))}
+              </select>
+              <span className="text-sm text-gray-600">per page</span>
+            </div> */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Show:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
               </select>
               <span className="text-sm text-gray-600">per page</span>
             </div>
@@ -268,7 +285,7 @@ const Defect = () => {
                         )}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {defect.activityId || "N/A"}
+                        {defect.activityName || "N/A"}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         <span className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
@@ -315,21 +332,23 @@ const Defect = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => toggleActive(defect)}
-                            className={`${
-                              defect.isActive
-                                ? "text-green-500 hover:text-green-700"
-                                : "text-gray-500 hover:text-gray-700"
-                            }`}
-                            title={defect.isActive ? "Deactivate" : "Activate"}
-                          >
-                            {defect.isActive ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </button>
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(defect.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                defect.isActive ? "bg-green-500" : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  defect.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -431,9 +450,13 @@ const Defect = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Activity:</span>
-                      <span className="text-sm font-medium text-gray-900">
-                        {defect.activityId || "N/A"}
-                      </span>
+
+                      {activity.map((item) => {
+                        <span className="text-sm font-medium text-gray-900">
+                          {console.log({ activity })}
+                          {item.activityName}
+                        </span>;
+                      })}
                     </div>
                     {defect.videoLink && (
                       <div className="flex justify-between">
@@ -456,55 +479,22 @@ const Defect = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Pagination Info */}
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              {/* Pagination Controls */}
-              <div className="flex items-center gap-2">
-                {/* Previous Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {/* Page Numbers */}
-                {getPageNumbers().map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md ${
-                      currentPage === page
-                        ? "bg-red-500 text-white"
-                        : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                {/* Next Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
 
       {/* Modal */}
@@ -620,28 +610,23 @@ const Defect = () => {
                     TYPE <span className="text-gray-500">(ISSUE TYPE)</span>
                   </label>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      "Workmanship",
-                      "Material",
-                      "Design Deviation",
-                      "Method/Process",
-                    ].map((type) => (
-                      <label key={type} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={
-                            Array.isArray(modalData.issueType)
-                              ? modalData.issueType.includes(type)
-                              : modalData.issueType === type
-                          }
-                          onChange={(e) =>
-                            handleIssueTypeChange(type, e.target.checked)
-                          }
-                          className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
-                        />
-                        <span>{type}</span>
-                      </label>
-                    ))}
+                    {["Workmanship", "Material", "Design", "Method"].map(
+                      (type) => (
+                        <label key={type} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="issueType"
+                            value={type}
+                            checked={modalData.issueType === type}
+                            onChange={(e) =>
+                              updateModalData("issueType", e.target.value)
+                            }
+                            className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
+                          />
+                          <span>{type}</span>
+                        </label>
+                      )
+                    )}
                   </div>
                 </div>
 

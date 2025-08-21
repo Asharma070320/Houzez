@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetFloorLayoutCtx } from "../contexts/FloorLayoutContext";
+import toast from "react-hot-toast";
+import { useChecklistContext } from "../contexts/ChecklistContext";
 
 const useFloorLayouts = () => {
   const {
@@ -12,6 +14,13 @@ const useFloorLayouts = () => {
     updateFloorLayout,
     deleteFloorLayout,
     fetchFloorLayouts,
+    toggleStatus,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -23,8 +32,6 @@ const useFloorLayouts = () => {
   const [selectedLayout, setSelectedLayout] = useState(null);
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -40,6 +47,17 @@ const useFloorLayouts = () => {
     fetchFloorLayouts();
   }, []);
 
+  const { checklists } = useChecklistContext();
+  console.log(checklists, "AsCheck");
+
+  // Helper function to normalize checklist IDs
+  const normalizeChecklistIds = (checklistIds) => {
+    if (!Array.isArray(checklistIds)) return [];
+    return checklistIds
+      .map((id) => (typeof id === "object" && id._id ? id._id : id))
+      .filter((id) => typeof id === "string");
+  };
+
   // Mapped Floor Layouts (UI shape)
   const floorLayouts = useMemo(() => {
     console.log("inside hook floor data", data.floorLayouts);
@@ -48,8 +66,8 @@ const useFloorLayouts = () => {
       name: item.name || "",
       type: item.type || "residential",
       description: item.description || "",
-      checklist_ids: item.checklist_ids || [],
-      assignedChecklist: (item.checklist_ids || []).length,
+      checklist_ids: normalizeChecklistIds(item.checklist_ids || []),
+      assignedChecklist: normalizeChecklistIds(item.checklist_ids || []).length,
       isActive: item.status === true || item.status === "active",
       image: item.image || null,
       createdAt: item.createdAt,
@@ -58,6 +76,7 @@ const useFloorLayouts = () => {
   }, [data?.floorLayouts]);
 
   // Filtering
+
   const filteredLayouts = useMemo(() => {
     return floorLayouts.filter((layout) => {
       const matchesTab =
@@ -71,14 +90,19 @@ const useFloorLayouts = () => {
 
   // Pagination calculations
   const totalCount = filteredLayouts.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
-  const activeCount = filteredLayouts.filter(
-    (layout) => layout.isActive
-  ).length;
-  const inactiveCount = filteredLayouts.length - activeCount;
+  // const activeCount = filteredLayouts.filter(
+  //   (layout) => layout.isActive
+  // ).length;
+  // console.log("active count", activeCount);
+  // const inactiveCount = filteredLayouts.length - activeCount;
+  const activeCount = floorLayouts.filter((layout) => layout.isActive).length;
+  console.log("floorLayouts.length", floorLayouts.length);
+
+  const inactiveCount = floorLayouts.length - activeCount;
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(1);
@@ -100,11 +124,22 @@ const useFloorLayouts = () => {
 
   const openEditModal = async (layout) => {
     setEditingLayout(layout);
+
+    // Find the original layout data from the context
+    const originalLayout = (data?.floorLayouts || []).find(
+      (item) => (item._id || item.id) === layout.id
+    );
+
+    console.log("Original layout for edit:", originalLayout);
+
     setModalData({
       name: layout.name,
       type: layout.type,
       description: layout.description,
-      checklist_ids: layout.checklist_ids || [],
+      // Normalize checklist_ids to ensure they are clean string IDs
+      checklist_ids: normalizeChecklistIds(
+        originalLayout?.checklist_ids || layout.checklist_ids || []
+      ),
       image: layout.image || null,
       status: layout.isActive,
     });
@@ -112,7 +147,7 @@ const useFloorLayouts = () => {
   };
 
   const openChecklistModal = (layout) => {
-    console.log("hook chekclist check", layout, data);
+    console.log("hook checklist check", layout, data);
 
     // Find the original layout with checklist data from the API response
     const originalLayout = (data?.floorLayouts || []).find(
@@ -149,14 +184,35 @@ const useFloorLayouts = () => {
         return;
       }
 
+      console.log("Modal data before save:", modalData);
+
+      // Ensure checklist_ids is properly normalized
+      const normalizedChecklistIds = normalizeChecklistIds(
+        modalData.checklist_ids
+      );
+
+      // Convert boolean status to string format expected by API
+      const statusString = modalData.status ? "active" : "inactive";
+
+      // Create the layout data object
       const layoutData = {
-        name: modalData.name,
+        name: modalData.name.trim(),
         type: modalData.type,
-        description: modalData.description,
-        // checklist_ids: modalData.checklist_ids,
-        image: modalData.image,
-        status: modalData.status,
+        description: modalData.description.trim(),
+        checklist_ids: normalizedChecklistIds,
+        status: statusString, // Use string format
       };
+
+      // Only include image if it's a base64 string (not a File object)
+      if (typeof modalData.image === "string") {
+        layoutData.image = modalData.image;
+      } else if (modalData.image instanceof File) {
+        // If it's a File object, convert it to base64
+        const base64Image = await convertFileToBase64(modalData.image);
+        layoutData.image = base64Image;
+      }
+
+      console.log("Layout data to send:", layoutData);
 
       const res = editingLayout
         ? await updateFloorLayout(editingLayout.id, layoutData)
@@ -176,6 +232,16 @@ const useFloorLayouts = () => {
     }
   };
 
+  // Helper function to convert File to base64
+  const convertFileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this floor layout?")) {
       const res = await deleteFloorLayout(id);
@@ -185,21 +251,95 @@ const useFloorLayouts = () => {
     }
   };
 
+  // const toggleActive = async (id) => {
+  //   const layout = floorLayouts.find((layout) => layout.id === id);
+  //   if (!layout) return;
+
+  //   const res = await toggleStatus(id);
+  //   console.log("res", res);
+
+  //   if (!res.success) {
+  //     toast.error(result.error || "Failed to update category status");
+  //   } else {
+  //     toast.success(`Activated successfully`);
+  //   }
+  // };
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // 🔹 Resize dimensions (reduce width if too big)
+        const MAX_WIDTH = 800; // adjust as needed
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height *= MAX_WIDTH / width));
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width *= MAX_HEIGHT / height));
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // 🔹 Compress image to ~60% quality
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+        // Store compressed image
+        setModalData((prev) => ({
+          ...prev,
+          image: compressedBase64, // much smaller base64 string
+          // imagePreview: URL.createObjectURL(file), // preview (optional)
+        }));
+      };
+    };
+  };
+
   const toggleActive = async (id) => {
     const layout = floorLayouts.find((layout) => layout.id === id);
-    if (!layout) return;
+    if (!layout) {
+      toast.error("Layout not found");
+      return;
+    }
 
-    const res = await updateFloorLayout(id, {
-      name: layout.name,
-      type: layout.type,
-      description: layout.description,
-      //   checklist_ids: layout.checklist_ids,
-      //   image: layout.image,
-      status: !layout.isActive,
-    });
+    try {
+      setLoading(true);
+      const newStatus = !layout.isActive;
+      const statusString = newStatus ? "active" : "inactive"; // Convert to string
 
-    if (!res.success) {
-      alert(res.error || "Failed to update status");
+      const result = await toggleStatus(id, statusString); // Pass status string
+
+      if (result.success) {
+        toast.success(
+          `Layout ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+      } else {
+        toast.error(result.error || "Failed to update layout status");
+      }
+    } catch (err) {
+      console.error("Error toggling layout status:", err);
+      toast.error("Failed to update layout status");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -227,18 +367,23 @@ const useFloorLayouts = () => {
     error,
     currentPage,
     itemsPerPage,
+    checklists,
 
     // Computed values
     filteredLayouts,
     totalCount,
     totalPages,
-    paginatedLayouts,
+    // paginatedLayouts,
+
     // State setters
     setActiveTab,
     setSearchTerm,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
     setCurrentPage,
     setItemsPerPage,
-
     // Modal operations
     openAddModal,
     openEditModal,
@@ -250,17 +395,22 @@ const useFloorLayouts = () => {
     handleSave,
     handleDelete,
     toggleActive,
-
+    handleImageUpload,
     // Helper functions
     getTypeDisplayName,
 
-    //active and inactive
+    // Active and inactive counts
     activeCount,
     inactiveCount,
 
     // Modal data handlers
-    updateModalData: (field, value) =>
-      setModalData((prev) => ({ ...prev, [field]: value })),
+    updateModalData: (field, value) => {
+      setModalData((prev) => {
+        const updated = { ...prev, [field]: value };
+        console.log("Updated modal data:", updated);
+        return updated;
+      });
+    },
   };
 };
 

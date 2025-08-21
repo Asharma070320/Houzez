@@ -11,15 +11,22 @@ const MaterialContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch materials with enhanced error handling
   const fetchMaterials = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("material/index");
+      const res = await authApi.get(
+        `material/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
+      setTotalPages(res.pagination.totalPages);
       const materialsData = res.data || [];
       // console.log("materials is ", materialsData);
-      
+
       setMaterials(materialsData);
     } catch (err) {
       console.error("Error fetching materials:", err);
@@ -51,7 +58,6 @@ const MaterialContextProvider = ({ children }) => {
       const subCategoriesData = res.data || [];
       setSubCategories(subCategoriesData);
       // console.log("subCategor",subCategories);
-      
     } catch (err) {
       console.error("Error fetching subcategories:", err);
     }
@@ -73,19 +79,28 @@ const MaterialContextProvider = ({ children }) => {
     fetchCategories();
     fetchSubCategories();
     fetchChecklists();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // Add material
   const addMaterial = async (materialData) => {
     try {
       setError(null);
-      
+      console.log("materialData", materialData);
+
       const payload = {
         categoryId: materialData.categoryId,
         subcategoryId: materialData.subcategoryId,
         name: materialData.name?.trim() || "",
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
+        // Handle status properly - convert boolean to string
+        // status:
+        //   materialData.isActive !== undefined
+        //     ? materialData.isActive
+        //       ? "active"
+        //       : "inactive"
+        //     : materialData.status || "active",
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.post("material/store", payload);
@@ -106,13 +121,21 @@ const MaterialContextProvider = ({ children }) => {
   const updateMaterial = async (id, materialData) => {
     try {
       setError(null);
-      
+
       const payload = {
         categoryId: materialData.categoryId,
         subcategoryId: materialData.subcategoryId,
         name: materialData.name?.trim() || "",
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
+        // Handle status properly - convert boolean to string
+        // status:
+        //   materialData.isActive !== undefined
+        //     ? materialData.isActive
+        //       ? "active"
+        //       : "inactive"
+        //     : materialData.status || "active",
+        materialsAndType: materialData.materialsAndType, // Add this line
       };
 
       const response = await authApi.put(`material/update/${id}`, payload);
@@ -128,6 +151,28 @@ const MaterialContextProvider = ({ children }) => {
         "Failed to update material";
       setError(errorMessage);
       return { success: false, error: errorMessage };
+    }
+  };
+
+  // Toggle material status
+  const toggleMaterialStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`material/toggle-status/${id}`);
+
+      await fetchMaterials(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling material status:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to toggle material status";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -157,7 +202,14 @@ const MaterialContextProvider = ({ children }) => {
       const response = await authApi.get(`material/edit/${id}`);
       const material = response.data;
 
-      return { success: true, data: material };
+      // Normalize the material data
+      const normalizedMaterial = {
+        ...material,
+        isActive: material.status === "active" || material.isActive === true,
+        // status: material.status || (material.isActive ? "active" : "inactive"),
+      };
+
+      return { success: true, data: normalizedMaterial };
     } catch (err) {
       console.error("Error fetching material:", err);
       const errorMessage =
@@ -188,7 +240,12 @@ const MaterialContextProvider = ({ children }) => {
     categories,
     subCategories,
     checklists,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
     // State
     loading,
     error,
@@ -205,6 +262,7 @@ const MaterialContextProvider = ({ children }) => {
     updateMaterial,
     deleteMaterial,
     getMaterial,
+    toggleMaterialStatus,
 
     // Utility functions
     setLoading,

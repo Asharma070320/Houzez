@@ -13,17 +13,22 @@ const usePrevention = () => {
     addPrevention,
     updatePrevention,
     deletePrevention,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+    totalCount,
+    toggleStatus,
   } = usePreventionContext();
 
   const { checklists } = useChecklistContext();
 
-  // UI State
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPrevention, setEditingPrevention] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -34,11 +39,10 @@ const usePrevention = () => {
     videoLink: "",
     checklistId: [],
     status: "active",
-    pdfFile: "", // This stores the filename/URL as string
-    pdfFileObject: null, // This stores the actual file object for upload
+    pdfFile: "", // URL or filename
+    pdfFileObject: null, // Only used if you go back to FormData
   });
 
-  // Mapped Prevention data
   const preventions = useMemo(() => {
     return (preventionData || []).map((item) => ({
       _id: item._id,
@@ -53,11 +57,12 @@ const usePrevention = () => {
     }));
   }, [preventionData]);
 
-  // Filtered Prevention data
   const filteredPreventions = useMemo(() => {
     return preventions.filter((prevention) => {
       const matchesTab =
-        activeTab === "Active" ? prevention.status === "active" : prevention.status !== "active";
+        activeTab === "Active"
+          ? prevention.status === "active"
+          : prevention.status !== "active";
       const matchesSearch = prevention.title
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
@@ -65,23 +70,11 @@ const usePrevention = () => {
     });
   }, [preventions, activeTab, searchTerm]);
 
-  // Pagination calculations
-  const totalCount = filteredPreventions.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedPreventions = filteredPreventions.slice(startIndex, endIndex);
-
-  // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
-
-  // Calculate active/inactive counts
-  const activeCount = preventions.filter((prev) => prev.status === "active").length;
+  const activeCount = preventions.filter(
+    (prev) => prev.status === "active"
+  ).length;
   const inactiveCount = preventions.length - activeCount;
 
-  // Modal operations
   const openAddModal = () => {
     setEditingPrevention(null);
     setModalData({
@@ -97,33 +90,27 @@ const usePrevention = () => {
   };
 
   const openEditModal = (prevention) => {
-    console.log(prevention, "prev");
     setEditingPrevention(prevention);
-
     setModalData({
       title: prevention.title,
       activityId: prevention.activityId?._id || "",
       videoLink: prevention.videoLink || "",
       checklistId: Array.isArray(prevention.checklistId)
-        ? prevention.checklistId.map(item => item._id) 
+        ? prevention.checklistId.map((item) => item._id)
         : [],
       status: prevention.status || "active",
       pdfFile: prevention.pdfFile || "",
-      pdfFileObject: null, // Reset file object when editing
+      pdfFileObject: null,
     });
-
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingPrevention(null);
-    
-    // Clean up blob URLs if they exist
-    if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+    if (modalData.videoLink && modalData.videoLink.startsWith("blob:")) {
       URL.revokeObjectURL(modalData.videoLink);
     }
-    
     setModalData({
       title: "",
       activityId: "",
@@ -146,29 +133,28 @@ const usePrevention = () => {
   };
 
   const handlePdfUpload = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+    const file = e.target.files[0];
+    if (!file) return;
 
-  if (file.type !== 'application/pdf') {
-    toast.error('Please upload a PDF file');
-    return;
-  }
+    if (file.type !== "application/pdf") {
+      toast.error("Please upload a PDF file");
+      return;
+    }
 
-  try {
-    setUploadingPdf(true);
-    
-    // Store the actual file object for upload
-    updateModalData("pdfFileObject", file);
-    // Store filename for display purposes
-    updateModalData("pdfFile", file.name);
+    try {
+      setUploadingPdf(true);
 
-    toast.success('PDF uploaded successfully');
-  } catch (err) {
-    toast.error(err.response?.data?.message || "Failed to upload PDF");
-  } finally {
-    setUploadingPdf(false);
-  }
-};
+      // In raw JSON flow, we only store the filename or fake URL
+      updateModalData("pdfFileObject", file);
+      updateModalData("pdfFile", file.name);
+
+      toast.success("PDF uploaded successfully");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to upload PDF");
+    } finally {
+      setUploadingPdf(false);
+    }
+  };
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
@@ -178,7 +164,7 @@ const usePrevention = () => {
     }
   };
 
-  // CRUD operations
+  // ✅ UPDATED handleSave to use RAW JSON instead of FormData
   const handleSave = async () => {
     if (!modalData.title.trim()) {
       toast.error("Title is required");
@@ -186,34 +172,23 @@ const usePrevention = () => {
     }
 
     try {
-      const formData = new FormData();
-      formData.append("title", modalData?.title);
-      formData.append("activityId", modalData?.activityId || "");
-      formData.append("videoLink", modalData?.videoLink || "");
-      formData.append("status", modalData?.status);
-
-      // Append checklist array
-      if (Array.isArray(modalData?.checklistId)) {
-        modalData.checklistId.forEach((id, index) => {
-          formData.append(`checklistId[${index}]`, id);
-        });
-      }
-
-      // Append the actual file object if it exists (for new uploads)
-      if (modalData?.pdfFileObject) {
-        formData.append("pdfFile", modalData?.pdfFileObject);
-      } else if (modalData?.pdfFile && !modalData?.pdfFileObject && editingPrevention) {
-        // If editing and no new file selected, send the existing pdfFile string
-        formData.append("pdfFile", modalData?.pdfFile);
-      }
+      const payload = {
+        title: modalData?.title,
+        activityId: modalData?.activityId || "",
+        videoLink: modalData?.videoLink || "",
+        status: modalData?.status,
+        checklistId: modalData?.checklistId || [],
+        pdfFile: modalData?.pdfFile || "", // Assuming string URL or filename
+      };
 
       if (editingPrevention) {
-        await updatePrevention(editingPrevention._id, formData);
+        await updatePrevention(editingPrevention._id, payload);
         toast.success("Prevention updated successfully");
       } else {
-        await addPrevention(formData);
+        await addPrevention(payload);
         toast.success("Prevention added successfully");
       }
+
       closeModal();
     } catch (err) {
       toast.error(err.response?.data?.message || "Something went wrong");
@@ -237,33 +212,26 @@ const usePrevention = () => {
 
     try {
       const newStatus = prevention.status === "active" ? "inactive" : "active";
-      await updatePrevention(id, { ...prevention, status: newStatus });
-      toast.success(
-        `Prevention ${newStatus === "active" ? "activated" : "deactivated"}`
-      );
+      await toggleStatus(id);
+      toast.success(`Prevention ${newStatus === "active" ? "activated" : "deactivated"}`);
     } catch (err) {
       toast.error("Failed to update prevention status");
     }
   };
 
   const updateModalData = (field, value) => {
-    console.log(value, "]]]");
     setModalData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Clean up blob URLs when component unmounts
   useEffect(() => {
     return () => {
-      if (modalData.videoLink && modalData.videoLink.startsWith('blob:')) {
+      if (modalData.videoLink && modalData.videoLink.startsWith("blob:")) {
         URL.revokeObjectURL(modalData.videoLink);
       }
     };
   }, [modalData.videoLink]);
 
-  console.log({modalData});
-
   return {
-    // State
     activeTab,
     searchTerm,
     isModalOpen,
@@ -271,39 +239,29 @@ const usePrevention = () => {
     modalData,
     loading,
     error,
-    currentPage,
-    itemsPerPage,
     showVideoModal,
     videoPreviewUrl,
     activities,
     checklists,
     uploadingPdf,
-
-    // Computed values
-    filteredPreventions: paginatedPreventions,
+    filteredPreventions,
     totalCount,
     totalPages,
     activeCount,
     inactiveCount,
-
-    // State setters
+    currentPage,
+    itemsPerPage,
     setActiveTab,
     setSearchTerm,
     setCurrentPage,
     setItemsPerPage,
-
-    // Modal operations
     openAddModal,
     openEditModal,
     closeModal,
     closeVideoModal,
-
-    // CRUD operations
     handleSave,
     handleDelete,
     toggleActive,
-
-    // Modal data handlers
     updateModalData,
     handlePdfUpload,
     handleVideoUpload,

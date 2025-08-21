@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { act, createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
 
 export const UserActivityContext = createContext({});
@@ -7,15 +7,22 @@ const ActivityContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [totalPages, setTotalPages] = useState(0);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch activities with enhanced error handling
   const fetchActivities = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("activity/index");
+      const res = await authApi.get(
+        `activity/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const activities = res.data || [];
       // console.log("activities is ", activities);
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize activity data to ensure consistent status handling
       const normalizedActivities = activities.map((activity) => ({
@@ -39,7 +46,22 @@ const ActivityContext = ({ children }) => {
 
   useEffect(() => {
     fetchActivities();
-  }, []);
+  }, [currentPage, itemsPerPage]);
+
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`activity/toggle-status/${id}`);
+
+      await fetchActivities(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ---------- ACTIVITY CRUD ----------
   const addActivity = async (activityData) => {
@@ -67,9 +89,7 @@ const ActivityContext = ({ children }) => {
         formData.append("image", activityData.image);
       }
 
-      const response = await authApi.post("activity/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("activity/store", activityData);
 
       console.log("Activity added successfully:", response.data);
       await fetchActivities(); // refresh after add
@@ -108,9 +128,7 @@ const ActivityContext = ({ children }) => {
         formData.append("image", activityData.image);
       }
 
-      const response = await authApi.put(`activity/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`activity/update/${id}`, activityData);
 
       console.log("Activity updated successfully:", response.data);
       await fetchActivities(); // refresh after update
@@ -177,7 +195,8 @@ const ActivityContext = ({ children }) => {
   const retryFetch = async () => {
     await fetchActivities();
   };
-  
+
+  // console.log(data,"As");
 
   const values = {
     // Data structure
@@ -201,7 +220,13 @@ const ActivityContext = ({ children }) => {
     updateActivity,
     deleteActivity,
     getActivity,
-
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+    currentPage,
+    totalPages,
+    itemsPerPage,
+    toggleStatus,
     // Utility functions
     setLoading,
     setError,

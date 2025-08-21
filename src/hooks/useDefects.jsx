@@ -1,49 +1,63 @@
 import { useState, useEffect } from "react";
-
 import { useDefectContext } from "../contexts/DefectsContext";
 import { authApi } from "../api/axiosConfig";
+import toast from "react-hot-toast";
 
 const useDefect = () => {
   const ctx = useDefectContext();
+  const currentPage = ctx.currentPage;
+  const itemsPerPage = ctx.itemsPerPage;
+  const totalPages = ctx.totalPages;
+  const setTotalPages = ctx.setTotalPages;
+  const setCurrentPage = ctx.setCurrentPage;
+  const setItemsPerPage = ctx.setItemsPerPage;
+  // Local pagination state (separate from context for client-side pagination)
 
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
   const [activity, setActivity] = useState([]);
+
+  const [activityId, setActivityId] = useState([]);
+
+  const [activityName, setActivityName] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
+
   useEffect(() => {
     const getActivity = async () => {
       try {
         const response = await authApi.get(`activity/index`);
         console.log({ response });
-
         setActivity(response.data);
       } catch (err) {
         console.error("Error fetching activity:", err);
         toast.error("Failed to load activity");
       }
     };
+    console.log("activityactivity", { activity });
+
+    console.log("activityId", activityId);
+    console.log("activityName", activityName);
 
     const getRootCause = async () => {
       try {
         const response = await authApi.get(`rootCause/index`);
         console.log("getRootCause", { response });
-
         setRootCause(response.data);
       } catch (err) {
-        console.error("Error fetching activity:", err);
-        toast.error("Failed to load activity");
+        console.error("Error fetching rootCause:", err);
+        toast.error("Failed to load root cause");
       }
     };
+
     const getPreventiveAction = async () => {
       try {
         const response = await authApi.get(`preventiveAction/index`);
         console.log("getPreventiveAction", { response });
-
         setPreventiveAction(response.data);
       } catch (err) {
-        console.error("Error fetching activity:", err);
-        toast.error("Failed to load activity");
+        console.error("Error fetching preventiveAction:", err);
+        toast.error("Failed to load preventive action");
       }
     };
 
@@ -51,8 +65,6 @@ const useDefect = () => {
     getRootCause();
     getPreventiveAction();
   }, []);
-
-  console.log({ activity });
 
   // Update defects when context data changes
   useEffect(() => {
@@ -68,17 +80,23 @@ const useDefect = () => {
         videoLink: item.videoLink || "",
         issueType: item.issueType || "",
         severity: item.severity || "",
-        activityId: activity._id,
-        rootCauseId: item.rootCauseId,
-        preventiveActionId: item.preventiveActionId,
-        isActive: item.status === "active" || item.isActive || true,
+        // extract only IDs or names
+        activityId: item.activityId?._id || item.activityId,
+        activityName: item.activityId?.activityName || "",
+        rootCauseId: item.rootCauseId?._id || item.rootCauseId,
+        rootCauseName: item.rootCauseId?.rootCauseName || "",
+        preventiveActionId:
+          item.preventiveActionId?._id || item.preventiveActionId,
+        preventiveActionName:
+          item.preventiveActionId?.preventiveActionName || "",
+        isActive: item.status === "active",
         status: item.status || (item.isActive ? "active" : "inactive"),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
         __v: item.__v,
       }));
-      console.log("ctx.data", ctx.data);
 
+      console.log("ctx.data", ctx.data);
       setDefects(mappedDefects);
     }
   }, [ctx?.data]);
@@ -88,8 +106,6 @@ const useDefect = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDefect, setEditingDefect] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [modalData, setModalData] = useState({
     name: "",
     videoLink: "",
@@ -102,7 +118,7 @@ const useDefect = () => {
     isActive: true,
   });
 
-  // Computed values
+  // Computed values - Apply filtering first
   const filteredDefects = defects.filter((defect) => {
     const matchesTab =
       activeTab === "Active" ? defect.isActive : !defect.isActive;
@@ -112,12 +128,12 @@ const useDefect = () => {
     return matchesTab && matchesSearch;
   });
 
-  // Pagination
+  // Calculate pagination based on filtered results
   const totalCount = filteredDefects.length;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedDefects = filteredDefects.slice(startIndex, endIndex);
+
+  // Apply pagination to filtered results
+
+  // const paginatedDefects = filteredDefects.slice(startIndex, endIndex);
 
   const activeCount = defects.filter((defect) => defect.isActive).length;
   const inactiveCount = defects.filter((defect) => !defect.isActive).length;
@@ -221,16 +237,48 @@ const useDefect = () => {
     }
   };
 
-  const toggleActive = async (defect) => {
-    const updatedData = {
-      ...defect,
-      isActive: !defect.isActive,
-      status: !defect.isActive ? "active" : "inactive",
-    };
-    await ctx.updateDefect(defect._id || defect.id, updatedData);
+  const toggleActive = async (id) => {
+    const defect = defects.find((item) => item.id === id);
+    console.log("defects", defect);
+
+    if (!defect) {
+      toast.error("Defect not found");
+      return;
+    }
+
+    try {
+      ctx.setLoading?.(true);
+      const newStatus = !defect.isActive;
+
+      const updatedData = {
+        ...defect,
+        status: newStatus ? "active" : "inactive",
+        isActive: newStatus,
+      };
+
+      // Assuming you have ctx.toggleStatus like in checklist
+      const result = await ctx.toggleStatus(id);
+      console.log({ updatedData });
+      if (result.success) {
+        toast.success(
+          `Defect ${newStatus ? "activated" : "deactivated"} successfully`
+        );
+
+        // Refresh list if context provides fetch function
+        if (ctx.fetchDefects) {
+          await ctx.fetchDefects();
+        }
+      } else {
+        toast.error(result.error || "Failed to update defect status");
+      }
+    } catch (err) {
+      console.error("Error toggling defect status:", err);
+      toast.error("Failed to update defect status");
+    } finally {
+      ctx.setLoading?.(false);
+    }
   };
 
-  // Modal data handlers
   const updateModalData = (field, value) => {
     setModalData((prev) => ({ ...prev, [field]: value }));
   };
@@ -292,15 +340,19 @@ const useDefect = () => {
 
   return {
     // State
-    defects: paginatedDefects,
+    defects,
     allDefects: defects,
     activeTab,
     searchTerm,
     isModalOpen,
     editingDefect,
     modalData,
+    totalPages,
     currentPage,
     itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     activity,
     preventiveAction,
     rootCause,
@@ -310,17 +362,14 @@ const useDefect = () => {
     error: ctx?.error || null,
 
     // Computed values
-    filteredCategories: paginatedDefects, // For backward compatibility with existing UI
+    filteredCategories: filteredDefects, // For backward compatibility with existing UI
     totalCount,
-    totalPages,
     activeCount,
     inactiveCount,
 
     // State setters
     setActiveTab,
     setSearchTerm,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,

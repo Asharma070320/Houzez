@@ -7,20 +7,29 @@ const DefectContextProvider = ({ children }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  console.log({ data }, "data defect");
 
   // Fetch all defects with enhanced error handling
+  // In fetchDefects function, update to handle pagination from backend
   const fetchDefects = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("defect/index");
+      const res = await authApi.get(
+        `defect/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const defects = res.data || [];
-      console.log("defects is ", defects);
 
-      // Normalize defect data to ensure consistent status handling
+      // Make sure your API returns pagination info
+      setTotalPages(res.pagination?.totalPages);
+
       const normalizedDefects = defects.map((defect) => ({
         ...defect,
-        id: defect._id || defect.id, // Map _id to id for consistency
+        id: defect._id || defect.id,
         isActive: defect.status === "active" || defect.isActive === true,
         status: defect.status || (defect.isActive ? "active" : "inactive"),
       }));
@@ -38,10 +47,26 @@ const DefectContextProvider = ({ children }) => {
 
   useEffect(() => {
     fetchDefects();
-  }, []);
+  }, [currentPage, itemsPerPage]);
+
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`defect/toggle-status/${id}`);
+
+      await fetchDefects(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling Defect status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {
+    console.log({ defectData });
     try {
       setError(null);
       setLoading(true);
@@ -78,9 +103,7 @@ const DefectContextProvider = ({ children }) => {
         formData.append("image", defectData.image);
       }
 
-      const response = await authApi.post("defect/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("defect/store", defectData);
 
       console.log("Defect added successfully:", response.data);
       await fetchDefects(); // refresh after add
@@ -135,9 +158,7 @@ const DefectContextProvider = ({ children }) => {
         console.log("defectData.image:", defectData.image);
       }
 
-      const response = await authApi.put(`defect/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`defect/update/${id}`, defectData);
 
       console.log("Defect updated successfully:", response.data);
       await fetchDefects(); // refresh after update
@@ -213,7 +234,12 @@ const DefectContextProvider = ({ children }) => {
     // State
     loading,
     error,
-
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     // Fetch functions
     fetchDefects,
     retryFetch,
@@ -223,6 +249,7 @@ const DefectContextProvider = ({ children }) => {
     updateDefect,
     deleteDefect,
     getDefect,
+    toggleStatus,
 
     // Utility functions
     setLoading,

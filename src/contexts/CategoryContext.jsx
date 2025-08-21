@@ -1,21 +1,31 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
-
+import { useAuth } from "./AuthContext";
 export const UserCategoryContext = createContext({});
 
 const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
 
+  const { isAuthenticated } = useAuth();
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("category/index");
+      const res = await authApi.get(
+        `category/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       const categories = res.data || [];
+      setTotalPages(res.pagination.totalPages);
+
       // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
       const normalizedCategories = categories.map((cat) => ({
@@ -36,15 +46,49 @@ const CategoryContext = ({ children }) => {
       setLoading(false);
     }
   };
-  // console.log(data);
-
-  // Fetch subcategories with enhanced error handling
-  const fetchSubCategories = async () => {
+  const toggleStatus = async (id) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("sub-category/index");
+      const res = await authApi.patch(`category/toggle-status/${id}`);
+
+      await fetchCategories(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleSubStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(`sub-category/toggle-status/${id}`);
+
+      await fetchCategories(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch subcategories with enhanced error handling
+  const fetchSubCategories = async (subCategoryData) => {
+    setLoading(true);
+    setError(null);
+    console.log({ subCategoryData });
+
+    try {
+      const res = await authApi.get(
+        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`,
+        subCategoryData
+      );
       const subCategories = res.data || [];
+      setTotalPages(res.pagination.totalPages);
 
       // Normalize subcategory data
       const normalizedSubCategories = subCategories.map((subCat) => ({
@@ -68,9 +112,11 @@ const CategoryContext = ({ children }) => {
   };
 
   useEffect(() => {
-    fetchCategories();
-    fetchSubCategories();
-  }, []);
+    if (isAuthenticated) {
+      fetchCategories();
+      fetchSubCategories();
+    }
+  }, [isAuthenticated, itemsPerPage, currentPage]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -99,9 +145,7 @@ const CategoryContext = ({ children }) => {
         formData.append("image", categoryData.image);
       }
 
-      const response = await authApi.post("category/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("category/store", categoryData);
 
       console.log("Category added successfully:", response.data);
       await fetchCategories(); // refresh after add
@@ -142,11 +186,9 @@ const CategoryContext = ({ children }) => {
         console.log(" categoryData.image:", categoryData.image);
       }
 
-      const response = await authApi.put(`category/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`category/update/${id}`, categoryData);
 
-      console.log("Category updated successfully:", response.data);
+      console.log({ response });
       await fetchCategories(); // refresh after update
       return { success: true, data: response.data };
     } catch (err) {
@@ -230,9 +272,10 @@ const CategoryContext = ({ children }) => {
         formData.append("image", subCategoryData.image);
       }
 
-      const response = await authApi.post("sub-category/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post(
+        "sub-category/store",
+        subCategoryData
+      );
 
       console.log("Subcategory added successfully:", response.data);
       await fetchSubCategories(); // refresh after add
@@ -275,10 +318,7 @@ const CategoryContext = ({ children }) => {
 
       const response = await authApi.put(
         `sub-category/update/${id}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
+        subCategoryData
       );
 
       console.log("Subcategory updated successfully:", response.data);
@@ -362,17 +402,26 @@ const CategoryContext = ({ children }) => {
     // State
     loading,
     error,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
 
     // Fetch functions
     fetchCategories,
     fetchSubCategories,
     retryFetch,
-
+    currentPage,
+    setCurrentPage,
     // Main Category CRUD
     addCategory,
     updateCategory,
     deleteCategory,
     getCategory,
+    toggleStatus,
+    toggleSubStatus,
 
     // SubCategory CRUD
     addSubCategory,

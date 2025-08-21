@@ -7,18 +7,26 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [data, setData] = useState({ floorLayouts: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
 
+  // Pagination state
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch floor layouts
   const fetchFloorLayouts = async () => {
     // setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get("floor-layout-component/index");
+      const res = await authApi.get(
+        `floor-layout-component/index?page=${currentPage}&limit=${itemsPerPage}`
+      );
       // console.log("floor layouts are ", res.data);
       if (res?.success || res?.data?.success) {
         // Handle both direct success and nested success response
         const layoutsData = res.data?.data || res.data || [];
         setData({ floorLayouts: layoutsData });
+        setTotalPages(res.pagination.totalPages);
+
         // console.log("Floor layouts fetched:", layoutsData);
       }
     } catch (err) {
@@ -111,35 +119,20 @@ const FloorLayoutContextProvider = ({ children }) => {
 
   useEffect(() => {
     fetchFloorLayouts();
-  }, []);
+  }, [currentPage, itemsPerPage]);
 
   // Add floor layout
   const addFloorLayout = async (layoutData) => {
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("name", layoutData.name);
-      formData.append("type", layoutData.type || "residential");
-      formData.append("description", layoutData.description || "");
-      formData.append("status", layoutData.status);
-
-      if (layoutData.image) {
-        formData.append("image", layoutData.image);
-      }
-
-      // Add checklist IDs if they exist
-      if (layoutData.checklist_ids && layoutData.checklist_ids.length > 0) {
-        layoutData.checklist_ids.forEach((id) => {
-          formData.append("checklist_ids[]", id);
-        });
-      }
-
-      const res = await authApi.post("floor-layout-component/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      // Remove FormData and send as regular JSON
+      const res = await authApi.post(
+        "floor-layout-component/store",
+        layoutData
+      );
 
       if (res?.success || res?.data?.success) {
-        await fetchFloorLayouts(); // refresh after add
+        await fetchFloorLayouts();
         return {
           success: true,
           message: res.data?.message || "Added successfully",
@@ -158,37 +151,36 @@ const FloorLayoutContextProvider = ({ children }) => {
     }
   };
 
+  //toggle Active
+  const toggleStatus = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.patch(
+        `floor-layout-component/toggle-status/${id}`
+      );
+
+      await fetchFloorLayouts(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling main category status:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Update floor layout
   const updateFloorLayout = async (id, layoutData) => {
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("name", layoutData.name);
-      formData.append("type", layoutData.type || "residential");
-      formData.append("description", layoutData.description || "");
-      formData.append("status", layoutData.status);
-
-      if (layoutData.image && typeof layoutData.image !== "string") {
-        formData.append("image", layoutData.image);
-      }
-
-      // Add checklist IDs if they exist
-      if (layoutData.checklist_ids && layoutData.checklist_ids.length > 0) {
-        layoutData.checklist_ids.forEach((checklistId) => {
-          formData.append("checklist_ids[]", checklistId);
-        });
-      }
-
+      // Remove FormData and send as regular JSON
       const res = await authApi.put(
         `floor-layout-component/update/${id}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
+        layoutData
       );
 
       if (res.data?.success || res?.success) {
-        await fetchFloorLayouts(); // refresh after update
+        await fetchFloorLayouts();
         return { success: true, message: "Updated successfully" };
       }
 
@@ -203,7 +195,6 @@ const FloorLayoutContextProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
   // Delete floor layout
   const deleteFloorLayout = async (id) => {
     setLoading(true);
@@ -243,6 +234,12 @@ const FloorLayoutContextProvider = ({ children }) => {
     data,
     loading,
     error,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     setLoading,
     setError,
     fetchFloorLayouts,
@@ -250,6 +247,7 @@ const FloorLayoutContextProvider = ({ children }) => {
     updateFloorLayout,
     deleteFloorLayout,
     editFloorLayout,
+    toggleStatus,
   };
 
   return (

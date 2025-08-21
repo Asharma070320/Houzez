@@ -4,12 +4,22 @@ export const ROUTES = {
   },
   PRIVATE: {
     DASHBOARD: "/dashboard",
+    REPORT: "/report",
+    REPORT_SOCM: "/report/:projectId/socm",
+    REPORT_SOCM_SOCMDETAILS: "/report/:projectId/socm/:socmId",
+    REPORT_SOCM_SOCM_EDIT: "/report/:projectId/socm/edit/:socmId",
+    REPORT_MAR: "/report/:projectId/mar",
+    REPORT_MIR: "/report/:projectId/mir",
+    REPORT_WMS: "/report/:projectId/wms",
+    REPORT_NCR: "/report/:projectId/ncr",
+    REPORT_WIR: "/report/:projectId/wir",
     MAIN_CATEGORY: "/main-category",
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
     PROJECTS: "/projects",
-    PROJECT_DETAILS: "/projects/:projectId", // New route
-    PROJECT_TAB: "/projects/:projectId/:tab", // New route with tab
+    PROJECT_DETAILS: "/projects/:projectId",
+    PROJECT_TAB: "/projects/:projectId/:tab",
+    PROJECT_CONFIG: "/projects/:projectId/configuration/:configTab",
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
@@ -22,7 +32,7 @@ export const ROUTES = {
     ROOT_CAUSE: "/root-cause",
     BROADCAST: "/broadcast",
     SETTINGS: "/settings",
-    USER_PERMISSIONS: "/user-permissions",
+    USERS: "/users",
     LEARNINGS: "/learnings",
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
@@ -45,19 +55,19 @@ export const getNavItems = (userRole) => {
     },
     {
       id: "main-category",
-      label: "Main Categories",
+      label: "Category",
       icon: "FolderTree",
       path: ROUTES.PRIVATE.MAIN_CATEGORY,
     },
     {
       id: "sub-category",
-      label: "Sub Categories",
+      label: "Sub Category",
       icon: "Layers3",
       path: ROUTES.PRIVATE.SUB_CATEGORY,
     },
     {
       id: "company",
-      label: "Companies",
+      label: "Company",
       icon: "Building2",
       path: ROUTES.PRIVATE.COMPANY,
     },
@@ -106,16 +116,28 @@ export const getNavItems = (userRole) => {
     },
 
     {
-      id: "location",
-      label: "Location / Area",
-      icon: "MapPin",
-      path: ROUTES.PRIVATE.LOCATION,
-    },
-    {
       id: "defects",
       label: "Defects",
       icon: "AlertCircle",
       path: ROUTES.PRIVATE.DEFECTS,
+    },
+    {
+      id: "report",
+      label: "Report",
+      icon: "BarChart3",
+      path: ROUTES.PRIVATE.REPORT,
+    },
+    {
+      id: "users",
+      label: "Users",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.USERS,
+    },
+    {
+      id: "location",
+      label: "Location / Area",
+      icon: "MapPin",
+      path: ROUTES.PRIVATE.LOCATION,
     },
     {
       id: "dictionary",
@@ -148,12 +170,6 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.SETTINGS,
     },
     {
-      id: "user-permissions",
-      label: "User Permissions",
-      icon: "Users2",
-      path: ROUTES.PRIVATE.USER_PERMISSIONS,
-    },
-    {
       id: "learnings",
       label: "Learnings",
       icon: "GraduationCap",
@@ -179,10 +195,11 @@ export const getNavItems = (userRole) => {
     },
   ];
 
+  console.log("userRole", userRole);
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects", "materials"].includes(item.id)
+      ["dashboard", "projects"].includes(item.id)
     );
   }
 

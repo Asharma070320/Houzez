@@ -59,7 +59,7 @@ const iconMap = {
 const Sidebar = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const navItems = getNavItems(user?.role);
-
+  console.log("userRaole in sidebar", user);
   return (
     <>
       {/* Mobile overlay */}

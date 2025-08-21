@@ -1,18 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
   Edit,
   Trash2,
+  Eye,
+  EyeOff,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-// import useMaterials from "../../hooks/useMaterials";
 import useMaterials from "../../hooks/useMaterials";
+import Pagination from "../../Components/Pagination";
 
 const Materials = () => {
   const {
     // State
+    activeTab,
     searchTerm,
     selectedCategory,
     selectedSubCategory,
@@ -28,12 +31,15 @@ const Materials = () => {
     filteredMaterials,
     totalCount,
     totalPages,
+    activeCount,
+    inactiveCount,
     categoriesOptions,
     subCategoriesOptions,
     checklistsOptions,
     availableSubCategories,
 
     // State setters
+    setActiveTab,
     setSearchTerm,
     setSelectedCategory,
     setSelectedSubCategory,
@@ -48,11 +54,11 @@ const Materials = () => {
     // CRUD operations
     handleSave,
     handleDelete,
+    toggleActive,
 
     // Modal data handlers
     updateModalData,
   } = useMaterials();
-
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -96,6 +102,8 @@ const Materials = () => {
       </div>
     );
   }
+  console.log({ filteredMaterials });
+  console.log({ modalData });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -144,10 +152,34 @@ const Materials = () => {
           </div>
         </div>
 
-        {/* Filters */}
+        {/* Filters and Tabs */}
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {/* Filter Controls */}
+            {/* Tab Buttons */}
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab("Active")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
+                  activeTab === "Active"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Active ({activeCount})
+              </button>
+              <button
+                onClick={() => setActiveTab("Inactive")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
+                  activeTab === "Inactive"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Inactive ({inactiveCount})
+              </button>
+            </div>
+
+            {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Category Filter */}
               <div className="flex items-center gap-2">
@@ -193,10 +225,7 @@ const Materials = () => {
                     ))}
                 </select>
               </div>
-            </div>
 
-            {/* Right side controls */}
-            <div className="flex items-center gap-4">
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Show:</span>
@@ -232,7 +261,13 @@ const Materials = () => {
                     Subcategory
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Type
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Checklist
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Status
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Description
@@ -245,7 +280,7 @@ const Materials = () => {
               <tbody>
                 {filteredMaterials.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="py-8 text-center text-gray-500">
+                    <td colSpan="7" className="py-8 text-center text-gray-500">
                       No materials found
                     </td>
                   </tr>
@@ -265,7 +300,22 @@ const Materials = () => {
                         {material.subcategoryName}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
+                        {material.materialsAndType}
+                      </td>
+
+                      <td className="py-4 px-4 text-gray-600">
                         {material.checklistName}
+                      </td>
+                      <td className="py-4 px-4">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            material.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {material.isActive ? "Active" : "Inactive"}
+                        </span>
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         <div className="max-w-xs truncate">
@@ -288,6 +338,25 @@ const Materials = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(material.id)}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                material.isActive
+                                  ? "bg-green-500"
+                                  : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                  material.isActive
+                                    ? "translate-x-5"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -309,26 +378,60 @@ const Materials = () => {
               filteredMaterials.map((material) => (
                 <div
                   key={material.id}
-                  className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm"
+                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
                 >
+                  {/* Card Header */}
                   <div className="flex items-start justify-between mb-3">
-                    <h3 className="font-semibold text-gray-900 text-lg">
-                      {material.name}
-                    </h3>
-                    <div className="flex items-center gap-2 ml-4">
+                    <div>
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base">
+                        {material.name}
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {material.categoryName} • {material.subcategoryName}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {material.checklistName}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            material.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {material.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-1">
                       <button
                         onClick={() => openEditModal(material)}
                         className="text-orange-500 hover:text-orange-700 p-1"
-                        title="Edit"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(material.id)}
                         className="text-red-500 hover:text-red-700 p-1"
-                        title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => toggleActive(material.id)}
+                        className={`p-1 ${
+                          material.isActive
+                            ? "text-green-500 hover:text-green-700"
+                            : "text-gray-500 hover:text-gray-700"
+                        }`}
+                      >
+                        {material.isActive ? (
+                          <Eye className="w-4 h-4" />
+                        ) : (
+                          <EyeOff className="w-4 h-4" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -358,6 +461,15 @@ const Materials = () => {
                         {material.checklistName}
                       </span>
                     </div>
+                    <div className="flex items-center">
+                      <span className="font-medium text-gray-600 w-24">
+                        Type:
+                      </span>
+                      <span className="text-gray-900">
+                        {material.materialsAndType}
+                      </span>
+                    </div>
+
                     {material.description && (
                       <div className="flex items-start">
                         <span className="font-medium text-gray-600 w-24">
@@ -375,72 +487,23 @@ const Materials = () => {
           </div>
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Results info */}
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} results
-              </div>
-
-              {/* Pagination controls */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(1)}
-                  disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  First
-                </button>
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {/* Page numbers */}
-                <div className="flex items-center gap-1">
-                  {getPageNumbers().map((pageNum) => (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-3 py-1 text-sm rounded-md ${
-                        currentPage === pageNum
-                          ? "bg-red-500 text-white"
-                          : "bg-white border border-gray-300 hover:bg-gray-50 text-gray-700"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setCurrentPage(totalPages)}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Last
-                </button>
-              </div>
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
-
       {/* Modal - Updated to match SubCategories style */}
       {isModalOpen && (
         <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
@@ -461,6 +524,20 @@ const Materials = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               <div className="space-y-4">
+                {/*type selection */}
+                <div>
+                  <select
+                    value={modalData.materialsAndType}
+                    onChange={(e) =>
+                      updateModalData("materialsAndType", e.target.value)
+                    }
+                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                  >
+                    <option value="">Select Type</option>
+                    <option value="Material">Material</option>
+                    <option value="Type">Type</option>
+                  </select>
+                </div>
                 {/* Category Selection */}
                 <div>
                   <select
@@ -538,6 +615,28 @@ const Materials = () => {
                     rows="4"
                     placeholder="Description"
                   />
+                </div>
+
+                {/* Status Toggle */}
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-gray-700">
+                    Status
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateModalData("isActive", !modalData.isActive)
+                    }
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      modalData.isActive ? "bg-green-500" : "bg-gray-300"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        modalData.isActive ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
                 </div>
               </div>
             </div>

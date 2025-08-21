@@ -1,0 +1,204 @@
+import { useEffect, useCallback } from "react";
+import { ReportCtx } from "../contexts/ReportContext";
+import { authApi } from "../api/axiosConfig";
+import { useNavigate } from "react-router";
+
+const useReport = () => {
+  const ctx = ReportCtx();
+
+  const {
+    reportData,
+    setReportData,
+    companies,
+    setCompanies,
+    projects,
+    setProjects,
+    selectedCompany,
+    setSelectedCompany,
+    selectedProject,
+    setSelectedProject,
+    loading,
+    setLoading,
+    errors,
+    setErrors,
+  } = ctx;
+  const navigate = useNavigate();
+  // Fetch companies
+  const fetchCompanies = useCallback(async () => {
+    setLoading((prev) => ({ ...prev, companies: true }));
+    setErrors((prev) => ({ ...prev, companies: null }));
+    
+    try {
+      const response = await authApi.get("client/report/companies");
+      console.log("companies", { response });
+      const data = response?.data;
+      
+      if (response.success) {
+        setCompanies(data);
+      } else {
+        setErrors((prev) => ({
+          ...prev,
+          companies: data.message || "Failed to fetch companies",
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching companies:", error);
+      setErrors((prev) => ({
+        ...prev,
+        companies: "Failed to fetch companies",
+      }));
+    } finally {
+      setLoading((prev) => ({ ...prev, companies: false }));
+    }
+  }, [setLoading, setErrors, setCompanies]);
+
+  // Fetch projects by company ID
+  const fetchProjects = useCallback(async (companyId) => {
+    if (!companyId) {
+      setProjects([]);
+      setSelectedProject("");
+      return;
+    }
+
+    setLoading((prev) => ({ ...prev, projects: true }));
+    setErrors((prev) => ({ ...prev, projects: null }));
+
+    try {
+      const response = await authApi.get(`client/report/project/${companyId}`);
+      console.log({ response });
+      const data = response.data;
+      
+      if (response.success) {
+        setProjects(data);
+      } else {
+        setErrors((prev) => ({
+          ...prev,
+          projects: data.message || "Failed to fetch projects",
+        }));
+        setProjects([]);
+      }
+    } catch (error) {
+      console.error("Error fetching projects:", error);
+      setErrors((prev) => ({ ...prev, projects: "Failed to fetch projects" }));
+      setProjects([]);
+    } finally {
+      setLoading((prev) => ({ ...prev, projects: false }));
+    }
+  }, [setLoading, setErrors, setProjects, setSelectedProject]);
+
+  // Handle company selection
+  const handleCompanyChange = useCallback(
+    (companyId) => {
+      setSelectedCompany(companyId);
+      setSelectedProject(""); // Reset project selection
+      fetchProjects(companyId);
+    },
+    [setSelectedCompany, setSelectedProject, fetchProjects]
+  );
+
+  // Handle project selection
+  const handleProjectChange = useCallback(
+    (projectId) => {
+      setSelectedProject(projectId);
+    },
+    [setSelectedProject]
+  );
+
+  // Auto-fetch companies on mount
+  useEffect(() => {
+    if (companies.length === 0 && !loading.companies) {
+      fetchCompanies();
+    }
+  }, [companies.length, loading.companies, fetchCompanies]);
+
+  // Helper function to get selected company details
+  const getSelectedCompanyDetails = useCallback(() => {
+    if (!selectedCompany || !companies.length) return null;
+    return companies.find((company) => company._id === selectedCompany);
+  }, [selectedCompany, companies]);
+
+  // Helper function to get selected project details
+  const getSelectedProjectDetails = useCallback(() => {
+    if (!selectedProject || !projects.length) return null;
+    return projects.find((project) => project._id === selectedProject);
+  }, [selectedProject, projects]);
+
+  // Helper function to reset selections
+  const resetSelections = useCallback(() => {
+    setSelectedCompany("");
+    setSelectedProject("");
+    setProjects([]);
+  }, [setSelectedCompany, setSelectedProject, setProjects]);
+
+  // Card data for different report types
+  const reportCards = [
+    { id: 'socm', name: 'SOCM', icon: '📊', count: 78, color: 'bg-purple-100 border-purple-200' },
+    { id: 'ncr', name: 'NCR', icon: '📋', count: 5, color: 'bg-blue-100 border-blue-200' },
+    { id: 'wir', name: 'WIR', icon: '📅', count: 9, color: 'bg-red-100 border-red-200' },
+    { id: 'mir', name: 'MIR', icon: '☁️', count: 11, color: 'bg-cyan-100 border-cyan-200' },
+    { id: 'mar', name: 'MAR', icon: '💡', count: null, color: 'bg-gray-100 border-gray-200' },
+    { id: 'wms', name: 'WMS', icon: '📦', count: null, color: 'bg-yellow-100 border-yellow-200' },
+  ];
+
+  // Handle card click
+  // Handle card click
+const handleCardClick = useCallback((cardId) => {
+  if (cardId === "socm" && selectedProject) {
+    navigate(`/report/${selectedProject}/socm`);
+  }
+  if (cardId === "ncr" && selectedProject) {
+    navigate(`/report/${selectedProject}/ncr`);
+  }
+  if (cardId === "wir" && selectedProject) {
+    navigate(`/report/${selectedProject}/wir`);
+  }
+  if (cardId === "mir" && selectedProject) {
+    navigate(`/report/${selectedProject}/mir`);
+  }
+  if (cardId === "mar" && selectedProject) {
+    navigate(`/report/${selectedProject}/mar`);
+  }
+  if (cardId === "wms" && selectedProject) {
+    navigate(`/report/${selectedProject}/wms`);
+  }
+  // You can add more cases for other report cards here
+}, [navigate, selectedProject]);
+
+
+  return {
+    // Data
+    companies: companies || [],
+    projects: projects || [],
+    selectedCompany: selectedCompany || "",
+    selectedProject: selectedProject || "",
+    reportData,
+    reportCards,
+
+    // Loading states
+    isLoadingCompanies: loading?.companies || false,
+    isLoadingProjects: loading?.projects || false,
+
+    // Error states
+    companiesError: errors?.companies || null,
+    projectsError: errors?.projects || null,
+
+    // Actions
+    fetchCompanies,
+    fetchProjects,
+    handleCompanyChange,
+    handleProjectChange,
+    handleCardClick,
+    resetSelections,
+    setReportData,
+
+    // Helper functions
+    getSelectedCompanyDetails,
+    getSelectedProjectDetails,
+
+    // Computed values
+    canShowReports: selectedCompany && selectedProject,
+    hasIncompleteSelection: !selectedCompany || !selectedProject,
+  };
+};
+
+export default useReport;

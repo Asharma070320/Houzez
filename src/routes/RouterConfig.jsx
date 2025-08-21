@@ -16,17 +16,35 @@ import FormBuilderPage from "../pages/Forms/FormBuilderPage";
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
 import Activities from "../pages/Activity/Activities";
 import Defect from "../pages/Defect/Defect";
-// import CategoryContext from "../contexts/CategoryContext";
-// import MaterialContextProvider from "../contexts/MaterialContext";
-// import DefectContextProvider from "../contexts/DefectsContext";
-// import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
-// import ActivityContext from "../contexts/ActivityContext";
-// import ChecklistContextProvider from "../contexts/ChecklistContext";
-// import PreventionContext from "../contexts/PreventionContext";
-// import CompaniesContext from "../contexts/CompaniesContext";
-// import PropertyProvider from "../contexts/PropertyContext";
+
 import ProjectPageLayoutWrapper from "../pages/Projects/components/ProjectPageLayoutWrapper";
 import Prevention from "../pages/Prevention/Prevention";
+import CompaniesContext from "../contexts/CompaniesContext";
+import ActivityContext from "../contexts/ActivityContext";
+import MaterialContextProvider from "../contexts/MaterialContext";
+import ChecklistContextProvider from "../contexts/ChecklistContext";
+import PreventionContext from "../contexts/PreventionContext";
+import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
+import PropertyProvider from "../contexts/PropertyContext";
+import CategoryContext from "../contexts/CategoryContext";
+import ProjectConfigProvider, {
+  ProjectConfigContext,
+} from "../contexts/ProjectConfigContext";
+import DefectContextProvider from "../contexts/DefectsContext";
+import RootCauseContext from "../contexts/RootCauseContext";
+import RootCause from "../pages/RootCause/RootCause";
+import Report from "../pages/Report/Report";
+import ReportContext from "../contexts/ReportContext";
+import Socm from "../Components/ReportPages/SOCM/Socm";
+import Mar from "../Components/ReportPages/MAR/Mar";
+import Mir from "../Components/ReportPages/MIR/Mir";
+import Wms from "../Components/ReportPages/WMS/Wms";
+import Ncr from "../Components/ReportPages/NCR/Ncr";
+import Wir from "../Components/ReportPages/WIR/Wir";
+import SocmDetail from "../Components/ReportPages/SOCM/SocmDetails";
+import SocmContextProvider, {
+  SocmContext,
+} from "../Components/ReportPages/SOCM/SocmContext";
 
 const RouterConfig = () => {
   return (
@@ -58,6 +76,96 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path={ROUTES.PRIVATE.REPORT}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Report />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM}
+          element={
+            <ProtectedRoute>
+              <SocmContextProvider>
+                <Socm />
+              </SocmContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM_SOCMDETAILS}
+          element={
+            <ProtectedRoute>
+              <SocmContextProvider>
+                <SocmDetail />
+              </SocmContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_SOCM_SOCM_EDIT}
+          element={
+            <ProtectedRoute>
+              {/* <SocmContext> */}
+              <div>SOCM EDIT</div>
+              {/* </SocmContext> */}
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MAR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Mar />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MIR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Mir />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_WMS}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Wms />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_NCR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Ncr />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_WIR}
+          element={
+            <ProtectedRoute>
+              <ReportContext>
+                <Wir />
+              </ReportContext>
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path={ROUTES.PRIVATE.SUB_CATEGORY}
@@ -72,7 +180,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.COMPANY}
           element={
             <ProtectedRoute>
-              <Companies />
+              <CompaniesContext>
+                <Companies />
+              </CompaniesContext>
             </ProtectedRoute>
           }
         />
@@ -81,7 +191,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECTS}
           element={
             <ProtectedRoute>
-              <Projects />
+              <PropertyProvider>
+                <CompaniesContext>
+                  <Projects />
+                </CompaniesContext>
+              </PropertyProvider>
             </ProtectedRoute>
           }
         />
@@ -98,15 +212,37 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              <ProjectPageLayoutWrapper />
+              <ProjectConfigProvider>
+                <PropertyProvider>
+                  <ProjectPageLayoutWrapper />
+                </PropertyProvider>
+              </ProjectConfigProvider>
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_CONFIG}
+          element={
+            <ProtectedRoute>
+              <ProjectConfigProvider>
+                <PropertyProvider>
+                  <ProjectPageLayoutWrapper />
+                </PropertyProvider>
+              </ProjectConfigProvider>
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path={ROUTES.PRIVATE.FLOORLAYOUT}
           element={
             <ProtectedRoute>
-              <FloorLayouts />
+              <FloorLayoutContextProvider>
+                <ChecklistContextProvider>
+                  <FloorLayouts />
+                </ChecklistContextProvider>
+              </FloorLayoutContextProvider>
             </ProtectedRoute>
           }
         />
@@ -114,7 +250,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.ACTIVITY}
           element={
             <ProtectedRoute>
-              <Activities />
+              <ActivityContext>
+                <Activities />
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -122,7 +260,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.MATERIALS}
           element={
             <ProtectedRoute>
-              <Materials />
+              <MaterialContextProvider>
+                <Materials />
+              </MaterialContextProvider>
             </ProtectedRoute>
           }
         />
@@ -131,7 +271,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.FORMS}
           element={
             <ProtectedRoute>
-              <Forms />
+              <ChecklistContextProvider>
+                <Forms />
+              </ChecklistContextProvider>
             </ProtectedRoute>
           }
         />
@@ -151,7 +293,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.DEFECTS}
           element={
             <ProtectedRoute>
-              <Defect />
+              <ActivityContext>
+                <DefectContextProvider>
+                  <Defect />
+                </DefectContextProvider>
+              </ActivityContext>
             </ProtectedRoute>
           }
         />
@@ -159,7 +305,25 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PREVENTION}
           element={
             <ProtectedRoute>
-              <Prevention />
+              <ActivityContext>
+                <ChecklistContextProvider>
+                  <PreventionContext>
+                    <Prevention />
+                  </PreventionContext>
+                </ChecklistContextProvider>
+              </ActivityContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ROOT_CAUSE}
+          element={
+            <ProtectedRoute>
+              <ActivityContext>
+                <RootCauseContext>
+                  <RootCause />
+                </RootCauseContext>
+              </ActivityContext>
             </ProtectedRoute>
           }
         />

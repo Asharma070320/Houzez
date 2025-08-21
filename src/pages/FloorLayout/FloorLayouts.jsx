@@ -13,6 +13,7 @@ import {
 import useFloorLayouts from "../../hooks/useFloorLayout";
 import FloorLayoutModal from "./components/FloorLayoutModal";
 import ChecklistModal from "./components/CheckListModal";
+import Pagination from "../../Components/Pagination";
 
 const FloorLayouts = () => {
   const {
@@ -24,21 +25,23 @@ const FloorLayouts = () => {
     editingLayout,
     modalData,
     selectedLayout,
+    loading,
+    totalPages,
     currentPage,
     itemsPerPage,
-    loading,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    handleImageUpload,
 
     // Computed values
     filteredLayouts,
     totalCount,
-    totalPages,
     paginatedLayouts,
 
     // State setters
     setActiveTab,
     setSearchTerm,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,
@@ -60,7 +63,10 @@ const FloorLayouts = () => {
 
     // Modal data handlers
     updateModalData,
+    checklists,
   } = useFloorLayouts();
+  console.log({ filteredLayouts });
+  console.log({ paginatedLayouts });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -74,7 +80,6 @@ const FloorLayouts = () => {
                 Manage Floor Layouts ({totalCount})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
-                {/* <span className="text-sm text-gray-600">Vipin</span> */}
                 <button
                   onClick={openAddModal}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
@@ -99,7 +104,6 @@ const FloorLayouts = () => {
 
             {/* Desktop User Info and Add Button */}
             <div className="hidden sm:flex items-center gap-2">
-              {/* <span className="text-sm text-gray-600">Vipin</span> */}
               <button
                 onClick={openAddModal}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors disabled:opacity-50"
@@ -190,7 +194,7 @@ const FloorLayouts = () => {
                 </tr>
               </thead>
               <tbody>
-                {paginatedLayouts.map((layout) => (
+                {filteredLayouts.map((layout) => (
                   <tr
                     key={layout.id}
                     className="border-b border-gray-100 hover:bg-gray-50"
@@ -290,7 +294,7 @@ const FloorLayouts = () => {
         {/* Mobile/Tablet Card View */}
         <div className="lg:hidden p-4 sm:p-6">
           <div className="space-y-4">
-            {paginatedLayouts.map((layout) => (
+            {filteredLayouts.map((layout) => (
               <div
                 key={layout.id}
                 className="bg-gray-50 rounded-lg p-4 border border-gray-200"
@@ -409,7 +413,7 @@ const FloorLayouts = () => {
         </div>
 
         {/* Empty State */}
-        {!loading && paginatedLayouts.length === 0 && (
+        {!loading && filteredLayouts.length === 0 && (
           <div className="text-center py-12">
             <div className="text-gray-500 mb-2">No floor layouts found</div>
             <p className="text-sm text-gray-400">
@@ -420,101 +424,22 @@ const FloorLayouts = () => {
           </div>
         )}
 
-        {/* Pagination */}
-        {totalCount > 0 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Items per page selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Items per page:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                  className="px-2 py-1 border border-gray-300 rounded text-sm"
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-
-              {/* Pagination info */}
-              <div className="text-sm text-gray-600">
-                Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              {/* Pagination controls */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(1, prev - 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-1">
-                  {[...Array(totalPages)].map((_, index) => {
-                    const page = index + 1;
-                    if (
-                      totalPages <= 7 ||
-                      page <= 3 ||
-                      page >= totalPages - 2 ||
-                      Math.abs(page - currentPage) <= 1
-                    ) {
-                      return (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          className={`px-3 py-1 text-sm rounded ${
-                            currentPage === page
-                              ? "bg-red-500 text-white"
-                              : "text-gray-600 hover:text-gray-900"
-                          }`}
-                        >
-                          {page}
-                        </button>
-                      );
-                    }
-                    if (page === 4 && currentPage > 4) {
-                      return (
-                        <span key={page} className="px-2 text-gray-400">
-                          ...
-                        </span>
-                      );
-                    }
-                    if (
-                      page === totalPages - 3 &&
-                      currentPage < totalPages - 3
-                    ) {
-                      return (
-                        <span key={page} className="px-2 text-gray-400">
-                          ...
-                        </span>
-                      );
-                    }
-                    return null;
-                  })}
-                </div>
-
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
 
       {/* Floor Layout Modal */}
@@ -525,8 +450,10 @@ const FloorLayouts = () => {
           editingLayout={editingLayout}
           modalData={modalData}
           updateModalData={updateModalData}
+          handleImageUpload={handleImageUpload}
           handleSave={handleSave}
           loading={loading}
+          checklists={checklists}
         />
       )}
 

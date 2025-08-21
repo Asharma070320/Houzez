@@ -1,14 +1,31 @@
+import toast from "react-hot-toast";
 import { GetCtx } from "../contexts/CompaniesContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const useCompanies = () => {
   const ctx = GetCtx();
+
+  const {
+    companiesData,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    createCompany,
+    updateCompany,
+    deleteCompany,
+    getAllCompanies,
+    restoreCompany,
+    permanentDeleteCompany,
+    toggleStatus,
+  } = ctx;
 
   const [companies, setCompanies] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("list");
-  const [activeTab, setActiveTab] = useState("companies");
+  const [activeTab, setActiveTab] = useState("Active");
   const [editingCompany, setEditingCompany] = useState(null);
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
@@ -30,12 +47,31 @@ const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    if (ctx && ctx.companiesData && Array.isArray(ctx.companiesData)) {
-      setCompanies(ctx.companiesData);
+    if (Array.isArray(companiesData)) {
+      setCompanies(companiesData);
     }
-  }, [ctx?.companiesData]);
+  }, [companiesData]);
+
+  const filteredCompanies = useMemo(() => {
+    return companies.filter((company) => {
+      const matchesTab =
+        activeTab === "Active"
+          ? company.status === "active"
+          : company.status !== "active";
+      const matchesSearch =
+        company.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        company.shortName?.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [companies, activeTab, searchTerm]);
+
+  const totalCount = filteredCompanies.length;
+  const activeCount = companies.filter((c) => c.status === "active").length;
+  const inactiveCount = companies.length - activeCount;
 
   const addCompany = async (companyData) => {
+    console.log({ companyData });
+
     try {
       const location = {
         address: companyData.address || "",
@@ -43,37 +79,25 @@ const useCompanies = () => {
         longitude: longitude,
       };
 
+      const payload = {
+        companyName: companyData.companyName,
+        shortName: companyData.shortName,
+        status: companyData.status,
+        location,
+        image: companyData.imageUrl || "", // Assuming logo is a string URL or base64
+      };
+
       if (editingCompany) {
-        const updateData = new FormData();
-        updateData.append("companyName", companyData.companyName);
-        updateData.append("shortName", companyData.shortName);
-        updateData.append("status", companyData.status);
-        updateData.append("location[address]", location.address);
-        updateData.append("location[latitude]", location.latitude);
-        updateData.append("location[longitude]", location.longitude);
-
-        if (companyData.logo && companyData.logo instanceof File) {
-          updateData.append("image", companyData.logo);
-        }
-
-        await ctx.updateCompany(editingCompany._id, updateData);
+        await updateCompany(editingCompany._id, payload);
         setEditingCompany(null);
       } else {
-        const newCompanyData = new FormData();
-        newCompanyData.append("companyName", companyData.companyName);
-        newCompanyData.append("shortName", companyData.shortName);
-        newCompanyData.append("image", companyData.logo);
-        newCompanyData.append("status", companyData.status);
-        newCompanyData.append("location[address]", location.address);
-        newCompanyData.append("location[latitude]", location.latitude);
-        newCompanyData.append("location[longitude]", location.longitude);
-
-        const res = await ctx.createCompany(newCompanyData);
+        const res = await createCompany(payload);
         if (res) {
-          ctx.getAllCompanies();
+          await getAllCompanies();
         }
       }
 
+      toast.success("Company Added");
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error saving company:", error);
@@ -81,26 +105,53 @@ const useCompanies = () => {
     }
   };
 
-  const deleteCompany = async (companyId) => {
+  const toggleCompanyStatus = async (company) => {
     try {
-      await ctx.deleteCompany(companyId);
-      const updatedCompanies = companies.map((company) =>
-        company._id === companyId ? { ...company, isDeleted: true } : company
+      const newStatus = company.status === "active" ? "inactive" : "active";
+
+      const payload = {
+        companyName: company.companyName,
+        shortName: company.shortName,
+        status: newStatus,
+        location: {
+          address: company.location?.address || "",
+          latitude: company.location?.latitude || "",
+          longitude: company.location?.longitude || "",
+        },
+        // image: companyData.logo.name || "",
+      };
+
+      await toggleStatus(company._id);
+      await getAllCompanies();
+      toast.success(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
       );
-      setCompanies(updatedCompanies);
+      console.log(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
     } catch (error) {
-      console.error("Error deleting company:", error);
-      alert("Error deleting company. Please try again.");
+      console.error("Error toggling company status:", error);
+      alert("Error updating company status. Please try again.");
     }
   };
 
-  const restoreCompany = async (companyId) => {
+  const deleteCompanyHandler = async (companyId) => {
+    if (window.confirm("Are you sure you want to delete this company?")) {
+      try {
+        await deleteCompany(companyId);
+        await getAllCompanies();
+        toast.success("Company Deleted");
+      } catch (error) {
+        console.error("Error deleting company:", error);
+        alert("Error deleting company. Please try again.");
+      }
+    }
+  };
+
+  const restoreCompanyHandler = async (companyId) => {
     try {
-      await ctx.restoreCompany(companyId);
-      const updatedCompanies = companies.map((company) =>
-        company._id === companyId ? { ...company, isDeleted: false } : company
-      );
-      setCompanies(updatedCompanies);
+      await restoreCompany(companyId);
+      await getAllCompanies();
     } catch (error) {
       console.error("Error restoring company:", error);
       alert("Error restoring company. Please try again.");
@@ -108,13 +159,18 @@ const useCompanies = () => {
   };
 
   const permanentlyDeleteCompany = async (companyId) => {
-    try {
-      await ctx.permanentDeleteCompany(companyId);
-      const updatedCompanies = companies.filter((c) => c._id !== companyId);
-      setCompanies(updatedCompanies);
-    } catch (error) {
-      console.error("Error permanently deleting company:", error);
-      alert("Error permanently deleting company. Please try again.");
+    if (
+      window.confirm(
+        "Are you sure you want to permanently delete this company? This action cannot be undone."
+      )
+    ) {
+      try {
+        await permanentDeleteCompany(companyId);
+        await getAllCompanies();
+      } catch (error) {
+        console.error("Error permanently deleting company:", error);
+        alert("Error permanently deleting company. Please try again.");
+      }
     }
   };
 
@@ -122,19 +178,6 @@ const useCompanies = () => {
     setEditingCompany(company);
     setIsModalOpen(true);
   };
-
-  const activeCompanies = companies.filter((c) => c && !c.isDeleted);
-  const deletedCompanies = companies.filter((c) => c && c.isDeleted);
-
-  const filteredCompanies = (
-    activeTab === "companies" ? activeCompanies : deletedCompanies
-  ).filter(
-    (c) =>
-      c.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.shortName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  console.log(companies);
 
   return {
     companies: filteredCompanies,
@@ -148,14 +191,24 @@ const useCompanies = () => {
     activeTab,
     setActiveTab,
     addCompany,
-    deleteCompany,
+    deleteCompany: deleteCompanyHandler,
     editCompany,
     editingCompany,
     setEditingCompany,
-    restoreCompany,
+    restoreCompany: restoreCompanyHandler,
     permanentlyDeleteCompany,
+    toggleCompanyStatus,
     latitude,
     longitude,
+    currentPage,
+    itemsPerPage,
+    totalPages,
+    setCurrentPage,
+    setItemsPerPage,
+    filteredCompanies,
+    totalCount,
+    activeCount,
+    inactiveCount,
   };
 };
 

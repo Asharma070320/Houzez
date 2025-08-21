@@ -22,25 +22,25 @@ export const AuthProvider = ({ children }) => {
 
         // Create comprehensive user object
         const userData = {
-          _id: profileData._id,
-          userId: profileData._id, // Keep both for compatibility
-          email: profileData.email,
-          firstName: profileData.firstName,
-          lastName: profileData.lastName,
-          shortName: profileData.shortName,
-          phone: profileData.phone,
-          jobTitle: profileData.jobTitle,
+          _id: profileData?._id,
+          userId: profileData?._id, // Keep both for compatibility
+          email: profileData?.email,
+          firstName: profileData?.firstName,
+          lastName: profileData?.lastName,
+          shortName: profileData?.shortName,
+          phone: profileData?.phone,
+          jobTitle: profileData?.jobTitle,
           role: profileData.role,
-          status: profileData.status,
-          profileImage: profileData.profile_image,
-          timeZone: profileData.timeZone,
-          companyId: profileData.companyId,
-          companyName: profileData.companyId.companyName,
-          contractorId: profileData.contractorId,
-          location: profileData.location,
-          isEmailVerify: profileData.isEmailVerify,
-          welcomeEmail: profileData.welcomeEmail,
-          deleteAuditReports: profileData.deleteAuditReports,
+          status: profileData?.status,
+          profileImage: profileData?.profile_image,
+          timeZone: profileData?.timeZone,
+          companyId: profileData?.companyId,
+          companyName: profileData?.companyId?.companyName,
+          contractorId: profileData?.contractorId,
+          location: profileData?.location,
+          isEmailVerify: profileData?.isEmailVerify,
+          welcomeEmail: profileData?.welcomeEmail,
+          deleteAuditReports: profileData?.deleteAuditReports,
         };
         console.log("user data", userData);
         // Update localStorage and state
