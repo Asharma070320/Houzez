@@ -35,7 +35,7 @@ const useSubCategories = () => {
     name: "",
     color: "#6B7280",
     description: "",
-    // image: "/api/placeholder/40/40",
+    image: "/api/placeholder/40/40",
     // isActive: true,
   });
 
@@ -178,7 +178,7 @@ const useSubCategories = () => {
         // isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
         typeName: "subcategory",
-        //image: imageFile || modalData.image,
+        image: imageFile || modalData.image,
       };
 
       const result = editingSubCategory
@@ -356,8 +356,8 @@ const useSubCategories = () => {
         // Store compressed image
         setModalData((prev) => ({
           ...prev,
-          // image: compressedBase64, // much smaller base64 string
-          // imagePreview: URL.createObjectURL(file), // preview (optional)
+          image: compressedBase64, // much smaller base64 string
+          imagePreview: URL.createObjectURL(file), // preview (optional)
         }));
       };
     };

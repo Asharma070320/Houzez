@@ -54,12 +54,6 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.DASHBOARD,
     },
     {
-      id: "report",
-      label: "Report",
-      icon: "BarChart3",
-      path: ROUTES.PRIVATE.REPORT,
-    },
-    {
       id: "main-category",
       label: "Category",
       icon: "FolderTree",
@@ -126,6 +120,12 @@ export const getNavItems = (userRole) => {
       label: "Defects",
       icon: "AlertCircle",
       path: ROUTES.PRIVATE.DEFECTS,
+    },
+    {
+      id: "report",
+      label: "Report",
+      icon: "BarChart3",
+      path: ROUTES.PRIVATE.REPORT,
     },
     {
       id: "users",

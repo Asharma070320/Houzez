@@ -15,6 +15,10 @@ const useDefect = () => {
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
   const [activity, setActivity] = useState([]);
+
+  const [activityId, setActivityId] = useState([]);
+
+  const [activityName, setActivityName] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
   useEffect(() => {
@@ -22,13 +26,16 @@ const useDefect = () => {
       try {
         const response = await authApi.get(`activity/index`);
         console.log({ response });
-
         setActivity(response.data);
       } catch (err) {
         console.error("Error fetching activity:", err);
         toast.error("Failed to load activity");
       }
     };
+    console.log("activityactivity", { activity });
+
+    console.log("activityId", activityId);
+    console.log("activityName", activityName);
 
     const getRootCause = async () => {
       try {
@@ -74,7 +81,8 @@ const useDefect = () => {
         videoLink: item.videoLink || "",
         issueType: item.issueType || "",
         severity: item.severity || "",
-        activityId: activity._id,
+        activityId: item._id,
+        activityName: item.activityName,
         rootCauseId: item.rootCauseId,
         preventiveActionId: item.preventiveActionId,
         isActive: item.status === "active" ? true : false,
