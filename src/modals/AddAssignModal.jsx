@@ -123,14 +123,14 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
             disabled={loading}
           />
 
-          <div className="w-full flex justify-end">
+          {/* <div className="w-full flex justify-end">
             <button
               className="bg-blue-500 hover:bg-blue-600 text-white w-[50%] py-2 mt-4 rounded-md text-sm disabled:opacity-50"
               disabled={loading}
             >
               Login via OTP on Email id
             </button>
-          </div>
+          </div> */}
 
           <div className="flex gap-2 mt-4">
             <button
