@@ -68,8 +68,9 @@ const Companies = () => {
 
   // Handle delete action
   const handleDelete = (companyId) => {
+    deleteCompany(companyId);
     // if (window.confirm("Are you sure you want to delete this company?")) {
-      deleteCompany(companyId);
+
     // }
   };
 
@@ -216,7 +217,9 @@ const Companies = () => {
                       <div className="flex flex-col items-center text-center ">
                         <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-medium mb-3">
                           {company.image ? (
+                          {company.image ? (
                             <img
+                              src={company.image}
                               src={company.image}
                               alt={company.companyName}
                               className="w-full h-full object-cover rounded-full"
@@ -282,7 +285,9 @@ const Companies = () => {
                             <div className="flex items-center">
                               <div className="flex-shrink-0 h-10 w-10">
                                 {company.image ? (
+                                {company.image ? (
                                   <img
+                                    src={company.image}
                                     src={company.image}
                                     alt={company.companyName}
                                     className="h-10 w-10 rounded-full object-cover"

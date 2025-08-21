@@ -62,11 +62,14 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
     setLoading(true);
     setError(null);
     try {
+      console.log({ componentId });
+
       const res = await authApi.get(
         `client/projectConfig/floor/list/${componentId}`
       );
       if (res?.success) {
         const floorsData = res.data || [];
+        console.log({ floorsData });
         const normalizedFloors = floorsData.map((floor) => ({
           ...floor,
           id: floor._id || floor.id,
@@ -170,6 +173,8 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
 
   const activeCount = floors.filter((floor) => floor.isActive).length;
   const inactiveCount = floors.length - activeCount;
+
+  console.log({ paginatedFloors });
 
   // Modal operations
   const openEditModal = (floor) => {

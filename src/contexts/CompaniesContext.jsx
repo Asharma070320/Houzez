@@ -41,8 +41,8 @@ const CompaniesContext = ({ children }) => {
 
   // POST: Create new company
   const createCompany = async (companyData) => {
-    console.log({companyData});
-    
+    console.log({ companyData });
+
     try {
       const response = await authApi.post(`company/store`, companyData);
 
@@ -56,6 +56,20 @@ const CompaniesContext = ({ children }) => {
     }
   };
 
+  const toggleStatus = async (id) => {
+    // setLoading(true);
+    // setError(null);
+    try {
+      const res = await authApi.patch(`company/toggle-status/${id}`);
+
+      await getAllCompanies(); // refresh after update
+      return { success: true, data: res.data };
+    } catch (err) {
+      console.error("Error toggling company status:", err);
+    } finally {
+      // setLoading(false);
+    }
+  };
   // DELETE: Soft delete/archive company
   const deleteCompany = async (id) => {
     try {
@@ -79,15 +93,15 @@ const CompaniesContext = ({ children }) => {
   };
 
   // DELETE: Permanently delete company
-  const permanentDeleteCompany = async (id) => {
-    try {
-      await authApi.delete(`company/permanent-delete/${id}`);
-      await getAllCompanies();
-    } catch (err) {
-      console.log("Error permanently deleting company:", err);
-      throw err;
-    }
-  };
+  // const permanentDeleteCompany = async (id) => {
+  //   try {
+  //     await authApi.delete(`company/permanent-delete/${id}`);
+  //     await getAllCompanies();
+  //   } catch (err) {
+  //     console.log("Error permanently deleting company:", err);
+  //     throw err;
+  //   }
+  // };
 
   // PUT: Add admin to company
   const addCompanyAdmin = async (companyId, adminData) => {
@@ -118,7 +132,7 @@ const CompaniesContext = ({ children }) => {
     deleteCompany,
     createCompany,
     restoreCompany,
-    permanentDeleteCompany,
+    // permanentDeleteCompany,
     addCompanyAdmin,
     itemsPerPage,
     currentPage,
@@ -126,6 +140,7 @@ const CompaniesContext = ({ children }) => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    toggleStatus,
   };
 
   useEffect(() => {

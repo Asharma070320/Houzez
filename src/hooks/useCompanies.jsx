@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { GetCtx } from "../contexts/CompaniesContext";
 import { useState, useEffect, useMemo } from "react";
 
@@ -17,6 +18,7 @@ const useCompanies = () => {
     getAllCompanies,
     restoreCompany,
     permanentDeleteCompany,
+    toggleStatus,
   } = ctx;
 
   const [companies, setCompanies] = useState([]);
@@ -68,8 +70,8 @@ const useCompanies = () => {
   const inactiveCount = companies.length - activeCount;
 
   const addCompany = async (companyData) => {
-    console.log({companyData});
-    
+    console.log({ companyData });
+
     try {
       const location = {
         address: companyData.address || "",
@@ -95,6 +97,7 @@ const useCompanies = () => {
         }
       }
 
+      toast.success("Company Added");
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error saving company:", error);
@@ -115,13 +118,17 @@ const useCompanies = () => {
           latitude: company.location?.latitude || "",
           longitude: company.location?.longitude || "",
         },
-        image: companyData.logo.name || "",
+        // image: companyData.logo.name || "",
       };
 
-      await updateCompany(company._id, payload);
+      await toggleStatus(company._id);
       await getAllCompanies();
-
-      console.log(`Company ${newStatus === "active" ? "activated" : "deactivated"}`);
+      toast.success(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
+      console.log(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
     } catch (error) {
       console.error("Error toggling company status:", error);
       alert("Error updating company status. Please try again.");
@@ -133,6 +140,7 @@ const useCompanies = () => {
       try {
         await deleteCompany(companyId);
         await getAllCompanies();
+        toast.success("Company Deleted");
       } catch (error) {
         console.error("Error deleting company:", error);
         alert("Error deleting company. Please try again.");
