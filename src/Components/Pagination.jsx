@@ -18,7 +18,6 @@ const Pagination = ({ pageNo, setPageNo, totalPages }) => {
       setPageNo(page);
     }
   };
-
   const renderPageNumber = () => {
     const PageNumbers = [];
     const maxPageNumbersToShow = 5;

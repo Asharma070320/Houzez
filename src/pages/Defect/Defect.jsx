@@ -184,7 +184,7 @@ const Defect = () => {
             </div>
 
             {/* Items per page selector */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show:</span>
               <select
                 value={itemsPerPage}
@@ -199,7 +199,7 @@ const Defect = () => {
                 ))}
               </select>
               <span className="text-sm text-gray-600">per page</span>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -272,7 +272,8 @@ const Defect = () => {
                         )}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {defect.activityId || "N/A"}
+                        {console.log(defect, "ffff")}
+                        {defect.activityName || "N/A"}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         <span className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
@@ -437,9 +438,13 @@ const Defect = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Activity:</span>
-                      <span className="text-sm font-medium text-gray-900">
-                        {defect.activityId || "N/A"}
-                      </span>
+
+                      {activity.map((item) => {
+                        <span className="text-sm font-medium text-gray-900">
+                          {console.log({ activity })}
+                          {item.activityName}
+                        </span>;
+                      })}
                     </div>
                     {defect.videoLink && (
                       <div className="flex justify-between">
