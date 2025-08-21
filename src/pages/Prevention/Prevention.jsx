@@ -526,8 +526,8 @@ const Prevention = () => {
             {/* Results info */}
             <div className="text-sm text-gray-600">
               Showing{" "}
-              {Math.min((currentPage - 1) * itemsPerPage + 1, totalPages)} to{" "}
-              {Math.min(currentPage * itemsPerPage, totalPages)} of {totalPages}{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
               results
             </div>
             <Pagination
