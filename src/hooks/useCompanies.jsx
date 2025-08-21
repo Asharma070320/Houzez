@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { GetCtx } from "../contexts/CompaniesContext";
 import { useState, useEffect, useMemo } from "react";
 
@@ -103,6 +104,7 @@ const useCompanies = () => {
         }
       }
 
+      toast.success("Company Added");
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error saving company:", error);
@@ -117,7 +119,7 @@ const useCompanies = () => {
       const updateData = {
         companyName: company.companyName,
         shortName: company.shortName,
-        description: company.description.trim(),
+        //description: company.description.trim(),
         color: company.color,
         status: company.status,
         location: company.location,
@@ -127,8 +129,11 @@ const useCompanies = () => {
         // For existing logo URLs, we don't append to FormData as it's already stored
       }
 
-      await ctx.updateCompany(company._id, updateData);
+      await ctx.toggleStatus(company._id);
 
+      toast.success(
+        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
       // Show success message like Prevention
       console.log(
         `Company ${newStatus === "active" ? "activated" : "deactivated"}`
@@ -167,22 +172,22 @@ const useCompanies = () => {
     }
   };
 
-  const permanentlyDeleteCompany = async (companyId) => {
-    if (
-      window.confirm(
-        "Are you sure you want to permanently delete this company? This action cannot be undone."
-      )
-    ) {
-      try {
-        await ctx.permanentDeleteCompany(companyId);
-        const updatedCompanies = companies.filter((c) => c._id !== companyId);
-        setCompanies(updatedCompanies);
-      } catch (error) {
-        console.error("Error permanently deleting company:", error);
-        alert("Error permanently deleting company. Please try again.");
-      }
-    }
-  };
+  // const permanentlyDeleteCompany = async (companyId) => {
+  //   if (
+  //     window.confirm(
+  //       "Are you sure you want to permanently delete this company? This action cannot be undone."
+  //     )
+  //   ) {
+  //     try {
+  //       await ctx.permanentDeleteCompany(companyId);
+  //       const updatedCompanies = companies.filter((c) => c._id !== companyId);
+  //       setCompanies(updatedCompanies);
+  //     } catch (error) {
+  //       console.error("Error permanently deleting company:", error);
+  //       alert("Error permanently deleting company. Please try again.");
+  //     }
+  //   }
+  // };
 
   const editCompany = (company) => {
     setEditingCompany(company);
@@ -209,7 +214,7 @@ const useCompanies = () => {
     editingCompany,
     setEditingCompany,
     restoreCompany,
-    permanentlyDeleteCompany,
+    //permanentlyDeleteCompany,
     latitude,
     longitude,
     currentPage,
