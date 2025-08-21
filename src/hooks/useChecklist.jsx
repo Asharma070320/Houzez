@@ -259,11 +259,19 @@ const useChecklists = () => {
     try {
       setLoading(true);
       setError(null);
-      const currentChecklist = editingChecklist
-        ? checklists.find((c) => c.id === editingChecklist.id)
-        : null;
 
       console.log({ modalData });
+
+      // Clean items data - remove _id and other database fields that API doesn't expect
+      const cleanedItems =
+        modalData.items?.map((item) => {
+          if (typeof item === "object" && item !== null) {
+            const { _id, __v, createdAt, updatedAt, ...cleanItem } = item;
+            return cleanItem;
+          }
+          return item;
+        }) || [];
+
       const checklistData = {
         name: modalData.name.trim(),
         category: modalData.category,
@@ -271,24 +279,25 @@ const useChecklists = () => {
         qmsType: modalData.qmsType,
         isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
-        items: modalData.items,
+        items: cleanedItems,
       };
 
-      //   const result = editingChecklist
-      //     ? await updateChecklist(editingChecklist.id, checklistData)
-      //     : await addChecklist(checklistData);
+      // UNCOMMENT AND FIX: This is the actual save logic
+      const result = editingChecklist
+        ? await updateChecklist(editingChecklist.id, checklistData)
+        : await addChecklist(checklistData);
 
-      //   if (result.success) {
-      //     closeModal();
-      //     toast.success(
-      //       editingChecklist
-      //         ? "Checklist updated successfully"
-      //         : "Checklist added successfully"
-      //     );
-      //     await fetchChecklists();
-      //   } else {
-      //     toast.error(result.error || "Something went wrong");
-      //   }
+      if (result.success) {
+        closeModal();
+        toast.success(
+          editingChecklist
+            ? "Checklist updated successfully"
+            : "Checklist added successfully"
+        );
+        await fetchChecklists();
+      } else {
+        toast.error(result.error || "Something went wrong");
+      }
     } catch (err) {
       console.error("Error saving checklist:", err);
       toast.error("Failed to save checklist");
@@ -297,7 +306,6 @@ const useChecklists = () => {
       setLoading(false);
     }
   };
-
   const handleDelete = async (id) => {
     const checklist = checklists.find((item) => item.id === id);
     if (!checklist) {

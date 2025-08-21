@@ -77,12 +77,15 @@ const CategoryContext = ({ children }) => {
   };
 
   // Fetch subcategories with enhanced error handling
-  const fetchSubCategories = async () => {
+  const fetchSubCategories = async (subCategoryData) => {
     setLoading(true);
     setError(null);
+    console.log({ subCategoryData });
+
     try {
       const res = await authApi.get(
-        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`
+        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`,
+        subCategoryData
       );
       const subCategories = res.data || [];
       setTotalPages(res.pagination.totalPages);
@@ -142,9 +145,7 @@ const CategoryContext = ({ children }) => {
         formData.append("image", categoryData.image);
       }
 
-      const response = await authApi.post("category/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("category/store", categoryData);
 
       console.log("Category added successfully:", response.data);
       await fetchCategories(); // refresh after add
@@ -185,9 +186,7 @@ const CategoryContext = ({ children }) => {
         console.log(" categoryData.image:", categoryData.image);
       }
 
-      const response = await authApi.put(`category/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`category/update/${id}`, categoryData);
 
       console.log({ response });
       await fetchCategories(); // refresh after update

@@ -72,13 +72,14 @@ const useCompanies = () => {
       };
 
       if (editingCompany) {
-        const updateData = new FormData();
-        updateData.append("companyName", companyData.companyName);
-        updateData.append("shortName", companyData.shortName);
-        updateData.append("status", companyData.status);
-        updateData.append("location[address]", location.address);
-        updateData.append("location[latitude]", location.latitude);
-        updateData.append("location[longitude]", location.longitude);
+        const updateData = {
+          companyName: companyData.companyName,
+          shortName: companyData.shortName,
+          description: companyData.description.trim(),
+          color: companyData.color,
+          status: companyData.status,
+          location: location,
+        };
 
         if (companyData.logo && companyData.logo instanceof File) {
           updateData.append("image", companyData.logo);
@@ -87,14 +88,14 @@ const useCompanies = () => {
         await ctx.updateCompany(editingCompany._id, updateData);
         setEditingCompany(null);
       } else {
-        const newCompanyData = new FormData();
-        newCompanyData.append("companyName", companyData.companyName);
-        newCompanyData.append("shortName", companyData.shortName);
-        newCompanyData.append("image", companyData.logo);
-        newCompanyData.append("status", companyData.status);
-        newCompanyData.append("location[address]", location.address);
-        newCompanyData.append("location[latitude]", location.latitude);
-        newCompanyData.append("location[longitude]", location.longitude);
+        const newCompanyData = {
+          companyName: companyData.companyName,
+          shortName: companyData.shortName,
+          description: companyData.description,
+          color: companyData.color,
+          status: companyData.status,
+          location: location,
+        };
 
         const res = await ctx.createCompany(newCompanyData);
         if (res) {
@@ -113,17 +114,14 @@ const useCompanies = () => {
   const toggleCompanyStatus = async (company) => {
     try {
       const newStatus = company.status === "active" ? "inactive" : "active";
-
-      const updateData = new FormData();
-      updateData.append("companyName", company.companyName);
-      updateData.append("shortName", company.shortName);
-      updateData.append("status", newStatus);
-      updateData.append("location[address]", company.location?.address || "");
-      updateData.append("location[latitude]", company.location?.latitude || "");
-      updateData.append(
-        "location[longitude]",
-        company.location?.longitude || ""
-      );
+      const updateData = {
+        companyName: company.companyName,
+        shortName: company.shortName,
+        description: company.description.trim(),
+        color: company.color,
+        status: company.status,
+        location: company.location,
+      };
 
       if (company.logo && typeof company.logo === "string") {
         // For existing logo URLs, we don't append to FormData as it's already stored

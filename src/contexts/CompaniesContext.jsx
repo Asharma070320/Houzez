@@ -46,11 +46,7 @@ const CompaniesContext = ({ children }) => {
   // POST: Create new company
   const createCompany = async (companyData) => {
     try {
-      const response = await authApi.post(`company/store`, companyData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await authApi.post(`company/store`, companyData);
 
       // Refresh the companies list
       await getAllCompanies();

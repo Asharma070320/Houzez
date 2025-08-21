@@ -125,29 +125,14 @@ const FloorLayoutContextProvider = ({ children }) => {
   const addFloorLayout = async (layoutData) => {
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("name", layoutData.name);
-      formData.append("type", layoutData.type || "residential");
-      formData.append("description", layoutData.description || "");
-      // formData.append("status", layoutData.status);
-
-      if (layoutData.image) {
-        formData.append("image", layoutData.image);
-      }
-
-      // Add checklist IDs if they exist
-      if (layoutData.checklist_ids && layoutData.checklist_ids.length > 0) {
-        layoutData.checklist_ids.forEach((id) => {
-          formData.append("checklist_ids[]", id);
-        });
-      }
-
-      const res = await authApi.post("floor-layout-component/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      // Remove FormData and send as regular JSON
+      const res = await authApi.post(
+        "floor-layout-component/store",
+        layoutData
+      );
 
       if (res?.success || res?.data?.success) {
-        await fetchFloorLayouts(); // refresh after add
+        await fetchFloorLayouts();
         return {
           success: true,
           message: res.data?.message || "Added successfully",
@@ -188,33 +173,14 @@ const FloorLayoutContextProvider = ({ children }) => {
   const updateFloorLayout = async (id, layoutData) => {
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("name", layoutData.name);
-      formData.append("type", layoutData.type || "residential");
-      formData.append("description", layoutData.description || "");
-      // formData.append("status", layoutData.status);
-
-      if (layoutData.image && typeof layoutData.image !== "string") {
-        formData.append("image", layoutData.image);
-      }
-
-      // Add checklist IDs if they exist
-      if (layoutData.checklist_ids && layoutData.checklist_ids.length > 0) {
-        layoutData.checklist_ids.forEach((checklistId) => {
-          formData.append("checklist_ids[]", checklistId);
-        });
-      }
-
+      // Remove FormData and send as regular JSON
       const res = await authApi.put(
         `floor-layout-component/update/${id}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
+        layoutData
       );
 
       if (res.data?.success || res?.success) {
-        await fetchFloorLayouts(); // refresh after update
+        await fetchFloorLayouts();
         return { success: true, message: "Updated successfully" };
       }
 
@@ -229,7 +195,6 @@ const FloorLayoutContextProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
   // Delete floor layout
   const deleteFloorLayout = async (id) => {
     setLoading(true);
