@@ -12,10 +12,10 @@ const useMainCategories = () => {
     addCategory,
     updateCategory,
     deleteCategory,
-    currentPage, 
+    currentPage,
     fetchCategories,
     totalPages,
-    
+
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
@@ -29,6 +29,8 @@ const useMainCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
 
   // Pagination state
   // const [currentPage, setCurrentPage] = useState(1);
@@ -86,7 +88,6 @@ const useMainCategories = () => {
   const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
 
   // console.log({totalCount,totalPages,startIndex,endIndex});
-  
 
   // Reset to first page when filters change
   // useEffect(() => {
@@ -114,14 +115,15 @@ const useMainCategories = () => {
   const openEditModal = (category) => {
     setEditingCategory(category);
     setImageFile(null);
+
     setModalData({
-      name: category.name,
+      name: category.name.trim(),
       totalSubCategory: category.totalSubCategory,
       totalItems: category.totalItems,
       color: category.color,
       description: category.description,
       image: category.image,
-      isActive: category.isActive,
+      // isActive: category.isActive,
     });
     setIsModalOpen(true);
   };
@@ -130,6 +132,8 @@ const useMainCategories = () => {
     setIsModalOpen(false);
     setEditingCategory(null);
     setImageFile(null);
+    setUploadedImageUrl("");
+    setImageUploading(false);
     setModalData({
       name: "",
       color: "#6B7280",
@@ -138,7 +142,6 @@ const useMainCategories = () => {
       isActive: true,
     });
   };
-
   // Enhanced CRUD operations with proper error handling and toast notifications
   const handleSave = async () => {
     if (!modalData.name.trim()) {
@@ -150,14 +153,17 @@ const useMainCategories = () => {
       setLoading(true);
       setError(null);
 
+      // Prepare the category data as JSON
       const categoryData = {
         name: modalData.name.trim(),
         description: modalData.description.trim(),
         color: modalData.color,
-        isActive: modalData.isActive,
+        // isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
-        image: imageFile || modalData.image,
+        image: uploadedImageUrl || modalData.image, // Use uploaded image URL if available
       };
+
+      console.log("Sending category data:", categoryData);
 
       const result = editingCategory
         ? await updateCategory(editingCategory.id, categoryData)
@@ -184,6 +190,25 @@ const useMainCategories = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Handle upload success - store the S3 URL
+  const handleUploadSuccess = (imageUrl, file) => {
+    setUploadedImageUrl(imageUrl);
+    setImageFile(file);
+    setImageUploading(false);
+    toast.success("Image uploaded successfully to S3");
+  };
+
+  // Handle upload error
+  const handleUploadError = (errorMessage) => {
+    setImageUploading(false);
+    toast.error(errorMessage);
+  };
+
+  // Handle upload start
+  const handleUploadStart = () => {
+    setImageUploading(true);
   };
 
   const handleDelete = async (id) => {
@@ -264,29 +289,50 @@ const useMainCategories = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    // Validate file type
-    const validTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/gif",
-      "image/webp",
-    ];
-    if (!validTypes.includes(file.type)) {
-      toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-      return;
-    }
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
 
-    // Validate file size (5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be smaller than 5MB");
-      return;
-    }
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
 
-    setImageFile(file);
-    const imageUrl = URL.createObjectURL(file);
-    setModalData((prev) => ({ ...prev, image: imageUrl }));
-    toast.success("Image uploaded successfully");
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // 🔹 Resize dimensions (reduce width if too big)
+        const MAX_WIDTH = 800; // adjust as needed
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height *= MAX_WIDTH / width));
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width *= MAX_HEIGHT / height));
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // 🔹 Compress image to ~60% quality
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+        // Store compressed image
+        setModalData((prev) => ({
+          ...prev,
+          image: compressedBase64, // much smaller base64 string
+          // imagePreview: URL.createObjectURL(file), // preview (optional)
+        }));
+      };
+    };
   };
 
   // Enhanced modal data update with validation
@@ -349,7 +395,6 @@ const useMainCategories = () => {
     setCurrentPage,
     setItemsPerPage,
 
-
     // Modal operations
     openAddModal,
     openEditModal,
@@ -375,6 +420,11 @@ const useMainCategories = () => {
     clearSearch,
     resetFilters,
     fetchCategories,
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
   };
 };
 

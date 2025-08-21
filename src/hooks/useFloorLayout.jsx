@@ -191,14 +191,26 @@ const useFloorLayouts = () => {
         modalData.checklist_ids
       );
 
+      // Convert boolean status to string format expected by API
+      const statusString = modalData.status ? "active" : "inactive";
+
+      // Create the layout data object
       const layoutData = {
         name: modalData.name.trim(),
         type: modalData.type,
         description: modalData.description.trim(),
         checklist_ids: normalizedChecklistIds,
-        image: modalData.image,
-        status: modalData.status,
+        status: statusString, // Use string format
       };
+
+      // Only include image if it's a base64 string (not a File object)
+      if (typeof modalData.image === "string") {
+        layoutData.image = modalData.image;
+      } else if (modalData.image instanceof File) {
+        // If it's a File object, convert it to base64
+        const base64Image = await convertFileToBase64(modalData.image);
+        layoutData.image = base64Image;
+      }
 
       console.log("Layout data to send:", layoutData);
 
@@ -218,6 +230,16 @@ const useFloorLayouts = () => {
       setError(err.message);
       alert(err.message);
     }
+  };
+
+  // Helper function to convert File to base64
+  const convertFileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
   };
 
   const handleDelete = async (id) => {
@@ -242,6 +264,55 @@ const useFloorLayouts = () => {
   //     toast.success(`Activated successfully`);
   //   }
   // };
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // 🔹 Resize dimensions (reduce width if too big)
+        const MAX_WIDTH = 800; // adjust as needed
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height *= MAX_WIDTH / width));
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width *= MAX_HEIGHT / height));
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // 🔹 Compress image to ~60% quality
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+        // Store compressed image
+        setModalData((prev) => ({
+          ...prev,
+          image: compressedBase64, // much smaller base64 string
+          // imagePreview: URL.createObjectURL(file), // preview (optional)
+        }));
+      };
+    };
+  };
 
   const toggleActive = async (id) => {
     const layout = floorLayouts.find((layout) => layout.id === id);
@@ -253,22 +324,14 @@ const useFloorLayouts = () => {
     try {
       setLoading(true);
       const newStatus = !layout.isActive;
-      const updatedData = {
-        ...layout,
-        isActive: newStatus,
-        status: newStatus ? "active" : "inactive",
-      };
+      const statusString = newStatus ? "active" : "inactive"; // Convert to string
 
-      const result = await toggleStatus(id);
+      const result = await toggleStatus(id, statusString); // Pass status string
 
       if (result.success) {
         toast.success(
           `Layout ${newStatus ? "activated" : "deactivated"} successfully`
         );
-        // Refresh data if you have a fetchLayouts function
-        // if (fetchLayouts) {
-        //   await fetchLayouts();
-        // }
       } else {
         toast.error(result.error || "Failed to update layout status");
       }
@@ -332,7 +395,7 @@ const useFloorLayouts = () => {
     handleSave,
     handleDelete,
     toggleActive,
-
+    handleImageUpload,
     // Helper functions
     getTypeDisplayName,
 

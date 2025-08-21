@@ -97,7 +97,7 @@ const Report = () => {
             </option>
             {projects.map((project) => (
               <option key={project._id} value={project._id}>
-                {project.name}
+                {project.name} - {project.locationCode}
               </option>
             ))}
           </select>

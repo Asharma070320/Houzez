@@ -226,7 +226,7 @@ const useActivities = () => {
         category: modalData.category,
         subcategory: modalData.subcategory,
         color: modalData.color,
-        isActive: modalData.isActive,
+        // isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
         image: imageFile || modalData.image,
       };
@@ -339,30 +339,50 @@ const useActivities = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    // Validate file type
-    const validTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/gif",
-      "image/webp",
-    ];
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
 
-    if (!validTypes.includes(file.type)) {
-      toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-      return;
-    }
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
 
-    // Validate file size (5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be smaller than 5MB");
-      return;
-    }
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
-    setImageFile(file);
-    const imageUrl = URL.createObjectURL(file);
-    setModalData((prev) => ({ ...prev, image: imageUrl }));
-    toast.success("Image uploaded successfully");
+        // 🔹 Resize dimensions (reduce width if too big)
+        const MAX_WIDTH = 800; // adjust as needed
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height *= MAX_WIDTH / width));
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width *= MAX_HEIGHT / height));
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // 🔹 Compress image to ~60% quality
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+        // Store compressed image
+        setModalData((prev) => ({
+          ...prev,
+          image: compressedBase64, // much smaller base64 string
+          // imagePreview: URL.createObjectURL(file), // preview (optional)
+        }));
+      };
+    };
   };
 
   // Enhanced modal data update with validation
