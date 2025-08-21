@@ -82,7 +82,7 @@ const useCompanies = () => {
         shortName: companyData.shortName,
         status: companyData.status,
         location,
-        image: companyData.logo.name || "", // Assuming logo is a string URL or base64
+        image: companyData.imageUrl || "", // Assuming logo is a string URL or base64
       };
 
       if (editingCompany) {
