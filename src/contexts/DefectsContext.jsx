@@ -14,6 +14,7 @@ const DefectContextProvider = ({ children }) => {
   console.log({ data }, "data defect");
 
   // Fetch all defects with enhanced error handling
+  // In fetchDefects function, update to handle pagination from backend
   const fetchDefects = async () => {
     setLoading(true);
     setError(null);
@@ -22,13 +23,13 @@ const DefectContextProvider = ({ children }) => {
         `defect/index?page=${currentPage}&limit=${itemsPerPage}`
       );
       const defects = res.data || [];
-      console.log("defects is ", defects);
-      setTotalPages(res.pagination.totalPages);
 
-      // Normalize defect data to ensure consistent status handling
+      // Make sure your API returns pagination info
+      setTotalPages(res.pagination?.totalPages);
+
       const normalizedDefects = defects.map((defect) => ({
         ...defect,
-        id: defect._id || defect.id, // Map _id to id for consistency
+        id: defect._id || defect.id,
         isActive: defect.status === "active" || defect.isActive === true,
         status: defect.status || (defect.isActive ? "active" : "inactive"),
       }));
@@ -157,9 +158,7 @@ const DefectContextProvider = ({ children }) => {
         console.log("defectData.image:", defectData.image);
       }
 
-      const response = await authApi.put(`defect/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`defect/update/${id}`, defectData);
 
       console.log("Defect updated successfully:", response.data);
       await fetchDefects(); // refresh after update

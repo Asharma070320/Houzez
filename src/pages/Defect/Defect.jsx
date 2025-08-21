@@ -41,7 +41,6 @@ const Defect = () => {
     totalPages,
     currentPage,
     itemsPerPage,
-    setTotalPages,
     setCurrentPage,
     setItemsPerPage,
     // Modal operations
@@ -184,7 +183,7 @@ const Defect = () => {
             </div>
 
             {/* Items per page selector */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show:</span>
               <select
                 value={itemsPerPage}
@@ -197,6 +196,20 @@ const Defect = () => {
                     {item.activityName}
                   </option>
                 ))}
+              </select>
+              <span className="text-sm text-gray-600">per page</span>
+            </div> */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Show:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
               </select>
               <span className="text-sm text-gray-600">per page</span>
             </div>
@@ -272,7 +285,7 @@ const Defect = () => {
                         )}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {defect.activityId || "N/A"}
+                        {defect.activityName || "N/A"}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         <span className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
@@ -593,28 +606,23 @@ const Defect = () => {
                     TYPE <span className="text-gray-500">(ISSUE TYPE)</span>
                   </label>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      "Workmanship",
-                      "Material",
-                      "Design Deviation",
-                      "Method/Process",
-                    ].map((type) => (
-                      <label key={type} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={
-                            Array.isArray(modalData.issueType)
-                              ? modalData.issueType.includes(type)
-                              : modalData.issueType === type
-                          }
-                          onChange={(e) =>
-                            handleIssueTypeChange(type, e.target.checked)
-                          }
-                          className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
-                        />
-                        <span>{type}</span>
-                      </label>
-                    ))}
+                    {["Workmanship", "Material", "Design", "Method"].map(
+                      (type) => (
+                        <label key={type} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="issueType"
+                            value={type}
+                            checked={modalData.issueType === type}
+                            onChange={(e) =>
+                              updateModalData("issueType", e.target.value)
+                            }
+                            className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
+                          />
+                          <span>{type}</span>
+                        </label>
+                      )
+                    )}
                   </div>
                 </div>
 

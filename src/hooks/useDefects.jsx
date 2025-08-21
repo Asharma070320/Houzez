@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-
 import { useDefectContext } from "../contexts/DefectsContext";
 import { authApi } from "../api/axiosConfig";
 import toast from "react-hot-toast";
@@ -8,21 +7,23 @@ const useDefect = () => {
   const ctx = useDefectContext();
   const currentPage = ctx.currentPage;
   const itemsPerPage = ctx.itemsPerPage;
-  const setItemsPerPage = ctx.setItemsPerPage;
-
   const totalPages = ctx.totalPages;
+  const setTotalPages = ctx.setTotalPages;
   const setCurrentPage = ctx.setCurrentPage;
+  const setItemsPerPage = ctx.setItemsPerPage;
+  // Local pagination state (separate from context for client-side pagination)
+
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
   const [activity, setActivity] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
+
   useEffect(() => {
     const getActivity = async () => {
       try {
         const response = await authApi.get(`activity/index`);
         console.log({ response });
-
         setActivity(response.data);
       } catch (err) {
         console.error("Error fetching activity:", err);
@@ -34,22 +35,21 @@ const useDefect = () => {
       try {
         const response = await authApi.get(`rootCause/index`);
         console.log("getRootCause", { response });
-
         setRootCause(response.data);
       } catch (err) {
-        console.error("Error fetching activity:", err);
-        toast.error("Failed to load activity");
+        console.error("Error fetching rootCause:", err);
+        toast.error("Failed to load root cause");
       }
     };
+
     const getPreventiveAction = async () => {
       try {
         const response = await authApi.get(`preventiveAction/index`);
         console.log("getPreventiveAction", { response });
-
         setPreventiveAction(response.data);
       } catch (err) {
-        console.error("Error fetching activity:", err);
-        toast.error("Failed to load activity");
+        console.error("Error fetching preventiveAction:", err);
+        toast.error("Failed to load preventive action");
       }
     };
 
@@ -57,8 +57,6 @@ const useDefect = () => {
     getRootCause();
     getPreventiveAction();
   }, []);
-
-  console.log({ activity });
 
   // Update defects when context data changes
   useEffect(() => {
@@ -74,17 +72,23 @@ const useDefect = () => {
         videoLink: item.videoLink || "",
         issueType: item.issueType || "",
         severity: item.severity || "",
-        activityId: activity._id,
-        rootCauseId: item.rootCauseId,
-        preventiveActionId: item.preventiveActionId,
-        isActive: item.status === "active" ? true : false,
+        // extract only IDs or names
+        activityId: item.activityId?._id || item.activityId,
+        activityName: item.activityId?.activityName || "",
+        rootCauseId: item.rootCauseId?._id || item.rootCauseId,
+        rootCauseName: item.rootCauseId?.rootCauseName || "",
+        preventiveActionId:
+          item.preventiveActionId?._id || item.preventiveActionId,
+        preventiveActionName:
+          item.preventiveActionId?.preventiveActionName || "",
+        isActive: item.status === "active",
         status: item.status || (item.isActive ? "active" : "inactive"),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
         __v: item.__v,
       }));
-      console.log("ctx.data", ctx.data);
 
+      console.log("ctx.data", ctx.data);
       setDefects(mappedDefects);
     }
   }, [ctx?.data]);
@@ -103,27 +107,25 @@ const useDefect = () => {
     rootCauseId: "",
     preventiveActionId: "",
     image: "",
-    // isActive: true,
+    isActive: true,
   });
 
-  console.log({ defects, activeTab }, "kkdutkkkdiiek");
-  // Computed values
+  // Computed values - Apply filtering first
   const filteredDefects = defects.filter((defect) => {
     const matchesTab =
       activeTab === "Active" ? defect.isActive : !defect.isActive;
     const matchesSearch = defect.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    console.log({ matchesTab, matchesSearch }, "jjfjfjjfkfk");
     return matchesTab && matchesSearch;
   });
 
-  // Pagination
+  // Calculate pagination based on filtered results
   const totalCount = filteredDefects.length;
-  // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedDefects = filteredDefects.slice(startIndex, endIndex);
+
+  // Apply pagination to filtered results
+
+  // const paginatedDefects = filteredDefects.slice(startIndex, endIndex);
 
   const activeCount = defects.filter((defect) => defect.isActive).length;
   const inactiveCount = defects.filter((defect) => !defect.isActive).length;
@@ -140,7 +142,7 @@ const useDefect = () => {
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
-      // isActive: true,
+      isActive: true,
     });
     setIsModalOpen(true);
   };
@@ -153,17 +155,17 @@ const useDefect = () => {
     if (result.success) {
       const defectData = result.data;
       setModalData({
-        name: defectData?.name || "",
-        videoLink: defectData?.videoLink || "",
-        activityId: defectData?.activityId || "",
-        issueType: Array.isArray(defectData?.issueType)
-          ? defectData?.issueType
-          : [defectData?.issueType].filter(Boolean),
-        severity: defectData?.severity || "Major",
-        rootCauseId: defectData?.rootCauseId || "",
-        preventiveActionId: defectData?.preventiveActionId || "",
-        image: defectData?.image || "",
-        // isActive: defectData?.isActive,
+        name: defectData.name || "",
+        videoLink: defectData.videoLink || "",
+        activityId: defectData.activityId || "",
+        issueType: Array.isArray(defectData.issueType)
+          ? defectData.issueType
+          : [defectData.issueType].filter(Boolean),
+        severity: defectData.severity || "Major",
+        rootCauseId: defectData.rootCauseId || "",
+        preventiveActionId: defectData.preventiveActionId || "",
+        image: defectData.image || "",
+        isActive: defectData.isActive,
       });
     } else {
       // Fallback to current defect data
@@ -178,7 +180,7 @@ const useDefect = () => {
         rootCauseId: defect.rootCauseId || "",
         preventiveActionId: defect.preventiveActionId || "",
         image: defect.image || "",
-        // isActive: defect.isActive,
+        isActive: defect.isActive,
       });
     }
     setIsModalOpen(true);
@@ -226,18 +228,6 @@ const useDefect = () => {
       await ctx.deleteDefect(id);
     }
   };
-
-  // const toggleActive = async (defect) => {
-  //   const updatedData = {
-  //     ...defect,
-  //     isActive: !defect.isActive,
-  //     status: !defect.isActive ? "active" : "inactive",
-  //   };
-  //   await ctx.updateDefect(defect._id || defect.id, updatedData);
-  // };
-
-  // Modal data handlers
-  console.log("defects", defects);
 
   const toggleActive = async (id) => {
     const defect = defects.find((item) => item.id === id);
@@ -290,86 +280,36 @@ const useDefect = () => {
   };
 
   // Image upload handler
-  // const handleImageUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     // Validate file type
-  //     const validTypes = [
-  //       "image/jpeg",
-  //       "image/jpg",
-  //       "image/png",
-  //       "image/gif",
-  //       "image/webp",
-  //     ];
-  //     if (!validTypes.includes(file.type)) {
-  //       alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-  //       return;
-  //     }
-
-  //     // Validate file size (max 5MB)
-  //     const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-  //     if (file.size > maxSize) {
-  //       alert("Please select an image smaller than 5MB");
-  //       return;
-  //     }
-
-  //     // Store the actual file for upload and create URL for preview
-  //     setModalData((prev) => ({
-  //       ...prev,
-  //       image: file,
-  //       imagePreview: URL.createObjectURL(file),
-  //     }));
-  //   }
-  // };
-
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
-    if (!file) return;
+    if (file) {
+      // Validate file type
+      const validTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+      ];
+      if (!validTypes.includes(file.type)) {
+        alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
+        return;
+      }
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
+      // Validate file size (max 5MB)
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file.size > maxSize) {
+        alert("Please select an image smaller than 5MB");
+        return;
+      }
 
-    reader.onload = (e) => {
-      const img = new Image();
-      img.src = e.target.result;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        // 🔹 Resize dimensions (reduce width if too big)
-        const MAX_WIDTH = 800; // adjust as needed
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round((height *= MAX_WIDTH / width));
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round((width *= MAX_HEIGHT / height));
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // 🔹 Compress image to ~60% quality
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
-
-        // Store compressed image
-        setModalData((prev) => ({
-          ...prev,
-          image: compressedBase64, // much smaller base64 string
-          // imagePreview: URL.createObjectURL(file), // preview (optional)
-        }));
-      };
-    };
+      // Store the actual file for upload and create URL for preview
+      setModalData((prev) => ({
+        ...prev,
+        image: file,
+        imagePreview: URL.createObjectURL(file),
+      }));
+    }
   };
 
   // Handle issue type checkboxes
@@ -392,15 +332,19 @@ const useDefect = () => {
 
   return {
     // State
-    defects: paginatedDefects,
+    defects,
     allDefects: defects,
     activeTab,
     searchTerm,
     isModalOpen,
     editingDefect,
     modalData,
+    totalPages,
     currentPage,
     itemsPerPage,
+    setTotalPages,
+    setCurrentPage,
+    setItemsPerPage,
     activity,
     preventiveAction,
     rootCause,
@@ -410,17 +354,14 @@ const useDefect = () => {
     error: ctx?.error || null,
 
     // Computed values
-    filteredCategories: paginatedDefects, // For backward compatibility with existing UI
+    filteredCategories: filteredDefects, // For backward compatibility with existing UI
     totalCount,
-    totalPages,
     activeCount,
     inactiveCount,
 
     // State setters
     setActiveTab,
     setSearchTerm,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,
