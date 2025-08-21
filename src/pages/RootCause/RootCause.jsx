@@ -472,7 +472,7 @@ const RootCause = () => {
                     </div>
                     <div>
                       <p className="text-gray-600">Checklists:</p>
-                      <div className="flex flex-wrap gap-1 mt-1">
+                      {/* <div className="flex flex-wrap gap-1 mt-1">
                         {rootCause.checklistId.map((checklistItem) => (
                           <span
                             key={
@@ -487,7 +487,7 @@ const RootCause = () => {
                               : getChecklistName(checklistItem)}
                           </span>
                         ))}
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>

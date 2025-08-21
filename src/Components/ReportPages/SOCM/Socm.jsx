@@ -109,6 +109,38 @@ const Socm = () => {
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* Tab Buttons */}
+            {/* <div className="flex">
+              <button
+                onClick={() => setActiveTab("All")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium border ${
+                  activeTab === "All"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                All ({allCount})
+              </button>
+              <button
+                onClick={() => setActiveTab("NCR")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium border-t border-r border-b ${
+                  activeTab === "NCR"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                NCR ({ncrCount})
+              </button>
+              <button
+                onClick={() => setActiveTab("Non-NCR")}
+                className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
+                  activeTab === "Non-NCR"
+                    ? "bg-red-500 text-white border-red-500"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                Non-NCR ({nonNcrCount})
+              </button>
+            </div> */}
 
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">

@@ -38,7 +38,7 @@ const useRootCause = () => {
     title: "",
     activityId: "",
     videoLink: "",
-    checklistId: [],
+    // checklistId: [],
     status: "active",
     pdfFile: "",
     pdfFileObject: null,
@@ -51,7 +51,7 @@ const useRootCause = () => {
       title: item.title,
       activityId: item.activityId,
       videoLink: item.videoLink,
-      checklistId: item.checklistId || [],
+      // checklistId: item.checklistId || [],
       status: item.status || "active",
       pdfFile: item.pdfFile,
       createdAt: item.createdAt,
@@ -96,7 +96,7 @@ const useRootCause = () => {
       title: "",
       activityId: "",
       videoLink: "",
-      checklistId: [],
+      // checklistId: [],
       status: "active",
       pdfFile: "",
       pdfFileObject: null,
@@ -132,7 +132,7 @@ const useRootCause = () => {
       title: "",
       activityId: "",
       videoLink: "",
-      checklistId: [],
+      // checklistId: [],
       status: "active",
       pdfFile: "",
       pdfFileObject: null,
@@ -179,42 +179,76 @@ const useRootCause = () => {
   };
 
   // CRUD operations
+  // const handleSave = async () => {
+  //   if (!modalData.title.trim()) {
+  //     toast.error("Title is required");
+  //     return;
+  //   }
+
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("title", modalData?.title);
+  //     formData.append("activityId", modalData?.activityId || "");
+  //     formData.append("videoLink", modalData?.videoLink || "");
+  //     formData.append("status", modalData?.status);
+
+  //     if (Array.isArray(modalData?.checklistId)) {
+  //       modalData.checklistId.forEach((id, index) => {
+  //         formData.append(`checklistId[${index}]`, id);
+  //       });
+  //     }
+
+  //     if (modalData?.pdfFileObject) {
+  //       formData.append("pdfFile", modalData?.pdfFileObject);
+  //     } else if (
+  //       modalData?.pdfFile &&
+  //       !modalData?.pdfFileObject &&
+  //       editingRootCause
+  //     ) {
+  //       formData.append("pdfFile", modalData?.pdfFile);
+  //     }
+
+  //     if (editingRootCause) {
+  //       await updateRootCause(editingRootCause._id, formData);
+  //       toast.success("Root cause updated successfully");
+  //     } else {
+  //       await addRootCause(formData);
+  //       toast.success("Root cause added successfully");
+  //     }
+  //     closeModal();
+  //   } catch (err) {
+  //     toast.error(err.response?.data?.message || "Something went wrong");
+  //   }
+  // };
+
+    // 🔹 Save (Add or Update)
   const handleSave = async () => {
-    if (!modalData.title.trim()) {
+    if (!modalData.title?.trim()) {
       toast.error("Title is required");
       return;
     }
 
     try {
-      const formData = new FormData();
-      formData.append("title", modalData?.title);
-      formData.append("activityId", modalData?.activityId || "");
-      formData.append("videoLink", modalData?.videoLink || "");
-      formData.append("status", modalData?.status);
-
-      if (Array.isArray(modalData?.checklistId)) {
-        modalData.checklistId.forEach((id, index) => {
-          formData.append(`checklistId[${index}]`, id);
-        });
-      }
-
-      if (modalData?.pdfFileObject) {
-        formData.append("pdfFile", modalData?.pdfFileObject);
-      } else if (
-        modalData?.pdfFile &&
-        !modalData?.pdfFileObject &&
-        editingRootCause
-      ) {
-        formData.append("pdfFile", modalData?.pdfFile);
-      }
+      const payload = {
+        title: modalData?.title,
+        activityId: modalData?.activityId || "",
+        videoLink: modalData?.videoLink || "",
+        status: modalData?.status,
+        // checklistId: Array.isArray(modalData?.checklistId)
+        //   ? modalData.checklistId
+        //   : [],
+        pdfFile: modalData?.pdfFile || "", // Base64 string (from handlePdfUpload)
+        // image: modalData?.image || "", 
+      };
 
       if (editingRootCause) {
-        await updateRootCause(editingRootCause._id, formData);
+        await updateRootCause(editingRootCause._id, payload);
         toast.success("Root cause updated successfully");
       } else {
-        await addRootCause(formData);
+        await addRootCause(payload);
         toast.success("Root cause added successfully");
       }
+
       closeModal();
     } catch (err) {
       toast.error(err.response?.data?.message || "Something went wrong");

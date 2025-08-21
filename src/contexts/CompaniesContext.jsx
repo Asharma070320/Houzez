@@ -27,11 +27,7 @@ const CompaniesContext = ({ children }) => {
   // PUT: Update company data
   const updateCompany = async (id, companyData) => {
     try {
-      const response = await authApi.put(`company/update/${id}`, companyData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await authApi.put(`company/update/${id}`, companyData);
 
       // Refresh the companies list
       await getAllCompanies();
@@ -45,6 +41,8 @@ const CompaniesContext = ({ children }) => {
 
   // POST: Create new company
   const createCompany = async (companyData) => {
+    console.log({ companyData });
+
     try {
       const response = await authApi.post(`company/store`, companyData);
 

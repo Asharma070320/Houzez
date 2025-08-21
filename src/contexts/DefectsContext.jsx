@@ -65,7 +65,7 @@ const DefectContextProvider = ({ children }) => {
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {
-    console.log({ defectData });
+    console.log({defectData});
     try {
       setError(null);
       setLoading(true);
@@ -157,9 +157,7 @@ const DefectContextProvider = ({ children }) => {
   //       console.log("defectData.image:", defectData.image);
   //     }
 
-  //     const response = await authApi.put(`defect/update/${id}`, formData, {
-  //       headers: { "Content-Type": "multipart/form-data" },
-  //     });
+  //     const response = await authApi.put(`defect/update/${id}`, defectData);
 
   //     console.log("Defect updated successfully:", response.data);
   //     await fetchDefects(); // refresh after update
@@ -176,56 +174,51 @@ const DefectContextProvider = ({ children }) => {
   // };
 
   const updateDefect = async (id, defectData) => {
-    try {
-      setError(null);
-      setLoading(true);
-
-      // Build plain object for API
-      const payload = {
-        name: defectData.name?.trim() || "",
-        videoLink: defectData.videoLink?.trim() || "",
-        issueType: defectData.issueType || "",
-        severity: defectData.severity || "",
-
-        // Extract only IDs from nested objects
-        activityId: defectData.activityId?._id || defectData.activityId || null,
-        rootCauseId:
-          defectData.rootCauseId?._id || defectData.rootCauseId || null,
-        preventiveActionId:
-          defectData.preventiveActionId?._id ||
-          defectData.preventiveActionId ||
-          null,
-
-        // Convert boolean status → string
-        status:
-          defectData.isActive !== undefined
-            ? defectData.isActive
-              ? "active"
-              : "inactive"
-            : defectData.status || "active",
-
-        // Keep image reference if already uploaded (no file upload handling here)
-        image: defectData.image || null,
-      };
-
-      console.log("update payload:", payload);
-
-      const response = await authApi.put(`defect/update/${id}`, payload);
-
-      console.log("Defect updated successfully:", response.data);
-      await fetchDefects(); // refresh after update
-      return { success: true, data: response.data };
-    } catch (err) {
-      console.error("Error updating defect:", err);
-      const errorMessage =
-        err.response?.data?.message || err.message || "Failed to update defect";
-      setError(errorMessage);
-      return { success: false, error: errorMessage };
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  try {
+    setError(null);
+    setLoading(true);
+ 
+    // Build plain object for API
+    const payload = {
+      name: defectData.name?.trim() || "",
+      videoLink: defectData.videoLink?.trim() || "",
+      issueType: defectData.issueType || "",
+      severity: defectData.severity || "",
+ 
+      // Extract only IDs from nested objects
+      activityId: defectData.activityId?._id || defectData.activityId || null,
+      rootCauseId: defectData.rootCauseId?._id || defectData.rootCauseId || null,
+      preventiveActionId: defectData.preventiveActionId?._id || defectData.preventiveActionId || null,
+ 
+      // Convert boolean status → string
+      status:
+        defectData.isActive !== undefined
+          ? defectData.isActive
+            ? "active"
+            : "inactive"
+          : defectData.status || "active",
+ 
+      // Keep image reference if already uploaded (no file upload handling here)
+      image: defectData.image || null,
+    };
+ 
+    console.log("update payload:", payload);
+ 
+    const response = await authApi.put(`defect/update/${id}`, payload);
+ 
+    console.log("Defect updated successfully:", response.data);
+    await fetchDefects(); // refresh after update
+    return { success: true, data: response.data };
+  } catch (err) {
+    console.error("Error updating defect:", err);
+    const errorMessage =
+      err.response?.data?.message || err.message || "Failed to update defect";
+    setError(errorMessage);
+    return { success: false, error: errorMessage };
+  } finally {
+    setLoading(false);
+  }
+};
   const deleteDefect = async (id) => {
     try {
       setError(null);

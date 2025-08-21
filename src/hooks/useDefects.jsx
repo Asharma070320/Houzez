@@ -112,6 +112,7 @@ const useDefect = () => {
     preventiveActionId: "",
     image: "",
     // isActive: true,
+    // isActive: true,
   });
 
   console.log({ defects, activeTab }, "kkdutkkkdiiek");
@@ -148,6 +149,7 @@ const useDefect = () => {
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
+      // isActive: true,
       // isActive: true,
     });
     setIsModalOpen(true);
@@ -331,54 +333,56 @@ const useDefect = () => {
   // };
 
   const handleImageUpload = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+  const file = event.target.files[0];
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
 
-    reader.onload = (e) => {
-      const img = new Image();
-      img.src = e.target.result;
+  reader.onload = (e) => {
+    const img = new Image();
+    img.src = e.target.result;
 
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
 
-        // 🔹 Resize dimensions (reduce width if too big)
-        const MAX_WIDTH = 800; // adjust as needed
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
+      // 🔹 Resize dimensions (reduce width if too big)
+      const MAX_WIDTH = 800;  // adjust as needed
+      const MAX_HEIGHT = 800;
+      let width = img.width;
+      let height = img.height;
 
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round((height *= MAX_WIDTH / width));
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round((width *= MAX_HEIGHT / height));
-            height = MAX_HEIGHT;
-          }
+      if (width > height) {
+        if (width > MAX_WIDTH) {
+          height = Math.round((height *= MAX_WIDTH / width));
+          width = MAX_WIDTH;
         }
+      } else {
+        if (height > MAX_HEIGHT) {
+          width = Math.round((width *= MAX_HEIGHT / height));
+          height = MAX_HEIGHT;
+        }
+      }
 
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(img, 0, 0, width, height);
 
-        // 🔹 Compress image to ~60% quality
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+      // 🔹 Compress image to ~60% quality
+      const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
 
-        // Store compressed image
-        setModalData((prev) => ({
-          ...prev,
-          image: compressedBase64, // much smaller base64 string
-          // imagePreview: URL.createObjectURL(file), // preview (optional)
-        }));
-      };
+      // Store compressed image
+      setModalData((prev) => ({
+        ...prev,
+        image: compressedBase64,  // much smaller base64 string
+        // imagePreview: URL.createObjectURL(file), // preview (optional)
+      }));
     };
   };
+};
+
+
 
   // Handle issue type checkboxes
   const handleIssueTypeChange = (type, checked) => {
