@@ -301,6 +301,7 @@ import {
 const FloorLayoutModal = ({
   isOpen,
   onClose,
+  handleImageUpload,
   editingLayout,
   modalData,
   checklists, // Add checklists prop
@@ -336,9 +337,11 @@ const FloorLayoutModal = ({
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Store the file object directly
       updateModalData("image", file);
     }
   };
+  // Add this function to handle image upload
 
   const handleImageClick = () => {
     fileInputRef.current?.click();
@@ -354,7 +357,7 @@ const FloorLayoutModal = ({
   const getImagePreview = () => {
     if (modalData.image) {
       if (typeof modalData.image === "string") {
-        return modalData.image; // Existing image URL
+        return modalData.image; // Existing image URL or base64 string
       } else if (modalData.image instanceof File) {
         return URL.createObjectURL(modalData.image); // New file
       }

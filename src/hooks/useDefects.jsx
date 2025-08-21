@@ -104,6 +104,7 @@ const useDefect = () => {
     preventiveActionId: "",
     image: "",
     // isActive: true,
+    // isActive: true,
   });
 
   console.log({ defects, activeTab }, "kkdutkkkdiiek");
@@ -140,6 +141,7 @@ const useDefect = () => {
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
+      // isActive: true,
       // isActive: true,
     });
     setIsModalOpen(true);

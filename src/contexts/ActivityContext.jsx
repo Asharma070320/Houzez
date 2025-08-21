@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { act, createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
 
 export const UserActivityContext = createContext({});
@@ -89,9 +89,7 @@ const ActivityContext = ({ children }) => {
         formData.append("image", activityData.image);
       }
 
-      const response = await authApi.post("activity/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("activity/store", activityData);
 
       console.log("Activity added successfully:", response.data);
       await fetchActivities(); // refresh after add
@@ -130,9 +128,7 @@ const ActivityContext = ({ children }) => {
         formData.append("image", activityData.image);
       }
 
-      const response = await authApi.put(`activity/update/${id}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.put(`activity/update/${id}`, activityData);
 
       console.log("Activity updated successfully:", response.data);
       await fetchActivities(); // refresh after update

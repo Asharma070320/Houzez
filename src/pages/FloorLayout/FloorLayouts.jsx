@@ -32,6 +32,8 @@ const FloorLayouts = () => {
     setTotalPages,
     setCurrentPage,
     setItemsPerPage,
+    handleImageUpload,
+
     // Computed values
     filteredLayouts,
     totalCount,
@@ -448,6 +450,7 @@ const FloorLayouts = () => {
           editingLayout={editingLayout}
           modalData={modalData}
           updateModalData={updateModalData}
+          handleImageUpload={handleImageUpload}
           handleSave={handleSave}
           loading={loading}
           checklists={checklists}
