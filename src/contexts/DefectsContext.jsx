@@ -65,6 +65,7 @@ const DefectContextProvider = ({ children }) => {
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {
+    console.log({ defectData });
     try {
       setError(null);
       setLoading(true);
@@ -101,9 +102,7 @@ const DefectContextProvider = ({ children }) => {
         formData.append("image", defectData.image);
       }
 
-      const response = await authApi.post("defect/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post("defect/store", defectData);
 
       console.log("Defect added successfully:", response.data);
       await fetchDefects(); // refresh after add

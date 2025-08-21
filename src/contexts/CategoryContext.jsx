@@ -61,9 +61,6 @@ const CategoryContext = ({ children }) => {
     }
   };
 
-
-  
-
   const toggleSubStatus = async (id) => {
     setLoading(true);
     setError(null);
@@ -276,9 +273,10 @@ const CategoryContext = ({ children }) => {
         formData.append("image", subCategoryData.image);
       }
 
-      const response = await authApi.post("sub-category/store", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await authApi.post(
+        "sub-category/store",
+        subCategoryData
+      );
 
       console.log("Subcategory added successfully:", response.data);
       await fetchSubCategories(); // refresh after add
@@ -321,10 +319,7 @@ const CategoryContext = ({ children }) => {
 
       const response = await authApi.put(
         `sub-category/update/${id}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
+        subCategoryData
       );
 
       console.log("Subcategory updated successfully:", response.data);

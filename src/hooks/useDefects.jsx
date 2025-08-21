@@ -103,7 +103,7 @@ const useDefect = () => {
     rootCauseId: "",
     preventiveActionId: "",
     image: "",
-    isActive: true,
+    // isActive: true,
   });
 
   console.log({ defects, activeTab }, "kkdutkkkdiiek");
@@ -140,7 +140,7 @@ const useDefect = () => {
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
-      isActive: true,
+      // isActive: true,
     });
     setIsModalOpen(true);
   };
@@ -153,17 +153,17 @@ const useDefect = () => {
     if (result.success) {
       const defectData = result.data;
       setModalData({
-        name: defectData.name || "",
-        videoLink: defectData.videoLink || "",
-        activityId: defectData.activityId || "",
-        issueType: Array.isArray(defectData.issueType)
-          ? defectData.issueType
-          : [defectData.issueType].filter(Boolean),
-        severity: defectData.severity || "Major",
-        rootCauseId: defectData.rootCauseId || "",
-        preventiveActionId: defectData.preventiveActionId || "",
-        image: defectData.image || "",
-        isActive: defectData.isActive,
+        name: defectData?.name || "",
+        videoLink: defectData?.videoLink || "",
+        activityId: defectData?.activityId || "",
+        issueType: Array.isArray(defectData?.issueType)
+          ? defectData?.issueType
+          : [defectData?.issueType].filter(Boolean),
+        severity: defectData?.severity || "Major",
+        rootCauseId: defectData?.rootCauseId || "",
+        preventiveActionId: defectData?.preventiveActionId || "",
+        image: defectData?.image || "",
+        // isActive: defectData?.isActive,
       });
     } else {
       // Fallback to current defect data
@@ -178,7 +178,7 @@ const useDefect = () => {
         rootCauseId: defect.rootCauseId || "",
         preventiveActionId: defect.preventiveActionId || "",
         image: defect.image || "",
-        isActive: defect.isActive,
+        // isActive: defect.isActive,
       });
     }
     setIsModalOpen(true);
@@ -290,36 +290,86 @@ const useDefect = () => {
   };
 
   // Image upload handler
+  // const handleImageUpload = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     // Validate file type
+  //     const validTypes = [
+  //       "image/jpeg",
+  //       "image/jpg",
+  //       "image/png",
+  //       "image/gif",
+  //       "image/webp",
+  //     ];
+  //     if (!validTypes.includes(file.type)) {
+  //       alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
+  //       return;
+  //     }
+
+  //     // Validate file size (max 5MB)
+  //     const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+  //     if (file.size > maxSize) {
+  //       alert("Please select an image smaller than 5MB");
+  //       return;
+  //     }
+
+  //     // Store the actual file for upload and create URL for preview
+  //     setModalData((prev) => ({
+  //       ...prev,
+  //       image: file,
+  //       imagePreview: URL.createObjectURL(file),
+  //     }));
+  //   }
+  // };
+
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
-    if (file) {
-      // Validate file type
-      const validTypes = [
-        "image/jpeg",
-        "image/jpg",
-        "image/png",
-        "image/gif",
-        "image/webp",
-      ];
-      if (!validTypes.includes(file.type)) {
-        alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-        return;
-      }
+    if (!file) return;
 
-      // Validate file size (max 5MB)
-      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-      if (file.size > maxSize) {
-        alert("Please select an image smaller than 5MB");
-        return;
-      }
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
 
-      // Store the actual file for upload and create URL for preview
-      setModalData((prev) => ({
-        ...prev,
-        image: file,
-        imagePreview: URL.createObjectURL(file),
-      }));
-    }
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // 🔹 Resize dimensions (reduce width if too big)
+        const MAX_WIDTH = 800; // adjust as needed
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height *= MAX_WIDTH / width));
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width *= MAX_HEIGHT / height));
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // 🔹 Compress image to ~60% quality
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+        // Store compressed image
+        setModalData((prev) => ({
+          ...prev,
+          image: compressedBase64, // much smaller base64 string
+          // imagePreview: URL.createObjectURL(file), // preview (optional)
+        }));
+      };
+    };
   };
 
   // Handle issue type checkboxes

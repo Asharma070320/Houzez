@@ -201,12 +201,12 @@ const MainCategories = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Name
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Total Sub Category
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Total Items
-                  </th>
+                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Color
                   </th>
@@ -244,12 +244,12 @@ const MainCategories = () => {
                       <td className="py-4 px-4 text-gray-900">
                         {category.name}
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         {category.totalSubCategory}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {category.totalItems}
-                      </td>
+                      </td> */}
                       <td className="py-4 px-4">
                         <div
                           className="w-6 h-6 rounded-full"
