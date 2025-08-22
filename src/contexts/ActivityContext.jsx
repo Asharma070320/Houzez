@@ -67,32 +67,23 @@ const ActivityContext = ({ children }) => {
   const addActivity = async (activityData) => {
     try {
       setError(null);
+
+      // Create form data if you need to send file
       const formData = new FormData();
 
-      // Ensure proper data formatting
-      formData.append("activityName", activityData.activityName?.trim() || "");
-      formData.append("category", activityData.category || "");
-      formData.append("subcategory", activityData.subcategory || "");
-      formData.append("color", activityData.color || "#6B7280");
-
-      // Handle status properly - convert boolean to string
-      const status =
-        activityData.isActive !== undefined
-          ? activityData.isActive
-            ? "active"
-            : "inactive"
-          : activityData.status || "active";
-      formData.append("status", status);
-
-      // Handle image upload
-      if (activityData.image instanceof File) {
-        formData.append("image", activityData.image);
-      }
+      // Append all fields
+      Object.keys(activityData).forEach((key) => {
+        if (key === "image" && activityData[key] instanceof File) {
+          formData.append(key, activityData[key]);
+        } else {
+          formData.append(key, activityData[key]);
+        }
+      });
 
       const response = await authApi.post("activity/store", activityData);
 
       console.log("Activity added successfully:", response.data);
-      await fetchActivities(); // refresh after add
+      await fetchActivities();
       return { success: true, data: response.data };
     } catch (err) {
       console.error("Error adding activity:", err);

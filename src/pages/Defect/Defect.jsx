@@ -13,6 +13,7 @@ import {
 import useDefect from "../../hooks/useDefects";
 import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
+import UploadToSpace from "../../utils/uploadToSpace";
 
 const Defect = () => {
   const {
@@ -52,7 +53,11 @@ const Defect = () => {
     handleSave,
     handleDelete,
     toggleActive,
-
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
     // Modal data handlers
     updateModalData,
     handleImageUpload,
@@ -518,45 +523,22 @@ const Defect = () => {
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
-                <label htmlFor="image-upload" className="cursor-pointer">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors relative overflow-hidden">
-                    {modalData.imagePreview || modalData.image ? (
-                      <img
-                        src={modalData.imagePreview || modalData.image}
-                        alt="Defect preview"
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                    ) : (
-                      <div className="text-center">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 bg-gray-300 rounded flex items-center justify-center">
-                          <svg
-                            className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </div>
-                        <span className="text-xs text-gray-600 font-medium">
-                          Upload Image
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </label>
-                <input
-                  id="image-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
+                <UploadToSpace
+                  onUploadSuccess={handleUploadSuccess}
+                  onUploadError={handleUploadError}
+                  onUploadStart={handleUploadStart}
+                  initialImage={modalData.image}
+                  className="flex justify-center"
                 />
               </div>
-
+              {imageUploading && (
+                <div className="text-center mb-4">
+                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
+                  <p className="text-sm text-gray-600 mt-2">
+                    Uploading image...
+                  </p>
+                </div>
+              )}
               <div className="space-y-4">
                 {/* Activity Dropdown */}
                 <div>

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Check,
 } from "lucide-react";
+import UploadToSpace from "../../../utils/uploadToSpace";
 
 const FloorLayoutModal = ({
   isOpen,
@@ -16,6 +17,11 @@ const FloorLayoutModal = ({
   checklists, // Add checklists prop
   updateModalData,
   handleSave,
+  handleUploadSuccess,
+  handleUploadError,
+  handleUploadStart,
+  imageUploading,
+  uploadedImageUrl,
   loading = false,
 }) => {
   const fileInputRef = useRef(null);
@@ -173,57 +179,21 @@ const FloorLayoutModal = ({
                 Layout Image
               </label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-                {imagePreview ? (
-                  <div className="relative">
-                    <img
-                      src={imagePreview}
-                      alt="Layout preview"
-                      className="w-full h-48 object-cover rounded-md"
-                    />
-                    <div className="absolute top-2 right-2 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handleImageClick}
-                        className="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 transition-colors"
-                        disabled={loading}
-                      >
-                        <Upload className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={removeImage}
-                        className="bg-red-500 text-white p-2 rounded-md hover:bg-red-600 transition-colors"
-                        disabled={loading}
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    className="text-center cursor-pointer hover:bg-gray-50 rounded-md p-4 transition-colors"
-                    onClick={handleImageClick}
-                  >
-                    <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600 mb-1">
-                      Click to upload layout image
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      PNG, JPG, GIF up to 10MB
-                    </p>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  disabled={loading}
+                <UploadToSpace
+                  onUploadSuccess={handleUploadSuccess}
+                  onUploadError={handleUploadError}
+                  onUploadStart={handleUploadStart}
+                  initialImage={modalData.image}
+                  className="flex justify-center"
                 />
               </div>
             </div>
-
+            {imageUploading && (
+              <div className="text-center mb-4">
+                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
+                <p className="text-sm text-gray-600 mt-2">Uploading image...</p>
+              </div>
+            )}
             {/* Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

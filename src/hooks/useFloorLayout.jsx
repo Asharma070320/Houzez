@@ -30,6 +30,9 @@ const useFloorLayouts = () => {
   const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
   const [editingLayout, setEditingLayout] = useState(null);
   const [selectedLayout, setSelectedLayout] = useState(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
 
   // Pagination state
 
@@ -57,7 +60,22 @@ const useFloorLayouts = () => {
       .map((id) => (typeof id === "object" && id._id ? id._id : id))
       .filter((id) => typeof id === "string");
   };
+  const handleUploadSuccess = (imageKey, file) => {
+    setUploadedImageUrl(imageKey);
+    setImageFile(file);
+    setImageUploading(false);
+    setModalData((prev) => ({ ...prev, image: imageKey }));
+    toast.success("Image uploaded successfully to S3");
+  };
 
+  const handleUploadError = (errorMessage) => {
+    setImageUploading(false);
+    toast.error(errorMessage);
+  };
+
+  const handleUploadStart = () => {
+    setImageUploading(true);
+  };
   // Mapped Floor Layouts (UI shape)
   const floorLayouts = useMemo(() => {
     console.log("inside hook floor data", data.floorLayouts);
@@ -111,12 +129,14 @@ const useFloorLayouts = () => {
   // Modal operations
   const openAddModal = () => {
     setEditingLayout(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
     setModalData({
       name: "",
       type: "residential",
       description: "",
       checklist_ids: [],
-      image: null,
+      image: "",
       status: true,
     });
     setIsModalOpen(true);
@@ -124,6 +144,8 @@ const useFloorLayouts = () => {
 
   const openEditModal = async (layout) => {
     setEditingLayout(layout);
+    setImageFile(null);
+    setUploadedImageUrl("");
 
     // Find the original layout data from the context
     const originalLayout = (data?.floorLayouts || []).find(
@@ -140,11 +162,13 @@ const useFloorLayouts = () => {
       checklist_ids: normalizeChecklistIds(
         originalLayout?.checklist_ids || layout.checklist_ids || []
       ),
-      image: layout.image || null,
+      image: layout.image || "",
       status: layout.isActive,
     });
     setIsModalOpen(true);
   };
+
+  // Update the closeModal function
 
   const openChecklistModal = (layout) => {
     console.log("hook checklist check", layout, data);
@@ -157,16 +181,18 @@ const useFloorLayouts = () => {
     setSelectedLayout(originalLayout || layout);
     setIsChecklistModalOpen(true);
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingLayout(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setImageUploading(false);
     setModalData({
       name: "",
       type: "residential",
       description: "",
       checklist_ids: [],
-      image: null,
+      image: "",
       status: true,
     });
   };
@@ -194,6 +220,9 @@ const useFloorLayouts = () => {
       // Convert boolean status to string format expected by API
       const statusString = modalData.status ? "active" : "inactive";
 
+      // Use uploaded image key if available, otherwise use existing image
+      const finalImage = uploadedImageUrl || modalData.image;
+
       // Create the layout data object
       const layoutData = {
         name: modalData.name.trim(),
@@ -201,16 +230,8 @@ const useFloorLayouts = () => {
         description: modalData.description.trim(),
         checklist_ids: normalizedChecklistIds,
         status: statusString, // Use string format
+        image: finalImage, // Use the image key
       };
-
-      // Only include image if it's a base64 string (not a File object)
-      if (typeof modalData.image === "string") {
-        layoutData.image = modalData.image;
-      } else if (modalData.image instanceof File) {
-        // If it's a File object, convert it to base64
-        const base64Image = await convertFileToBase64(modalData.image);
-        layoutData.image = base64Image;
-      }
 
       console.log("Layout data to send:", layoutData);
 
@@ -222,13 +243,18 @@ const useFloorLayouts = () => {
         closeModal();
         // Show success message if needed
         console.log(res.message || "Operation successful");
+        toast.success(
+          editingLayout
+            ? "Layout updated successfully"
+            : "Layout added successfully"
+        );
       } else {
         setError(res.error);
-        alert(res.error || "Operation failed");
+        toast.error(res.error || "Operation failed");
       }
     } catch (err) {
       setError(err.message);
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -400,7 +426,11 @@ const useFloorLayouts = () => {
     handleImageUpload,
     // Helper functions
     getTypeDisplayName,
-
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
     // Active and inactive counts
     activeCount,
     inactiveCount,
