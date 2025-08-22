@@ -584,7 +584,7 @@ const Materials = () => {
                   >
                     <option value="">Select Type</option>
                     <option value="Material">Material</option>
-                    <option value="Type">Type</option>
+                    <option value="Type">Item</option>
                   </select>
                   {shouldShowError("materialsAndType") && !isTypeValid && (
                     <p className="text-red-500 text-xs mt-1">Type is required</p>

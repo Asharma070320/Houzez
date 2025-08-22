@@ -5,6 +5,7 @@ export const ROUTES = {
   PRIVATE: {
     DASHBOARD: "/dashboard",
     QMS: "/qms",
+    
     REPORT_SOCM: "/qms/:projectId/socm",
     REPORT_SOCM_SOCMDETAILS: "/qms/:projectId/socm/:socmId",
     REPORT_SOCM_SOCM_EDIT: "/qms/:projectId/socm/edit/:socmId",
