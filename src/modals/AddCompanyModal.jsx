@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import UploadToSpace from "../utils/uploadToSpace"; // Adjust path as needed
 import AddAssignModal from "./AddAssignModal";
 
 const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
@@ -14,6 +15,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
   });
   const [logoPreview, setLogoPreview] = useState(null);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [uploadedImageKey, setUploadedImageKey] = useState("");
 
   useEffect(() => {
     if (editingCompany) {
@@ -28,13 +30,20 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
         country: editingCompany?.location?.address,
         status: editingCompany?.status,
       });
-      setLogoPreview(editingCompany.logo);
+
+      // Set the initial image for UploadToSpace
+      setUploadedImageKey(editingCompany.image || "");
+      setLogoPreview(
+        editingCompany.image
+          ? `${import.meta.env.VITE_ENDPOINT}/${
+              import.meta.env.VITE_BUCKET_NAME
+            }/${editingCompany.image}`
+          : null
+      );
     } else {
       resetForm();
     }
   }, [editingCompany, isOpen]);
-
-  console.log({ formData });
 
   const resetForm = () => {
     setFormData({
@@ -48,6 +57,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       status: "active",
     });
     setLogoPreview(null);
+    setUploadedImageKey("");
   };
 
   const handleInputChange = (e) => {
@@ -58,24 +68,32 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     }));
   };
 
-  const handleLogoUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setLogoPreview(reader.result);
-        setFormData((prev) => ({
-          ...prev,
-          logo: file,
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
+  // Handle successful upload
+  const handleUploadSuccess = (imageKey, file) => {
+    setUploadedImageKey(imageKey);
+    setFormData((prev) => ({
+      ...prev,
+      logo: imageKey,
+    }));
+
+    // Create preview URL
+    const previewUrl = URL.createObjectURL(file);
+    setLogoPreview(previewUrl);
+  };
+
+  // Handle upload error
+  const handleUploadError = (errorMessage) => {
+    console.error("Upload error:", errorMessage);
+    alert(errorMessage);
   };
 
   const handleSubmit = () => {
     if (formData.companyName.trim()) {
-      onSave(formData);
+      const obj = {
+        ...formData,
+        imageUrl: uploadedImageKey, // Use the key from UploadToSpace
+      };
+      onSave(obj);
       resetForm();
     }
   };
@@ -94,7 +112,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
           className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col"
           style={{ scrollbarWidth: "none" }}
         >
-          {/* Header - Changed text color to red-400 */}
+          {/* Header */}
           <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
             <h2 className="text-lg sm:text-xl font-medium text-red-400">
               {editingCompany
@@ -121,7 +139,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
             </button>
           </div>
 
-          {/* Content - No structural changes, only color updates */}
+          {/* Content */}
           <div className="p-4 sm:p-6">
             <div className="space-y-4 sm:space-y-2">
               <div className="flex items-center space-x-4">
@@ -129,33 +147,17 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Upload Logo
                   </label>
-                  <div className="relative">
-                    <input
-                      type="file"
-                      accept=".png,.jpg,.jpeg"
-                      onChange={handleLogoUpload}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                    {/* Changed bg from green to red */}
-                    <div className="w-20 h-20 bg-red-400  rounded flex items-center justify-center text-white font-medium cursor-pointer hover:bg-red-600 transition-colors">
-                      {logoPreview ? (
-                        <img
-                          src={logoPreview}
-                          alt="Logo preview"
-                          className="w-full h-full object-cover rounded"
-                        />
-                      ) : (
-                        <span className="text-xs text-center leading-tight">
-                          +<br />
-                          Upload
-                        </span>
-                      )}
-                    </div>
-                  </div>
+
+                  {/* Replace the manual file input with UploadToSpace */}
+                  <UploadToSpace
+                    onUploadSuccess={handleUploadSuccess}
+                    onUploadError={handleUploadError}
+                    initialImage={editingCompany?.image || ""}
+                    className="w-20 h-20"
+                  />
                 </div>
 
                 <div className="flex-1 space-y-3 min-w-0">
-                  {/* Changed focus ring to red */}
                   <input
                     type="text"
                     name="companyName"
@@ -164,7 +166,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                     placeholder="Company / Department *"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
                   />
-                  {/* Changed focus ring to red */}
                   <input
                     type="text"
                     name="shortName"
@@ -176,13 +177,12 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                 </div>
               </div>
               <p className="text-xs text-gray-500">
-                * png, jpg file formats are allowed. size limit up to 150kb is
+                * png, jpg file formats are allowed. size limit up to 5MB is
                 supported
               </p>
 
               <div className="rounded-md p-4">
                 <div className="space-y-3">
-                  {/* Changed focus ring to red */}
                   <input
                     type="text"
                     name="address"
@@ -192,7 +192,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
                   />
                   <div className="grid grid-cols-2 gap-3">
-                    {/* Changed focus ring to red */}
                     <input
                       type="text"
                       name="city"
@@ -201,7 +200,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       placeholder="City"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
                     />
-                    {/* Changed focus ring to red */}
                     <input
                       type="text"
                       name="state"
@@ -211,7 +209,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
                     />
                   </div>
-                  {/* Changed focus ring to red */}
                   <input
                     type="text"
                     name="country"
@@ -233,7 +230,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                     onChange={handleInputChange}
                     className="sr-only"
                   />
-                  {/* Changed border and bg to red */}
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                       formData.status === "active"
@@ -257,7 +253,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                     onChange={handleInputChange}
                     className="sr-only"
                   />
-                  {/* Changed border and bg to red */}
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                       formData.status === "inactive"
@@ -274,7 +269,6 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
               </div>
 
               <div className="flex space-x-3 pt-4">
-                {/* Changed button to red */}
                 <button
                   onClick={handleSubmit}
                   className="bg-red-400 hover:bg-red-500 text-white px-6 py-2 rounded-md font-medium transition-colors text-sm"

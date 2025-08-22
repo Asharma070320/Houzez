@@ -55,6 +55,11 @@ const FloorLayouts = () => {
     handleDelete,
     toggleActive,
 
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
     //acitve and inactive
     activeCount,
     inactiveCount,
@@ -450,10 +455,14 @@ const FloorLayouts = () => {
           editingLayout={editingLayout}
           modalData={modalData}
           updateModalData={updateModalData}
-          handleImageUpload={handleImageUpload}
           handleSave={handleSave}
           loading={loading}
           checklists={checklists}
+          handleUploadSuccess={handleUploadSuccess}
+          handleUploadError={handleUploadError}
+          handleUploadStart={handleUploadStart}
+          imageUploading={imageUploading}
+          uploadedImageUrl={uploadedImageUrl}
         />
       )}
 

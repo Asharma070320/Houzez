@@ -94,12 +94,12 @@ const MaterialContextProvider = ({ children }) => {
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
         // Handle status properly - convert boolean to string
-        status:
-          materialData.isActive !== undefined
-            ? materialData.isActive
-              ? "active"
-              : "inactive"
-            : materialData.status || "active",
+        // status:
+        //   materialData.isActive !== undefined
+        //     ? materialData.isActive
+        //       ? "active"
+        //       : "inactive"
+        //     : materialData.status || "active",
         materialsAndType: materialData.materialsAndType, // Add this line
       };
 
@@ -129,12 +129,12 @@ const MaterialContextProvider = ({ children }) => {
         description: materialData.description?.trim() || "",
         checklistId: materialData.checklistId,
         // Handle status properly - convert boolean to string
-        status:
-          materialData.isActive !== undefined
-            ? materialData.isActive
-              ? "active"
-              : "inactive"
-            : materialData.status || "active",
+        // status:
+        //   materialData.isActive !== undefined
+        //     ? materialData.isActive
+        //       ? "active"
+        //       : "inactive"
+        //     : materialData.status || "active",
         materialsAndType: materialData.materialsAndType, // Add this line
       };
 
@@ -206,7 +206,7 @@ const MaterialContextProvider = ({ children }) => {
       const normalizedMaterial = {
         ...material,
         isActive: material.status === "active" || material.isActive === true,
-        status: material.status || (material.isActive ? "active" : "inactive"),
+        // status: material.status || (material.isActive ? "active" : "inactive"),
       };
 
       return { success: true, data: normalizedMaterial };

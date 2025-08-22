@@ -273,6 +273,172 @@ const SocmDetail = () => {
                 </div>
               </div>
             </div>
+
+            {/* Personnel Information */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <User className="w-5 h-5" />
+                Personnel
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contractor
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {socmData.contractorId?.name || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Sub-Contractor
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {socmData.subContractorId?.firstName || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Inspector
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {socmData.inspectorId?.firstName || "N/A"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Issue Types */}
+            {/* <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                Issue Types
+              </h2>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-3 h-3 rounded-full ${
+                      socmData.issueType?.workmanShip
+                        ? "bg-green-500"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <span
+                    className={
+                      socmData.issueType?.workmanShip
+                        ? "text-green-700"
+                        : "text-gray-500"
+                    }
+                  >
+                    Workmanship
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-3 h-3 rounded-full ${
+                      socmData.issueType?.material
+                        ? "bg-green-500"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <span
+                    className={
+                      socmData.issueType?.material
+                        ? "text-green-700"
+                        : "text-gray-500"
+                    }
+                  >
+                    Material
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-3 h-3 rounded-full ${
+                      socmData.issueType?.designDeviation
+                        ? "bg-green-500"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <span
+                    className={
+                      socmData.issueType?.designDeviation
+                        ? "text-green-700"
+                        : "text-gray-500"
+                    }
+                  >
+                    Design Deviation
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-3 h-3 rounded-full ${
+                      socmData.issueType?.method
+                        ? "bg-green-500"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <span
+                    className={
+                      socmData.issueType?.method
+                        ? "text-green-700"
+                        : "text-gray-500"
+                    }
+                  >
+                    Method
+                  </span>
+                </div>
+              </div>
+            </div> */}
+
+            {/* Defect Media */}
+            {/* {socmData.defect && socmData.defect.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                  Defect Evidence
+                </h2>
+                <div className="space-y-4">
+                  {socmData.defect.map((defectItem, index) => (
+                    <div
+                      key={index}
+                      className="border border-gray-200 rounded-lg p-4"
+                    >
+                      <div className="flex items-start gap-4">
+                        <div className="flex-shrink-0">
+                          {isVideoFile(defectItem.fileName) ? (
+                            <Video className="w-8 h-8 text-purple-500" />
+                          ) : (
+                            <ImageIcon className="w-8 h-8 text-blue-500" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-medium text-gray-900">
+                            {defectItem.fileName}
+                          </h3>
+                          {defectItem.comment && (
+                            <div className="mt-2">
+                              <h4 className="text-sm font-medium text-gray-600 mb-1">
+                                Comments:
+                              </h4>
+                              <div className="space-y-1">
+                                {parseComments(defectItem.comment).map(
+                                  (comment, commentIndex) => (
+                                    <p
+                                      key={commentIndex}
+                                      className="text-sm text-gray-700 bg-gray-50 p-2 rounded"
+                                    >
+                                      {comment}
+                                    </p>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )} */}
           </div>
 
           {/* Sidebar */}
@@ -320,6 +486,34 @@ const SocmDetail = () => {
             </div>
 
             {/* Progress Updates */}
+            {/* {socmData.reassignedUpdates &&
+              socmData.reassignedUpdates.length > 0 && (
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                    Progress Updates
+                  </h2>
+                  <div className="space-y-4">
+                    {socmData.reassignedUpdates.map((update, index) => (
+                      <div
+                        key={index}
+                        className="border-l-2 border-blue-200 pl-4"
+                      >
+                        <div className="text-sm text-gray-500">
+                          {formatDate(update.reassignedDate)}
+                        </div>
+                        {update.remark && (
+                          <p className="text-gray-900 mt-1">{update.remark}</p>
+                        )}
+                        {update.costOfRepair && (
+                          <p className="text-sm text-gray-600 mt-1">
+                            Cost of Repair: ${update.costOfRepair}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )} */}
           </div>
         </div>
       </div>

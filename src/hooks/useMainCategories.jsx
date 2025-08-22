@@ -29,9 +29,9 @@ const useMainCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
-
   // Pagination state
   // const [currentPage, setCurrentPage] = useState(1);
   // const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -79,134 +79,19 @@ const useMainCategories = () => {
       return matchesTab && matchesSearch;
     });
   }, [categories, activeTab, searchTerm]);
-
-  // ---------Pagination calculations -------------
-  const totalCount = filteredCategories.length;
-  // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
-
-  // console.log({totalCount,totalPages,startIndex,endIndex});
-
-  // Reset to first page when filters change
-  // useEffect(() => {
-  //   setCurrentPage(1);
-  // }, [activeTab, searchTerm, itemsPerPage]);
-
-  // Calculate active/inactive counts
-  const activeCount = categories.filter((cat) => cat.isActive).length;
-  const inactiveCount = categories.length - activeCount;
-
-  // Modal operations
-  const openAddModal = () => {
-    setEditingCategory(null);
-    setImageFile(null);
-    setModalData({
-      name: "",
-      color: "#6B7280",
-      description: "",
-      image: "/api/placeholder/40/40",
-      isActive: true,
-    });
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (category) => {
-    setEditingCategory(category);
-    setImageFile(null);
-
-    setModalData({
-      name: category.name.trim(),
-      totalSubCategory: category.totalSubCategory,
-      totalItems: category.totalItems,
-      color: category.color,
-      description: category.description,
-      image: category.image,
-      // isActive: category.isActive,
-    });
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setEditingCategory(null);
-    setImageFile(null);
-    setUploadedImageUrl("");
-    setImageUploading(false);
-    setModalData({
-      name: "",
-      color: "#6B7280",
-      description: "",
-      image: "/api/placeholder/40/40",
-      isActive: true,
-    });
-  };
-  // Enhanced CRUD operations with proper error handling and toast notifications
-  const handleSave = async () => {
-    if (!modalData.name.trim()) {
-      toast.error("Category name is required");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Prepare the category data as JSON
-      const categoryData = {
-        name: modalData.name.trim(),
-        description: modalData.description.trim(),
-        color: modalData.color,
-        // isActive: modalData.isActive,
-        status: modalData.isActive ? "active" : "inactive",
-        image: uploadedImageUrl || modalData.image, // Use uploaded image URL if available
-      };
-
-      console.log("Sending category data:", categoryData);
-
-      const result = editingCategory
-        ? await updateCategory(editingCategory.id, categoryData)
-        : await addCategory(categoryData);
-
-      if (result.success) {
-        closeModal();
-        toast.success(
-          editingCategory
-            ? "Category updated successfully"
-            : "Category added successfully"
-        );
-        // Refresh data
-        if (fetchCategories) {
-          await fetchCategories();
-        }
-      } else {
-        toast.error(result.error || "Something went wrong");
-      }
-    } catch (err) {
-      console.error("Error saving category:", err);
-      toast.error("Failed to save category");
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Handle upload success - store the S3 URL
   const handleUploadSuccess = (imageUrl, file) => {
     setUploadedImageUrl(imageUrl);
     setImageFile(file);
     setImageUploading(false);
+    setModalData((prev) => ({ ...prev, image: imageUrl }));
     toast.success("Image uploaded successfully to S3");
   };
 
-  // Handle upload error
   const handleUploadError = (errorMessage) => {
     setImageUploading(false);
     toast.error(errorMessage);
   };
 
-  // Handle upload start
   const handleUploadStart = () => {
     setImageUploading(true);
   };
@@ -244,6 +129,119 @@ const useMainCategories = () => {
       } finally {
         setLoading(false);
       }
+    }
+  };
+  // ---------Pagination calculations -------------
+  const totalCount = filteredCategories.length;
+  // const totalPages = Math.ceil(totalCount / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
+
+  // console.log({totalCount,totalPages,startIndex,endIndex});
+
+  // Reset to first page when filters change
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
+
+  // Calculate active/inactive counts
+  const activeCount = categories.filter((cat) => cat.isActive).length;
+  const inactiveCount = categories.length - activeCount;
+
+  // Modal operations
+  const openAddModal = () => {
+    setEditingCategory(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setModalData({
+      name: "",
+      color: "#6B7280",
+      description: "",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (category) => {
+    setEditingCategory(category);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setModalData({
+      name: category.name.trim(),
+      totalSubCategory: category.totalSubCategory,
+      totalItems: category.totalItems,
+      color: category.color,
+      description: category.description,
+      image: category.image,
+      isActive: category.isActive,
+    });
+    setIsModalOpen(true);
+  };
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingCategory(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setImageUploading(false);
+    setModalData({
+      name: "",
+      color: "#6B7280",
+      description: "",
+      image: "/api/placeholder/40/40",
+      isActive: true,
+    });
+  };
+
+  // Enhanced CRUD operations with proper error handling and toast notifications
+  const handleSave = async () => {
+    if (!modalData.name.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      const finalImageUrl = uploadedImageUrl || modalData.image;
+
+      // Prepare the category data as JSON
+      const categoryData = {
+        name: modalData.name.trim(),
+        description: modalData.description.trim(),
+        color: modalData.color,
+        // isActive: modalData.isActive,
+        status: modalData.isActive ? "active" : "inactive",
+        image: finalImageUrl, // Use uploaded image URL if available
+      };
+
+      console.log("Sending category data:", categoryData);
+
+      const result = editingCategory
+        ? await updateCategory(editingCategory.id, categoryData)
+        : await addCategory(categoryData);
+
+      if (result.success) {
+        closeModal();
+        toast.success(
+          editingCategory
+            ? "Category updated successfully"
+            : "Category added successfully"
+        );
+        // Refresh data
+        if (fetchCategories) {
+          await fetchCategories();
+        }
+      } else {
+        toast.error(result.error || "Something went wrong");
+      }
+    } catch (err) {
+      console.error("Error saving category:", err);
+      toast.error("Failed to save category");
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -404,6 +402,11 @@ const useMainCategories = () => {
     handleSave,
     handleDelete,
     toggleActive,
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
 
     // Modal data handlers
     updateModalData,
@@ -420,11 +423,6 @@ const useMainCategories = () => {
     clearSearch,
     resetFilters,
     fetchCategories,
-    handleUploadSuccess,
-    handleUploadError,
-    handleUploadStart,
-    imageUploading,
-    uploadedImageUrl,
   };
 };
 

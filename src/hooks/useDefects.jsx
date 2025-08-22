@@ -16,8 +16,31 @@ const useDefect = () => {
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
   const [activity, setActivity] = useState([]);
+
+  const [activityId, setActivityId] = useState([]);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+
+  const [activityName, setActivityName] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
+  const handleUploadSuccess = (imageKey, file) => {
+    setUploadedImageUrl(imageKey);
+    setImageFile(file);
+    setImageUploading(false);
+    setModalData((prev) => ({ ...prev, image: imageKey }));
+    toast.success("Image uploaded successfully to S3");
+  };
+
+  const handleUploadError = (errorMessage) => {
+    setImageUploading(false);
+    toast.error(errorMessage);
+  };
+
+  const handleUploadStart = () => {
+    setImageUploading(true);
+  };
 
   useEffect(() => {
     const getActivity = async () => {
@@ -30,6 +53,10 @@ const useDefect = () => {
         toast.error("Failed to load activity");
       }
     };
+    console.log("activityactivity", { activity });
+
+    console.log("activityId", activityId);
+    console.log("activityName", activityName);
 
     const getRootCause = async () => {
       try {
@@ -133,6 +160,8 @@ const useDefect = () => {
   // Modal operations
   const openAddModal = () => {
     setEditingDefect(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
     setModalData({
       name: "",
       videoLink: "",
@@ -146,9 +175,10 @@ const useDefect = () => {
     });
     setIsModalOpen(true);
   };
-
   const openEditModal = async (defect) => {
     setEditingDefect(defect);
+    setImageFile(null);
+    setUploadedImageUrl("");
 
     // Fetch complete defect data for editing
     const result = await ctx.getDefect(defect._id || defect.id);
@@ -189,17 +219,25 @@ const useDefect = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingDefect(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setImageUploading(false);
   };
 
   // CRUD operations using context
   const handleSave = async () => {
     if (!modalData.name.trim()) {
+      toast.error("Defect name is required");
       return;
     }
+
+    // Use uploaded image key if available, otherwise use existing image
+    const finalImage = uploadedImageUrl || modalData.image;
 
     // Prepare data for API
     const defectData = {
       ...modalData,
+      image: finalImage,
       issueType: Array.isArray(modalData.issueType)
         ? modalData.issueType.join(", ")
         : modalData.issueType,
@@ -219,8 +257,12 @@ const useDefect = () => {
 
     if (result.success) {
       closeModal();
+      toast.success(
+        editingDefect
+          ? "Defect updated successfully"
+          : "Defect added successfully"
+      );
     }
-    // Error handling is done in context
   };
 
   const handleDelete = async (id) => {
@@ -306,8 +348,7 @@ const useDefect = () => {
       // Store the actual file for upload and create URL for preview
       setModalData((prev) => ({
         ...prev,
-        image: file,
-        imagePreview: URL.createObjectURL(file),
+        image: URL.createObjectURL(file),
       }));
     }
   };
@@ -379,7 +420,11 @@ const useDefect = () => {
     handleImageUpload,
     handleIssueTypeChange,
     setModalData,
-
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
     // Context functions
     retryFetch: ctx?.retryFetch,
     clearError: ctx?.clearError,

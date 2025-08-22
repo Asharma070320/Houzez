@@ -70,40 +70,21 @@ const DefectContextProvider = ({ children }) => {
     try {
       setError(null);
       setLoading(true);
-      const formData = new FormData();
 
-      // Map form data to API expected format
-      formData.append("name", defectData.name?.trim() || "");
-      formData.append("videoLink", defectData.videoLink?.trim() || "");
-      formData.append("issueType", defectData.issueType || "");
-      formData.append("severity", defectData.severity || "");
+      // Prepare the payload - use the image key directly
+      const payload = {
+        name: defectData.name?.trim() || "",
+        videoLink: defectData.videoLink?.trim() || "",
+        issueType: defectData.issueType || "",
+        severity: defectData.severity || "",
+        activityId: defectData.activityId || "",
+        rootCauseId: defectData.rootCauseId || "",
+        preventiveActionId: defectData.preventiveActionId || "",
+        image: defectData.image || "", // Use the image key directly
+        status: defectData.isActive ? "active" : "inactive",
+      };
 
-      // Handle IDs
-      if (defectData.activityId) {
-        formData.append("activityId", defectData.activityId);
-      }
-      if (defectData.rootCauseId) {
-        formData.append("rootCauseId", defectData.rootCauseId);
-      }
-      if (defectData.preventiveActionId) {
-        formData.append("preventiveActionId", defectData.preventiveActionId);
-      }
-
-      // Handle status properly - convert boolean to string
-      const status =
-        defectData.isActive !== undefined
-          ? defectData.isActive
-            ? "active"
-            : "inactive"
-          : defectData.status || "active";
-      formData.append("status", status);
-
-      // Handle image upload
-      if (defectData.image instanceof File) {
-        formData.append("image", defectData.image);
-      }
-
-      const response = await authApi.post("defect/store", defectData);
+      const response = await authApi.post("defect/store", payload);
 
       console.log("Defect added successfully:", response.data);
       await fetchDefects(); // refresh after add
@@ -123,42 +104,21 @@ const DefectContextProvider = ({ children }) => {
     try {
       setError(null);
       setLoading(true);
-      const formData = new FormData();
 
-      // Map form data to API expected format
-      formData.append("name", defectData.name?.trim() || "");
-      formData.append("videoLink", defectData.videoLink?.trim() || "");
-      formData.append("issueType", defectData.issueType || "");
-      formData.append("severity", defectData.severity || "");
-      console.log("defectData", defectData);
+      // Prepare the payload - use the image key directly
+      const payload = {
+        name: defectData.name?.trim() || "",
+        videoLink: defectData.videoLink?.trim() || "",
+        issueType: defectData.issueType || "",
+        severity: defectData.severity || "",
+        activityId: defectData.activityId || "",
+        rootCauseId: defectData.rootCauseId || "",
+        preventiveActionId: defectData.preventiveActionId || "",
+        image: defectData.image || "", // Use the image key directly
+        status: defectData.isActive ? "active" : "inactive",
+      };
 
-      // Handle IDs
-      if (defectData.activityId) {
-        formData.append("activityId", defectData.activityId);
-      }
-      if (defectData.rootCauseId) {
-        formData.append("rootCauseId", defectData.rootCauseId);
-      }
-      if (defectData.preventiveActionId) {
-        formData.append("preventiveActionId", defectData.preventiveActionId);
-      }
-
-      // Handle status properly - convert boolean to string
-      const status =
-        defectData.isActive !== undefined
-          ? defectData.isActive
-            ? "active"
-            : "inactive"
-          : defectData.status || "active";
-      formData.append("status", status);
-
-      // Handle image upload
-      if (defectData.image instanceof File) {
-        formData.append("image", defectData.image);
-        console.log("defectData.image:", defectData.image);
-      }
-
-      const response = await authApi.put(`defect/update/${id}`, defectData);
+      const response = await authApi.put(`defect/update/${id}`, payload);
 
       console.log("Defect updated successfully:", response.data);
       await fetchDefects(); // refresh after update

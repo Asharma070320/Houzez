@@ -1,294 +1,3 @@
-// import React, { useRef } from "react";
-// import { X, Upload, Image as ImageIcon, ChevronDown, Check } from "lucide-react";
-
-// const FloorLayoutModal = ({
-//   isOpen,
-//   onClose,
-//   editingLayout,
-//   modalData,
-//   checklists, // Add checklists prop
-//   updateModalData,
-//   handleSave,
-//   loading = false,
-// }) => {
-//   const fileInputRef = useRef(null);
-//   const [dropdownOpen, setDropdownOpen] = React.useState(false);
-
-//   console.log("modalData", modalData);
-
-//   if (!isOpen) return null;
-
-//   const handleImageChange = (e) => {
-//     const file = e.target.files?.[0];
-//     if (file) {
-//       updateModalData("image", file);
-//     }
-//   };
-
-//   const handleImageClick = () => {
-//     fileInputRef.current?.click();
-//   };
-
-//   const removeImage = () => {
-//     updateModalData("image", null);
-//     if (fileInputRef.current) {
-//       fileInputRef.current.value = "";
-//     }
-//   };
-
-//   const getImagePreview = () => {
-//     if (modalData.image) {
-//       if (typeof modalData.image === "string") {
-//         return modalData.image; // Existing image URL
-//       } else if (modalData.image instanceof File) {
-//         return URL.createObjectURL(modalData.image); // New file
-//       }
-//     }
-//     return null;
-//   };
-
-//   // Fixed: Use checklist_ids instead of checklistId to match API and initial modal data
-//   const toggleChecklist = (checklistId) => {
-//     const currentChecklists = [...(modalData.checklist_ids || [])];
-//     const index = currentChecklists.indexOf(checklistId);
-
-//     if (index === -1) {
-//       currentChecklists.push(checklistId);
-//     } else {
-//       currentChecklists.splice(index, 1);
-//     }
-
-//     updateModalData("checklist_ids", currentChecklists);
-//   };
-
-//   const getChecklistName = (id) => {
-//     const checklist = checklists?.find(c => c._id === id);
-//     return checklist ? checklist.title || checklist.categoryName : "Unknown Checklist";
-//   };
-
-//   const imagePreview = getImagePreview();
-
-//   return (
-//     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
-//       <div className="bg-white rounded-lg w-full max-w-4xl shadow-2xl max-h-[90vh] flex flex-col">
-//         {/* Header */}
-//         <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
-//           <h2 className="text-lg sm:text-xl font-medium text-red-400">
-//             {editingLayout ? "Edit Floor Layout" : "Add New Floor Layout"}
-//           </h2>
-//           <button
-//             onClick={onClose}
-//             className="text-gray-400 hover:text-gray-600"
-//             disabled={loading}
-//           >
-//             <X className="w-5 h-5" />
-//           </button>
-//         </div>
-
-//         {/* Content */}
-//         <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
-//           <div className="space-y-6">
-//             {/* Basic Information */}
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                   Layout Name <span className="text-red-500">*</span>
-//                 </label>
-//                 <input
-//                   type="text"
-//                   value={modalData.name || ""}
-//                   onChange={(e) => updateModalData("name", e.target.value)}
-//                   className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-//                   placeholder="Enter layout name"
-//                   disabled={loading}
-//                 />
-//               </div>
-//               <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                   Type
-//                 </label>
-//                 <select
-//                   value={modalData.type || "residential"}
-//                   onChange={(e) => updateModalData("type", e.target.value)}
-//                   className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-//                   disabled={loading}
-//                 >
-//                   <option value="residential">Residential</option>
-//                   <option value="commercial">Commercial</option>
-//                   <option value="industrial">Industrial</option>
-//                   <option value="other">Other</option>
-//                 </select>
-//               </div>
-//             </div>
-
-//             {/* Image Upload Section */}
-//             <div>
-//               <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Layout Image
-//               </label>
-//               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-//                 {imagePreview ? (
-//                   <div className="relative">
-//                     <img
-//                       src={imagePreview}
-//                       alt="Layout preview"
-//                       className="w-full h-48 object-cover rounded-md"
-//                     />
-//                     <div className="absolute top-2 right-2 flex gap-2">
-//                       <button
-//                         type="button"
-//                         onClick={handleImageClick}
-//                         className="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 transition-colors"
-//                         disabled={loading}
-//                       >
-//                         <Upload className="w-4 h-4" />
-//                       </button>
-//                       <button
-//                         type="button"
-//                         onClick={removeImage}
-//                         className="bg-red-500 text-white p-2 rounded-md hover:bg-red-600 transition-colors"
-//                         disabled={loading}
-//                       >
-//                         <X className="w-4 h-4" />
-//                       </button>
-//                     </div>
-//                   </div>
-//                 ) : (
-//                   <div
-//                     className="text-center cursor-pointer hover:bg-gray-50 rounded-md p-4 transition-colors"
-//                     onClick={handleImageClick}
-//                   >
-//                     <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-//                     <p className="text-sm text-gray-600 mb-1">
-//                       Click to upload layout image
-//                     </p>
-//                     <p className="text-xs text-gray-500">
-//                       PNG, JPG, GIF up to 10MB
-//                     </p>
-//                   </div>
-//                 )}
-//                 <input
-//                   ref={fileInputRef}
-//                   type="file"
-//                   accept="image/*"
-//                   onChange={handleImageChange}
-//                   className="hidden"
-//                   disabled={loading}
-//                 />
-//               </div>
-//             </div>
-
-//             {/* Description */}
-//             <div>
-//               <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Description
-//               </label>
-//               <textarea
-//                 value={modalData.description || ""}
-//                 onChange={(e) => updateModalData("description", e.target.value)}
-//                 className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base"
-//                 rows="4"
-//                 placeholder="Enter floor layout description"
-//                 disabled={loading}
-//               />
-//             </div>
-
-//             {/* Checklists Selection - Fixed to use checklist_ids */}
-//             <div className="relative">
-//               <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Checklists
-//               </label>
-//               <div
-//                 className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base cursor-pointer flex items-center justify-between"
-//                 onClick={() => setDropdownOpen(!dropdownOpen)}
-//               >
-//                 <span>
-//                   {(modalData.checklist_ids?.length || 0) > 0
-//                     ? `${modalData.checklist_ids.length} selected`
-//                     : "Select checklists"}
-//                 </span>
-//                 <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
-//               </div>
-
-//               {dropdownOpen && (
-//                 <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 border border-gray-200 max-h-60 overflow-auto">
-//                   {checklists?.length > 0 ? (
-//                     checklists.map((checklist) => (
-//                       <div
-//                         key={checklist._id}
-//                         className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center"
-//                         onClick={() => toggleChecklist(checklist._id)}
-//                       >
-//                         <div className={`w-4 h-4 border rounded-sm mr-2 flex items-center justify-center ${(modalData.checklist_ids || []).includes(checklist._id) ? "bg-red-500 border-red-500" : "border-gray-300"}`}>
-//                           {(modalData.checklist_ids || []).includes(checklist._id) && (
-//                             <Check className="w-3 h-3 text-white" />
-//                           )}
-//                         </div>
-//                         {checklist.title || checklist.categoryName}
-//                       </div>
-//                     ))
-//                   ) : (
-//                     <div className="px-4 py-2 text-gray-500">No checklists available</div>
-//                   )}
-//                 </div>
-//               )}
-
-//               {(modalData.checklist_ids?.length || 0) > 0 && (
-//                 <div className="mt-2 flex flex-wrap gap-2">
-//                   {modalData.checklist_ids.map(id => (
-//                     <span key={id} className="bg-gray-100 px-2 py-1 rounded-full text-xs">
-//                       {getChecklistName(id)}
-//                     </span>
-//                   ))}
-//                 </div>
-//               )}
-//             </div>
-
-//             {/* Status */}
-//             <div>
-//               <label className="flex items-center">
-//                 <input
-//                   type="checkbox"
-//                   checked={modalData.status === true}
-//                   onChange={(e) => updateModalData("status", e.target.checked)}
-//                   className="form-checkbox h-4 w-4 text-red-500 rounded focus:ring-red-500"
-//                   disabled={loading}
-//                 />
-//                 <span className="ml-2 text-sm text-gray-700">
-//                   Active Floor Layout
-//                 </span>
-//               </label>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Footer */}
-//         <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex gap-3 flex-shrink-0">
-//           <button
-//             onClick={onClose}
-//             className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors font-medium text-sm sm:text-base disabled:opacity-50"
-//             disabled={loading}
-//           >
-//             Cancel
-//           </button>
-//           <button
-//             onClick={handleSave}
-//             className="flex-1 py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 flex items-center justify-center gap-2"
-//             disabled={loading}
-//           >
-//             {loading && (
-//               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-//             )}
-//             {loading ? "Saving..." : "Save Floor Layout"}
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default FloorLayoutModal;
-
 import React, { useRef, useEffect } from "react";
 import {
   X,
@@ -297,6 +6,7 @@ import {
   ChevronDown,
   Check,
 } from "lucide-react";
+import UploadToSpace from "../../../utils/uploadToSpace";
 
 const FloorLayoutModal = ({
   isOpen,
@@ -307,6 +17,11 @@ const FloorLayoutModal = ({
   checklists, // Add checklists prop
   updateModalData,
   handleSave,
+  handleUploadSuccess,
+  handleUploadError,
+  handleUploadStart,
+  imageUploading,
+  uploadedImageUrl,
   loading = false,
 }) => {
   const fileInputRef = useRef(null);
@@ -464,57 +179,21 @@ const FloorLayoutModal = ({
                 Layout Image
               </label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-                {imagePreview ? (
-                  <div className="relative">
-                    <img
-                      src={imagePreview}
-                      alt="Layout preview"
-                      className="w-full h-48 object-cover rounded-md"
-                    />
-                    <div className="absolute top-2 right-2 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handleImageClick}
-                        className="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 transition-colors"
-                        disabled={loading}
-                      >
-                        <Upload className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={removeImage}
-                        className="bg-red-500 text-white p-2 rounded-md hover:bg-red-600 transition-colors"
-                        disabled={loading}
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    className="text-center cursor-pointer hover:bg-gray-50 rounded-md p-4 transition-colors"
-                    onClick={handleImageClick}
-                  >
-                    <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600 mb-1">
-                      Click to upload layout image
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      PNG, JPG, GIF up to 10MB
-                    </p>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  disabled={loading}
+                <UploadToSpace
+                  onUploadSuccess={handleUploadSuccess}
+                  onUploadError={handleUploadError}
+                  onUploadStart={handleUploadStart}
+                  initialImage={modalData.image}
+                  className="flex justify-center"
                 />
               </div>
             </div>
-
+            {imageUploading && (
+              <div className="text-center mb-4">
+                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
+                <p className="text-sm text-gray-600 mt-2">Uploading image...</p>
+              </div>
+            )}
             {/* Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

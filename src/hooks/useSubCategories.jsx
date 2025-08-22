@@ -35,7 +35,7 @@ const useSubCategories = () => {
     name: "",
     color: "#6B7280",
     description: "",
-    // image: "/api/placeholder/40/40",
+    image: "/api/placeholder/40/40",
     // isActive: true,
   });
 
@@ -170,15 +170,24 @@ const useSubCategories = () => {
       setLoading(true);
       setError(null);
 
+      // Extract just the key from the image URL if it's a full URL
+      let imageKey = modalData.image;
+      if (modalData.image && modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        imageKey = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+      }
+
       const subCategoryData = {
         categoryId: modalData.categoryId,
         name: modalData.name.trim(),
         description: modalData.description.trim(),
         color: modalData.color,
-        // isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
         typeName: "subcategory",
-        //image: imageFile || modalData.image,
+        image: imageKey, // Send only the key, not the full URL
       };
 
       const result = editingSubCategory
@@ -313,56 +322,24 @@ const useSubCategories = () => {
   //   setModalData((prev) => ({ ...prev, image: imageUrl }));
   //   toast.success("Image uploaded successfully");
   // };
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-
-    reader.onload = (e) => {
-      const img = new Image();
-      img.src = e.target.result;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        // 🔹 Resize dimensions (reduce width if too big)
-        const MAX_WIDTH = 800; // adjust as needed
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round((height *= MAX_WIDTH / width));
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round((width *= MAX_HEIGHT / height));
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // 🔹 Compress image to ~60% quality
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
-
-        // Store compressed image
-        setModalData((prev) => ({
-          ...prev,
-          // image: compressedBase64, // much smaller base64 string
-          // imagePreview: URL.createObjectURL(file), // preview (optional)
-        }));
-      };
-    };
+  // In useSubCategories hook
+  const handleUploadSuccess = (imageKey, file) => {
+    setImageFile(file);
+    // Construct full URL for preview
+    const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
+    setModalData((prev) => ({ ...prev, image: fullUrl }));
+    toast.success("Image uploaded successfully");
   };
 
+  const handleUploadError = (errorMessage) => {
+    toast.error(errorMessage);
+  };
+
+  const handleUploadStart = () => {
+    // You can show a loading indicator if needed
+  };
   // Enhanced modal data update with validation
   const updateModalData = (field, value) => {
     setModalData((prev) => ({ ...prev, [field]: value }));
@@ -438,7 +415,6 @@ const useSubCategories = () => {
 
     // Modal data handlers
     updateModalData,
-    handleImageUpload,
 
     // Pagination helpers
     goToPage,
@@ -451,6 +427,9 @@ const useSubCategories = () => {
     clearSearch,
     resetFilters,
     fetchSubCategories,
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
   };
 };
 

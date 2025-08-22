@@ -7,7 +7,7 @@ import { BrowserRouter } from "react-router";
 
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
-    <BrowserRouter basename="/Houzez">
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </AuthProvider>
