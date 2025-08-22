@@ -82,7 +82,7 @@ const Properties = () => {
   const handleEditProject = (projectId) => {
     navigate(`/projects/${projectId}/property-details`);
   };
-
+  console.log({ filteredProperties }, "filtered projects");
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];

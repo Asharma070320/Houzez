@@ -78,7 +78,10 @@ const useProperties = () => {
         registeredOn: item.createdAt
           ? new Date(item.createdAt).toLocaleDateString()
           : "N/A",
-        numberOfUsers: item.contributorId.length || item.userCount || 0,
+        numberOfUsers:
+          item.contributorId.length + item.inspectorId.length ||
+          item.userCount ||
+          0,
         city: item.location?.city || "N/A",
         address: item.location?.address || "N/A",
         locationCode: item.locationCode || "",

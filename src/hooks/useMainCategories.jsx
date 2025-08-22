@@ -21,6 +21,7 @@ const useMainCategories = () => {
     setItemsPerPage,
     setTotalPages,
     toggleStatus,
+    total,
   } = GetCtx();
 
   // UI State
@@ -175,7 +176,6 @@ const useMainCategories = () => {
       color: category.color,
       description: category.description,
       image: category.image,
-      isActive: category.isActive,
       isActive: category.isActive,
     });
     setIsModalOpen(true);
@@ -422,6 +422,7 @@ const useMainCategories = () => {
     clearSearch,
     resetFilters,
     fetchCategories,
+    total,
   };
 };
 

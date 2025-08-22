@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { GetActivityCtx } from "../contexts/ActivityContext";
 import { GetCtx } from "../contexts/CategoryContext"; // Import category context for categories and subcategories
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
+import { authApi } from "../api/axiosConfig";
 
 const useActivities = () => {
   const activityCtx = GetActivityCtx();
@@ -23,6 +24,7 @@ const useActivities = () => {
     setItemsPerPage,
     setTotalPages,
     toggleStatus,
+    total,
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -37,7 +39,8 @@ const useActivities = () => {
   const [editingActivity, setEditingActivity] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [uploadedImageKey, setUploadedImageKey] = useState("");
-
+  const [categories, setCategories] = useState([]);
+  const [subCategoriesdropdown, setSubCategoriesdropdown] = useState([]);
   // Pagination state
   const [modalData, setModalData] = useState({
     activityName: "",
@@ -50,8 +53,60 @@ const useActivities = () => {
 
   // Fetch activities on component mount
   useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await authApi.get("common/category");
+        console.log({ res });
+
+        if (res.success) {
+          setCategories(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch categories");
+        }
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        toast.error("Error fetching categories");
+      }
+    };
+
+    fetchCategories();
     fetchActivities();
   }, []);
+
+  useEffect(() => {
+    if (!selectedCategory) {
+      setSubCategoriesdropdown([]); // reset when category is cleared
+      setSelectedSubCategory("");
+      return;
+    }
+
+    const fetchSubCategoriesByCategory = async () => {
+      try {
+        const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+        if (res.success) {
+          setSubCategoriesdropdown(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch subcategories");
+        }
+      } catch (err) {
+        console.error("Error fetching subcategories:", err);
+        toast.error("Error fetching subcategories");
+      }
+    };
+
+    fetchSubCategoriesByCategory();
+  }, [selectedCategory]);
+
   const handleImageUploadSuccess = (imageKey, file) => {
     setUploadedImageKey(imageKey);
     setImageFile(file);
@@ -71,12 +126,12 @@ const useActivities = () => {
     toast.error(error);
   };
   // Extract categories for dropdown (main categories)
-  const categories = useMemo(() => {
-    return (categoryData?.categories || []).map((item) => ({
-      id: item._id || item.id,
-      name: item.name,
-    }));
-  }, [categoryData?.categories]);
+  // const categories = useMemo(() => {
+  //   return (categoryData?.categories || []).map((item) => ({
+  //     id: item._id || item.id,
+  //     name: item.name,
+  //   }));
+  // }, [categoryData?.categories]);
 
   // Extract subcategories based on selected category
   const subCategories = useMemo(() => {
@@ -457,11 +512,13 @@ const useActivities = () => {
     // Computed values
     filteredActivities,
     totalCount,
-
+    totalPages,
+    total,
     activeCount,
     inactiveCount,
     categories,
     subCategories,
+    subCategoriesdropdown,
     allActivities: activities,
 
     // State setters

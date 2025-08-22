@@ -21,6 +21,7 @@ const useFloorLayouts = () => {
     setTotalPages,
     setCurrentPage,
     setItemsPerPage,
+    total,
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -395,6 +396,7 @@ const useFloorLayouts = () => {
     error,
 
     checklists,
+    total,
 
     // Computed values
     filteredLayouts,

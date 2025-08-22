@@ -16,19 +16,21 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
   const [logoPreview, setLogoPreview] = useState(null);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [uploadedImageKey, setUploadedImageKey] = useState("");
+  const [touchedFields, setTouchedFields] = useState({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
 
   useEffect(() => {
     if (editingCompany) {
       setFormData({
         id: editingCompany?._id,
-        companyName: editingCompany?.companyName,
-        shortName: editingCompany?.shortName,
-        logo: editingCompany?.image,
-        address: editingCompany?.location?.address,
-        city: editingCompany?.location?.address,
-        state: editingCompany?.location?.address,
-        country: editingCompany?.location?.address,
-        status: editingCompany?.status,
+        companyName: editingCompany?.companyName || "",
+        shortName: editingCompany?.shortName || "",
+        logo: editingCompany?.image || null,
+        address: editingCompany?.location?.address || "",
+        city: editingCompany?.location?.city || "",
+        state: editingCompany?.location?.state || "",
+        country: editingCompany?.location?.country || "",
+        status: editingCompany?.status || "active",
       });
 
       // Set the initial image for UploadToSpace
@@ -58,6 +60,8 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     });
     setLogoPreview(null);
     setUploadedImageKey("");
+    setTouchedFields({});
+    setShowAllErrors(false);
   };
 
   const handleInputChange = (e) => {
@@ -66,6 +70,11 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  // Handle field blur (mark as touched)
+  const handleBlur = (fieldName) => {
+    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle successful upload
@@ -87,15 +96,42 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     alert(errorMessage);
   };
 
+  // Check if form is valid
+  const isFormValid = 
+    formData.companyName.trim() !== "" &&
+    formData.shortName.trim() !== "" &&
+    uploadedImageKey !== "" &&
+    formData.address.trim() !== "" &&
+    formData.city.trim() !== "" &&
+    formData.state.trim() !== "" &&
+    formData.country.trim() !== "";
+
+  // Check if a field should show error
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || touchedFields[fieldName];
+  };
+
+  // Field validations
+  const isCompanyNameValid = formData.companyName.trim() !== "";
+  const isShortNameValid = formData.shortName.trim() !== "";
+  const isLogoValid = uploadedImageKey !== "";
+  const isAddressValid = formData.address.trim() !== "";
+  const isCityValid = formData.city.trim() !== "";
+  const isStateValid = formData.state.trim() !== "";
+  const isCountryValid = formData.country.trim() !== "";
+
   const handleSubmit = () => {
-    if (formData.companyName.trim()) {
-      const obj = {
-        ...formData,
-        imageUrl: uploadedImageKey, // Use the key from UploadToSpace
-      };
-      onSave(obj);
-      resetForm();
+    if (!isFormValid) {
+      setShowAllErrors(true);
+      return;
     }
+    
+    const obj = {
+      ...formData,
+      imageUrl: uploadedImageKey,
+    };
+    onSave(obj);
+    resetForm();
   };
 
   const handleCancel = () => {
@@ -140,40 +176,69 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
           </div>
 
           {/* Content */}
-          <div className="p-4 sm:p-6">
+          <div className="p-4 sm:p-6 overflow-y-auto">
             <div className="space-y-4 sm:space-y-2">
               <div className="flex items-center space-x-4">
                 <div className="flex-shrink-0">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Upload Logo
+                    Upload Logo *
                   </label>
 
-                  {/* Replace the manual file input with UploadToSpace */}
+                  {/* UploadToSpace component */}
                   <UploadToSpace
                     onUploadSuccess={handleUploadSuccess}
                     onUploadError={handleUploadError}
                     initialImage={editingCompany?.image || ""}
-                    className="w-20 h-20"
+                    className="w-20 h-25"
                   />
+                  {shouldShowError("logo") && !isLogoValid && (
+                    <p className="text-red-500 text-xs mt-1">
+                      Company logo is required
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex-1 space-y-3 min-w-0">
-                  <input
-                    type="text"
-                    name="companyName"
-                    value={formData.companyName}
-                    onChange={handleInputChange}
-                    placeholder="Company / Department *"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
-                  />
-                  <input
-                    type="text"
-                    name="shortName"
-                    value={formData.shortName}
-                    onChange={handleInputChange}
-                    placeholder="Short Name"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
-                  />
+                  <div>
+                    <input
+                      type="text"
+                      name="companyName"
+                      value={formData.companyName}
+                      onChange={handleInputChange}
+                      onBlur={() => handleBlur("companyName")}
+                      placeholder="Company / Department *"
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm ${
+                        shouldShowError("companyName") && !isCompanyNameValid 
+                          ? "border-red-500" 
+                          : "border-gray-300"
+                      }`}
+                    />
+                    {shouldShowError("companyName") && !isCompanyNameValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Company/Department name is required
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      name="shortName"
+                      value={formData.shortName}
+                      onChange={handleInputChange}
+                      onBlur={() => handleBlur("shortName")}
+                      placeholder="Short Name *"
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm ${
+                        shouldShowError("shortName") && !isShortNameValid 
+                          ? "border-red-500" 
+                          : "border-gray-300"
+                      }`}
+                    />
+                    {shouldShowError("shortName") && !isShortNameValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Short name is required
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
               <p className="text-xs text-gray-500">
@@ -183,40 +248,88 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
               <div className="rounded-md p-4">
                 <div className="space-y-3">
-                  <input
-                    type="text"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    placeholder="Company Address"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
+                  <div>
                     <input
                       type="text"
-                      name="city"
-                      value={formData.city}
+                      name="address"
+                      value={formData.address}
                       onChange={handleInputChange}
-                      placeholder="City"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
+                      onBlur={() => handleBlur("address")}
+                      placeholder="Company Address *"
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
+                        shouldShowError("address") && !isAddressValid 
+                          ? "border-red-500" 
+                          : "border-gray-300"
+                      }`}
                     />
-                    <input
-                      type="text"
-                      name="state"
-                      value={formData.state}
-                      onChange={handleInputChange}
-                      placeholder="State"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
-                    />
+                    {shouldShowError("address") && !isAddressValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Company address is required
+                      </p>
+                    )}
                   </div>
-                  <input
-                    type="text"
-                    name="country"
-                    value={formData.country}
-                    onChange={handleInputChange}
-                    placeholder="Country"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm"
-                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <input
+                        type="text"
+                        name="city"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        onBlur={() => handleBlur("city")}
+                        placeholder="City *"
+                        className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
+                          shouldShowError("city") && !isCityValid 
+                            ? "border-red-500" 
+                            : "border-gray-300"
+                        }`}
+                      />
+                      {shouldShowError("city") && !isCityValid && (
+                        <p className="text-red-500 text-xs mt-1">
+                          City is required
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        name="state"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        onBlur={() => handleBlur("state")}
+                        placeholder="State *"
+                        className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
+                          shouldShowError("state") && !isStateValid 
+                            ? "border-red-500" 
+                            : "border-gray-300"
+                        }`}
+                      />
+                      {shouldShowError("state") && !isStateValid && (
+                        <p className="text-red-500 text-xs mt-1">
+                          State is required
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      name="country"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      onBlur={() => handleBlur("country")}
+                      placeholder="Country *"
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
+                        shouldShowError("country") && !isCountryValid 
+                          ? "border-red-500" 
+                          : "border-gray-300"
+                      }`}
+                    />
+                    {shouldShowError("country") && !isCountryValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Country is required
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 

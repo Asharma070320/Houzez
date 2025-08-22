@@ -1,4 +1,3 @@
-// UploadToSpace.jsx
 import React, { useState, useEffect } from "react";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 

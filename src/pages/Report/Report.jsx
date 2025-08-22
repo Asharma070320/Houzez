@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import useReport from "../../hooks/useReport";
+import { useAuth } from "../../contexts/AuthContext";
 
 const Report = () => {
   const {
@@ -19,18 +20,26 @@ const Report = () => {
     hasIncompleteSelection,
   } = useReport();
 
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user?.role === "clientadmin" && user?.companyId) {
+      handleCompanyChange(user.companyId._id);
+    }
+  }, [user, handleCompanyChange]);
   return (
     <div className="p-2 w-full mx-auto">
       {/* Dropdown Section */}
       <div className="flex justify-around mb-6">
         {/* Company Dropdown */}
-        <div style={{ width: "40%" }}>
+        {/* <div style={{ width: "40%" }}>
           <label
             htmlFor="company"
             className="block text-sm font-medium text-gray-700 mb-2"
           >
             Company
           </label>
+          (user?.role === "superadmin" &&
           <select
             id="company"
             value={selectedCompany}
@@ -50,8 +59,38 @@ const Report = () => {
           {companiesError && (
             <p className="mt-1 text-sm text-red-600">{companiesError}</p>
           )}
-        </div>
-
+        </div> */}
+        {user?.role === "superadmin" && (
+          <div style={{ width: "40%" }}>
+            <label
+              htmlFor="company"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Company
+            </label>
+            <select
+              id="company"
+              value={selectedCompany}
+              onChange={(e) => handleCompanyChange(e.target.value)}
+              disabled={isLoadingCompanies}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <option value="">
+                {isLoadingCompanies
+                  ? "Loading companies..."
+                  : "Select a company"}
+              </option>
+              {companies.map((company) => (
+                <option key={company._id} value={company._id}>
+                  {company.companyName} ({company.shortName})
+                </option>
+              ))}
+            </select>
+            {companiesError && (
+              <p className="mt-1 text-sm text-red-600">{companiesError}</p>
+            )}
+          </div>
+        )}
         {/* Project Dropdown */}
         <div style={{ width: "40%" }}>
           <label

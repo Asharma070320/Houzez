@@ -10,8 +10,9 @@ const DefectContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [total,setTotal] = useState(0)
 
-  console.log({ data }, "data defect");
+  // console.log({ data }, "data defect");
 
   // Fetch all defects with enhanced error handling
   // In fetchDefects function, update to handle pagination from backend
@@ -26,6 +27,8 @@ const DefectContextProvider = ({ children }) => {
 
       // Make sure your API returns pagination info
       setTotalPages(res.pagination?.totalPages);
+      setTotal(res?.pagination.total);
+      
 
       const normalizedDefects = defects.map((defect) => ({
         ...defect,
@@ -194,6 +197,7 @@ const DefectContextProvider = ({ children }) => {
     // State
     loading,
     error,
+    total,
     totalPages,
     currentPage,
     itemsPerPage,

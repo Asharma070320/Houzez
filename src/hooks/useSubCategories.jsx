@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
+import { authApi } from "../api/axiosConfig";
 
 const useSubCategories = () => {
   const {
@@ -20,6 +21,7 @@ const useSubCategories = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    subTotal,
   } = GetCtx();
 
   // UI State
@@ -29,6 +31,7 @@ const useSubCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubCategory, setEditingSubCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [categories, setCategories] = useState([]);
 
   const [modalData, setModalData] = useState({
     categoryId: "",
@@ -41,16 +44,38 @@ const useSubCategories = () => {
 
   // Fetch subcategories on component mount
   useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await authApi.get("common/category");
+        console.log({ res });
+
+        if (res.success) {
+          setCategories(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch categories");
+        }
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        toast.error("Error fetching categories");
+      }
+    };
+
+    fetchCategories();
     fetchSubCategories();
   }, []);
 
   // Extract categories for dropdown (main categories)
-  const categories = useMemo(() => {
-    return (data?.categories || []).map((item) => ({
-      id: item._id || item.id,
-      name: item.name,
-    }));
-  }, [data?.categories]);
+  // const categories = useMemo(() => {
+  //   return (data?.categories || []).map((item) => ({
+  //     id: item._id || item.id,
+  //     name: item.name,
+  //   }));
+  // }, [data?.categories]);
 
   // Mapped SubCategories (UI shape) with proper status handling
   const subCategories = useMemo(() => {
@@ -388,12 +413,14 @@ const useSubCategories = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    subTotal,
     // Computed values
     filteredSubCategories,
     totalCount,
     activeCount,
     inactiveCount,
     categories,
+
     allSubCategories: subCategories,
 
     // State setters
