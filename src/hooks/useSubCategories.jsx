@@ -400,8 +400,6 @@ const useSubCategories = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,

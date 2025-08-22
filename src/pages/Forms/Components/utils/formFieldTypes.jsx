@@ -19,23 +19,6 @@ export const RenderField = ({ field, onChange }) => {
           onChange={(val) => onChange(`placeholder_${field.uniqueId}`, val)}
         />
       );
-    case "textarea":
-      return (
-        <textarea
-          placeholder={field.placeholder}
-          className="border p-2 rounded w-full"
-          onChange={(e) => onChange(field.name, e.target.value)}
-        />
-      );
-    default:
-      return (
-        <input
-          type={field.type}
-          placeholder={field.placeholder}
-          className="border p-2 rounded w-full"
-          onChange={(e) => onChange(field.name, e.target.value)}
-        />
-      );
   }
 };
 export const formFieldTypes = [

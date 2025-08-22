@@ -453,13 +453,11 @@ const useActivities = () => {
     modalData,
     loading,
     error,
-    currentPage,
-    itemsPerPage,
 
     // Computed values
     filteredActivities,
     totalCount,
-    totalPages,
+
     activeCount,
     inactiveCount,
     categories,

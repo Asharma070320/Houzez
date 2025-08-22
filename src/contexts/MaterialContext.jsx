@@ -15,7 +15,6 @@ const MaterialContextProvider = ({ children }) => {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [total,setTotal] = useState(0)
   // Fetch materials with enhanced error handling
   const fetchMaterials = async () => {
     setLoading(true);
@@ -25,8 +24,6 @@ const MaterialContextProvider = ({ children }) => {
         `material/index?page=${currentPage}&limit=${itemsPerPage}`
       );
       setTotalPages(res.pagination.totalPages);
-      setTotal(res?.pagination?.total);
-      
       const materialsData = res.data || [];
       // console.log("materials is ", materialsData);
 
@@ -42,12 +39,12 @@ const MaterialContextProvider = ({ children }) => {
       setLoading(false);
     }
   };
-  
 
   // Fetch categories for dropdown
   const fetchCategories = async () => {
     try {
       const res = await authApi.get("category/index");
+
       const categoriesData = res.data || [];
       setCategories(categoriesData);
     } catch (err) {
@@ -250,7 +247,6 @@ const MaterialContextProvider = ({ children }) => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-    total,
     // State
     loading,
     error,

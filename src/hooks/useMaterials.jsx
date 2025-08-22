@@ -23,7 +23,7 @@ const useMaterials = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-    total
+    total,
   } = useMaterialContext();
 
   // UI State
@@ -418,9 +418,6 @@ const useMaterials = () => {
     error,
     currentPage,
     itemsPerPage,
-    totalPages,
-    currentPage,
-    itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
@@ -442,8 +439,6 @@ const useMaterials = () => {
     setSearchTerm,
     setSelectedCategory: handleCategoryFilterChange,
     setSelectedSubCategory,
-    setCurrentPage,
-    setItemsPerPage,
     setMaterialType,
     materialType,
     // Modal operations
