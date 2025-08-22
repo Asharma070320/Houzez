@@ -47,6 +47,7 @@ import SocmContextProvider, {
 import Qms from "../pages/Report/Report";
 import Report from "../pages/Report/Report";
 import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
+import SopsItpMsContext from "../contexts/SopsItpMsContext";
 
 const RouterConfig = () => {
   return (
@@ -152,7 +153,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.SOPS_ITP_MS}
           element={
             <ProtectedRoute>
+              <SopsItpMsContext>
+                {/* <ActivityContext> */}
               <SOPS_ITP_MS />
+              {/* </ActivityContext> */}
+              </SopsItpMsContext>
             </ProtectedRoute>
           }
         />
