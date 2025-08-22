@@ -38,6 +38,7 @@ const FloorLayouts = () => {
     filteredLayouts,
     totalCount,
     paginatedLayouts,
+    total,
 
     // State setters
     setActiveTab,
@@ -83,7 +84,7 @@ const FloorLayouts = () => {
             {/* Title and User Info - Mobile Layout */}
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Manage Floor Layouts ({totalCount})
+                Manage Floor Layouts ({total})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
                 <button

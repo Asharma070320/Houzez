@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search,
   Plus,
@@ -26,6 +26,7 @@ const SubCategories = () => {
     error,
     currentPage,
     itemsPerPage,
+    subTotal,
 
     // Computed values
     filteredSubCategories,
@@ -58,6 +59,54 @@ const SubCategories = () => {
     handleUploadError,
     handleUploadStart,
   } = useSubCategories();
+
+  // State for form validation
+  const [touchedFields, setTouchedFields] = useState({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
+
+  // Check if form is valid
+  const isFormValid = 
+    modalData.name.trim() !== "" &&
+    modalData.categoryId !== "" &&
+    modalData.image !== "" &&
+    modalData.description.trim() !== ""; // Added description validation
+
+  // Check if a field should show error
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || touchedFields[fieldName];
+  };
+
+  // Field validations
+  const isNameValid = modalData.name.trim() !== "";
+  const isCategoryValid = modalData.categoryId !== "";
+  const isImageValid = modalData.image !== "";
+  const isDescriptionValid = modalData.description.trim() !== ""; // Added description validation
+
+  // Handle field blur (mark as touched)
+  const handleBlur = (fieldName) => {
+    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+  };
+
+  // Override the handleSave to include validation
+  const handleSaveWithValidation = () => {
+    if (!isFormValid) {
+      setShowAllErrors(true);
+      return;
+    }
+    
+    handleSave();
+    // Reset validation state
+    setTouchedFields({});
+    setShowAllErrors(false);
+  };
+
+  // Reset validation when modal closes
+  useEffect(() => {
+    if (!isModalOpen) {
+      setTouchedFields({});
+      setShowAllErrors(false);
+    }
+  }, [isModalOpen]);
 
   if (loading) {
     return (
@@ -95,7 +144,7 @@ const SubCategories = () => {
             {/* Title and User Info - Mobile Layout */}
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Manage Sub Category ({totalCount})
+                Manage Sub Category ({subTotal})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
                 <span className="text-sm text-gray-600"> </span>
@@ -299,23 +348,6 @@ const SubCategories = () => {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          {/* <button
-                            onClick={() => toggleActive(subCategory.id)}
-                            className={`${
-                              subCategory.isActive
-                                ? "text-green-500 hover:text-green-700"
-                                : "text-gray-500 hover:text-gray-700"
-                            }`}
-                            title={
-                              subCategory.isActive ? "Deactivate" : "Activate"
-                            }
-                          >
-                            {subCategory.isActive ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </button> */}
                           <div className="flex items-center justify-between">
                             <button
                               type="button"
@@ -477,7 +509,7 @@ const SubCategories = () => {
                 ✕
               </button>
             </div>
-            {console.log({ modalData }, "in image preview sub")}
+
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
@@ -489,6 +521,11 @@ const SubCategories = () => {
                   initialImage={modalData.image}
                   className="mx-auto"
                 />
+                {shouldShowError("image") && !isImageValid && (
+                  <p className="text-red-500 text-xs mt-1 text-center w-full">
+                    Image is required
+                  </p>
+                )}
               </div>
 
               <div className="space-y-4">
@@ -499,15 +536,25 @@ const SubCategories = () => {
                     onChange={(e) =>
                       updateModalData("categoryId", e.target.value)
                     }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                    onBlur={() => handleBlur("categoryId")}
+                    className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
+                      shouldShowError("categoryId") && !isCategoryValid
+                        ? "bg-red-50 border border-red-500"
+                        : "bg-gray-100 focus:bg-white"
+                    }`}
                   >
-                    <option value="">Select Category</option>
+                    <option value="">Select Category *</option>
                     {categories.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name}
                       </option>
                     ))}
                   </select>
+                  {shouldShowError("categoryId") && !isCategoryValid && (
+                    <p className="text-red-500 text-xs mt-1">
+                      Category is required
+                    </p>
+                  )}
                 </div>
 
                 {/* Name Input */}
@@ -516,9 +563,19 @@ const SubCategories = () => {
                     type="text"
                     value={modalData.name}
                     onChange={(e) => updateModalData("name", e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Name"
+                    onBlur={() => handleBlur("name")}
+                    className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
+                      shouldShowError("name") && !isNameValid
+                        ? "bg-red-50 border border-red-500"
+                        : "bg-gray-100 focus:bg-white"
+                    }`}
+                    placeholder="Name *"
                   />
+                  {shouldShowError("name") && !isNameValid && (
+                    <p className="text-red-500 text-xs mt-1">
+                      Name is required
+                    </p>
+                  )}
                 </div>
 
                 {/* Description Input */}
@@ -528,10 +585,20 @@ const SubCategories = () => {
                     onChange={(e) =>
                       updateModalData("description", e.target.value)
                     }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base"
+                    onBlur={() => handleBlur("description")}
+                    className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base ${
+                      shouldShowError("description") && !isDescriptionValid
+                        ? "bg-red-50 border border-red-500"
+                        : "bg-gray-100"
+                    }`}
                     rows="4"
-                    placeholder="Description"
+                    placeholder="Description *"
                   />
+                  {shouldShowError("description") && !isDescriptionValid && (
+                    <p className="text-red-500 text-xs mt-1">
+                      Description is required
+                    </p>
+                  )}
                 </div>
 
                 {/* Color Input */}
@@ -571,10 +638,8 @@ const SubCategories = () => {
             {/* Footer with Save Button */}
             <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
               <button
-                onClick={handleSave}
-                disabled={
-                  loading || !modalData.name.trim() || !modalData.categoryId
-                }
+                onClick={handleSaveWithValidation}
+                disabled={loading}
                 className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Saving..." : "Save"}

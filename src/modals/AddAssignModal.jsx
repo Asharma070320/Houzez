@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { GetCtx } from "../contexts/CompaniesContext";
+import toast from "react-hot-toast";
 
 const AddAssignModal = ({ isOpen, onClose, companyId }) => {
   const { addCompanyAdmin } = GetCtx();
@@ -42,6 +43,7 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
       setLoading(true);
 
       await addCompanyAdmin(companyId, formData);
+      toast.success("Assignee Added")
 
       // Reset form
       setFormData({
@@ -55,10 +57,11 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
       // Close modal
       onClose();
 
-      alert("Admin added successfully!");
+      // alert("Admin added successfully!");
     } catch (error) {
       console.error("Error adding admin:", error);
-      alert("Failed to add admin. Please try again.");
+      // alert("Failed to add admin. Please try again.");
+      toast.error("Failed to add Assignee")
     } finally {
       setLoading(false);
     }
@@ -99,9 +102,7 @@ const AddAssignModal = ({ isOpen, onClose, companyId }) => {
               disabled={loading}
             />
           </div>
-          <p className="text-green-500 text-end mt-2 text-xs cursor-pointer hover:underline">
-            Select Existing User
-          </p>
+          
 
           <input
             type="email"

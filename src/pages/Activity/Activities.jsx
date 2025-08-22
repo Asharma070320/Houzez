@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -8,6 +8,7 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  X,
 } from "lucide-react";
 import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
@@ -32,6 +33,7 @@ const Activities = () => {
     filteredActivities,
     totalCount,
     totalPages,
+    total,
     activeCount,
     inactiveCount,
     categories,
@@ -61,24 +63,42 @@ const Activities = () => {
     updateModalData,
     handleImageUpload,
   } = useActivities();
-  console.log("fitered activities", filteredActivities);
 
-  // Pagination helpers
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+  // Validation state
+  const [touchedFields, setTouchedFields] = useState({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
 
-    if (endPage - startPage < maxVisible - 1) {
-      startPage = Math.max(1, endPage - maxVisible + 1);
-    }
+  // Check if form is valid
+  const isFormValid =
+    modalData.activityName.trim() !== "" &&
+    modalData.category !== "" &&
+    modalData.image !== "" &&
+    modalData.subcategory !== "";
 
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
-    }
-    return pages;
+  // Handle field blur (mark as touched)
+  const handleBlur = (fieldName) => {
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
+
+  // Handle save with validation
+  const handleSaveWithValidation = () => {
+    if (!isFormValid) {
+      setShowAllErrors(true);
+      return;
+    }
+    handleSave();
+  };
+
+  // Check if a field should show error
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || touchedFields[fieldName];
+  };
+
+  // Field validations
+  const isActivityNameValid = modalData.activityName.trim() !== "";
+  const isCategoryValid = modalData.category !== "";
+  const isImageValid = modalData.image !== "";
+  const isSubCategoryValid = modalData.subcategory !== "";
 
   if (loading) {
     return (
@@ -116,7 +136,7 @@ const Activities = () => {
             {/* Title and User Info - Mobile Layout */}
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Manage Activities ({totalCount})
+                Manage Activities ({total})
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
                 <button
@@ -459,148 +479,224 @@ const Activities = () => {
           </div>
         </div>
 
-        {console.log(currentPage, "currentttttt")}
-        {/* Pagination */}
-      </div>
-
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
-              <h2 className="text-lg sm:text-xl font-medium text-red-400">
-                {editingActivity ? "Edit Activity" : "Add New Activity"}
-              </h2>
-              <button
-                onClick={closeModal}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
-              {/* Upload Image */}
-              <div className="flex justify-center mb-6">
-                <UploadToSpace
-                  initialImage={modalData.image}
-                  onUploadStart={() => console.log("Upload starting...")}
-                  onUploadSuccess={(imageKey, file) => {
-                    // Store the image key in modalData
-                    updateModalData("image", imageKey);
-                    // Also store the file if needed for immediate upload
-                    setImageFile(file);
-                  }}
-                  onUploadError={(error) => {
-                    toast.error(error);
-                  }}
-                />
+        {/* Modal */}
+        {isModalOpen && (
+          <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between py-4 px-6 border-b border-gray-200 flex-shrink-0">
+                <h2 className="text-lg sm:text-xl font-medium text-red-400">
+                  {editingActivity ? "Edit Activity" : "Add New Activity"}
+                </h2>
+                <button
+                  onClick={closeModal}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div className="space-y-4">
-                {/* Activity Name Input */}
-                <div>
-                  <input
-                    type="text"
-                    value={modalData.activityName}
-                    onChange={(e) =>
-                      updateModalData("activityName", e.target.value)
-                    }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    placeholder="Activity Name"
+              {/* Content */}
+              <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
+                {/* Upload Image */}
+                <div className="flex justify-center mb-6">
+                  <UploadToSpace
+                    initialImage={modalData.image}
+                    onUploadStart={() => console.log("Upload starting...")}
+                    onUploadSuccess={(imageKey, file) => {
+                      // Store the image key in modalData
+                      updateModalData("image", imageKey);
+                      // Also store the file if needed for immediate upload
+                      setImageFile(file);
+                    }}
+                    onUploadError={(error) => {
+                      toast.error(error);
+                    }}
                   />
                 </div>
+                {shouldShowError("image") && !isImageValid && (
+                  <p className="text-red-500 text-xs text-center -mt-4 mb-4">
+                    Image is required
+                  </p>
+                )}
 
-                {/* Category Select */}
-                <div>
-                  <select
-                    value={modalData.category}
-                    onChange={(e) =>
-                      updateModalData("category", e.target.value)
-                    }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* SubCategory Select */}
-                <div>
-                  <select
-                    value={modalData.subcategory}
-                    onChange={(e) =>
-                      updateModalData("subcategory", e.target.value)
-                    }
-                    className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
-                    disabled={!modalData.category}
-                  >
-                    <option value="">Select SubCategory (Optional)</option>
-                    {subCategories.map((subCategory) => (
-                      <option key={subCategory.id} value={subCategory.id}>
-                        {subCategory.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Color Input */}
-                <div>
-                  <input
-                    type="color"
-                    value={modalData.color}
-                    onChange={(e) => updateModalData("color", e.target.value)}
-                    className="w-full h-12 bg-gray-100 border-0 rounded-md cursor-pointer"
-                  />
-                </div>
-
-                {/* Status Toggle */}
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-gray-700">
-                    Status
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateModalData("isActive", !modalData.isActive)
-                    }
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      modalData.isActive ? "bg-green-500" : "bg-gray-300"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        modalData.isActive ? "translate-x-6" : "translate-x-1"
+                <div className="space-y-4">
+                  {/* Activity Name Input */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Activity Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={modalData.activityName}
+                      onChange={(e) =>
+                        updateModalData("activityName", e.target.value)
+                      }
+                      onBlur={() => handleBlur("activityName")}
+                      className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                        shouldShowError("activityName") && !isActivityNameValid
+                          ? "border-red-500"
+                          : "border-gray-300"
                       }`}
+                      placeholder="Activity Name"
                     />
-                  </button>
+                    {shouldShowError("activityName") &&
+                      !isActivityNameValid && (
+                        <p className="text-red-500 text-xs mt-1">
+                          Activity name is required
+                        </p>
+                      )}
+                  </div>
+
+                  {/* Category Select */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Category *
+                    </label>
+                    <select
+                      value={modalData.category}
+                      onChange={(e) =>
+                        updateModalData("category", e.target.value)
+                      }
+                      onBlur={() => handleBlur("category")}
+                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                        shouldShowError("category") && !isCategoryValid
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
+                    >
+                      <option value="">Select Category</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                    {shouldShowError("category") && !isCategoryValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Category is required
+                      </p>
+                    )}
+                  </div>
+
+                  {/* SubCategory Select */}
+                  {/* SubCategory Select */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      SubCategory
+                    </label>
+                    <select
+                      value={modalData.subcategory}
+                      onChange={(e) =>
+                        updateModalData("subcategory", e.target.value)
+                      }
+                      onBlur={() => handleBlur("subcategory")}
+                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                        shouldShowError("subcategory") && !isSubCategoryValid
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
+                    >
+                      <option value="">Select SubCategory (Optional)</option>
+                      {subCategories.map((subCategory) => (
+                        <option key={subCategory.id} value={subCategory.id}>
+                          {subCategory.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {/* Error Message BELOW select */}
+                    {shouldShowError("subcategory") && !isSubCategoryValid && (
+                      <p className="text-red-500 text-xs mt-1">
+                        SubCategory is required
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Color Input */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Color
+                    </label>
+                    <input
+                      type="color"
+                      value={modalData.color}
+                      onChange={(e) => updateModalData("color", e.target.value)}
+                      className="w-full h-12 border border-gray-300 rounded-md cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Status Toggle */}
+                  <div className="flex items-center justify-between pt-2">
+                    <label className="text-sm font-medium text-gray-700">
+                      Status
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateModalData("isActive", !modalData.isActive)
+                      }
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                        modalData.isActive ? "bg-green-500" : "bg-gray-300"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          modalData.isActive ? "translate-x-6" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 -mt-4">
+                    {modalData.isActive
+                      ? "Active (visible to users)"
+                      : "Inactive (hidden from users)"}
+                  </p>
                 </div>
               </div>
-            </div>
 
-            {/* Footer with Save Button */}
-            <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
-              <button
-                onClick={handleSave}
-                disabled={
-                  loading ||
-                  !modalData.activityName.trim() ||
-                  !modalData.category
-                }
-                className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? "Saving..." : "Save"}
-              </button>
+              {/* Footer with Save Button */}
+              <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
+                <button
+                  onClick={handleSaveWithValidation}
+                  disabled={loading}
+                  className="w-full py-3 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? (
+                    <span className="flex items-center justify-center">
+                      <svg
+                        className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      Saving...
+                    </span>
+                  ) : editingActivity ? (
+                    "Update Activity"
+                  ) : (
+                    "Save Activity"
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

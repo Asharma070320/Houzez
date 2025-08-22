@@ -23,6 +23,7 @@ const useActivities = () => {
     setItemsPerPage,
     setTotalPages,
     toggleStatus,
+    total,
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -460,6 +461,7 @@ const useActivities = () => {
     filteredActivities,
     totalCount,
     totalPages,
+    total,
     activeCount,
     inactiveCount,
     categories,
