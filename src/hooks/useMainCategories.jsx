@@ -176,7 +176,6 @@ const useMainCategories = () => {
       description: category.description,
       image: category.image,
       isActive: category.isActive,
-      isActive: category.isActive,
     });
     setIsModalOpen(true);
   };
