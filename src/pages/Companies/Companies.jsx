@@ -120,10 +120,10 @@ const Companies = () => {
                     </button>
                   </div>
 
-                  <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
+                  {/* <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
                     <Download className="w-4 h-4" />
                     <span className="hidden sm:inline">Export</span>
-                  </button>
+                  </button> */}
 
                   <button
                     onClick={handleAddCompanyClick}
@@ -217,9 +217,7 @@ const Companies = () => {
                       <div className="flex flex-col items-center text-center ">
                         <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-medium mb-3">
                           {company.image ? (
-                          {company.image ? (
                             <img
-                              src={company.image}
                               src={company.image}
                               alt={company.companyName}
                               className="w-full h-full object-cover rounded-full"
@@ -285,9 +283,7 @@ const Companies = () => {
                             <div className="flex items-center">
                               <div className="flex-shrink-0 h-10 w-10">
                                 {company.image ? (
-                                {company.image ? (
                                   <img
-                                    src={company.image}
                                     src={company.image}
                                     alt={company.companyName}
                                     className="h-10 w-10 rounded-full object-cover"
@@ -327,14 +323,7 @@ const Companies = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {new Date(company.createdAt).toLocaleDateString(
-                              "en-GB",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
+                           
                             {new Date(company.createdAt).toLocaleDateString(
                               "en-GB",
                               {

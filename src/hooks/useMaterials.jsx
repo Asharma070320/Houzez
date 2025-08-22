@@ -23,6 +23,7 @@ const useMaterials = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    total
   } = useMaterialContext();
 
   // UI State
@@ -427,6 +428,7 @@ const useMaterials = () => {
     setTotalPages,
     // Computed values
     filteredMaterials,
+    total,
     totalCount,
     totalPages,
     activeCount,

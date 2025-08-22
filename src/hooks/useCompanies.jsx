@@ -27,8 +27,8 @@ const useCompanies = () => {
   const [viewMode, setViewMode] = useState("list");
   const [activeTab, setActiveTab] = useState("Active");
   const [editingCompany, setEditingCompany] = useState(null);
-  const [latitude, setLatitude] = useState(null);
-  const [longitude, setLongitude] = useState(null);
+  const [latitude, setLatitude] = useState(26.8843285);
+  const [longitude, setLongitude] = useState(75.7433657);
 
   useEffect(() => {
     if (navigator.geolocation) {
