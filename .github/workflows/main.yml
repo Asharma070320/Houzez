@@ -71,7 +71,7 @@ jobs:
           envs: NGINX_ROOT
           script: |
             set -e
-            NGINX_ROOT="${NGINX_ROOT:-/var/www/html/Houzez}"
+            NGINX_ROOT="${NGINX_ROOT:-/var/www/html}"
 
             # Prepare target and temp
             sudo mkdir -p "$NGINX_ROOT"
