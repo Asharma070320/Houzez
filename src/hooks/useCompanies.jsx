@@ -27,24 +27,25 @@ const useCompanies = () => {
   const [viewMode, setViewMode] = useState("list");
   const [activeTab, setActiveTab] = useState("Active");
   const [editingCompany, setEditingCompany] = useState(null);
-  const [latitude, setLatitude] = useState(null);
-  const [longitude, setLongitude] = useState(null);
+  const [latitude, setLatitude] = useState(26.8843285);
+  const [longitude, setLongitude] = useState(75.7433657);
+  console.log("latitude", latitude);
 
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLatitude(pos.coords.latitude);
-          setLongitude(pos.coords.longitude);
-        },
-        (err) => {
-          console.error("Error getting location:", err.message);
-        }
-      );
-    } else {
-      console.error("Geolocation not supported");
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (navigator.geolocation) {
+  //     navigator.geolocation.getCurrentPosition(
+  //       (pos) => {
+  //         setLatitude(pos.coords.latitude);
+  //         setLongitude(pos.coords.longitude);
+  //       },
+  //       (err) => {
+  //         console.error("Error getting location:", err.message);
+  //       }
+  //     );
+  //   } else {
+  //     console.error("Geolocation not supported");
+  //   }
+  // }, []);
 
   useEffect(() => {
     if (Array.isArray(companiesData)) {
@@ -69,6 +70,7 @@ const useCompanies = () => {
   const activeCount = companies.filter((c) => c.status === "active").length;
   const inactiveCount = companies.length - activeCount;
 
+  // In your useCompanies hook, ensure the addCompany function uses the image key correctly:
   const addCompany = async (companyData) => {
     console.log({ companyData });
 
@@ -84,7 +86,7 @@ const useCompanies = () => {
         shortName: companyData.shortName,
         status: companyData.status,
         location,
-        image: companyData.imageUrl || "", // Assuming logo is a string URL or base64
+        image: companyData.imageUrl || "", // This should be the key from UploadToSpace
       };
 
       if (editingCompany) {

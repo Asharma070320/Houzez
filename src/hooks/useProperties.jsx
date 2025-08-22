@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { usePropertyContext } from "../contexts/PropertyContext";
-import { GetCtx } from "../contexts/CategoryContext";
 import { useAuth } from "../contexts/AuthContext"; // Import useAuth
 import { toast } from "react-hot-toast";
+import { GetCtx } from "../contexts/CompaniesContext";
 
 const useProperties = () => {
   const {
@@ -21,7 +21,7 @@ const useProperties = () => {
   const { user } = useAuth();
   console.log("user role in properties", user?.role);
   // Get companies from category context
-  const { data: categoryData } = GetCtx();
+  const { companiesData } = GetCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
@@ -41,11 +41,11 @@ const useProperties = () => {
 
   // Extract companies for dropdown
   const companies = useMemo(() => {
-    return (categoryData?.companies || []).map((item) => ({
+    return (companiesData || []).map((item) => ({
       id: item._id || item.id,
-      name: item.name,
+      name: item.companyName,
     }));
-  }, [categoryData?.companies]);
+  }, [companiesData]);
 
   // Mapped Properties with correct company name resolution and role-based filtering
   console.log("property data", data[0]);

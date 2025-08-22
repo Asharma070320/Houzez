@@ -18,10 +18,29 @@ const useDefect = () => {
   const [activity, setActivity] = useState([]);
 
   const [activityId, setActivityId] = useState([]);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
 
   const [activityName, setActivityName] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
+  const handleUploadSuccess = (imageKey, file) => {
+    setUploadedImageUrl(imageKey);
+    setImageFile(file);
+    setImageUploading(false);
+    setModalData((prev) => ({ ...prev, image: imageKey }));
+    toast.success("Image uploaded successfully to S3");
+  };
+
+  const handleUploadError = (errorMessage) => {
+    setImageUploading(false);
+    toast.error(errorMessage);
+  };
+
+  const handleUploadStart = () => {
+    setImageUploading(true);
+  };
 
   useEffect(() => {
     const getActivity = async () => {
@@ -115,7 +134,7 @@ const useDefect = () => {
     rootCauseId: "",
     preventiveActionId: "",
     image: "",
-    // isActive: true,
+    isActive: true,
   });
 
   // Computed values - Apply filtering first
@@ -141,6 +160,8 @@ const useDefect = () => {
   // Modal operations
   const openAddModal = () => {
     setEditingDefect(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
     setModalData({
       name: "",
       videoLink: "",
@@ -150,13 +171,14 @@ const useDefect = () => {
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
-      //isActive: true,
+      isActive: true,
     });
     setIsModalOpen(true);
   };
-
   const openEditModal = async (defect) => {
     setEditingDefect(defect);
+    setImageFile(null);
+    setUploadedImageUrl("");
 
     // Fetch complete defect data for editing
     const result = await ctx.getDefect(defect._id || defect.id);
@@ -197,17 +219,25 @@ const useDefect = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingDefect(null);
+    setImageFile(null);
+    setUploadedImageUrl("");
+    setImageUploading(false);
   };
 
   // CRUD operations using context
   const handleSave = async () => {
     if (!modalData.name.trim()) {
+      toast.error("Defect name is required");
       return;
     }
+
+    // Use uploaded image key if available, otherwise use existing image
+    const finalImage = uploadedImageUrl || modalData.image;
 
     // Prepare data for API
     const defectData = {
       ...modalData,
+      image: finalImage,
       issueType: Array.isArray(modalData.issueType)
         ? modalData.issueType.join(", ")
         : modalData.issueType,
@@ -228,8 +258,12 @@ const useDefect = () => {
     if (result.success) {
       toast.success("Defect Added");
       closeModal();
+      toast.success(
+        editingDefect
+          ? "Defect updated successfully"
+          : "Defect added successfully"
+      );
     }
-    // Error handling is done in context
   };
 
   const handleDelete = async (id) => {
@@ -322,52 +356,33 @@ const useDefect = () => {
   // };
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
-    if (!file) return;
+    if (file) {
+      // Validate file type
+      const validTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+      ];
+      if (!validTypes.includes(file.type)) {
+        alert("Please select a valid image file (JPEG, PNG, GIF, WebP)");
+        return;
+      }
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
+      // Validate file size (max 5MB)
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file.size > maxSize) {
+        alert("Please select an image smaller than 5MB");
+        return;
+      }
 
-    reader.onload = (e) => {
-      const img = new Image();
-      img.src = e.target.result;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        // 🔹 Resize dimensions (reduce width if too big)
-        const MAX_WIDTH = 800; // adjust as needed
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round((height *= MAX_WIDTH / width));
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round((width *= MAX_HEIGHT / height));
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // 🔹 Compress image to ~60% quality
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
-
-        // Store compressed image
-        setModalData((prev) => ({
-          ...prev,
-          image: compressedBase64, // much smaller base64 string
-          // imagePreview: URL.createObjectURL(file), // preview (optional)
-        }));
-      };
-    };
+      // Store the actual file for upload and create URL for preview
+      setModalData((prev) => ({
+        ...prev,
+        image: URL.createObjectURL(file),
+      }));
+    }
   };
 
   // Handle issue type checkboxes
@@ -437,7 +452,11 @@ const useDefect = () => {
     handleImageUpload,
     handleIssueTypeChange,
     setModalData,
-
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
+    imageUploading,
+    uploadedImageUrl,
     // Context functions
     retryFetch: ctx?.retryFetch,
     clearError: ctx?.clearError,

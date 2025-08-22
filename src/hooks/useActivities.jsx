@@ -36,6 +36,7 @@ const useActivities = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [uploadedImageKey, setUploadedImageKey] = useState("");
 
   // Pagination state
   const [modalData, setModalData] = useState({
@@ -51,7 +52,24 @@ const useActivities = () => {
   useEffect(() => {
     fetchActivities();
   }, []);
+  const handleImageUploadSuccess = (imageKey, file) => {
+    setUploadedImageKey(imageKey);
+    setImageFile(file);
 
+    // Create a preview URL
+    const previewUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
+
+    setModalData((prev) => ({
+      ...prev,
+      image: previewUrl,
+    }));
+  };
+
+  const handleImageUploadError = (error) => {
+    toast.error(error);
+  };
   // Extract categories for dropdown (main categories)
   const categories = useMemo(() => {
     return (categoryData?.categories || []).map((item) => ({
@@ -195,6 +213,7 @@ const useActivities = () => {
     setIsModalOpen(false);
     setEditingActivity(null);
     setImageFile(null);
+    setUploadedImageKey("");
     setModalData({
       activityName: "",
       category: "",
@@ -226,9 +245,9 @@ const useActivities = () => {
         category: modalData.category,
         subcategory: modalData.subcategory,
         color: modalData.color,
-        // isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
-        image: imageFile || modalData.image,
+        // Use the image key from UploadToSpace
+        image: modalData.image,
       };
 
       const result = editingActivity
@@ -471,7 +490,9 @@ const useActivities = () => {
     // Modal data handlers
     updateModalData,
     handleImageUpload,
-
+    uploadedImageKey,
+    handleImageUploadSuccess,
+    handleImageUploadError,
     // Pagination helpers
     goToPage,
     goToFirstPage,

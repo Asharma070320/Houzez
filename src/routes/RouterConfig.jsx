@@ -33,7 +33,6 @@ import ProjectConfigProvider, {
 import DefectContextProvider from "../contexts/DefectsContext";
 import RootCauseContext from "../contexts/RootCauseContext";
 import RootCause from "../pages/RootCause/RootCause";
-import Report from "../pages/Report/Report";
 import ReportContext from "../contexts/ReportContext";
 import Socm from "../Components/ReportPages/SOCM/Socm";
 import Mar from "../Components/ReportPages/MAR/Mar";
@@ -45,6 +44,8 @@ import SocmDetail from "../Components/ReportPages/SOCM/SocmDetails";
 import SocmContextProvider, {
   SocmContext,
 } from "../Components/ReportPages/SOCM/SocmContext";
+import Qms from "../pages/Report/Report";
+import Report from "../pages/Report/Report";
 
 const RouterConfig = () => {
   return (
@@ -77,7 +78,7 @@ const RouterConfig = () => {
           }
         />
         <Route
-          path={ROUTES.PRIVATE.REPORT}
+          path={ROUTES.PRIVATE.QMS}
           element={
             <ProtectedRoute>
               <ReportContext>
@@ -212,11 +213,13 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              <ProjectConfigProvider>
-                <PropertyProvider>
-                  <ProjectPageLayoutWrapper />
-                </PropertyProvider>
-              </ProjectConfigProvider>
+              <CompaniesContext>
+                <ProjectConfigProvider>
+                  <PropertyProvider>
+                    <ProjectPageLayoutWrapper />
+                  </PropertyProvider>
+                </ProjectConfigProvider>
+              </CompaniesContext>
             </ProtectedRoute>
           }
         />

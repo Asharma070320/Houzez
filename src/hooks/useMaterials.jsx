@@ -225,8 +225,7 @@ const useMaterials = () => {
     });
   };
 
-  console.log({modalData},"MAt");
-  
+  console.log({ modalData }, "MAt");
 
   // Enhanced CRUD operations with proper error handling and toast notifications
   const handleSave = async () => {
@@ -265,8 +264,7 @@ const useMaterials = () => {
         materialsAndType: materialType || modalData.materialsAndType || "",
       };
 
-      console.log({materialData});
-      
+      console.log({ materialData });
 
       const result = editingMaterial
         ? await updateMaterial(editingMaterial.id, materialData)

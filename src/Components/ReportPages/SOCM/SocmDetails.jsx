@@ -40,7 +40,7 @@ const SocmDetail = () => {
   }, [socmId]);
 
   const handleBack = () => {
-    navigate(`/report/${projectId}/socm`);
+    navigate(`/qms/${projectId}/socm`);
   };
 
   const formatDate = (dateString) => {
@@ -309,7 +309,7 @@ const SocmDetail = () => {
             </div>
 
             {/* Issue Types */}
-            {/* <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Issue Types
               </h2>
@@ -387,10 +387,10 @@ const SocmDetail = () => {
                   </span>
                 </div>
               </div>
-            </div> */}
+            </div>
 
             {/* Defect Media */}
-            {/* {socmData.defect && socmData.defect.length > 0 && (
+            {socmData.defect && socmData.defect.length > 0 && (
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   Defect Evidence
@@ -438,7 +438,7 @@ const SocmDetail = () => {
                   ))}
                 </div>
               </div>
-            )} */}
+            )}
           </div>
 
           {/* Sidebar */}
@@ -486,7 +486,7 @@ const SocmDetail = () => {
             </div>
 
             {/* Progress Updates */}
-            {/* {socmData.reassignedUpdates &&
+            {socmData.reassignedUpdates &&
               socmData.reassignedUpdates.length > 0 && (
                 <div className="bg-white rounded-lg shadow-sm p-6">
                   <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -513,7 +513,7 @@ const SocmDetail = () => {
                     ))}
                   </div>
                 </div>
-              )} */}
+              )}
           </div>
         </div>
       </div>

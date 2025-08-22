@@ -68,9 +68,8 @@ const Companies = () => {
 
   // Handle delete action
   const handleDelete = (companyId) => {
-    deleteCompany(companyId);
     // if (window.confirm("Are you sure you want to delete this company?")) {
-
+    deleteCompany(companyId);
     // }
   };
 
@@ -323,14 +322,6 @@ const Companies = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {new Date(company.createdAt).toLocaleDateString(
-                              "en-GB",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
                             {new Date(company.createdAt).toLocaleDateString(
                               "en-GB",
                               {

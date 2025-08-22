@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import useSubCategories from "../../hooks/useSubCategories";
 import Pagination from "../../Components/Pagination";
+import UploadToSpace from "../../utils/uploadToSpace";
 
 const SubCategories = () => {
   const {
@@ -52,26 +53,11 @@ const SubCategories = () => {
 
     // Modal data handlers
     updateModalData,
-    handleImageUpload,
     fetchSubCategories,
+    handleUploadSuccess,
+    handleUploadError,
+    handleUploadStart,
   } = useSubCategories();
-
-  // Pagination helpers
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
-
-    if (endPage - startPage < maxVisible - 1) {
-      startPage = Math.max(1, endPage - maxVisible + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
-    }
-    return pages;
-  };
 
   if (loading) {
     return (
@@ -491,48 +477,17 @@ const SubCategories = () => {
                 ✕
               </button>
             </div>
-
+            {console.log({ modalData }, "in image preview sub")}
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
-                <label htmlFor="image-upload" className="cursor-pointer">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors relative overflow-hidden">
-                    {modalData.image &&
-                    modalData.image !== "/api/placeholder/40/40" ? (
-                      <img
-                        src={modalData.image}
-                        alt="Sub category preview"
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                    ) : (
-                      <div className="text-center">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 bg-gray-300 rounded flex items-center justify-center">
-                          <svg
-                            className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </div>
-                        <span className="text-xs text-gray-600 font-medium">
-                          Upload Image
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </label>
-                <input
-                  id="image-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
+                <UploadToSpace
+                  onUploadSuccess={handleUploadSuccess}
+                  onUploadError={handleUploadError}
+                  onUploadStart={handleUploadStart}
+                  initialImage={modalData.image}
+                  className="mx-auto"
                 />
               </div>
 
