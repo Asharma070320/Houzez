@@ -491,7 +491,7 @@ const SubCategories = () => {
                 ✕
               </button>
             </div>
-
+            {console.log({ modalData }, "in image preview sub")}
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}

@@ -331,14 +331,6 @@ const Companies = () => {
                                 year: "numeric",
                               }
                             )}
-                            {new Date(company.createdAt).toLocaleDateString(
-                              "en-GB",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {company.numberOfProjects || 0}

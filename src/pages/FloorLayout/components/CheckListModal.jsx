@@ -9,6 +9,8 @@ const ChecklistModal = ({ isOpen, onClose, layout }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
+  console.log({ layout }, "layout");
+
   if (!isOpen || !layout) return null;
 
   const totalPages = Math.ceil(checklists.length / itemsPerPage);

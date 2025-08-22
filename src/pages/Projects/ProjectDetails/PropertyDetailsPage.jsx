@@ -1,15 +1,16 @@
 //improved
 import React, { useState, useEffect, useMemo } from "react";
 import { usePropertyContext } from "../../../contexts/PropertyContext";
-import { GetCtx } from "../../../contexts/CategoryContext";
+
 import { toast } from "react-hot-toast";
+import { GetCtx } from "../../../contexts/CompaniesContext";
 
 export const PropertyDetailsPage = ({
   projectId,
   property: initialProperty,
 }) => {
   const { updateProperty } = usePropertyContext();
-  const { data: categoryData } = GetCtx();
+  const { companiesData } = GetCtx();
 
   // State
   const [property, setProperty] = useState(initialProperty);
@@ -39,11 +40,12 @@ export const PropertyDetailsPage = ({
 
   // Extract companies for dropdown
   const companies = useMemo(() => {
-    return (categoryData?.companies || []).map((item) => ({
+    return (companiesData || []).map((item) => ({
       id: item._id || item.id,
-      name: item.name,
+      name: item.companyName,
     }));
-  }, [categoryData?.companies]);
+  }, [companiesData]);
+  console.log({ companies }, "in propertydetailspage");
 
   // Handle form input changes
   const handleInputChange = (field, value) => {
@@ -93,7 +95,7 @@ export const PropertyDetailsPage = ({
       setIsSaving(false);
     }
   };
-
+  console.log({ property });
   // Handle cancel edit
   const handleCancelEdit = () => {
     // Reset form to original values
@@ -143,7 +145,7 @@ export const PropertyDetailsPage = ({
       </div>
 
       {/* Status Badge */}
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <span
           className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
             property.isActive
@@ -153,7 +155,7 @@ export const PropertyDetailsPage = ({
         >
           {property.isActive ? "Active" : "Inactive"}
         </span>
-      </div>
+      </div> */}
 
       {/* Details Card */}
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
@@ -166,7 +168,7 @@ export const PropertyDetailsPage = ({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Select Company
               </label>
-              {isEditing ? (
+              {/* {isEditing ? (
                 <select
                   value={editForm.companyId}
                   onChange={(e) =>
@@ -181,13 +183,13 @@ export const PropertyDetailsPage = ({
                     </option>
                   ))}
                 </select>
-              ) : (
-                <p className="px-3 py-2 text-gray-900 bg-gray-50 rounded-md">
-                  {property.companyId?.companyName ||
-                    property.companyId?.name ||
-                    "Not specified"}
-                </p>
-              )}
+              ) : ( */}
+              <p className="px-3 py-2 text-gray-900 bg-gray-50 rounded-md">
+                {property.companyId?.companyName ||
+                  property.companyId?.name ||
+                  "Not specified"}
+              </p>
+              {/* )} */}
             </div>
 
             {/* Project Name */}

@@ -120,7 +120,7 @@ const useSubCategories = () => {
       name: "",
       color: "#6B7280",
       description: "",
-      // image: "/api/placeholder/40/40",
+      image: "/api/placeholder/40/40",
       // isActive: true,
     });
     setIsModalOpen(true);
@@ -134,7 +134,7 @@ const useSubCategories = () => {
       name: subCategory.name,
       color: subCategory.color,
       description: subCategory.description,
-      //image: subCategory.image,
+      image: subCategory.image,
       isActive: subCategory.isActive,
     });
     setIsModalOpen(true);
@@ -149,7 +149,7 @@ const useSubCategories = () => {
       name: "",
       color: "#6B7280",
       description: "",
-      //image: "/api/placeholder/40/40",
+      image: "/api/placeholder/40/40",
       // isActive: true,
     });
   };

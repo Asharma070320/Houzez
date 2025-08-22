@@ -5,22 +5,22 @@ import { Toaster } from "react-hot-toast";
 const App = () => {
   const { user } = useAuth();
   return (
-    // <AuthProvider>
-    //   <CategoryContext>
-    //     <RouterConfig />
-    //   </CategoryContext>
-    //   <Toaster />
-    // </AuthProvider>
-    <>
-      {user?.role === "clientadmin" ? (
+    <AuthProvider>
+      <CategoryContext>
         <RouterConfig />
-      ) : (
-        <CategoryContext>
-          <RouterConfig />
-        </CategoryContext>
-      )}
+      </CategoryContext>
       <Toaster />
-    </>
+    </AuthProvider>
+    // <>
+    //   {user?.role === "clientadmin" ? (
+    //     <RouterConfig />
+    //   ) : (
+    //     <CategoryContext>
+    //       <RouterConfig />
+    //     </CategoryContext>
+    //   )}
+    //   <Toaster />
+    // </>
   );
 };
 

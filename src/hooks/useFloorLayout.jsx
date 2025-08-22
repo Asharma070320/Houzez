@@ -247,6 +247,8 @@ const useFloorLayouts = () => {
       const res = await deleteFloorLayout(id);
       if (!res.success) {
         alert(res.error || "Failed to delete floor layout");
+      } else {
+        toast.success("Deleted Successfully");
       }
     }
   };

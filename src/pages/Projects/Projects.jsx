@@ -277,9 +277,9 @@ const Properties = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     No. of Users
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     City
-                  </th>
+                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Address
                   </th>
@@ -325,12 +325,12 @@ const Properties = () => {
                           {property.numberOfUsers}
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         <div className="flex items-center gap-2">
                           <MapPin className="w-4 h-4 text-red-400" />
                           {property.city}
                         </div>
-                      </td>
+                      </td> */}
                       <td className="py-4 px-4 text-gray-600">
                         <div
                           className="max-w-xs truncate"
