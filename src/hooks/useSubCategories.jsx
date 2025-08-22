@@ -20,6 +20,7 @@ const useSubCategories = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    subTotal
   } = GetCtx();
 
   // UI State
@@ -388,12 +389,14 @@ const useSubCategories = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    subTotal,
     // Computed values
     filteredSubCategories,
     totalCount,
     activeCount,
     inactiveCount,
     categories,
+
     allSubCategories: subCategories,
 
     // State setters

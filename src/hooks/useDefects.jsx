@@ -11,6 +11,9 @@ const useDefect = () => {
   const setTotalPages = ctx.setTotalPages;
   const setCurrentPage = ctx.setCurrentPage;
   const setItemsPerPage = ctx.setItemsPerPage;
+  const total = ctx.total;
+  
+  
   // Local pagination state (separate from context for client-side pagination)
 
   // Use context data instead of dummy data
@@ -412,6 +415,7 @@ const useDefect = () => {
     isModalOpen,
     editingDefect,
     modalData,
+    total,
     totalPages,
     currentPage,
     itemsPerPage,

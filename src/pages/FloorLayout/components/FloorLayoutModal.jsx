@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import {
   X,
   Upload,
@@ -26,6 +26,8 @@ const FloorLayoutModal = ({
 }) => {
   const fileInputRef = useRef(null);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
+  const [touchedFields, setTouchedFields] = useState({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
 
   console.log("modalData", modalData);
   console.log("checklists in modal", checklists);
@@ -49,14 +51,44 @@ const FloorLayoutModal = ({
 
   if (!isOpen) return null;
 
+  // Check if form is valid
+  const isFormValid = 
+    (modalData.name || "").trim() !== "" && 
+    (modalData.image || uploadedImageUrl) &&
+    (modalData.description || "").trim();
+
+  // Handle field blur (mark as touched)
+  const handleBlur = (fieldName) => {
+    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+  };
+
+  // Handle save with validation
+  const handleSaveWithValidation = () => {
+    if (!isFormValid) {
+      setShowAllErrors(true);
+      return;
+    }
+    handleSave();
+  };
+
+  // Check if a field should show error
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || touchedFields[fieldName];
+  };
+
+  // Field validations
+  const isNameValid = (modalData.name || "").trim() !== "";
+  const isImageValid = modalData.image || uploadedImageUrl;
+  const isDescriptionValid = (modalData.description || "").trim();
+
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
       // Store the file object directly
       updateModalData("image", file);
+      setTouchedFields(prev => ({ ...prev, image: true }));
     }
   };
-  // Add this function to handle image upload
 
   const handleImageClick = () => {
     fileInputRef.current?.click();
@@ -67,6 +99,7 @@ const FloorLayoutModal = ({
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+    setTouchedFields(prev => ({ ...prev, image: true }));
   };
 
   const getImagePreview = () => {
@@ -119,6 +152,7 @@ const FloorLayoutModal = ({
 
   const selectedIds = getSelectedChecklistIds();
   const imagePreview = getImagePreview();
+  const descriptionLength = (modalData.description || "").trim();
 
   return (
     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
@@ -150,10 +184,16 @@ const FloorLayoutModal = ({
                   type="text"
                   value={modalData.name || ""}
                   onChange={(e) => updateModalData("name", e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                  onBlur={() => handleBlur("name")}
+                  className={`w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base ${
+                    shouldShowError("name") && !isNameValid ? "border border-red-500" : ""
+                  }`}
                   placeholder="Enter layout name"
                   disabled={loading}
                 />
+                {shouldShowError("name") && !isNameValid && (
+                  <p className="text-red-500 text-xs mt-1">Layout name is required</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -176,17 +216,25 @@ const FloorLayoutModal = ({
             {/* Image Upload Section */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Layout Image
+                Layout Image <span className="text-red-500">*</span>
               </label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+              <div className={`border-2 border-dashed rounded-lg p-6 ${
+                shouldShowError("image") && !isImageValid ? "border-red-500" : "border-gray-300"
+              }`}>
                 <UploadToSpace
-                  onUploadSuccess={handleUploadSuccess}
+                  onUploadSuccess={(url) => {
+                    handleUploadSuccess(url);
+                    setTouchedFields(prev => ({ ...prev, image: true }));
+                  }}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
                   className="flex justify-center"
                 />
               </div>
+              {shouldShowError("image") && !isImageValid && (
+                <p className="text-red-500 text-xs mt-1">Layout image is required</p>
+              )}
             </div>
             {imageUploading && (
               <div className="text-center mb-4">
@@ -194,19 +242,38 @@ const FloorLayoutModal = ({
                 <p className="text-sm text-gray-600 mt-2">Uploading image...</p>
               </div>
             )}
+            
             {/* Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Description
+                Description <span className="text-red-500">*</span>
+                
               </label>
               <textarea
                 value={modalData.description || ""}
                 onChange={(e) => updateModalData("description", e.target.value)}
-                className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base"
+                onBlur={() => handleBlur("description")}
+                className={`w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base ${
+                  shouldShowError("description") && !isDescriptionValid ? "border border-red-500" : ""
+                }`}
                 rows="4"
                 placeholder="Enter floor layout description"
                 disabled={loading}
               />
+              <div className="flex justify-between mt-1">
+                {shouldShowError("description") && !isDescriptionValid ? (
+                  <p className="text-red-500 text-xs">
+                    Description must be required
+                  </p>
+                ) : (
+                  <div></div> // Empty div for spacing
+                )}
+                {/* <p className={`text-xs ${
+                  descriptionLength < 100 ? "text-red-500" : "text-green-600"
+                }`}>
+                  {descriptionLength}/100 characters
+                </p> */}
+              </div>
             </div>
 
             {/* Checklists Selection - Fixed dropdown and selection issues */}
@@ -329,9 +396,9 @@ const FloorLayoutModal = ({
             Cancel
           </button>
           <button
-            onClick={handleSave}
+            onClick={handleSaveWithValidation}
             className="flex-1 py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 flex items-center justify-center gap-2"
-            disabled={loading}
+            disabled={loading || imageUploading}
           >
             {loading && (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

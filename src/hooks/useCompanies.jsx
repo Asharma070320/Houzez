@@ -19,6 +19,7 @@ const useCompanies = () => {
     restoreCompany,
     permanentDeleteCompany,
     toggleStatus,
+    total,
   } = ctx;
 
   const [companies, setCompanies] = useState([]);
@@ -211,6 +212,7 @@ const useCompanies = () => {
     totalCount,
     activeCount,
     inactiveCount,
+    total,
   };
 };
 

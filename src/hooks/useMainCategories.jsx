@@ -21,6 +21,7 @@ const useMainCategories = () => {
     setItemsPerPage,
     setTotalPages,
     toggleStatus,
+    total,
   } = GetCtx();
 
   // UI State
@@ -424,6 +425,7 @@ const useMainCategories = () => {
     clearSearch,
     resetFilters,
     fetchCategories,
+    total,
   };
 };
 
