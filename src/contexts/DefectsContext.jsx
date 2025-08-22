@@ -14,6 +14,7 @@ const DefectContextProvider = ({ children }) => {
   console.log({ data }, "data defect");
 
   // Fetch all defects with enhanced error handling
+  // In fetchDefects function, update to handle pagination from backend
   const fetchDefects = async () => {
     setLoading(true);
     setError(null);
@@ -22,13 +23,13 @@ const DefectContextProvider = ({ children }) => {
         `defect/index?page=${currentPage}&limit=${itemsPerPage}`
       );
       const defects = res.data || [];
-      console.log("defects is ", defects);
-      setTotalPages(res.pagination.totalPages);
 
-      // Normalize defect data to ensure consistent status handling
+      // Make sure your API returns pagination info
+      setTotalPages(res.pagination?.totalPages);
+
       const normalizedDefects = defects.map((defect) => ({
         ...defect,
-        id: defect._id || defect.id, // Map _id to id for consistency
+        id: defect._id || defect.id,
         isActive: defect.status === "active" || defect.isActive === true,
         status: defect.status || (defect.isActive ? "active" : "inactive"),
       }));
@@ -65,7 +66,7 @@ const DefectContextProvider = ({ children }) => {
 
   // ---------- DEFECT CRUD ----------
   const addDefect = async (defectData) => {
-    console.log({defectData});
+    console.log({ defectData });
     try {
       setError(null);
       setLoading(true);
@@ -118,107 +119,61 @@ const DefectContextProvider = ({ children }) => {
     }
   };
 
-  // const updateDefect = async (id, defectData) => {
-  //   try {
-  //     setError(null);
-  //     setLoading(true);
-  //     const formData = new FormData();
-
-  //     // Map form data to API expected format
-  //     formData.append("name", defectData.name?.trim() || "");
-  //     formData.append("videoLink", defectData.videoLink?.trim() || "");
-  //     formData.append("issueType", defectData.issueType || "");
-  //     formData.append("severity", defectData.severity || "");
-  //     console.log("defectData", defectData);
-
-  //     // Handle IDs
-  //     if (defectData.activityId) {
-  //       formData.append("activityId", defectData.activityId);
-  //     }
-  //     if (defectData.rootCauseId) {
-  //       formData.append("rootCauseId", defectData.rootCauseId);
-  //     }
-  //     if (defectData.preventiveActionId) {
-  //       formData.append("preventiveActionId", defectData.preventiveActionId);
-  //     }
-
-  //     // Handle status properly - convert boolean to string
-  //     const status =
-  //       defectData.isActive !== undefined
-  //         ? defectData.isActive
-  //           ? "active"
-  //           : "inactive"
-  //         : defectData.status || "active";
-  //     formData.append("status", status);
-
-  //     // Handle image upload
-  //     if (defectData.image instanceof File) {
-  //       formData.append("image", defectData.image);
-  //       console.log("defectData.image:", defectData.image);
-  //     }
-
-  //     const response = await authApi.put(`defect/update/${id}`, defectData);
-
-  //     console.log("Defect updated successfully:", response.data);
-  //     await fetchDefects(); // refresh after update
-  //     return { success: true, data: response.data };
-  //   } catch (err) {
-  //     console.error("Error updating defect:", err);
-  //     const errorMessage =
-  //       err.response?.data?.message || err.message || "Failed to update defect";
-  //     setError(errorMessage);
-  //     return { success: false, error: errorMessage };
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const updateDefect = async (id, defectData) => {
-  try {
-    setError(null);
-    setLoading(true);
- 
-    // Build plain object for API
-    const payload = {
-      name: defectData.name?.trim() || "",
-      videoLink: defectData.videoLink?.trim() || "",
-      issueType: defectData.issueType || "",
-      severity: defectData.severity || "",
- 
-      // Extract only IDs from nested objects
-      activityId: defectData.activityId?._id || defectData.activityId || null,
-      rootCauseId: defectData.rootCauseId?._id || defectData.rootCauseId || null,
-      preventiveActionId: defectData.preventiveActionId?._id || defectData.preventiveActionId || null,
- 
-      // Convert boolean status → string
-      status:
+    try {
+      setError(null);
+      setLoading(true);
+      const formData = new FormData();
+
+      // Map form data to API expected format
+      formData.append("name", defectData.name?.trim() || "");
+      formData.append("videoLink", defectData.videoLink?.trim() || "");
+      formData.append("issueType", defectData.issueType || "");
+      formData.append("severity", defectData.severity || "");
+      console.log("defectData", defectData);
+
+      // Handle IDs
+      if (defectData.activityId) {
+        formData.append("activityId", defectData.activityId);
+      }
+      if (defectData.rootCauseId) {
+        formData.append("rootCauseId", defectData.rootCauseId);
+      }
+      if (defectData.preventiveActionId) {
+        formData.append("preventiveActionId", defectData.preventiveActionId);
+      }
+
+      // Handle status properly - convert boolean to string
+      const status =
         defectData.isActive !== undefined
           ? defectData.isActive
             ? "active"
             : "inactive"
-          : defectData.status || "active",
- 
-      // Keep image reference if already uploaded (no file upload handling here)
-      image: defectData.image || null,
-    };
- 
-    console.log("update payload:", payload);
- 
-    const response = await authApi.put(`defect/update/${id}`, payload);
- 
-    console.log("Defect updated successfully:", response.data);
-    await fetchDefects(); // refresh after update
-    return { success: true, data: response.data };
-  } catch (err) {
-    console.error("Error updating defect:", err);
-    const errorMessage =
-      err.response?.data?.message || err.message || "Failed to update defect";
-    setError(errorMessage);
-    return { success: false, error: errorMessage };
-  } finally {
-    setLoading(false);
-  }
-};
+          : defectData.status || "active";
+      formData.append("status", status);
+
+      // Handle image upload
+      if (defectData.image instanceof File) {
+        formData.append("image", defectData.image);
+        console.log("defectData.image:", defectData.image);
+      }
+
+      const response = await authApi.put(`defect/update/${id}`, defectData);
+
+      console.log("Defect updated successfully:", response.data);
+      await fetchDefects(); // refresh after update
+      return { success: true, data: response.data };
+    } catch (err) {
+      console.error("Error updating defect:", err);
+      const errorMessage =
+        err.response?.data?.message || err.message || "Failed to update defect";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const deleteDefect = async (id) => {
     try {
       setError(null);
