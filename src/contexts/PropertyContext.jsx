@@ -166,6 +166,26 @@ const PropertyProvider = ({ children }) => {
     }
   };
 
+  const createInspector = async (inspectorData) => {
+    try {
+      setError(null);
+      const res = await authApi.post(
+        "client/project/store/inspector",
+        inspectorData
+      );
+      if (res.success) {
+        return { success: true, data: res.data };
+      }
+      return { success: false, error: "Failed to create Inspector" };
+    } catch (err) {
+      setError("Failed to create Inspector");
+      return {
+        success: false,
+        error: err.response?.data?.message || "Failed to create Inspector",
+      };
+    }
+  };
+
   // Clear error
   const clearError = () => setError(null);
 
@@ -187,6 +207,7 @@ const PropertyProvider = ({ children }) => {
     getProperty,
     createContractor,
     createContractorUser,
+    createInspector,
     setLoading,
     setError,
     clearError,

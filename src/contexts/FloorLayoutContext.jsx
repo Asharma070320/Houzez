@@ -9,6 +9,7 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
+  const [total,setTotal] = useState(0);
 
   // Pagination state
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -26,6 +27,7 @@ const FloorLayoutContextProvider = ({ children }) => {
         const layoutsData = res.data?.data || res.data || [];
         setData({ floorLayouts: layoutsData });
         setTotalPages(res.pagination.totalPages);
+        setTotal(res?.pagination?.total)
 
         // console.log("Floor layouts fetched:", layoutsData);
       }
@@ -248,6 +250,7 @@ const FloorLayoutContextProvider = ({ children }) => {
     deleteFloorLayout,
     editFloorLayout,
     toggleStatus,
+    total,
   };
 
   return (

@@ -9,6 +9,7 @@ const CompaniesContext = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [total,setTotal] = useState(0)
 
   // GET: Fetch all companies
   const getAllCompanies = async () => {
@@ -18,6 +19,7 @@ const CompaniesContext = ({ children }) => {
       );
       setCompaniesData(response.data);
       setTotalPages(response.pagination.totalPages);
+      setTotal(response.pagination.total);
       // console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
@@ -141,6 +143,7 @@ const CompaniesContext = ({ children }) => {
     setItemsPerPage,
     setTotalPages,
     toggleStatus,
+    total
   };
 
   useEffect(() => {

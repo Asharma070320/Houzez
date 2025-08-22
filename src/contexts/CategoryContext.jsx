@@ -14,6 +14,8 @@ const CategoryContext = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
 
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [total,setTotal] = useState(0);
+  const [subTotal,setSubTotal] = useState(0)
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
@@ -25,6 +27,7 @@ const CategoryContext = ({ children }) => {
       );
       const categories = res.data || [];
       setTotalPages(res.pagination.totalPages);
+      setTotal(res?.pagination?.total)
 
       // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
@@ -89,6 +92,7 @@ const CategoryContext = ({ children }) => {
       );
       const subCategories = res.data || [];
       setTotalPages(res.pagination.totalPages);
+      setSubTotal(res?.pagination?.total)
 
       // Normalize subcategory data
       const normalizedSubCategories = subCategories.map((subCat) => ({
@@ -433,6 +437,8 @@ const CategoryContext = ({ children }) => {
     setLoading,
     setError,
     clearError,
+    total,
+    subTotal
   };
 
   return (

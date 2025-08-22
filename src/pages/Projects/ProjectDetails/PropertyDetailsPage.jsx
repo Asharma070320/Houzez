@@ -17,7 +17,7 @@ export const PropertyDetailsPage = ({
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState({});
-
+  console.log({ property });
   // Update local property state when prop changes
   useEffect(() => {
     if (initialProperty) {
@@ -474,7 +474,9 @@ export const PropertyDetailsPage = ({
                 Number of Users
               </label>
               <p className="px-3 py-2 text-gray-900 bg-gray-50 rounded-md">
-                {property.numberOfUsers || property.userCount || 0}
+                {property.contributorId.length + property.inspectorId.length ||
+                  property.userCount ||
+                  0}
               </p>
             </div>
           </div>

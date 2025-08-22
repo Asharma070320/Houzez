@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Video, Paperclip, Eye, X, ChevronDown, Check, Loader2 } from "lucide-react";
 
 const RootCauseAddEditModal = ({
@@ -16,9 +16,43 @@ const RootCauseAddEditModal = ({
   handleVideoUpload,
   openVideoPreview,
 }) => {
-  const [dropdownOpen, setDropdownOpen] = React.useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [touchedFields, setTouchedFields] = useState({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
 
   if (!isOpen) return null;
+
+  // Check if form is valid (all fields are required)
+  const isFormValid = 
+    modalData.title.trim() !== "" && 
+    modalData.activityId !== "" && 
+    modalData.videoLink !== "" && 
+    (modalData.pdfFile !== "" || modalData.pdfFileObject !== null);
+
+  // Handle field blur (mark as touched)
+  const handleBlur = (fieldName) => {
+    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+  };
+
+  // Handle save with validation
+  const handleSaveWithValidation = () => {
+    if (!isFormValid) {
+      setShowAllErrors(true);
+      return;
+    }
+    handleSave();
+  };
+
+  // Check if a field should show error
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || touchedFields[fieldName];
+  };
+
+  // Field validations
+  const isTitleValid = modalData.title.trim() !== "";
+  const isActivityValid = modalData.activityId !== "";
+  const isVideoValid = modalData.videoLink !== "";
+  const isPdfValid = modalData.pdfFile !== "" || modalData.pdfFileObject !== null;
 
   const toggleChecklist = (checklistId) => {
     const currentChecklists = [...modalData.checklistId];
@@ -68,20 +102,29 @@ const RootCauseAddEditModal = ({
                 type="text"
                 value={modalData.title}
                 onChange={(e) => updateModalData("title", e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                onBlur={() => handleBlur("title")}
+                className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                  shouldShowError("title") && !isTitleValid ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="Enter root cause title"
                 required
               />
+              {shouldShowError("title") && !isTitleValid && (
+                <p className="text-red-500 text-xs mt-1">Title is required</p>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Activity
+                Activity *
               </label>
               <select
                 value={modalData.activityId || ""}
                 onChange={(e) => updateModalData("activityId", e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                onBlur={() => handleBlur("activityId")}
+                className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                  shouldShowError("activityId") && !isActivityValid ? "border-red-500" : "border-gray-300"
+                }`}
               >
                 <option value="">Select an activity</option>
                 {activities?.map((activity) => (
@@ -90,33 +133,69 @@ const RootCauseAddEditModal = ({
                   </option>
                 ))}
               </select>
+              {shouldShowError("activityId") && !isActivityValid && (
+                <p className="text-red-500 text-xs mt-1">Activity is required</p>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Video Link
+                Video Link *
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={modalData.videoLink || ""}
                   onChange={(e) => updateModalData("videoLink", e.target.value)}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                  onBlur={() => handleBlur("videoLink")}
+                  className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    shouldShowError("videoLink") && !isVideoValid ? "border-red-500" : "border-gray-300"
+                  }`}
                   placeholder="Enter video URL"
                 />
+                {/* <input
+                  type="file"
+                  accept="video/*"
+                  onChange={handleVideoUpload}
+                  className="hidden"
+                  id="video-upload"
+                /> */}
+                {/* <label 
+                  htmlFor="video-upload" 
+                  className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center"
+                >
+                  <Video className="w-4 h-4 mr-2" />
+                  Upload
+                </label> */}
               </div>
+              {shouldShowError("videoLink") && !isVideoValid && (
+                <p className="text-red-500 text-xs mt-1">Video link is required</p>
+              )}
+              {/* {modalData.videoLink && (
+                <button
+                  type="button"
+                  onClick={() => openVideoPreview(modalData.videoLink)}
+                  className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
+                >
+                  <Eye className="w-4 h-4" />
+                  Preview Video
+                </button>
+              )} */}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                PDF File
+                PDF File *
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={modalData.pdfFile || ""}
                   onChange={handlePdfUrlChange}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+                  onBlur={() => handleBlur("pdfFile")}
+                  className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    shouldShowError("pdfFile") && !isPdfValid ? "border-red-500" : "border-gray-300"
+                  }`}
                   placeholder="Enter PDF URL or upload a file"
                   disabled={uploadingPdf}
                 />
@@ -136,6 +215,9 @@ const RootCauseAddEditModal = ({
                   />
                 </label>
               </div>
+              {shouldShowError("pdfFile") && !isPdfValid && (
+                <p className="text-red-500 text-xs mt-1">PDF file is required</p>
+              )}
               {modalData.pdfFileObject && (
                 <div className="mt-2 text-green-600 text-sm flex items-center gap-1">
                   <Paperclip className="w-4 h-4" />
@@ -231,8 +313,8 @@ const RootCauseAddEditModal = ({
 
         <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
           <button
-            onClick={handleSave}
-            disabled={loading || !modalData.title.trim() || uploadingPdf}
+            onClick={handleSaveWithValidation}
+            disabled={loading || uploadingPdf}
             className="w-full py-3 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (

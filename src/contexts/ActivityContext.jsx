@@ -12,6 +12,7 @@ const ActivityContext = ({ children }) => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [total,setTotal] = useState(0);
   // Fetch activities with enhanced error handling
   const fetchActivities = async () => {
     setLoading(true);
@@ -23,6 +24,7 @@ const ActivityContext = ({ children }) => {
       const activities = res.data || [];
       // console.log("activities is ", activities);
       setTotalPages(res.pagination.totalPages);
+      setTotal(res?.pagination?.total)
 
       // Normalize activity data to ensure consistent status handling
       const normalizedActivities = activities.map((activity) => ({
@@ -217,6 +219,7 @@ const ActivityContext = ({ children }) => {
     currentPage,
     totalPages,
     itemsPerPage,
+    total,
     toggleStatus,
     // Utility functions
     setLoading,
