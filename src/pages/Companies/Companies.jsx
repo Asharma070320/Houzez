@@ -68,9 +68,8 @@ const Companies = () => {
 
   // Handle delete action
   const handleDelete = (companyId) => {
-    deleteCompany(companyId);
     // if (window.confirm("Are you sure you want to delete this company?")) {
-
+    deleteCompany(companyId);
     // }
   };
 

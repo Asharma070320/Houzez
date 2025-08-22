@@ -4,10 +4,10 @@ export const ROUTES = {
   },
   PRIVATE: {
     DASHBOARD: "/dashboard",
-    REPORT: "/report",
-    REPORT_SOCM: "/report/:projectId/socm",
-    REPORT_SOCM_SOCMDETAILS: "/report/:projectId/socm/:socmId",
-    REPORT_SOCM_SOCM_EDIT: "/report/:projectId/socm/edit/:socmId",
+    QMS: "/qms",
+    REPORT_SOCM: "/qms/:projectId/socm",
+    REPORT_SOCM_SOCMDETAILS: "/qms/:projectId/socm/:socmId",
+    REPORT_SOCM_SOCM_EDIT: "/qms/:projectId/socm/edit/:socmId",
     REPORT_MAR: "/report/:projectId/mar",
     REPORT_MIR: "/report/:projectId/mir",
     REPORT_WMS: "/report/:projectId/wms",
@@ -37,7 +37,7 @@ export const ROUTES = {
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
     ACTIVITY: "/activity",
-    QMS: "/qms",
+    // QMS: "/qms",
     MANAGE_CHECKLIST: "/manage-checklist",
   },
   HOME: "/",
@@ -122,10 +122,10 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.DEFECTS,
     },
     {
-      id: "report",
-      label: "Report",
+      id: "qms",
+      label: "QMS",
       icon: "BarChart3",
-      path: ROUTES.PRIVATE.REPORT,
+      path: ROUTES.PRIVATE.QMS,
     },
     {
       id: "users",
@@ -187,19 +187,13 @@ export const getNavItems = (userRole) => {
       icon: "FileBarChart",
       path: ROUTES.PRIVATE.REPORT_STYLES,
     },
-    {
-      id: "qms",
-      label: "QMS",
-      icon: "ClipboardCheck",
-      path: ROUTES.PRIVATE.QMS,
-    },
   ];
 
   console.log("userRole", userRole);
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects"].includes(item.id)
+      ["dashboard", "projects", "qms"].includes(item.id)
     );
   }
 

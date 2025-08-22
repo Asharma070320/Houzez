@@ -1,5 +1,5 @@
 // UploadToSpace.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const UploadToSpace = ({
@@ -10,10 +10,12 @@ const UploadToSpace = ({
   initialImage = "",
 }) => {
   const [file, setFile] = useState(null);
-  const [uploadedUrl, setUploadedUrl] = useState(initialImage || "");
+  const [uploadedKey, setUploadedKey] = useState(""); // Store only the key (unique name)
+  const [previewUrl, setPreviewUrl] = useState(initialImage || ""); // For preview only
   const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
-  // Read env vars
+  // Initialize S3 client
   const s3 = new S3Client({
     region: import.meta.env.VITE_REGION,
     endpoint: import.meta.env.VITE_ENDPOINT,
@@ -21,8 +23,32 @@ const UploadToSpace = ({
       accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
       secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
     },
-    forcePathStyle: true, // Important for DigitalOcean Spaces
+    forcePathStyle: true,
   });
+
+  // Update preview when initialImage changes
+  useEffect(() => {
+    if (initialImage) {
+      // If initialImage is a full URL, extract just the key part
+      if (initialImage.startsWith("http")) {
+        const url = new URL(initialImage);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        setUploadedKey(key);
+        setPreviewUrl(initialImage); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        setUploadedKey(initialImage);
+        setPreviewUrl(
+          `${import.meta.env.VITE_ENDPOINT}/${
+            import.meta.env.VITE_BUCKET_NAME
+          }/${initialImage}`
+        );
+      }
+    }
+  }, [initialImage]);
 
   const handleFileSelect = (selectedFile) => {
     if (!selectedFile) return;
@@ -51,9 +77,9 @@ const UploadToSpace = ({
 
     setFile(selectedFile);
 
-    // Create a preview URL
-    const previewUrl = URL.createObjectURL(selectedFile);
-    setUploadedUrl(previewUrl);
+    // Create a preview URL from the selected file
+    const tempPreviewUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(tempPreviewUrl);
 
     // Notify parent that upload is starting
     if (onUploadStart) onUploadStart();
@@ -66,6 +92,7 @@ const UploadToSpace = ({
     if (!fileToUpload) return;
 
     setLoading(true);
+    setUploadProgress(0);
 
     try {
       // Generate a unique filename
@@ -74,27 +101,34 @@ const UploadToSpace = ({
         .toString(36)
         .substring(2, 9)}.${fileExtension}`;
 
-      // Create the command with the File object directly
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
       const command = new PutObjectCommand({
         Bucket: import.meta.env.VITE_BUCKET_NAME,
         Key: uniqueName,
-        Body: fileToUpload, // Pass the File object directly
+        Body: arrayBuffer,
         ACL: "public-read",
         ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
       });
 
       // Execute the upload
       await s3.send(command);
 
-      // Construct the public URL
-      const endpoint = import.meta.env.VITE_ENDPOINT;
-      const bucket = import.meta.env.VITE_BUCKET_NAME;
-      const url = `${endpoint}/${bucket}/${uniqueName}`;
+      // Set only the unique key (not the full URL)
+      setUploadedKey(uniqueName);
+      setUploadProgress(100);
 
-      setUploadedUrl(url);
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
 
       if (onUploadSuccess) {
-        onUploadSuccess(url, fileToUpload);
+        onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -104,13 +138,22 @@ const UploadToSpace = ({
     }
   };
 
+  // Function to get the full URL from a key
+  const getFullUrlFromKey = (key) => {
+    if (!key) return "";
+    if (key.startsWith("http")) return key; // Already a full URL
+    return `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${key}`;
+  };
+
   return (
     <div className={`upload-to-space ${className}`}>
       <label className="cursor-pointer">
         <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors relative overflow-hidden">
-          {uploadedUrl && uploadedUrl !== "/api/placeholder/40/40" ? (
+          {previewUrl && previewUrl !== "/api/placeholder/40/40" ? (
             <img
-              src={uploadedUrl}
+              src={previewUrl}
               alt="Upload preview"
               className="w-full h-full object-cover rounded-full"
             />
@@ -148,7 +191,7 @@ const UploadToSpace = ({
         <div className="mt-2 w-full bg-gray-200 rounded-full h-1.5">
           <div
             className="bg-blue-500 h-1.5 rounded-full transition-all duration-300"
-            style={{ width: "50%" }}
+            style={{ width: `${uploadProgress}%` }}
           ></div>
         </div>
       )}

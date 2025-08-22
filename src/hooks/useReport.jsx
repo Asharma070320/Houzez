@@ -27,12 +27,12 @@ const useReport = () => {
   const fetchCompanies = useCallback(async () => {
     setLoading((prev) => ({ ...prev, companies: true }));
     setErrors((prev) => ({ ...prev, companies: null }));
-    
+
     try {
       const response = await authApi.get("client/report/companies");
       console.log("companies", { response });
       const data = response?.data;
-      
+
       if (response.success) {
         setCompanies(data);
       } else {
@@ -53,38 +53,46 @@ const useReport = () => {
   }, [setLoading, setErrors, setCompanies]);
 
   // Fetch projects by company ID
-  const fetchProjects = useCallback(async (companyId) => {
-    if (!companyId) {
-      setProjects([]);
-      setSelectedProject("");
-      return;
-    }
+  const fetchProjects = useCallback(
+    async (companyId) => {
+      if (!companyId) {
+        setProjects([]);
+        setSelectedProject("");
+        return;
+      }
 
-    setLoading((prev) => ({ ...prev, projects: true }));
-    setErrors((prev) => ({ ...prev, projects: null }));
+      setLoading((prev) => ({ ...prev, projects: true }));
+      setErrors((prev) => ({ ...prev, projects: null }));
 
-    try {
-      const response = await authApi.get(`client/report/project/${companyId}`);
-      console.log({ response });
-      const data = response.data;
-      
-      if (response.success) {
-        setProjects(data);
-      } else {
+      try {
+        const response = await authApi.get(
+          `client/report/project/${companyId}`
+        );
+        console.log({ response });
+        const data = response.data;
+
+        if (response.success) {
+          setProjects(data);
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            projects: data.message || "Failed to fetch projects",
+          }));
+          setProjects([]);
+        }
+      } catch (error) {
+        console.error("Error fetching projects:", error);
         setErrors((prev) => ({
           ...prev,
-          projects: data.message || "Failed to fetch projects",
+          projects: "Failed to fetch projects",
         }));
         setProjects([]);
+      } finally {
+        setLoading((prev) => ({ ...prev, projects: false }));
       }
-    } catch (error) {
-      console.error("Error fetching projects:", error);
-      setErrors((prev) => ({ ...prev, projects: "Failed to fetch projects" }));
-      setProjects([]);
-    } finally {
-      setLoading((prev) => ({ ...prev, projects: false }));
-    }
-  }, [setLoading, setErrors, setProjects, setSelectedProject]);
+    },
+    [setLoading, setErrors, setProjects, setSelectedProject]
+  );
 
   // Handle company selection
   const handleCompanyChange = useCallback(
@@ -132,38 +140,76 @@ const useReport = () => {
 
   // Card data for different report types
   const reportCards = [
-    { id: 'socm', name: 'SOCM', icon: '📊', count: 78, color: 'bg-purple-100 border-purple-200' },
-    { id: 'ncr', name: 'NCR', icon: '📋', count: 5, color: 'bg-blue-100 border-blue-200' },
-    { id: 'wir', name: 'WIR', icon: '📅', count: 9, color: 'bg-red-100 border-red-200' },
-    { id: 'mir', name: 'MIR', icon: '☁️', count: 11, color: 'bg-cyan-100 border-cyan-200' },
-    { id: 'mar', name: 'MAR', icon: '💡', count: null, color: 'bg-gray-100 border-gray-200' },
-    { id: 'wms', name: 'WMS', icon: '📦', count: null, color: 'bg-yellow-100 border-yellow-200' },
+    {
+      id: "socm",
+      name: "SOCM",
+      icon: "📊",
+      count: 78,
+      color: "bg-purple-100 border-purple-200",
+    },
+    {
+      id: "ncr",
+      name: "NCR",
+      icon: "📋",
+      count: 5,
+      color: "bg-blue-100 border-blue-200",
+    },
+    {
+      id: "wir",
+      name: "WIR",
+      icon: "📅",
+      count: 9,
+      color: "bg-red-100 border-red-200",
+    },
+    {
+      id: "mir",
+      name: "MIR",
+      icon: "☁️",
+      count: 11,
+      color: "bg-cyan-100 border-cyan-200",
+    },
+    {
+      id: "mar",
+      name: "MAR",
+      icon: "💡",
+      count: null,
+      color: "bg-gray-100 border-gray-200",
+    },
+    {
+      id: "wms",
+      name: "WMS",
+      icon: "📦",
+      count: null,
+      color: "bg-yellow-100 border-yellow-200",
+    },
   ];
 
   // Handle card click
   // Handle card click
-const handleCardClick = useCallback((cardId) => {
-  if (cardId === "socm" && selectedProject) {
-    navigate(`/report/${selectedProject}/socm`);
-  }
-  if (cardId === "ncr" && selectedProject) {
-    navigate(`/report/${selectedProject}/ncr`);
-  }
-  if (cardId === "wir" && selectedProject) {
-    navigate(`/report/${selectedProject}/wir`);
-  }
-  if (cardId === "mir" && selectedProject) {
-    navigate(`/report/${selectedProject}/mir`);
-  }
-  if (cardId === "mar" && selectedProject) {
-    navigate(`/report/${selectedProject}/mar`);
-  }
-  if (cardId === "wms" && selectedProject) {
-    navigate(`/report/${selectedProject}/wms`);
-  }
-  // You can add more cases for other report cards here
-}, [navigate, selectedProject]);
-
+  const handleCardClick = useCallback(
+    (cardId) => {
+      if (cardId === "socm" && selectedProject) {
+        navigate(`/qms/${selectedProject}/socm`);
+      }
+      if (cardId === "ncr" && selectedProject) {
+        navigate(`/qms/${selectedProject}/ncr`);
+      }
+      if (cardId === "wir" && selectedProject) {
+        navigate(`/qms/${selectedProject}/wir`);
+      }
+      if (cardId === "mir" && selectedProject) {
+        navigate(`/qms/${selectedProject}/mir`);
+      }
+      if (cardId === "mar" && selectedProject) {
+        navigate(`/qms/${selectedProject}/mar`);
+      }
+      if (cardId === "wms" && selectedProject) {
+        navigate(`/qms/${selectedProject}/wms`);
+      }
+      // You can add more cases for other report cards here
+    },
+    [navigate, selectedProject]
+  );
 
   return {
     // Data
