@@ -91,15 +91,16 @@ const useCompanies = () => {
 
       if (editingCompany) {
         await updateCompany(editingCompany._id, payload);
+        toast.success("Company Updated");
         setEditingCompany(null);
       } else {
         const res = await createCompany(payload);
+        toast.success("Comapny Added");
         if (res) {
           await getAllCompanies();
         }
       }
 
-      toast.success("Company Added");
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error saving company:", error);

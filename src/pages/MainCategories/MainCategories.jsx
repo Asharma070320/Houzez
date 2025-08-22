@@ -240,6 +240,7 @@ const MainCategories = () => {
                       key={category.id}
                       className="border-b border-gray-100 hover:bg-gray-50"
                     >
+                      {console.log({ category }, "cat for image check")}
                       <td className="py-4 px-4">
                         <img
                           src={category.image}

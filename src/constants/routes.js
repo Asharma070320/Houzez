@@ -10,6 +10,7 @@ export const ROUTES = {
     REPORT_SOCM_SOCM_EDIT: "/qms/:projectId/socm/edit/:socmId",
     REPORT_MAR: "/qms/:projectId/mar",
     REPORT_MIR: "/qms/:projectId/mir",
+    REPORT_MIR_MIRDETAILS: "/qms/:projectId/mir/:mirId",
     REPORT_WMS: "/qms/:projectId/wms",
     REPORT_NCR: "/qms/:projectId/ncr",
     REPORT_WIR: "/qms/:projectId/wir",

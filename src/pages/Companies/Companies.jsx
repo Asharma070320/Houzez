@@ -119,10 +119,10 @@ const Companies = () => {
                     </button>
                   </div>
 
-                  <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
+                  {/* <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-md flex items-center space-x-1 sm:space-x-2 transition-colors text-sm sm:text-base">
                     <Download className="w-4 h-4" />
                     <span className="hidden sm:inline">Export</span>
-                  </button>
+                  </button> */}
 
                   <button
                     onClick={handleAddCompanyClick}
@@ -322,6 +322,7 @@ const Companies = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                           
                             {new Date(company.createdAt).toLocaleDateString(
                               "en-GB",
                               {

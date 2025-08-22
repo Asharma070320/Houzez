@@ -3,6 +3,7 @@ import { usePropertyContext } from "../../../contexts/PropertyContext";
 import { toast } from "react-hot-toast";
 import { ContractorForm } from "./ProjectDetailsComponents/ContractorForm";
 import { UserForm } from "./ProjectDetailsComponents/UserForm";
+import InspectorForm from "./ProjectDetailsComponents/InspectorForm";
 
 // Contractor List Component (Commented out for now)
 // const ContractorList = ({ property }) => {
@@ -183,6 +184,10 @@ export const UsersPage = ({ projectId, property }) => {
       label: "Enroll User",
       disabled: !hasContractor, // Disable if no contractor
     },
+    {
+      id: "inspector",
+      label: "Enroll Inspector",
+    },
     // Commented out for now
     // {
     //   id: "list-contractors",
@@ -244,7 +249,14 @@ export const UsersPage = ({ projectId, property }) => {
               contractorId={contractorId}
             />
           )}
-
+          {activeTab === "inspector" && (
+            <InspectorForm
+              projectId={projectId}
+              property={property}
+              hasContractor={hasContractor}
+              contractorId={contractorId}
+            />
+          )}
           {/* Commented out for now */}
           {/* {activeTab === "list-contractors" && (
           <ContractorList property={property} />

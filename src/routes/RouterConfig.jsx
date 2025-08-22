@@ -46,6 +46,8 @@ import SocmContextProvider, {
 } from "../Components/ReportPages/SOCM/SocmContext";
 import Qms from "../pages/Report/Report";
 import Report from "../pages/Report/Report";
+import MirContextProvider from "../Components/ReportPages/MIR/MirContext";
+import MirDetail from "../Components/ReportPages/MIR/MirDetails";
 
 const RouterConfig = () => {
   return (
@@ -131,9 +133,19 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_MIR}
           element={
             <ProtectedRoute>
-              <ReportContext>
+              <MirContextProvider>
                 <Mir />
-              </ReportContext>
+              </MirContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MIR_MIRDETAILS}
+          element={
+            <ProtectedRoute>
+              <MirContextProvider>
+                <MirDetail />
+              </MirContextProvider>
             </ProtectedRoute>
           }
         />
