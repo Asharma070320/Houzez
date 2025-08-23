@@ -49,6 +49,7 @@ import Report from "../pages/Report/Report";
 import MirContextProvider from "../Components/ReportPages/MIR/MirContext";
 import MirDetail from "../Components/ReportPages/MIR/MirDetails";
 import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
+import SopsItpMsContext from "../contexts/SopsItpMsContext";
 
 const RouterConfig = () => {
   return (
@@ -97,6 +98,14 @@ const RouterConfig = () => {
               <SocmContextProvider>
                 <Socm />
               </SocmContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.SOPS_ITP_MS}
+          element={
+            <ProtectedRoute>
+              <SOPS_ITP_MS />
             </ProtectedRoute>
           }
         />
@@ -164,7 +173,11 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.SOPS_ITP_MS}
           element={
             <ProtectedRoute>
-              <SOPS_ITP_MS />
+              <SopsItpMsContext>
+                {/* <ActivityContext> */}
+                <SOPS_ITP_MS />
+                {/* </ActivityContext> */}
+              </SopsItpMsContext>
             </ProtectedRoute>
           }
         />

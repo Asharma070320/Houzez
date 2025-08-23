@@ -26,7 +26,7 @@ const Materials = () => {
     error,
     currentPage,
     itemsPerPage,
-
+    subCategoriesdropdown,
     // Computed values
     filteredMaterials,
     total,
@@ -60,26 +60,25 @@ const Materials = () => {
     // Modal data handlers
     updateModalData,
   } = useMaterials();
-  
+
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
 
   // console.log({total});
-  
 
   // Check if form is valid
-  const isFormValid = 
-    modalData.materialsAndType !== "" && 
-    modalData.categoryId !== "" && 
-    modalData.subcategoryId !== "" && 
-    modalData.name.trim() !== "" && 
+  const isFormValid =
+    modalData.materialsAndType !== "" &&
+    modalData.categoryId !== "" &&
+    modalData.subcategoryId !== "" &&
+    modalData.name.trim() !== "" &&
     modalData.checklistId !== "" &&
     modalData.description.trim() !== ""; // Added description validation
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle save with validation
@@ -246,7 +245,7 @@ const Materials = () => {
               {/* Subcategory Filter */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
-                  Subcategory:
+                  SubCategory:
                 </span>
                 <select
                   value={selectedSubCategory}
@@ -254,18 +253,14 @@ const Materials = () => {
                   className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                   disabled={!selectedCategory}
                 >
-                  <option value="">All Subcategories</option>
-                  {subCategoriesOptions
-                    .filter((subCat) =>
-                      selectedCategory
-                        ? subCat.categoryId === selectedCategory
-                        : true
-                    )
-                    .map((subCategory) => (
-                      <option key={subCategory.id} value={subCategory.id}>
-                        {subCategory.name}
-                      </option>
-                    ))}
+                  <option value="">All SubCategories</option>
+                  {console.log({ subCategoriesdropdown })}
+
+                  {subCategoriesdropdown.map((subCategory) => (
+                    <option key={subCategory.id} value={subCategory.id}>
+                      {subCategory.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -283,7 +278,7 @@ const Materials = () => {
                   <option value={50}>50</option>
                 </select>
                 <span className="text-sm text-gray-600">per page</span>
-                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -579,7 +574,9 @@ const Materials = () => {
                     }
                     onBlur={() => handleBlur("materialsAndType")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("materialsAndType") && !isTypeValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("materialsAndType") && !isTypeValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                   >
                     <option value="">Select Type</option>
@@ -587,7 +584,9 @@ const Materials = () => {
                     <option value="Type">Item</option>
                   </select>
                   {shouldShowError("materialsAndType") && !isTypeValid && (
-                    <p className="text-red-500 text-xs mt-1">Type is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Type is required
+                    </p>
                   )}
                 </div>
 
@@ -596,6 +595,7 @@ const Materials = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Category *
                   </label>
+                  {console.log({ modalData })}
                   <select
                     value={modalData.categoryId}
                     onChange={(e) =>
@@ -603,7 +603,9 @@ const Materials = () => {
                     }
                     onBlur={() => handleBlur("categoryId")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("categoryId") && !isCategoryValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("categoryId") && !isCategoryValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                   >
                     <option value="">Select Category</option>
@@ -614,7 +616,9 @@ const Materials = () => {
                     ))}
                   </select>
                   {shouldShowError("categoryId") && !isCategoryValid && (
-                    <p className="text-red-500 text-xs mt-1">Category is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Category is required
+                    </p>
                   )}
                 </div>
 
@@ -630,11 +634,14 @@ const Materials = () => {
                     }
                     onBlur={() => handleBlur("subcategoryId")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("subcategoryId") && !isSubcategoryValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("subcategoryId") && !isSubcategoryValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                     disabled={!modalData.categoryId}
                   >
                     <option value="">Select Subcategory</option>
+                    {console.log({ availableSubCategories })}
                     {availableSubCategories.map((subCategory) => (
                       <option key={subCategory.id} value={subCategory.id}>
                         {subCategory.name}
@@ -642,7 +649,9 @@ const Materials = () => {
                     ))}
                   </select>
                   {shouldShowError("subcategoryId") && !isSubcategoryValid && (
-                    <p className="text-red-500 text-xs mt-1">Subcategory is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Subcategory is required
+                    </p>
                   )}
                 </div>
 
@@ -657,12 +666,16 @@ const Materials = () => {
                     onChange={(e) => updateModalData("name", e.target.value)}
                     onBlur={() => handleBlur("name")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("name") && !isNameValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("name") && !isNameValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                     placeholder="Material Name"
                   />
                   {shouldShowError("name") && !isNameValid && (
-                    <p className="text-red-500 text-xs mt-1">Material name is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Material name is required
+                    </p>
                   )}
                 </div>
 
@@ -678,7 +691,9 @@ const Materials = () => {
                     }
                     onBlur={() => handleBlur("checklistId")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("checklistId") && !isChecklistValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("checklistId") && !isChecklistValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                   >
                     <option value="">Select Checklist</option>
@@ -689,7 +704,9 @@ const Materials = () => {
                     ))}
                   </select>
                   {shouldShowError("checklistId") && !isChecklistValid && (
-                    <p className="text-red-500 text-xs mt-1">Checklist is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Checklist is required
+                    </p>
                   )}
                 </div>
 
@@ -705,13 +722,17 @@ const Materials = () => {
                     }
                     onBlur={() => handleBlur("description")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none text-sm sm:text-base ${
-                      shouldShowError("description") && !isDescriptionValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("description") && !isDescriptionValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                     rows="4"
                     placeholder="Description"
                   />
                   {shouldShowError("description") && !isDescriptionValid && (
-                    <p className="text-red-500 text-xs mt-1">Description is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Description is required
+                    </p>
                   )}
                 </div>
 

@@ -394,15 +394,13 @@ const useFloorLayouts = () => {
     selectedLayout,
     loading,
     error,
-    currentPage,
-    itemsPerPage,
+
     checklists,
     total,
 
     // Computed values
     filteredLayouts,
     totalCount,
-    totalPages,
     // paginatedLayouts,
 
     // State setters

@@ -25,11 +25,11 @@ export const ROUTES = {
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
+    SOPS_ITP_MS: "/sops-itps-ms",
     LOCATION: "/location-area",
     DEFECTS: "/defects",
     DICTIONARY: "/predictive-dictionary",
     PAYMENTS: "/payments-plans",
-    SOPS_ITP_MS: "/sops-itps-ms",
     PREVENTION: "/preventive-action",
     ROOT_CAUSE: "/root-cause",
     BROADCAST: "/broadcast",
@@ -130,6 +130,12 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.QMS,
     },
     {
+      id: "sops-itp-ms",
+      label: "SOPs / ITPs / MS",
+      icon: "FileText",
+      path: ROUTES.PRIVATE.SOPS_ITP_MS,
+    },
+    {
       id: "users",
       label: "Users",
       icon: "Users2",
@@ -153,12 +159,7 @@ export const getNavItems = (userRole) => {
       icon: "CreditCard",
       path: ROUTES.PRIVATE.PAYMENTS,
     },
-    {
-      id: "sops-itp-ms",
-      label: "SOPs / ITPs / MS",
-      icon: "FileText",
-      path: ROUTES.PRIVATE.SOPS_ITP_MS,
-    },
+
     {
       id: "broadcast",
       label: "Broadcast",

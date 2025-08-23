@@ -24,6 +24,7 @@ const Activities = () => {
     modalData,
     selectedCategory,
     selectedSubCategory,
+    subCategoriesdropdown,
     loading,
     error,
     currentPage,
@@ -232,7 +233,7 @@ const Activities = () => {
                   disabled={!selectedCategory}
                 >
                   <option value="">All SubCategories</option>
-                  {subCategories.map((subCategory) => (
+                  {subCategoriesdropdown.map((subCategory) => (
                     <option key={subCategory.id} value={subCategory.id}>
                       {subCategory.name}
                     </option>
@@ -553,6 +554,7 @@ const Activities = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
+                    {console.log({ modalData })}
                     <select
                       value={modalData.category}
                       onChange={(e) =>
@@ -597,8 +599,8 @@ const Activities = () => {
                           : "border-gray-300"
                       }`}
                     >
-                      <option value="">Select SubCategory (Optional)</option>
-                      {subCategories.map((subCategory) => (
+                      <option value="">Select SubCategory</option>
+                      {subCategoriesdropdown.map((subCategory) => (
                         <option key={subCategory.id} value={subCategory.id}>
                           {subCategory.name}
                         </option>

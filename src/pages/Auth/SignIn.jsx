@@ -12,7 +12,7 @@ import {
   ArrowLeft,
   CheckCircle,
 } from "lucide-react";
-import logo from "../../assets/QMSLOGO.png";
+import logo from "../../assets/QMSSignInLogo.png";
 const SignIn = () => {
   const [loginType, setLoginType] = useState("super_admin");
   const [step, setStep] = useState("credentials"); // 'credentials' or 'otp'

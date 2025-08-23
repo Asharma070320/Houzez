@@ -1,12 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
 import { useMaterialContext } from "../contexts/MaterialContext";
 import { toast } from "react-hot-toast";
+import { authApi } from "../api/axiosConfig";
 
 const useMaterials = () => {
   const {
     materials,
-    categories,
-    subCategories,
     checklists,
     loading,
     error,
@@ -23,7 +22,7 @@ const useMaterials = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-    total
+    total,
   } = useMaterialContext();
 
   // UI State
@@ -34,7 +33,9 @@ const useMaterials = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [materialType, setMaterialType] = useState("");
-
+  const [subCategoriesdropdown, setSubCategoriesdropdown] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [subCategories, setSubCategories] = useState([]);
   //   console.log("sub in hook",subCategories);
 
   // Pagination state
@@ -51,8 +52,58 @@ const useMaterials = () => {
 
   // Fetch materials on component mount
   useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await authApi.get("common/category");
+        console.log({ res });
+
+        if (res.success) {
+          setCategories(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch categories");
+        }
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        toast.error("Error fetching categories");
+      }
+    };
+
+    fetchCategories();
     fetchMaterials();
   }, []);
+  useEffect(() => {
+    if (!selectedCategory) {
+      setSubCategoriesdropdown([]); // reset when category is cleared
+      setSelectedSubCategory("");
+      return;
+    }
+
+    const fetchSubCategoriesByCategory = async () => {
+      try {
+        const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+        if (res.success) {
+          setSubCategoriesdropdown(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch subcategories");
+        }
+      } catch (err) {
+        console.error("Error fetching subcategories:", err);
+        toast.error("Error fetching subcategories");
+      }
+    };
+
+    fetchSubCategoriesByCategory();
+  }, [selectedCategory]);
 
   // Transform categories for dropdown
   const categoriesOptions = useMemo(() => {
@@ -400,10 +451,10 @@ const useMaterials = () => {
   };
 
   // Handle category filter change
-  const handleCategoryFilterChange = (categoryId) => {
-    setSelectedCategory(categoryId);
-    setSelectedSubCategory(""); // Reset subcategory when category changes
-  };
+  // const handleCategoryFilterChange = (categoryId) => {
+  //   setSelectedCategory(categoryId);
+  //   setSelectedSubCategory(""); // Reset subcategory when category changes
+  // };
 
   return {
     // State
@@ -418,12 +469,10 @@ const useMaterials = () => {
     error,
     currentPage,
     itemsPerPage,
-    totalPages,
-    currentPage,
-    itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    subCategoriesdropdown,
     // Computed values
     filteredMaterials,
     total,
@@ -440,10 +489,8 @@ const useMaterials = () => {
     // State setters
     setActiveTab,
     setSearchTerm,
-    setSelectedCategory: handleCategoryFilterChange,
+    setSelectedCategory,
     setSelectedSubCategory,
-    setCurrentPage,
-    setItemsPerPage,
     setMaterialType,
     materialType,
     // Modal operations
