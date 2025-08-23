@@ -12,8 +12,7 @@ const useDefect = () => {
   const setCurrentPage = ctx.setCurrentPage;
   const setItemsPerPage = ctx.setItemsPerPage;
   const total = ctx.total;
-  
-  
+
   // Local pagination state (separate from context for client-side pagination)
 
   // Use context data instead of dummy data
@@ -179,24 +178,28 @@ const useDefect = () => {
     setIsModalOpen(true);
   };
   const openEditModal = async (defect) => {
+    console.log({ defect });
+
     setEditingDefect(defect);
     setImageFile(null);
     setUploadedImageUrl("");
 
     // Fetch complete defect data for editing
     const result = await ctx.getDefect(defect._id || defect.id);
+    console.log({ result });
+
     if (result.success) {
       const defectData = result.data;
       setModalData({
         name: defectData.name || "",
         videoLink: defectData.videoLink || "",
-        activityId: defectData.activityId || "",
+        activityId: defectData.activityId?._id || "",
         issueType: Array.isArray(defectData.issueType)
           ? defectData.issueType
           : [defectData.issueType].filter(Boolean),
         severity: defectData.severity || "Major",
-        rootCauseId: defectData.rootCauseId || "",
-        preventiveActionId: defectData.preventiveActionId || "",
+        rootCauseId: defectData.rootCauseId?._id || "",
+        preventiveActionId: defectData.preventiveActionId?._id || "",
         image: defectData.image || "",
         isActive: defectData.isActive,
       });
@@ -249,6 +252,8 @@ const useDefect = () => {
     let result;
     if (editingDefect) {
       // Update existing defect
+      console.log({ editingDefect });
+
       result = await ctx.updateDefect(
         editingDefect._id || editingDefect.id,
         defectData

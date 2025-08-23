@@ -78,6 +78,9 @@ const useCompanies = () => {
     try {
       const location = {
         address: companyData.address || "",
+        // city: companyData.city,
+        // state: companyData.state,
+        // country: companyData.country,
         latitude: latitude,
         longitude: longitude,
       };
@@ -179,6 +182,8 @@ const useCompanies = () => {
   };
 
   const editCompany = (company) => {
+    console.log(company, "companyyyyyy");
+
     setEditingCompany(company);
     setIsModalOpen(true);
   };

@@ -48,7 +48,7 @@ const Companies = () => {
     totalCount,
     activeCount,
     inactiveCount,
-    total
+    total,
   } = useCompanies();
 
   const handleModalClose = () => {
@@ -64,7 +64,7 @@ const Companies = () => {
   // Handle edit action
   const handleEdit = (company) => {
     editCompany(company);
-    console.log(company, "Company set");
+    console.log("Company set", company);
   };
 
   // Handle delete action
@@ -323,7 +323,6 @@ const Companies = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                           
                             {new Date(company.createdAt).toLocaleDateString(
                               "en-GB",
                               {

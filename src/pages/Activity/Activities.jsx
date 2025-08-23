@@ -554,6 +554,7 @@ const Activities = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
+                    {console.log({ modalData })}
                     <select
                       value={modalData.category}
                       onChange={(e) =>

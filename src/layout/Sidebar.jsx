@@ -28,7 +28,7 @@ import {
   LayoutTemplate,
   SquareActivity,
 } from "lucide-react";
-import logo from "../assets/QMSLOGO.png";
+import logo from "../assets/QMSHomeLogo.png";
 // Icon mapping
 const iconMap = {
   BarChart3,
