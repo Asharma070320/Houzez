@@ -19,20 +19,20 @@ const useSOPS_ITP_MS = () => {
     deleteWMS,
     toggleWMSStatus,
     fetchSopsData,
+    fetchSubCategories, // Now takes categoryId parameter
     totalPages,
     currentPage,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
-    total
+    total,
+    wmsId,
+    wmsid,
   } = useSopsItpMsContext();
-
+  console.log({wmsId});
+  
   const {data} = GetActivityCtx();
-  console.log(data,"gggg");
-  
-
-//   console.log({activities},"useSops");
-  
+  console.log(sopsData,"gggg");
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
@@ -72,6 +72,23 @@ const useSOPS_ITP_MS = () => {
     fetchSopsData();
   }, []);
 
+  // Fetch subcategories when category filter changes
+  useEffect(() => {
+    if (selectedCategory) {
+      fetchSubCategories(selectedCategory);
+    } else {
+      // Clear subcategories if no category is selected
+      setSelectedSubCategory("");
+    }
+  }, [selectedCategory]);
+
+  // Fetch subcategories when modal category changes
+  useEffect(() => {
+    if (modalData.categoryId) {
+      fetchSubCategories(modalData.categoryId);
+    }
+  }, [modalData.categoryId]);
+
   // Transform categories for dropdown
   const categoriesOptions = useMemo(() => {
     return (categories || []).map((item) => ({
@@ -80,30 +97,14 @@ const useSOPS_ITP_MS = () => {
     }));
   }, [categories]);
 
-  // Transform subcategories for dropdown
+  // Transform subcategories for dropdown - no longer filtered here
   const subCategoriesOptions = useMemo(() => {
-    const allSubCategories = (subCategories || []).map((item) => ({
+    return (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
       categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
-
-    if (selectedCategory) {
-      return allSubCategories.filter(
-        (subCat) => subCat.categoryId === selectedCategory
-      );
-    }
-
-    return allSubCategories;
-  }, [subCategories, selectedCategory]);
-
-  // Transform activities for dropdown
-//   const activitiesOptions = useMemo(() => {
-//     return (activities || []).map((item) => ({
-//       id: item._id || item.id,
-//       name: item.activityName,
-//     }));
-//   }, [activities]);
+  }, [subCategories]);
 
   // Transform checklists for dropdown
   const checklistsOptions = useMemo(() => {
@@ -117,7 +118,8 @@ const useSOPS_ITP_MS = () => {
   const docTypeOptions = [
     { value: "SOP", label: "SOP" },
     { value: "ITP", label: "ITP" },
-    { value: "MS", label: "Method Statement" }
+    { value: "MS", label: "Method Statement" },
+    { value: "OTHER", label: "Other"}
   ];
 
   // Status options
@@ -129,43 +131,87 @@ const useSOPS_ITP_MS = () => {
   ];
 
   // Mapped WMS data
-  const wmsData = useMemo(() => {
-    return (sopsData || []).map((item) => ({
-      id: item._id || item.id,
-      docType: item.docType || "SOP",
-      wmsId: item.wmsId || "",
-      creationDate: item.creationDate,
-      revisionNo: item.revisionNo || "Rev-0",
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
-      categoryName: item.categoryId?.name || "Unknown Category",
-      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
-      subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
-      activityId: item.activityId?._id || item.activityId?.id || item.activityId,
-      activityName: item.activityId?.name || "Unknown Activity",
-      activityTitle: item.activityTitle || "",
-      description: item.description || "",
-      sequence: item.sequence || "",
-      equipmentUsed: item.equipmentUsed || "",
-      materialUsed: item.materialUsed || "",
-      manPowerUsed: item.manPowerUsed || "",
-      qaMeasures: item.qaMeasures || "",
-      safetyMeasures: item.safetyMeasures || "",
-      reference: item.reference || "",
-      referenceDocs: item.referenceDocs || [],
-      checklistIds: item.checklistIds || [],
-      checklistNames: (item.checklistIds || []).map(id => {
-        const checklist = checklists.find(c => (c._id || c.id) === id);
-        return checklist ? checklist.name : "";
-      }).filter(name => name),
-      otherDocs: item.otherDocs || [],
-      videoLink: item.videoLink || "",
-      emergencyProcedure: item.emergencyProcedure || "",
-      status: item.status || "under_review",
-      isActive: !item.deletedAt,
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt,
-    }));
-  }, [sopsData, checklists]);
+//   const wmsData = useMemo(() => {
+//     return (sopsData || []).map((item) => ({
+//       id: item._id || item.id,
+//       docType: item.docType || "SOP",
+//       wmsId: item.wmsId || "",
+//       creationDate: item.creationDate,
+//       revisionNo: item.revisionNo || "Rev-0",
+//       categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+//       categoryName: item.categoryId?.name || "Unknown Category",
+//       subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
+//       subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
+//       activityId: item.activityId?._id || item.activityId?.id || item.activityId,
+//       activityName: item.activityId?.name || "Unknown Activity",
+//       activityTitle: item.activityTitle || "",
+//       description: item.description || "",
+//       sequence: item.sequence || "",
+//       equipmentUsed: item.equipmentUsed || "",
+//       materialUsed: item.materialUsed || "",
+//       manPowerUsed: item.manPowerUsed || "",
+//       qaMeasures: item.qaMeasures || "",
+//       safetyMeasures: item.safetyMeasures || "",
+//       reference: item.reference || "",
+//       referenceDocs: item.referenceDocs || [],
+//       checklistIds: item.checklistIds || [],
+//       checklistNames: (item.checklistIds || []).map(id => {
+//         const checklist = checklists.find(c => (c._id || c.id) === id);
+//         return checklist ? checklist.name : "";
+//       }).filter(name => name),
+//       otherDocs: item.otherDocs || [],
+//       videoLink: item.videoLink || "",
+//       emergencyProcedure: item.emergencyProcedure || "",
+//       status: item.status || "under_review",
+//       isActive: !item.deletedAt,
+//       createdAt: item.createdAt,
+//       updatedAt: item.updatedAt,
+//     }));
+//   }, [sopsData, checklists]);
+
+// In useSOPS_ITP_MS.js, replace the wmsData useMemo with this:
+
+const wmsData = useMemo(() => {
+  return (sopsData || []).map((item) => ({
+    id: item._id || item.id,
+    docType: item.docType || "SOP",
+    wmsId: item.wmsId || "",
+    creationDate: item.creationDate,
+    revisionNo: item.revisionNo || "Rev-0",
+    
+    // Fixed: Handle both nested object structure and direct ID structure
+    categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId || item.category?._id || item.category?.id,
+    categoryName: item.categoryId?.name || item.category?.name || "Unknown Category",
+    
+    subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId || item.subcategory?._id || item.subcategory?.id,
+    subcategoryName: item.subcategoryId?.name || item.subcategory?.name || "Unknown Subcategory",
+    
+    activityId: item.activityId?._id || item.activityId?.id || item.activityId,
+    activityName: item.activityId?.name || item.activityId?.activityName || "Unknown Activity",
+    activityTitle: item.activityTitle || "",
+    description: item.description || "",
+    sequence: item.sequence || "",
+    equipmentUsed: item.equipmentUsed || "",
+    materialUsed: item.materialUsed || "",
+    manPowerUsed: item.manPowerUsed || "",
+    qaMeasures: item.qaMeasures || "",
+    safetyMeasures: item.safetyMeasures || "",
+    reference: item.reference || "",
+    referenceDocs: item.referenceDocs || [],
+    checklistIds: item.checklistIds || [],
+    checklistNames: (item.checklistIds || []).map(id => {
+      const checklist = checklists.find(c => (c._id || c.id) === id);
+      return checklist ? checklist.name : "";
+    }).filter(name => name),
+    otherDocs: item.otherDocs || [],
+    videoLink: item.videoLink || "",
+    emergencyProcedure: item.emergencyProcedure || "",
+    status: item.status || "under_review",
+    isActive: !item.deletedAt,
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  }));
+}, [sopsData, checklists]);
 
   // Enhanced filtering
   const filteredWMSData = useMemo(() => {
@@ -223,18 +269,49 @@ const useSOPS_ITP_MS = () => {
 
   // Filter subcategories when category changes in modal
   const availableSubCategories = useMemo(() => {
-    if (!modalData.categoryId) return [];
-    return subCategoriesOptions.filter(
-      (subCat) => subCat.categoryId === modalData.categoryId
-    );
-  }, [subCategoriesOptions, modalData.categoryId]);
+    return subCategoriesOptions; // No filtering needed as API returns category-specific data
+  }, [subCategoriesOptions]);
 
   // Modal operations
-  const openAddModal = () => {
-    setEditingWMS(null);
+//   const openAddModal = () => {
+//     setEditingWMS(null);
+//     setModalData({
+//       docType: "SOP",
+//       wmsId: wmsid,
+//       revisionNo: "Rev-0",
+//       categoryId: selectedCategory || "",
+//       subcategoryId: "",
+//       activityId: "",
+//       activityTitle: "",
+//       description: "",
+//       sequence: "",
+//       equipmentUsed: "",
+//       materialUsed: "",
+//       manPowerUsed: "",
+//       qaMeasures: "",
+//       safetyMeasures: "",
+//       reference: "",
+//       checklistIds: [],
+//       videoLink: "",
+//       emergencyProcedure: "",
+//       status: "under_review"
+//     });
+//     setIsModalOpen(true);
+//   };
+
+  // In useSOPS_ITP_MS.js, update the openAddModal function:
+
+const openAddModal = async () => {
+  setEditingWMS(null);
+  
+  // Fetch new WMS ID when opening add modal
+  try {
+    const response = await authApi.get("wms/id");
+    const newWmsId = response.data || "";
+    
     setModalData({
       docType: "SOP",
-      wmsId: "",
+      wmsId: newWmsId, // Auto-generated ID
       revisionNo: "Rev-0",
       categoryId: selectedCategory || "",
       subcategoryId: "",
@@ -253,11 +330,45 @@ const useSOPS_ITP_MS = () => {
       emergencyProcedure: "",
       status: "under_review"
     });
-    setIsModalOpen(true);
-  };
+  } catch (error) {
+    console.error("Error fetching WMS ID:", error);
+    // Fallback to empty or use existing wmsid from context
+    setModalData({
+      docType: "SOP",
+      wmsId: wmsid || "",
+      revisionNo: "Rev-0",
+      categoryId: selectedCategory || "",
+      subcategoryId: "",
+      activityId: "",
+      activityTitle: "",
+      description: "",
+      sequence: "",
+      equipmentUsed: "",
+      materialUsed: "",
+      manPowerUsed: "",
+      qaMeasures: "",
+      safetyMeasures: "",
+      reference: "",
+      checklistIds: [],
+      videoLink: "",
+      emergencyProcedure: "",
+      status: "under_review"
+    });
+  }
+  
+  setIsModalOpen(true);
+};
 
-  const openEditModal = (wms) => {
+  const openEditModal = async (wms) => {
+    console.log({wms},"amans");
+    
     setEditingWMS(wms);
+    
+    // Fetch subcategories for the selected category first
+    if (wms.categoryId) {
+      await fetchSubCategories(wms.categoryId);
+    }
+    
     setModalData({
       docType: wms.docType,
       wmsId: wms.wmsId,
@@ -307,6 +418,8 @@ const useSOPS_ITP_MS = () => {
       status: "under_review"
     });
   };
+  console.log({modalData});
+  
 
   // Enhanced CRUD operations
   const handleSave = async () => {
@@ -421,12 +534,15 @@ const useSOPS_ITP_MS = () => {
 
   // Enhanced modal data update
   const updateModalData = (field, value) => {
+    console.log(field, value,'field, value')
     setModalData((prev) => {
       const newData = { ...prev, [field]: value };
 
-      // Reset subcategory when category changes
+      console.log({newData})
+      // Reset subcategory when category changes and fetch new subcategories
       if (field === "categoryId" && value !== prev.categoryId) {
         newData.subcategoryId = "";
+        // Subcategories will be fetched by the useEffect watching modalData.categoryId
       }
 
       return newData;
@@ -437,6 +553,7 @@ const useSOPS_ITP_MS = () => {
   const handleCategoryFilterChange = (categoryId) => {
     setSelectedCategory(categoryId);
     setSelectedSubCategory("");
+    // Subcategories will be fetched by the useEffect watching selectedCategory
   };
 
   // Utility functions
@@ -484,7 +601,6 @@ const useSOPS_ITP_MS = () => {
     inactiveCount,
     categoriesOptions,
     subCategoriesOptions,
-    // activitiesOptions,
     activities,
     checklistsOptions,
     docTypeOptions,

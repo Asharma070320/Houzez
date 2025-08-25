@@ -74,7 +74,7 @@ const SOPS_ITP_MS = () => {
     activitiess,
   } = useSOPS_ITP_MS();
 
-  console.log(activities);
+  console.log({paginatedWMSData});
   
 
   // Get status badge color
@@ -364,9 +364,9 @@ const SOPS_ITP_MS = () => {
                       <div className="text-sm text-gray-900">
                         {wms.activityTitle}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      {/* <div className="text-sm text-gray-500">
                         {wms.activityName}
-                      </div>
+                      </div> */}
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-900">
@@ -387,13 +387,15 @@ const SOPS_ITP_MS = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="flex items-center justify-center space-x-2">
                         <button
-                          onClick={() => openEditModal(wms)}
+                          onClick={() =>{
+                            console.log({wms},'wms ')
+                            openEditModal(wms)}}
                           className="text-blue-600 hover:text-blue-900 p-1"
                           title="Edit"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
-                        <button
+                        {/* <button
                           onClick={() => toggleActive(wms.id)}
                           className={`p-1 ${
                             wms.isActive
@@ -403,14 +405,14 @@ const SOPS_ITP_MS = () => {
                           title={wms.isActive ? "Deactivate" : "Activate"}
                         >
                           {wms.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                        </button>
-                        <button
+                        </button> */}
+                        {/* <button
                           onClick={() => handleDelete(wms.id)}
                           className="text-red-600 hover:text-red-900 p-1"
                           title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </button> */}
                       </div>
                     </td>
                   </tr>
