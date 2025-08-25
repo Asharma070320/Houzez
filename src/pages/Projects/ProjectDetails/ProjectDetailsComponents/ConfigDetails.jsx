@@ -80,7 +80,7 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
       setTimeout(() => {
         sessionStorage.setItem("selectedComponentId", editingComponent.id);
         onTabChange("layout");
-      }, 1000);
+      }, 500);
     }
   };
 

@@ -54,7 +54,10 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   const availableComponents = useMemo(() => {
     return (components || []).filter((comp) => comp.isActive);
   }, [components]);
-
+  console.log({components});
+  
+  console.log({availableComponents});
+  
   // Fetch floors for selected component
   const fetchFloors = async (componentId) => {
     if (!componentId) return;
