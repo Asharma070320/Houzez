@@ -61,7 +61,10 @@ const FloorLayouts = () => {
     handleUploadStart,
     imageUploading,
     uploadedImageUrl,
-
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     //acitve and inactive
     activeCount,
     inactiveCount,
@@ -465,6 +468,10 @@ const FloorLayouts = () => {
           handleUploadStart={handleUploadStart}
           imageUploading={imageUploading}
           uploadedImageUrl={uploadedImageUrl}
+          file={file}
+          setFile={setFile}
+          previewUrl={previewUrl}
+          setPreviewUrl={setPreviewUrl}
         />
       )}
 

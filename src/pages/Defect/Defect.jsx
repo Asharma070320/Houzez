@@ -62,6 +62,10 @@ const Defect = () => {
     updateModalData,
     handleImageUpload,
     handleIssueTypeChange,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
 
     // Context functions
     retryFetch,
@@ -74,7 +78,7 @@ const Defect = () => {
 
   // Check if form is valid
   const isFormValid =
-    modalData.image !== "" &&
+    // modalData.image !== "" &&
     modalData.activityId !== "" &&
     modalData.name.trim() !== "" &&
     modalData.videoLink !== "" &&
@@ -94,7 +98,9 @@ const Defect = () => {
       setShowAllErrors(true);
       return;
     }
+
     handleSave();
+    handleUploadSuccess();
   };
 
   // Check if a field should show error
@@ -545,6 +551,10 @@ const Defect = () => {
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <UploadToSpace
+                  file={file}
+                  setFile={setFile}
+                  previewUrl={previewUrl}
+                  setPreviewUrl={setPreviewUrl}
                   onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
@@ -552,14 +562,7 @@ const Defect = () => {
                   className="flex justify-center"
                 />
               </div>
-              {imageUploading && (
-                <div className="text-center mb-4">
-                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
-                  <p className="text-sm text-gray-600 mt-2">
-                    Uploading image...
-                  </p>
-                </div>
-              )}
+
               {shouldShowError("image") && !isImageValid && (
                 <p className="text-red-500 text-xs text-center mb-4">
                   Image is required

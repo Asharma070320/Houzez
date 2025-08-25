@@ -22,6 +22,10 @@ const FloorLayoutModal = ({
   handleUploadStart,
   imageUploading,
   uploadedImageUrl,
+  file,
+  setFile,
+  previewUrl,
+  setPreviewUrl,
   loading = false,
 }) => {
   const fileInputRef = useRef(null);
@@ -52,14 +56,14 @@ const FloorLayoutModal = ({
   if (!isOpen) return null;
 
   // Check if form is valid
-  const isFormValid = 
-    (modalData.name || "").trim() !== "" && 
-    (modalData.image || uploadedImageUrl) &&
+  const isFormValid =
+    (modalData.name || "").trim() !== "" &&
+    // (modalData.image || uploadedImageUrl) &&
     (modalData.description || "").trim();
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle save with validation
@@ -69,6 +73,7 @@ const FloorLayoutModal = ({
       return;
     }
     handleSave();
+    handleUploadSuccess();
   };
 
   // Check if a field should show error
@@ -86,7 +91,7 @@ const FloorLayoutModal = ({
     if (file) {
       // Store the file object directly
       updateModalData("image", file);
-      setTouchedFields(prev => ({ ...prev, image: true }));
+      setTouchedFields((prev) => ({ ...prev, image: true }));
     }
   };
 
@@ -99,7 +104,7 @@ const FloorLayoutModal = ({
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-    setTouchedFields(prev => ({ ...prev, image: true }));
+    setTouchedFields((prev) => ({ ...prev, image: true }));
   };
 
   const getImagePreview = () => {
@@ -153,7 +158,7 @@ const FloorLayoutModal = ({
   const selectedIds = getSelectedChecklistIds();
   const imagePreview = getImagePreview();
   const descriptionLength = (modalData.description || "").trim();
-
+  console.log("previewUrl", previewUrl);
   return (
     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg w-full max-w-4xl shadow-2xl max-h-[90vh] flex flex-col">
@@ -186,13 +191,17 @@ const FloorLayoutModal = ({
                   onChange={(e) => updateModalData("name", e.target.value)}
                   onBlur={() => handleBlur("name")}
                   className={`w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base ${
-                    shouldShowError("name") && !isNameValid ? "border border-red-500" : ""
+                    shouldShowError("name") && !isNameValid
+                      ? "border border-red-500"
+                      : ""
                   }`}
                   placeholder="Enter layout name"
                   disabled={loading}
                 />
                 {shouldShowError("name") && !isNameValid && (
-                  <p className="text-red-500 text-xs mt-1">Layout name is required</p>
+                  <p className="text-red-500 text-xs mt-1">
+                    Layout name is required
+                  </p>
                 )}
               </div>
               <div>
@@ -218,14 +227,13 @@ const FloorLayoutModal = ({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Layout Image <span className="text-red-500">*</span>
               </label>
-              <div className={`border-2 border-dashed rounded-lg p-6 ${
-                shouldShowError("image") && !isImageValid ? "border-red-500" : "border-gray-300"
-              }`}>
+              <div className={`border-2 border-dashed rounded-lg p-6`}>
                 <UploadToSpace
-                  onUploadSuccess={(url) => {
-                    handleUploadSuccess(url);
-                    setTouchedFields(prev => ({ ...prev, image: true }));
-                  }}
+                  file={file}
+                  setFile={setFile}
+                  previewUrl={previewUrl}
+                  setPreviewUrl={setPreviewUrl}
+                  onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
@@ -233,28 +241,31 @@ const FloorLayoutModal = ({
                 />
               </div>
               {shouldShowError("image") && !isImageValid && (
-                <p className="text-red-500 text-xs mt-1">Layout image is required</p>
+                <p className="text-red-500 text-xs mt-1">
+                  Layout image is required
+                </p>
               )}
             </div>
-            {imageUploading && (
+            {/* {imageUploading && (
               <div className="text-center mb-4">
                 <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
                 <p className="text-sm text-gray-600 mt-2">Uploading image...</p>
               </div>
-            )}
-            
+            )} */}
+
             {/* Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Description <span className="text-red-500">*</span>
-                
               </label>
               <textarea
                 value={modalData.description || ""}
                 onChange={(e) => updateModalData("description", e.target.value)}
                 onBlur={() => handleBlur("description")}
                 className={`w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base ${
-                  shouldShowError("description") && !isDescriptionValid ? "border border-red-500" : ""
+                  shouldShowError("description") && !isDescriptionValid
+                    ? "border border-red-500"
+                    : ""
                 }`}
                 rows="4"
                 placeholder="Enter floor layout description"
@@ -398,7 +409,7 @@ const FloorLayoutModal = ({
           <button
             onClick={handleSaveWithValidation}
             className="flex-1 py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 flex items-center justify-center gap-2"
-            disabled={loading || imageUploading}
+            // disabled={loading || imageUploading}
           >
             {loading && (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

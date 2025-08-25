@@ -80,11 +80,11 @@ const Sidebar = ({ isOpen, onClose }) => {
         <div className="p-4">
           <div className=" space-x-3">
             {/* Replace this div with your logo image */}
-            <div className="w-full h-10 p- mt-2 rounded-lg flex items-center justify-cente">
+            <div className="w-full h-10 p- mt-2 rounded-lg flex items-center justify-center">
               <img
                 src={logo}
                 alt="Houzez Logo"
-                className="w-full object-cover"
+                className="w-3/4  object-cover"
                 onError={(e) => {
                   e.target.style.display = "none";
                   e.target.nextSibling.style.display = "block";

@@ -47,6 +47,10 @@ const SubCategories = () => {
     openAddModal,
     openEditModal,
     closeModal,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     // CRUD operations
     handleSave,
     handleDelete,
@@ -65,10 +69,10 @@ const SubCategories = () => {
   const [showAllErrors, setShowAllErrors] = useState(false);
 
   // Check if form is valid
-  const isFormValid = 
+  const isFormValid =
     modalData.name.trim() !== "" &&
     modalData.categoryId !== "" &&
-    modalData.image !== "" &&
+    // modalData.image !== "" &&
     modalData.description.trim() !== ""; // Added description validation
 
   // Check if a field should show error
@@ -84,7 +88,7 @@ const SubCategories = () => {
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Override the handleSave to include validation
@@ -93,9 +97,11 @@ const SubCategories = () => {
       setShowAllErrors(true);
       return;
     }
-    
+
     handleSave();
     // Reset validation state
+    handleUploadSuccess();
+
     setTouchedFields({});
     setShowAllErrors(false);
   };
@@ -515,6 +521,10 @@ const SubCategories = () => {
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <UploadToSpace
+                  file={file}
+                  setFile={setFile}
+                  previewUrl={previewUrl}
+                  setPreviewUrl={setPreviewUrl}
                   onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}

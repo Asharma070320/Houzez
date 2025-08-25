@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { GetFloorLayoutCtx } from "../contexts/FloorLayoutContext";
 import toast from "react-hot-toast";
 import { useChecklistContext } from "../contexts/ChecklistContext";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const useFloorLayouts = () => {
   const {
@@ -34,6 +35,8 @@ const useFloorLayouts = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   // Pagination state
 
@@ -42,7 +45,7 @@ const useFloorLayouts = () => {
     type: "residential",
     description: "",
     checklist_ids: [],
-    image: null,
+    image: "",
     status: true,
   });
 
@@ -66,7 +69,7 @@ const useFloorLayouts = () => {
     setImageFile(file);
     setImageUploading(false);
     setModalData((prev) => ({ ...prev, image: imageKey }));
-    toast.success("Image uploaded successfully to S3");
+    // toast.success("Image uploaded successfully to S3");
   };
 
   const handleUploadError = (errorMessage) => {
@@ -77,6 +80,24 @@ const useFloorLayouts = () => {
   const handleUploadStart = () => {
     setImageUploading(true);
   };
+  useEffect(() => {
+    if (modalData?.image) {
+      // If initialImage is a full URL, extract just the key part
+      if (modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        // setUploadedKey(key);
+        setPreviewUrl(modalData.image); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        // setUploadedKey(initialImage);
+        setPreviewUrl(`${modalData.image}`);
+      }
+    }
+  }, [modalData.image]);
   // Mapped Floor Layouts (UI shape)
   const floorLayouts = useMemo(() => {
     console.log("inside hook floor data", data.floorLayouts);
@@ -185,9 +206,11 @@ const useFloorLayouts = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingLayout(null);
-    setImageFile(null);
+    setImageFile("");
     setUploadedImageUrl("");
     setImageUploading(false);
+    setPreviewUrl("");
+
     setModalData({
       name: "",
       type: "residential",
@@ -202,6 +225,67 @@ const useFloorLayouts = () => {
     setIsChecklistModalOpen(false);
     setSelectedLayout(null);
   };
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return;
+
+    // setLoading(true);
+    // setUploadProgress(0);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `categories/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Set only the unique key (not the full URL)
+      // setUploadedKey(uniqueName);
+      // setUploadProgress(100);
+
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      // if (onUploadSuccess) {
+      //   onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
+      // }
+
+      return fullUrl;
+    } catch (err) {
+      console.error("Upload error:", err);
+      // if (onUploadError) onUploadError("Upload failed: " + err.message);
+    } finally {
+      // setLoading(false);
+    }
+  };
 
   // CRUD Operations
   const handleSave = async () => {
@@ -210,6 +294,8 @@ const useFloorLayouts = () => {
         alert("Please enter a layout name");
         return;
       }
+      const url = await handleUpload();
+      console.log("url", url);
 
       console.log("Modal data before save:", modalData);
 
@@ -222,7 +308,7 @@ const useFloorLayouts = () => {
       const statusString = modalData.status ? "active" : "inactive";
 
       // Use uploaded image key if available, otherwise use existing image
-      const finalImage = uploadedImageUrl || modalData.image;
+      const finalImage = url || modalData.image;
 
       // Create the layout data object
       const layoutData = {
@@ -394,7 +480,10 @@ const useFloorLayouts = () => {
     selectedLayout,
     loading,
     error,
-
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     checklists,
     total,
 

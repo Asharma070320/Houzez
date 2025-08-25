@@ -14,20 +14,20 @@ export default function FieldPalette() {
           <div className="grid grid-cols-1 gap-2">
             {formFieldTypes
               .filter(
-                (field) => (field.category || "General Fields") === category
+                (fields) => (fields.category || "General Fields") === category
               )
-              .map((field) => (
+              .map((fields) => (
                 <div
-                  key={field.id}
+                  key={fields.id}
                   draggable
                   onDragStart={(e) => {
                     e.dataTransfer.setData(
                       "application/json",
                       JSON.stringify({
-                        ...field,
+                        ...fields,
                         fromPalette: true,
                         options: ["checkbox", "radio", "select"].includes(
-                          field.type
+                          fields.type
                         )
                           ? ["Option 1", "Option 2"]
                           : undefined,
@@ -37,10 +37,10 @@ export default function FieldPalette() {
                   className="flex items-center gap-3 p-3 bg-gray-50 hover:bg-red-50 border border-gray-200 hover:border-red-200 rounded-lg cursor-grab active:cursor-grabbing transition-all duration-200 group"
                 >
                   <span className="text-gray-500 group-hover:text-red-500">
-                    {field.icon}
+                    {fields.icon}
                   </span>
                   <span className="text-sm font-medium text-gray-700 group-hover:text-red-700">
-                    {field.label}
+                    {fields.label}
                   </span>
                 </div>
               ))}
