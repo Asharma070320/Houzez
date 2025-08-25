@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { authApi } from "../api/axiosConfig";
 
 export const SopsItpMsContext = createContext({});
@@ -11,7 +11,7 @@ const SopsItpMsContextProvider = ({ children }) => {
   const [checklists, setChecklists] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+const[wmsid,setWmsid] = useState(null);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -28,8 +28,9 @@ const SopsItpMsContextProvider = ({ children }) => {
       setTotalPages(res.pagination.totalPages);
       setTotal(res?.pagination?.total);
       
-      const wmsData = res.data || [];
+      const wmsData = res?.data ;
       setSopsData(wmsData);
+      console.log({wmsData});
     } catch (err) {
       console.error("Error fetching WMS data:", err);
       const errorMessage =
@@ -53,16 +54,28 @@ const SopsItpMsContextProvider = ({ children }) => {
     }
   };
 
-  // Fetch subcategories for dropdown
-  const fetchSubCategories = async () => {
+  // Fetch subcategories for dropdown - now takes categoryId parameter
+  const fetchSubCategories = useCallback(async (categoryId) => {
+    if (!categoryId) {
+      setSubCategories([]);
+      return { success: true, data: [] };
+    }
+    
     try {
-      const res = await authApi.get("sub-category/index");
+      const res = await authApi.get(`common/subCategory/${categoryId}`);
       const subCategoriesData = res.data || [];
       setSubCategories(subCategoriesData);
+      console.log({subCategoriesData});
+      return { success: true, data: subCategoriesData };
     } catch (err) {
       console.error("Error fetching subcategories:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch subcategories";
+      return { success: false, error: errorMessage };
     }
-  };
+  }, []);
 
   // Fetch activities for dropdown
   const fetchActivities = async () => {
@@ -75,12 +88,10 @@ const SopsItpMsContextProvider = ({ children }) => {
     }
   };
   
-  
-
   // Fetch checklists for dropdown
   const fetchChecklists = async () => {
     try {
-      const res = await authApi.get("checklist/index");
+      const res = await authApi.get("common/checklist");
       const checklistsData = res.data || [];
       setChecklists(checklistsData);
     } catch (err) {
@@ -91,54 +102,134 @@ const SopsItpMsContextProvider = ({ children }) => {
   useEffect(() => {
     fetchSopsData();
     fetchCategories();
-    fetchSubCategories();
     fetchActivities();
     fetchChecklists();
+    fetchWMSID();
+    // Remove fetchSubCategories from initial load
   }, [currentPage, itemsPerPage]);
 
   // Add WMS
-  const addWMS = async (wmsData) => {
-    try {
-      setError(null);
-      console.log("wmsData", wmsData);
-
-      const payload = {
-        docType: wmsData.docType,
-        wmsId: wmsData.wmsId?.trim() || "",
-        revisionNo: wmsData.revisionNo || "Rev-0",
-        categoryId: wmsData.categoryId,
-        subcategoryId: wmsData.subcategoryId,
-        activityId: wmsData.activityId,
-        activityTitle: wmsData.activityTitle?.trim() || "",
-        description: wmsData.description?.trim() || "",
-        sequence: wmsData.sequence?.trim() || "",
-        equipmentUsed: wmsData.equipmentUsed?.trim() || "",
-        materialUsed: wmsData.materialUsed?.trim() || "",
-        manPowerUsed: wmsData.manPowerUsed?.trim() || "",
-        qaMeasures: wmsData.qaMeasures?.trim() || "",
-        safetyMeasures: wmsData.safetyMeasures?.trim() || "",
-        reference: wmsData.reference?.trim() || "",
-        checklistIds: wmsData.checklistIds || [],
-        videoLink: wmsData.videoLink?.trim() || "",
-        emergencyProcedure: wmsData.emergencyProcedure?.trim() || "",
-        status: wmsData.status || "under_review"
-      };
-
-      const response = await authApi.post("wms/store", payload);
-
-      console.log("WMS added successfully:", response.data);
-      await fetchSopsData(); // refresh after add
-      return { success: true, data: response.data };
-    } catch (err) {
-      console.error("Error adding WMS:", err);
+  const fetchWMSID = async()=>{
+    try{
+        const response = await authApi.get("wms/id");
+        if(response.success){
+            setWmsid(response.data);
+        }
+    }catch(err){
+        console.error("error in fetching WMSid:", err);
       const errorMessage =
-        err.response?.data?.message || err.message || "Failed to add WMS";
+        err.response?.data?.message || err.message;
       setError(errorMessage);
       return { success: false, error: errorMessage };
     }
-  };
+  }
+//   const addWMS = async (wmsData) => {
+//     try {
+//       setError(null);
+//       console.log("wmsData", wmsData);
+
+//       const payload = {
+//         docType: wmsData.docType,
+//         wmsId: wmsData.wmsId?.trim() || "",
+//         revisionNo: wmsData.revisionNo || "Rev-0",
+//         categoryId: wmsData.categoryId,
+//         subcategoryId: wmsData.subcategoryId,
+//         activityId: wmsData.activityId,
+//         activityTitle: wmsData.activityTitle?.trim() || "",
+//         description: wmsData.description?.trim() || "",
+//         sequence: wmsData.sequence?.trim() || "",
+//         equipmentUsed: wmsData.equipmentUsed?.trim() || "",
+//         materialUsed: wmsData.materialUsed?.trim() || "",
+//         manPowerUsed: wmsData.manPowerUsed?.trim() || "",
+//         qaMeasures: wmsData.qaMeasures?.trim() || "",
+//         safetyMeasures: wmsData.safetyMeasures?.trim() || "",
+//         reference: wmsData.reference?.trim() || "",
+//         checklistIds: wmsData.checklistIds || [],
+//         videoLink: wmsData.videoLink?.trim() || "",
+//         emergencyProcedure: wmsData.emergencyProcedure?.trim() || "",
+//         status: wmsData.status || "under_review"
+//       };
+
+//       const response = await authApi.post("wms/store", payload);
+
+//       console.log("WMS added successfully:", response.data);
+//       await fetchSopsData(); // refresh after add
+//       return { success: true, data: response.data };
+//     } catch (err) {
+//       console.error("Error adding WMS:", err);
+//       const errorMessage =
+//         err.response?.data?.message || err.message || "Failed to add WMS";
+//       setError(errorMessage);
+//       return { success: false, error: errorMessage };
+//     }
+//   };
 
   // Update WMS
+  
+  // In SopsItpMsContext.js, update the addWMS function to exclude wmsId from payload:
+
+const addWMS = async (wmsData) => {
+  try {
+    setError(null);
+    console.log("wmsData", wmsData);
+
+    // Create payload without wmsId - let backend auto-generate it
+    const payload = {
+      docType: wmsData.docType,
+      // wmsId: wmsData.wmsId?.trim() || "", // Remove this line
+      revisionNo: wmsData.revisionNo || "Rev-0",
+      categoryId: wmsData.categoryId,
+      subcategoryId: wmsData.subcategoryId,
+      activityId: wmsData.activityId,
+      activityTitle: wmsData.activityTitle?.trim() || "",
+      description: wmsData.description?.trim() || "",
+      sequence: wmsData.sequence?.trim() || "",
+      equipmentUsed: wmsData.equipmentUsed?.trim() || "",
+      materialUsed: wmsData.materialUsed?.trim() || "",
+      manPowerUsed: wmsData.manPowerUsed?.trim() || "",
+      qaMeasures: wmsData.qaMeasures?.trim() || "",
+      safetyMeasures: wmsData.safetyMeasures?.trim() || "",
+      reference: wmsData.reference?.trim() || "",
+      checklistIds: wmsData.checklistIds || [],
+      videoLink: wmsData.videoLink?.trim() || "",
+      emergencyProcedure: wmsData.emergencyProcedure?.trim() || "",
+      status: wmsData.status || "under_review"
+    };
+
+    const response = await authApi.post("wms/store", payload);
+
+    console.log("WMS added successfully:", response.data);
+    await fetchSopsData(); // refresh after add
+    return { success: true, data: response.data };
+  } catch (err) {
+    console.error("Error adding WMS:", err);
+    const errorMessage =
+      err.response?.data?.message || err.message || "Failed to add WMS";
+    setError(errorMessage);
+    return { success: false, error: errorMessage };
+  }
+};
+
+// Also, you can remove the fetchWMSID function and its useEffect call since we're fetching the ID directly in openAddModal
+// Remove these lines from the context:
+
+// const fetchWMSID = async()=>{
+//   try{
+//       const response = await authApi.get("wms/id");
+//       if(response.success){
+//           setWmsid(response.data);
+//       }
+//   }catch(err){
+//       console.error("error in fetching WMSid:", err);
+//     const errorMessage =
+//       err.response?.data?.message || err.message;
+//     setError(errorMessage);
+//     return { success: false, error: errorMessage };
+//   }
+// }
+
+// And remove fetchWMSID() from the useEffect
+  
   const updateWMS = async (id, wmsData) => {
     try {
       setError(null);
@@ -249,7 +340,6 @@ const SopsItpMsContextProvider = ({ children }) => {
     await Promise.all([
       fetchSopsData(),
       fetchCategories(),
-      fetchSubCategories(),
       fetchActivities(),
       fetchChecklists(),
     ]);
@@ -265,6 +355,7 @@ const SopsItpMsContextProvider = ({ children }) => {
     totalPages,
     currentPage,
     itemsPerPage,
+    wmsid,
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
@@ -277,7 +368,7 @@ const SopsItpMsContextProvider = ({ children }) => {
     // Fetch functions
     fetchSopsData,
     fetchCategories,
-    fetchSubCategories,
+    fetchSubCategories, // Now takes categoryId parameter
     fetchActivities,
     fetchChecklists,
     retryFetch,
