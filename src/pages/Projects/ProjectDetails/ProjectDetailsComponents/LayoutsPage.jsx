@@ -30,6 +30,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
@@ -164,7 +165,8 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
       return matchesTab && matchesSearch;
     });
   }, [floors, activeTab, searchTerm]);
-
+  console.log({filteredFloors});
+  
   // Pagination
   const totalCount = filteredFloors.length;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
@@ -531,6 +533,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                                   onClick={() => showPopup(floor, "layouts")}
                                   className="text-blue-600 hover:text-blue-800 underline"
                                 >
+
                                   {floor.layoutCount}
                                 </button>
                               </td>
