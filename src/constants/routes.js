@@ -5,7 +5,7 @@ export const ROUTES = {
   PRIVATE: {
     DASHBOARD: "/dashboard",
     QMS: "/qms",
-    
+
     REPORT_SOCM: "/qms/:projectId/socm",
     REPORT_SOCM_SOCMDETAILS: "/qms/:projectId/socm/:socmId",
     REPORT_SOCM_SOCM_EDIT: "/qms/:projectId/socm/edit/:socmId",
@@ -15,6 +15,7 @@ export const ROUTES = {
     REPORT_WMS: "/qms/:projectId/wms",
     REPORT_NCR: "/qms/:projectId/ncr",
     REPORT_WIR: "/qms/:projectId/wir",
+    REPORT_MIR_WIRDETAILS: "/qms/:projectId/wir/:wirId",
     MAIN_CATEGORY: "/main-category",
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",
@@ -25,11 +26,11 @@ export const ROUTES = {
     MATERIALS: "/materials",
     FLOORLAYOUT: "/floor-layout",
     FORMS: "/forms",
+    SOPS_ITP_MS: "/sops-itps-ms",
     LOCATION: "/location-area",
     DEFECTS: "/defects",
     DICTIONARY: "/predictive-dictionary",
     PAYMENTS: "/payments-plans",
-    SOPS_ITP_MS: "/sops-itps-ms",
     PREVENTION: "/preventive-action",
     ROOT_CAUSE: "/root-cause",
     BROADCAST: "/broadcast",
@@ -130,65 +131,66 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.QMS,
     },
     {
-      id: "users",
-      label: "Users",
-      icon: "Users2",
-      path: ROUTES.PRIVATE.USERS,
-    },
-    {
-      id: "location",
-      label: "Location / Area",
-      icon: "MapPin",
-      path: ROUTES.PRIVATE.LOCATION,
-    },
-    {
-      id: "dictionary",
-      label: "Predictive Dictionary",
-      icon: "Book",
-      path: ROUTES.PRIVATE.DICTIONARY,
-    },
-    {
-      id: "payments",
-      label: "Payments & Plans",
-      icon: "CreditCard",
-      path: ROUTES.PRIVATE.PAYMENTS,
-    },
-    {
       id: "sops-itp-ms",
       label: "SOPs / ITPs / MS",
       icon: "FileText",
       path: ROUTES.PRIVATE.SOPS_ITP_MS,
     },
-    {
-      id: "broadcast",
-      label: "Broadcast",
-      icon: "Megaphone",
-      path: ROUTES.PRIVATE.BROADCAST,
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      icon: "Settings",
-      path: ROUTES.PRIVATE.SETTINGS,
-    },
-    {
-      id: "learnings",
-      label: "Learnings",
-      icon: "GraduationCap",
-      path: ROUTES.PRIVATE.LEARNINGS,
-    },
-    {
-      id: "email-templates",
-      label: "Email Templates",
-      icon: "Mail",
-      path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
-    },
-    {
-      id: "report-styles",
-      label: "Report Styles",
-      icon: "FileBarChart",
-      path: ROUTES.PRIVATE.REPORT_STYLES,
-    },
+    // {
+    //   id: "users",
+    //   label: "Users",
+    //   icon: "Users2",
+    //   path: ROUTES.PRIVATE.USERS,
+    // },
+    // {
+    //   id: "location",
+    //   label: "Location / Area",
+    //   icon: "MapPin",
+    //   path: ROUTES.PRIVATE.LOCATION,
+    // },
+    // {
+    //   id: "dictionary",
+    //   label: "Predictive Dictionary",
+    //   icon: "Book",
+    //   path: ROUTES.PRIVATE.DICTIONARY,
+    // },
+    // {
+    //   id: "payments",
+    //   label: "Payments & Plans",
+    //   icon: "CreditCard",
+    //   path: ROUTES.PRIVATE.PAYMENTS,
+    // },
+
+    // {
+    //   id: "broadcast",
+    //   label: "Broadcast",
+    //   icon: "Megaphone",
+    //   path: ROUTES.PRIVATE.BROADCAST,
+    // },
+    // {
+    //   id: "settings",
+    //   label: "Settings",
+    //   icon: "Settings",
+    //   path: ROUTES.PRIVATE.SETTINGS,
+    // },
+    // {
+    //   id: "learnings",
+    //   label: "Learnings",
+    //   icon: "GraduationCap",
+    //   path: ROUTES.PRIVATE.LEARNINGS,
+    // },
+    // {
+    //   id: "email-templates",
+    //   label: "Email Templates",
+    //   icon: "Mail",
+    //   path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
+    // },
+    // {
+    //   id: "report-styles",
+    //   label: "Report Styles",
+    //   icon: "FileBarChart",
+    //   path: ROUTES.PRIVATE.REPORT_STYLES,
+    // },
   ];
 
   console.log("userRole", userRole);

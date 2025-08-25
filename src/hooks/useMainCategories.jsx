@@ -391,8 +391,6 @@ const useMainCategories = () => {
     // State setters
     setActiveTab,
     setSearchTerm,
-    setCurrentPage,
-    setItemsPerPage,
 
     // Modal operations
     openAddModal,

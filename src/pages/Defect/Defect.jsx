@@ -67,25 +67,25 @@ const Defect = () => {
     retryFetch,
   } = useDefect();
   const { allActivities } = useActivities();
-  
+
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
 
   // Check if form is valid
-  const isFormValid = 
-    modalData.image !== "" && 
-    modalData.activityId !== "" && 
-    modalData.name.trim() !== "" && 
-    modalData.videoLink !== "" && 
-    modalData.issueType !== "" && 
-    modalData.severity !== "" && 
-    modalData.rootCauseId !== "" && 
+  const isFormValid =
+    modalData.image !== "" &&
+    modalData.activityId !== "" &&
+    modalData.name.trim() !== "" &&
+    modalData.videoLink !== "" &&
+    modalData.issueType !== "" &&
+    modalData.severity !== "" &&
+    modalData.rootCauseId !== "" &&
     modalData.preventiveActionId !== "";
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle save with validation
@@ -561,9 +561,11 @@ const Defect = () => {
                 </div>
               )}
               {shouldShowError("image") && !isImageValid && (
-                <p className="text-red-500 text-xs text-center mb-4">Image is required</p>
+                <p className="text-red-500 text-xs text-center mb-4">
+                  Image is required
+                </p>
               )}
-              
+
               <div className="space-y-4">
                 {/* Activity Dropdown */}
                 <div>
@@ -577,7 +579,9 @@ const Defect = () => {
                     }
                     onBlur={() => handleBlur("activityId")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("activityId") && !isActivityValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("activityId") && !isActivityValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                   >
                     <option value="" disabled>
@@ -590,7 +594,9 @@ const Defect = () => {
                     ))}
                   </select>
                   {shouldShowError("activityId") && !isActivityValid && (
-                    <p className="text-red-500 text-xs mt-1">Activity is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Activity is required
+                    </p>
                   )}
                 </div>
 
@@ -605,12 +611,16 @@ const Defect = () => {
                     onChange={(e) => updateModalData("name", e.target.value)}
                     onBlur={() => handleBlur("name")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("name") && !isNameValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("name") && !isNameValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                     placeholder="Defect Name"
                   />
                   {shouldShowError("name") && !isNameValid && (
-                    <p className="text-red-500 text-xs mt-1">Defect name is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Defect name is required
+                    </p>
                   )}
                 </div>
 
@@ -627,55 +637,75 @@ const Defect = () => {
                     }
                     onBlur={() => handleBlur("videoLink")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                      shouldShowError("videoLink") && !isVideoValid ? "border-red-500" : "border-gray-300"
+                      shouldShowError("videoLink") && !isVideoValid
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                     placeholder="Video Link (To be pasted here)- to educate about defect"
                     pattern="https?://.*"
                   />
                   {shouldShowError("videoLink") && !isVideoValid && (
-                    <p className="text-red-500 text-xs mt-1">Video link is required</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      Video link is required
+                    </p>
                   )}
                 </div>
 
                 {/* Type (Issue Type) */}
-                <div className={`border rounded-md p-4 ${
-                  shouldShowError("issueType") && !isIssueTypeValid ? "border-red-500" : "border-gray-300"
-                }`}>
+                <div
+                  className={`border rounded-md p-4 ${
+                    shouldShowError("issueType") && !isIssueTypeValid
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
+                >
                   <label className="font-medium text-sm text-gray-700 mb-3 block">
                     TYPE (ISSUE TYPE) *
                   </label>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {["Workmanship", "Material", "Design", "Method"].map(
-                      (type) => (
-                        <label key={type} className="flex items-center gap-2">
+                      (issueType) => (
+                        <label
+                          key={issueType}
+                          className="flex items-center gap-2"
+                        >
                           <input
                             type="radio"
                             name="issueType"
-                            value={type}
-                            checked={modalData.issueType === type}
+                            value={issueType}
+                            checked={modalData.issueType === issueType}
                             onChange={(e) => {
                               updateModalData("issueType", e.target.value);
                               if (!touchedFields.issueType) {
-                                setTouchedFields(prev => ({ ...prev, issueType: true }));
+                                setTouchedFields((prev) => ({
+                                  ...prev,
+                                  issueType: true,
+                                }));
                               }
                             }}
                             onBlur={() => handleBlur("issueType")}
                             className="h-4 w-4 text-red-600 rounded border-gray-300 focus:ring-red-500"
                           />
-                          <span>{type}</span>
+                          <span>{issueType}</span>
                         </label>
                       )
                     )}
                   </div>
                   {shouldShowError("issueType") && !isIssueTypeValid && (
-                    <p className="text-red-500 text-xs mt-2">Issue type is required</p>
+                    <p className="text-red-500 text-xs mt-2">
+                      Issue type is required
+                    </p>
                   )}
                 </div>
 
                 {/* Nature of Issue */}
-                <div className={`border rounded-md p-4 ${
-                  shouldShowError("severity") && !isSeverityValid ? "border-red-500" : "border-gray-300"
-                }`}>
+                <div
+                  className={`border rounded-md p-4 ${
+                    shouldShowError("severity") && !isSeverityValid
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
+                >
                   <label className="font-medium text-sm text-gray-700 mb-3 block">
                     NATURE OF ISSUE *
                   </label>
@@ -690,7 +720,10 @@ const Defect = () => {
                           onChange={(e) => {
                             updateModalData("severity", e.target.value);
                             if (!touchedFields.severity) {
-                              setTouchedFields(prev => ({ ...prev, severity: true }));
+                              setTouchedFields((prev) => ({
+                                ...prev,
+                                severity: true,
+                              }));
                             }
                           }}
                           onBlur={() => handleBlur("severity")}
@@ -701,14 +734,20 @@ const Defect = () => {
                     ))}
                   </div>
                   {shouldShowError("severity") && !isSeverityValid && (
-                    <p className="text-red-500 text-xs mt-2">Severity is required</p>
+                    <p className="text-red-500 text-xs mt-2">
+                      Severity is required
+                    </p>
                   )}
                 </div>
 
                 {/* Root Cause Section */}
-                <div className={`bg-red-50 rounded-md p-4 ${
-                  shouldShowError("rootCauseId") && !isRootCauseValid ? "border border-red-500" : ""
-                }`}>
+                <div
+                  className={`bg-red-50 rounded-md p-4 ${
+                    shouldShowError("rootCauseId") && !isRootCauseValid
+                      ? "border border-red-500"
+                      : ""
+                  }`}
+                >
                   <label className="font-medium text-sm text-gray-700 mb-3 block">
                     Root Cause *
                   </label>
@@ -722,7 +761,9 @@ const Defect = () => {
                       }
                       onBlur={() => handleBlur("rootCauseId")}
                       className={`w-full px-4 py-3 border rounded-md text-sm ${
-                        shouldShowError("rootCauseId") && !isRootCauseValid ? "border-red-500" : "border-gray-300"
+                        shouldShowError("rootCauseId") && !isRootCauseValid
+                          ? "border-red-500"
+                          : "border-gray-300"
                       }`}
                     >
                       <option value="" disabled>
@@ -735,7 +776,9 @@ const Defect = () => {
                       ))}
                     </select>
                     {shouldShowError("rootCauseId") && !isRootCauseValid && (
-                      <p className="text-red-500 text-xs mt-1">Root cause is required</p>
+                      <p className="text-red-500 text-xs mt-1">
+                        Root cause is required
+                      </p>
                     )}
                   </div>
 
@@ -746,13 +789,19 @@ const Defect = () => {
                         <span className="text-white text-xs font-bold">R</span>
                       </div>
                       <span className="text-sm text-gray-700 flex-1">
-                        {rootCause.find(rc => rc._id === modalData.rootCauseId)?.title || "Root Cause"}
+                        {rootCause.find(
+                          (rc) => rc._id === modalData.rootCauseId
+                        )?.title || "Root Cause"}
                       </span>
                       <button className="text-red-500 hover:text-red-700">
                         <Edit className="w-4 h-4" />
                       </button>
                       <a
-                        href={rootCause.find(rc => rc._id === modalData.rootCauseId)?.videoLink || "#"}
+                        href={
+                          rootCause.find(
+                            (rc) => rc._id === modalData.rootCauseId
+                          )?.videoLink || "#"
+                        }
                         target="_blank"
                         className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs"
                       >
@@ -763,9 +812,14 @@ const Defect = () => {
                 </div>
 
                 {/* Preventive Action Section */}
-                <div className={`bg-red-50 rounded-md p-4 ${
-                  shouldShowError("preventiveActionId") && !isPreventiveActionValid ? "border border-red-500" : ""
-                }`}>
+                <div
+                  className={`bg-red-50 rounded-md p-4 ${
+                    shouldShowError("preventiveActionId") &&
+                    !isPreventiveActionValid
+                      ? "border border-red-500"
+                      : ""
+                  }`}
+                >
                   <label className="font-medium text-sm text-gray-700 mb-3 block">
                     Preventive Action *
                   </label>
@@ -779,7 +833,10 @@ const Defect = () => {
                       }
                       onBlur={() => handleBlur("preventiveActionId")}
                       className={`w-full px-4 py-3 border rounded-md text-sm ${
-                        shouldShowError("preventiveActionId") && !isPreventiveActionValid ? "border-red-500" : "border-gray-300"
+                        shouldShowError("preventiveActionId") &&
+                        !isPreventiveActionValid
+                          ? "border-red-500"
+                          : "border-gray-300"
                       }`}
                     >
                       <option value="" disabled>
@@ -791,9 +848,12 @@ const Defect = () => {
                         </option>
                       ))}
                     </select>
-                    {shouldShowError("preventiveActionId") && !isPreventiveActionValid && (
-                      <p className="text-red-500 text-xs mt-1">Preventive action is required</p>
-                    )}
+                    {shouldShowError("preventiveActionId") &&
+                      !isPreventiveActionValid && (
+                        <p className="text-red-500 text-xs mt-1">
+                          Preventive action is required
+                        </p>
+                      )}
                   </div>
 
                   {/* Preventive Action Item */}
@@ -803,7 +863,9 @@ const Defect = () => {
                         <span className="text-white text-xs">●</span>
                       </div>
                       <span className="text-sm text-gray-700 flex-1">
-                        {preventiveAction.find(pa => pa._id === modalData.preventiveActionId)?.title || "Preventive Action"}
+                        {preventiveAction.find(
+                          (pa) => pa._id === modalData.preventiveActionId
+                        )?.title || "Preventive Action"}
                       </span>
                       <div className="w-6 h-6 bg-red-100 rounded flex items-center justify-center">
                         <svg
@@ -818,7 +880,11 @@ const Defect = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <a
-                        href={preventiveAction.find(pa => pa._id === modalData.preventiveActionId)?.videoLink || "#"}
+                        href={
+                          preventiveAction.find(
+                            (pa) => pa._id === modalData.preventiveActionId
+                          )?.videoLink || "#"
+                        }
                         target="_blank"
                         className="bg-gray-100 text-gray-600 px-3 py-1 rounded text-xs"
                       >

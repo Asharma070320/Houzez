@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { usePreventionContext } from "../contexts/PreventionContext";
-import { useChecklistContext } from "../contexts/ChecklistContext";
+// import { useChecklistContext } from "../contexts/ChecklistContext";
 import { toast } from "react-hot-toast";
 
 const usePrevention = () => {
@@ -19,11 +19,12 @@ const usePrevention = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    checklists,
     totalCount,
     toggleStatus,
   } = usePreventionContext();
 
-  const { checklists } = useChecklistContext();
+  // const { checklists } = useChecklistContext();
 
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
@@ -201,7 +202,9 @@ const usePrevention = () => {
         await deletePrevention(id);
         toast.success("Prevention deleted successfully");
       } catch (err) {
-        toast.error(err.response?.data?.message || "Failed to delete prevention");
+        toast.error(
+          err.response?.data?.message || "Failed to delete prevention"
+        );
       }
     }
   };
@@ -213,7 +216,9 @@ const usePrevention = () => {
     try {
       const newStatus = prevention.status === "active" ? "inactive" : "active";
       await toggleStatus(id);
-      toast.success(`Prevention ${newStatus === "active" ? "activated" : "deactivated"}`);
+      toast.success(
+        `Prevention ${newStatus === "active" ? "activated" : "deactivated"}`
+      );
     } catch (err) {
       toast.error("Failed to update prevention status");
     }

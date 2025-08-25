@@ -50,6 +50,8 @@ import MirContextProvider from "../Components/ReportPages/MIR/MirContext";
 import MirDetail from "../Components/ReportPages/MIR/MirDetails";
 import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
 import SopsItpMsContext from "../contexts/SopsItpMsContext";
+import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
+import WirDetail from "../Components/ReportPages/WIR/WirDetails";
 
 const RouterConfig = () => {
   return (
@@ -98,6 +100,16 @@ const RouterConfig = () => {
               <SocmContextProvider>
                 <Socm />
               </SocmContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.SOPS_ITP_MS}
+          element={
+            <ProtectedRoute>
+              <SopsItpMsContext>
+              <SOPS_ITP_MS />
+              </SopsItpMsContext>
             </ProtectedRoute>
           }
         />
@@ -167,8 +179,8 @@ const RouterConfig = () => {
             <ProtectedRoute>
               <SopsItpMsContext>
                 {/* <ActivityContext> */}
-              <SOPS_ITP_MS />
-              {/* </ActivityContext> */}
+                <SOPS_ITP_MS />
+                {/* </ActivityContext> */}
               </SopsItpMsContext>
             </ProtectedRoute>
           }
@@ -187,13 +199,22 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_WIR}
           element={
             <ProtectedRoute>
-              <ReportContext>
+              <WirContextProvider>
                 <Wir />
-              </ReportContext>
+              </WirContextProvider>
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.REPORT_MIR_WIRDETAILS}
+          element={
+            <ProtectedRoute>
+              <WirContextProvider>
+                <WirDetail />
+              </WirContextProvider>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.PRIVATE.SUB_CATEGORY}
           element={
@@ -334,13 +355,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PREVENTION}
           element={
             <ProtectedRoute>
-              <ActivityContext>
-                <ChecklistContextProvider>
-                  <PreventionContext>
-                    <Prevention />
-                  </PreventionContext>
-                </ChecklistContextProvider>
-              </ActivityContext>
+              <PreventionContext>
+                <Prevention />
+              </PreventionContext>
             </ProtectedRoute>
           }
         />
@@ -348,11 +365,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.ROOT_CAUSE}
           element={
             <ProtectedRoute>
-              <ActivityContext>
-                <RootCauseContext>
-                  <RootCause />
-                </RootCauseContext>
-              </ActivityContext>
+              <RootCauseContext>
+                <RootCause />
+              </RootCauseContext>
             </ProtectedRoute>
           }
         />

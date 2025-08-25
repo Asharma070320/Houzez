@@ -10,7 +10,7 @@ const DefectContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [total,setTotal] = useState(0)
+  const [total, setTotal] = useState(0);
 
   // console.log({ data }, "data defect");
 
@@ -28,7 +28,6 @@ const DefectContextProvider = ({ children }) => {
       // Make sure your API returns pagination info
       setTotalPages(res.pagination?.totalPages);
       setTotal(res?.pagination.total);
-      
 
       const normalizedDefects = defects.map((defect) => ({
         ...defect,
@@ -107,6 +106,7 @@ const DefectContextProvider = ({ children }) => {
     try {
       setError(null);
       setLoading(true);
+      console.log({ defectData });
 
       // Prepare the payload - use the image key directly
       const payload = {

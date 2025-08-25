@@ -408,6 +408,7 @@ const CategoryContext = ({ children }) => {
     error,
     totalPages,
     currentPage,
+
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
@@ -417,8 +418,6 @@ const CategoryContext = ({ children }) => {
     fetchCategories,
     fetchSubCategories,
     retryFetch,
-    currentPage,
-    setCurrentPage,
     // Main Category CRUD
     addCategory,
     updateCategory,

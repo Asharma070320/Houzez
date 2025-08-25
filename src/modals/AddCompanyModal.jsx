@@ -74,7 +74,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle successful upload
@@ -97,7 +97,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
   };
 
   // Check if form is valid
-  const isFormValid = 
+  const isFormValid =
     formData.companyName.trim() !== "" &&
     formData.shortName.trim() !== "" &&
     uploadedImageKey !== "" &&
@@ -125,7 +125,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
       setShowAllErrors(true);
       return;
     }
-    
+
     const obj = {
       ...formData,
       imageUrl: uploadedImageKey,
@@ -208,8 +208,8 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       onBlur={() => handleBlur("companyName")}
                       placeholder="Company / Department *"
                       className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm ${
-                        shouldShowError("companyName") && !isCompanyNameValid 
-                          ? "border-red-500" 
+                        shouldShowError("companyName") && !isCompanyNameValid
+                          ? "border-red-500"
                           : "border-gray-300"
                       }`}
                     />
@@ -228,8 +228,8 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       onBlur={() => handleBlur("shortName")}
                       placeholder="Short Name *"
                       className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm ${
-                        shouldShowError("shortName") && !isShortNameValid 
-                          ? "border-red-500" 
+                        shouldShowError("shortName") && !isShortNameValid
+                          ? "border-red-500"
                           : "border-gray-300"
                       }`}
                     />
@@ -257,8 +257,8 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       onBlur={() => handleBlur("address")}
                       placeholder="Company Address *"
                       className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
-                        shouldShowError("address") && !isAddressValid 
-                          ? "border-red-500" 
+                        shouldShowError("address") && !isAddressValid
+                          ? "border-red-500"
                           : "border-gray-300"
                       }`}
                     />
@@ -273,13 +273,13 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       <input
                         type="text"
                         name="city"
-                        value={formData.address}
+                        value={formData.city}
                         onChange={handleInputChange}
                         onBlur={() => handleBlur("city")}
                         placeholder="City *"
                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
-                          shouldShowError("city") && !isCityValid 
-                            ? "border-red-500" 
+                          shouldShowError("city") && !isCityValid
+                            ? "border-red-500"
                             : "border-gray-300"
                         }`}
                       />
@@ -293,13 +293,13 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                       <input
                         type="text"
                         name="state"
-                        value={formData.address}
+                        value={formData.state}
                         onChange={handleInputChange}
                         onBlur={() => handleBlur("state")}
                         placeholder="State *"
                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
-                          shouldShowError("state") && !isStateValid 
-                            ? "border-red-500" 
+                          shouldShowError("state") && !isStateValid
+                            ? "border-red-500"
                             : "border-gray-300"
                         }`}
                       />
@@ -314,13 +314,13 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
                     <input
                       type="text"
                       name="country"
-                      value={formData.address}
+                      value={formData.country}
                       onChange={handleInputChange}
                       onBlur={() => handleBlur("country")}
                       placeholder="Country *"
                       className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white text-sm ${
-                        shouldShowError("country") && !isCountryValid 
-                          ? "border-red-500" 
+                        shouldShowError("country") && !isCountryValid
+                          ? "border-red-500"
                           : "border-gray-300"
                       }`}
                     />
