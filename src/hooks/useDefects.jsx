@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useDefectContext } from "../contexts/DefectsContext";
 import { authApi } from "../api/axiosConfig";
 import toast from "react-hot-toast";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const useDefect = () => {
   const ctx = useDefectContext();
@@ -13,26 +14,45 @@ const useDefect = () => {
   const setItemsPerPage = ctx.setItemsPerPage;
   const total = ctx.total;
 
+  const [modalData, setModalData] = useState({
+    name: "",
+    videoLink: "",
+    activityId: "",
+    issueType: [],
+    severity: "Major",
+    rootCauseId: "",
+    preventiveActionId: "",
+    image: "",
+    isActive: true,
+  });
+
+  console.log({ modalData });
+
   // Local pagination state (separate from context for client-side pagination)
 
   // Use context data instead of dummy data
   const [defects, setDefects] = useState([]);
+
+  const [file, setFile] = useState(null);
   const [activity, setActivity] = useState([]);
 
   const [activityId, setActivityId] = useState([]);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  console.log({ previewUrl });
 
   const [activityName, setActivityName] = useState([]);
   const [rootCause, setRootCause] = useState([]);
   const [preventiveAction, setPreventiveAction] = useState([]);
   const handleUploadSuccess = (imageKey, file) => {
     setUploadedImageUrl(imageKey);
+
     setImageFile(file);
     setImageUploading(false);
     setModalData((prev) => ({ ...prev, image: imageKey }));
-    toast.success("Image uploaded successfully to S3");
+    // toast.success("Image uploaded successfully to S3");
   };
 
   const handleUploadError = (errorMessage) => {
@@ -43,6 +63,25 @@ const useDefect = () => {
   const handleUploadStart = () => {
     setImageUploading(true);
   };
+
+  useEffect(() => {
+    if (modalData?.image) {
+      // If initialImage is a full URL, extract just the key part
+      if (modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        // setUploadedKey(key);
+        setPreviewUrl(modalData.image); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        // setUploadedKey(initialImage);
+        setPreviewUrl(`${modalData.image}`);
+      }
+    }
+  }, [modalData.image]);
 
   useEffect(() => {
     const getActivity = async () => {
@@ -127,17 +166,6 @@ const useDefect = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDefect, setEditingDefect] = useState(null);
-  const [modalData, setModalData] = useState({
-    name: "",
-    videoLink: "",
-    activityId: "",
-    issueType: [],
-    severity: "Major",
-    rootCauseId: "",
-    preventiveActionId: "",
-    image: "",
-    isActive: true,
-  });
 
   // Computed values - Apply filtering first
   const filteredDefects = defects.filter((defect) => {
@@ -162,7 +190,7 @@ const useDefect = () => {
   // Modal operations
   const openAddModal = () => {
     setEditingDefect(null);
-    setImageFile(null);
+    setImageFile();
     setUploadedImageUrl("");
     setModalData({
       name: "",
@@ -225,20 +253,99 @@ const useDefect = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingDefect(null);
-    setImageFile(null);
+    setImageFile("");
     setUploadedImageUrl("");
     setImageUploading(false);
+    setPreviewUrl("");
+    setModalData({
+      name: "",
+      videoLink: "",
+      activityId: "",
+      issueType: [],
+      severity: "",
+      rootCauseId: "",
+      preventiveActionId: "",
+      image: "",
+      isActive: true,
+    });
+    setIsModalOpen(false);
   };
 
   // CRUD operations using context
+
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return;
+
+    // setLoading(true);
+    // setUploadProgress(0);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `categories/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Set only the unique key (not the full URL)
+      // setUploadedKey(uniqueName);
+      // setUploadProgress(100);
+
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      // if (onUploadSuccess) {
+      //   onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
+      // }
+
+      return fullUrl;
+    } catch (err) {
+      console.error("Upload error:", err);
+      // if (onUploadError) onUploadError("Upload failed: " + err.message);
+    } finally {
+      // setLoading(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!modalData.name.trim()) {
       toast.error("Defect name is required");
       return;
     }
 
+    const url = await handleUpload();
+    console.log("url", url);
+
     // Use uploaded image key if available, otherwise use existing image
-    const finalImage = uploadedImageUrl || modalData.image;
+    const finalImage = url || modalData.image;
 
     // Prepare data for API
     const defectData = {
@@ -430,6 +537,10 @@ const useDefect = () => {
     activity,
     preventiveAction,
     rootCause,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
 
     // Context state
     loading: ctx?.loading || false,

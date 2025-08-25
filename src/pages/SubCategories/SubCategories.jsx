@@ -47,6 +47,10 @@ const SubCategories = () => {
     openAddModal,
     openEditModal,
     closeModal,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     // CRUD operations
     handleSave,
     handleDelete,
@@ -68,7 +72,7 @@ const SubCategories = () => {
   const isFormValid =
     modalData.name.trim() !== "" &&
     modalData.categoryId !== "" &&
-    modalData.image !== "" &&
+    // modalData.image !== "" &&
     modalData.description.trim() !== ""; // Added description validation
 
   // Check if a field should show error
@@ -96,6 +100,8 @@ const SubCategories = () => {
 
     handleSave();
     // Reset validation state
+    handleUploadSuccess();
+
     setTouchedFields({});
     setShowAllErrors(false);
   };
@@ -515,6 +521,10 @@ const SubCategories = () => {
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <UploadToSpace
+                  file={file}
+                  setFile={setFile}
+                  previewUrl={previewUrl}
+                  setPreviewUrl={setPreviewUrl}
                   onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}

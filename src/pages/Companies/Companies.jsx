@@ -49,11 +49,16 @@ const Companies = () => {
     activeCount,
     inactiveCount,
     total,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
   } = useCompanies();
 
   const handleModalClose = () => {
     setIsModalOpen(false);
     setEditingCompany(null);
+    setPreviewUrl("");
   };
 
   const handleAddCompanyClick = () => {
@@ -413,10 +418,14 @@ const Companies = () => {
       </div>
 
       <AddCompanyModal
+        file={file}
+        setFile={setFile}
         isOpen={isModalOpen}
         onClose={handleModalClose}
         onSave={addCompany}
         editingCompany={editingCompany}
+        previewUrl={previewUrl}
+        setPreviewUrl={setPreviewUrl}
       />
     </div>
   );
