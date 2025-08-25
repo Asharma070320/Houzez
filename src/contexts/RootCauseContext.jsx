@@ -12,8 +12,9 @@ const RootCauseContext = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
+  const [activities, setActivities] = useState(null);
   // Get activities from ActivityContext
-  const { activities, loading: activitiesLoading } = GetActivityCtx();
+  // const { activities, loading: activitiesLoading } = GetActivityCtx();
   console.log({ activities }, "Aman");
 
   // const { checklists } = useChecklistContext();
@@ -65,6 +66,16 @@ const RootCauseContext = ({ children }) => {
     }
   };
 
+  const fetchActivites = async () => {
+    try {
+      const res = await authApi.get("common/activity");
+      const activitiesData = res.data || [];
+      setActivities(activitiesData);
+    } catch (err) {
+      console.error("Error fetching checklists:", err);
+    }
+  };
+
   const updateRootCause = async (id, data) => {
     try {
       setLoading(true);
@@ -97,11 +108,15 @@ const RootCauseContext = ({ children }) => {
     fetchRootCauseData();
   }, [itemsPerPage, currentPage]);
 
+  useEffect(() => {
+    fetchActivites();
+  }, []);
+
   const value = {
     rootCauseData,
     activities,
 
-    loading: loading || activitiesLoading,
+    loading: loading,
     error,
     fetchRootCauseData,
     addRootCause,

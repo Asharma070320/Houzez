@@ -146,7 +146,7 @@ const useSubCategories = () => {
       color: "#6B7280",
       description: "",
       image: "/api/placeholder/40/40",
-      // isActive: true,
+      isActive: true,
     });
     setIsModalOpen(true);
   };

@@ -44,6 +44,7 @@ const Activities = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
+    setSelectedModalCategory,
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
@@ -557,9 +558,10 @@ const Activities = () => {
                     {console.log({ modalData })}
                     <select
                       value={modalData.category}
-                      onChange={(e) =>
-                        updateModalData("category", e.target.value)
-                      }
+                      onChange={(e) => {
+                        updateModalData("category", e.target.value);
+                        setSelectedModalCategory(e.target.value);
+                      }}
                       onBlur={() => handleBlur("category")}
                       className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                         shouldShowError("category") && !isCategoryValid

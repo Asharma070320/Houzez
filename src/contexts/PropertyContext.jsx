@@ -123,6 +123,40 @@ const PropertyProvider = ({ children }) => {
     }
   };
 
+  const getAllUsers = async () => {
+    try {
+      setError(null);
+      const res = await authApi.get("client/user/getAllUsers");
+      if (res.success) {
+        return { success: true, data: res.data };
+      }
+      return { success: false, error: "Failed to fetch users" };
+    } catch (err) {
+      setError("Failed to fetch users");
+      return {
+        success: false,
+        error: err.response?.data?.message || "Failed to fetch users",
+      };
+    }
+  };
+
+  const getAllInspector = async () => {
+    try {
+      setError(null);
+      const res = await authApi.get("client/user/getAllInspector");
+      if (res.success) {
+        return { success: true, data: res.data };
+      }
+      return { success: false, error: "Failed to fetch inspectors" };
+    } catch (err) {
+      setError("Failed to fetch inspectors");
+      return {
+        success: false,
+        error: err.response?.data?.message || "Failed to fetch inspectors",
+      };
+    }
+  };
+
   // Create contractor
   const createContractor = async (contractorData) => {
     try {
@@ -205,6 +239,8 @@ const PropertyProvider = ({ children }) => {
     updateProperty,
     deleteProperty,
     getProperty,
+    getAllUsers,
+    getAllInspector,
     createContractor,
     createContractorUser,
     createInspector,

@@ -44,6 +44,7 @@ const Materials = () => {
     setSearchTerm,
     setSelectedCategory,
     setSelectedSubCategory,
+    setSelectedModalCategory,
     setCurrentPage,
     setItemsPerPage,
 
@@ -598,9 +599,10 @@ const Materials = () => {
                   {console.log({ modalData })}
                   <select
                     value={modalData.categoryId}
-                    onChange={(e) =>
-                      updateModalData("categoryId", e.target.value)
-                    }
+                    onChange={(e) => {
+                      updateModalData("categoryId", e.target.value);
+                      setSelectedModalCategory(e.target.value);
+                    }}
                     onBlur={() => handleBlur("categoryId")}
                     className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("categoryId") && !isCategoryValid
@@ -641,8 +643,8 @@ const Materials = () => {
                     disabled={!modalData.categoryId}
                   >
                     <option value="">Select Subcategory</option>
-                    {console.log({ availableSubCategories })}
-                    {availableSubCategories.map((subCategory) => (
+                    {/* {console.log({ availableSubCategories })} */}
+                    {subCategoriesdropdown.map((subCategory) => (
                       <option key={subCategory.id} value={subCategory.id}>
                         {subCategory.name}
                       </option>

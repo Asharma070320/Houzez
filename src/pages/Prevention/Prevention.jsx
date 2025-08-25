@@ -63,7 +63,7 @@ const Prevention = () => {
     handleVideoUpload,
     openVideoPreview,
   } = usePrevention();
-  console.log("total preventive", totalCount);
+
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;
@@ -79,8 +79,6 @@ const Prevention = () => {
     }
     return pages;
   };
-
-  console.log({ currentPage, itemsPerPage, totalPages, totalCount });
 
   const getActivityName = (activityData) => {
     // If it's already an object with activityName, return it directly

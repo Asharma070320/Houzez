@@ -363,7 +363,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Floor Layouts
+                Sublocation Layouts
                 {selectedComponent &&
                   floors.length > 0 &&
                   ` (${floors.length})`}
@@ -386,7 +386,8 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                       <option value="">Select a component...</option>
                       {availableComponents.map((component) => (
                         <option key={component.id} value={component.id}>
-                          {component.towerName} ({component.floors} floors)
+                          {component.towerName} ({component.floors}{" "}
+                          sublocations)
                         </option>
                       ))}
                     </select>
@@ -828,7 +829,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                     </label>
 
                     {/* Category Tabs */}
-                    <div className="flex mb-4 border-b">
+                    {/* <div className="flex mb-4 border-b">
                       <button className="px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-t-md">
                         Residential
                       </button>
@@ -841,7 +842,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                       <button className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800">
                         Other
                       </button>
-                    </div>
+                    </div> */}
 
                     {/* Layout Components Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-40 overflow-y-auto border border-gray-200 rounded-md p-4 bg-gray-50">

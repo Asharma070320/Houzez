@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { Video, Paperclip, Eye, X, ChevronDown, Check, Loader2 } from "lucide-react";
+import {
+  Video,
+  Paperclip,
+  Eye,
+  X,
+  ChevronDown,
+  Check,
+  Loader2,
+} from "lucide-react";
 
 const RootCauseAddEditModal = ({
   isOpen,
@@ -19,19 +27,20 @@ const RootCauseAddEditModal = ({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+  console.log({ activities });
 
   if (!isOpen) return null;
 
   // Check if form is valid (all fields are required)
-  const isFormValid = 
-    modalData.title.trim() !== "" && 
-    modalData.activityId !== "" && 
-    modalData.videoLink !== "" && 
+  const isFormValid =
+    modalData.title.trim() !== "" &&
+    modalData.activityId !== "" &&
+    modalData.videoLink !== "" &&
     (modalData.pdfFile !== "" || modalData.pdfFileObject !== null);
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle save with validation
@@ -52,23 +61,24 @@ const RootCauseAddEditModal = ({
   const isTitleValid = modalData.title.trim() !== "";
   const isActivityValid = modalData.activityId !== "";
   const isVideoValid = modalData.videoLink !== "";
-  const isPdfValid = modalData.pdfFile !== "" || modalData.pdfFileObject !== null;
+  const isPdfValid =
+    modalData.pdfFile !== "" || modalData.pdfFileObject !== null;
 
   const toggleChecklist = (checklistId) => {
     const currentChecklists = [...modalData.checklistId];
     const index = currentChecklists.indexOf(checklistId);
-    
+
     if (index === -1) {
       currentChecklists.push(checklistId);
     } else {
       currentChecklists.splice(index, 1);
     }
-    
+
     updateModalData("checklistId", currentChecklists);
   };
 
   const getChecklistName = (id) => {
-    const checklist = checklists?.find(c => c._id === id);
+    const checklist = checklists?.find((c) => c._id === id);
     return checklist ? checklist.title : "Unknown Checklist";
   };
 
@@ -87,7 +97,10 @@ const RootCauseAddEditModal = ({
           <h2 className="text-lg sm:text-xl font-medium text-red-400">
             {isEditing ? "Edit Root Cause" : "Add New Root Cause"}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -104,7 +117,9 @@ const RootCauseAddEditModal = ({
                 onChange={(e) => updateModalData("title", e.target.value)}
                 onBlur={() => handleBlur("title")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                  shouldShowError("title") && !isTitleValid ? "border-red-500" : "border-gray-300"
+                  shouldShowError("title") && !isTitleValid
+                    ? "border-red-500"
+                    : "border-gray-300"
                 }`}
                 placeholder="Enter root cause title"
                 required
@@ -123,7 +138,9 @@ const RootCauseAddEditModal = ({
                 onChange={(e) => updateModalData("activityId", e.target.value)}
                 onBlur={() => handleBlur("activityId")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                  shouldShowError("activityId") && !isActivityValid ? "border-red-500" : "border-gray-300"
+                  shouldShowError("activityId") && !isActivityValid
+                    ? "border-red-500"
+                    : "border-gray-300"
                 }`}
               >
                 <option value="">Select an activity</option>
@@ -134,7 +151,9 @@ const RootCauseAddEditModal = ({
                 ))}
               </select>
               {shouldShowError("activityId") && !isActivityValid && (
-                <p className="text-red-500 text-xs mt-1">Activity is required</p>
+                <p className="text-red-500 text-xs mt-1">
+                  Activity is required
+                </p>
               )}
             </div>
 
@@ -149,7 +168,9 @@ const RootCauseAddEditModal = ({
                   onChange={(e) => updateModalData("videoLink", e.target.value)}
                   onBlur={() => handleBlur("videoLink")}
                   className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                    shouldShowError("videoLink") && !isVideoValid ? "border-red-500" : "border-gray-300"
+                    shouldShowError("videoLink") && !isVideoValid
+                      ? "border-red-500"
+                      : "border-gray-300"
                   }`}
                   placeholder="Enter video URL"
                 />
@@ -169,7 +190,9 @@ const RootCauseAddEditModal = ({
                 </label> */}
               </div>
               {shouldShowError("videoLink") && !isVideoValid && (
-                <p className="text-red-500 text-xs mt-1">Video link is required</p>
+                <p className="text-red-500 text-xs mt-1">
+                  Video link is required
+                </p>
               )}
               {/* {modalData.videoLink && (
                 <button
@@ -194,18 +217,24 @@ const RootCauseAddEditModal = ({
                   onChange={handlePdfUrlChange}
                   onBlur={() => handleBlur("pdfFile")}
                   className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                    shouldShowError("pdfFile") && !isPdfValid ? "border-red-500" : "border-gray-300"
+                    shouldShowError("pdfFile") && !isPdfValid
+                      ? "border-red-500"
+                      : "border-gray-300"
                   }`}
                   placeholder="Enter PDF URL or upload a file"
                   disabled={uploadingPdf}
                 />
-                <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center ${uploadingPdf ? 'opacity-50' : ''}`}>
+                <label
+                  className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center ${
+                    uploadingPdf ? "opacity-50" : ""
+                  }`}
+                >
                   {uploadingPdf ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   ) : (
                     <Paperclip className="w-4 h-4 mr-2" />
                   )}
-                  {uploadingPdf ? 'Uploading...' : 'Upload'}
+                  {uploadingPdf ? "Uploading..." : "Upload"}
                   <input
                     type="file"
                     accept=".pdf"
@@ -216,7 +245,9 @@ const RootCauseAddEditModal = ({
                 </label>
               </div>
               {shouldShowError("pdfFile") && !isPdfValid && (
-                <p className="text-red-500 text-xs mt-1">PDF file is required</p>
+                <p className="text-red-500 text-xs mt-1">
+                  PDF file is required
+                </p>
               )}
               {modalData.pdfFileObject && (
                 <div className="mt-2 text-green-600 text-sm flex items-center gap-1">
@@ -224,17 +255,19 @@ const RootCauseAddEditModal = ({
                   File ready for upload: {modalData.pdfFile}
                 </div>
               )}
-              {modalData.pdfFile && !modalData.pdfFileObject && modalData.pdfFile.startsWith('http') && (
-                <a
-                  href={modalData.pdfFile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
-                >
-                  <Eye className="w-4 h-4" />
-                  View PDF
-                </a>
-              )}
+              {modalData.pdfFile &&
+                !modalData.pdfFileObject &&
+                modalData.pdfFile.startsWith("http") && (
+                  <a
+                    href={modalData.pdfFile}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
+                  >
+                    <Eye className="w-4 h-4" />
+                    View PDF
+                  </a>
+                )}
             </div>
 
             {/* <div className="relative">
@@ -293,20 +326,29 @@ const RootCauseAddEditModal = ({
               </label>
               <button
                 type="button"
-                onClick={() => updateModalData("status", modalData.status === "active" ? "inactive" : "active")}
+                onClick={() =>
+                  updateModalData(
+                    "status",
+                    modalData.status === "active" ? "inactive" : "active"
+                  )
+                }
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                   modalData.status === "active" ? "bg-green-500" : "bg-gray-300"
                 }`}
               >
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    modalData.status === "active" ? "translate-x-6" : "translate-x-1"
+                    modalData.status === "active"
+                      ? "translate-x-6"
+                      : "translate-x-1"
                   }`}
                 />
               </button>
             </div>
             <p className="text-xs text-gray-500 -mt-4">
-              {modalData.status === "active" ? "Active (visible to users)" : "Inactive (hidden from users)"}
+              {modalData.status === "active"
+                ? "Active (visible to users)"
+                : "Inactive (hidden from users)"}
             </p>
           </div>
         </div>
@@ -341,8 +383,10 @@ const RootCauseAddEditModal = ({
                 </svg>
                 Saving...
               </span>
+            ) : isEditing ? (
+              "Update Root Cause"
             ) : (
-              isEditing ? "Update Root Cause" : "Save Root Cause"
+              "Save Root Cause"
             )}
           </button>
         </div>

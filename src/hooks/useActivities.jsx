@@ -34,6 +34,7 @@ const useActivities = () => {
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedModalCategory, setSelectedModalCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
@@ -41,6 +42,8 @@ const useActivities = () => {
   const [uploadedImageKey, setUploadedImageKey] = useState("");
   const [categories, setCategories] = useState([]);
   const [subCategoriesdropdown, setSubCategoriesdropdown] = useState([]);
+  console.log({ selectedModalCategory });
+
   // Pagination state
   const [modalData, setModalData] = useState({
     activityName: "",
@@ -78,6 +81,44 @@ const useActivities = () => {
     fetchActivities();
   }, []);
 
+  // useEffect(() => {
+  //   if (!selectedCategory) {
+  //     setSubCategoriesdropdown([]); // reset when category is cleared
+  //     setSelectedSubCategory("");
+  //     return;
+  //   }
+
+  //   const fetchSubCategoriesByCategory = async () => {
+  //     try {
+  //       let res;
+  //       if (selectedModalCategory) {
+  //         console.log({ selectedModalCategory });
+
+  //         res = await authApi.get(
+  //           `common/subCategory/${selectedModalCategory}`
+  //         );
+  //       } else {
+  //         res = await authApi.get(`common/subCategory/${selectedCategory}`);
+  //       }
+  //       if (res.success) {
+  //         setSubCategoriesdropdown(
+  //           res.data.map((item) => ({
+  //             id: item._id,
+  //             name: item.name,
+  //           }))
+  //         );
+  //       } else {
+  //         toast.error(res.data.message || "Failed to fetch subcategories");
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching subcategories:", err);
+  //       toast.error("Error fetching subcategories");
+  //     }
+  //   };
+
+  //   fetchSubCategoriesByCategory();
+  // }, [selectedCategory, selectedModalCategory]);
+
   useEffect(() => {
     if (!selectedCategory) {
       setSubCategoriesdropdown([]); // reset when category is cleared
@@ -88,6 +129,7 @@ const useActivities = () => {
     const fetchSubCategoriesByCategory = async () => {
       try {
         const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+
         if (res.success) {
           setSubCategoriesdropdown(
             res.data.map((item) => ({
@@ -106,6 +148,35 @@ const useActivities = () => {
 
     fetchSubCategoriesByCategory();
   }, [selectedCategory]);
+
+  useEffect(() => {
+    if (!selectedModalCategory) return;
+
+    const fetchSubCategoriesByModalCategory = async () => {
+      try {
+        console.log({ selectedModalCategory });
+        const res = await authApi.get(
+          `common/subCategory/${selectedModalCategory}`
+        );
+
+        if (res.success) {
+          setSubCategoriesdropdown(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch subcategories");
+        }
+      } catch (err) {
+        console.error("Error fetching subcategories:", err);
+        toast.error("Error fetching subcategories");
+      }
+    };
+
+    fetchSubCategoriesByModalCategory();
+  }, [selectedModalCategory]);
 
   const handleImageUploadSuccess = (imageKey, file) => {
     setUploadedImageKey(imageKey);
@@ -525,6 +596,7 @@ const useActivities = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
+    setSelectedModalCategory,
     setSelectedSubCategory,
     currentPage,
     itemsPerPage,

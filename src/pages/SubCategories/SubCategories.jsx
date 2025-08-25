@@ -65,7 +65,7 @@ const SubCategories = () => {
   const [showAllErrors, setShowAllErrors] = useState(false);
 
   // Check if form is valid
-  const isFormValid = 
+  const isFormValid =
     modalData.name.trim() !== "" &&
     modalData.categoryId !== "" &&
     modalData.image !== "" &&
@@ -84,7 +84,7 @@ const SubCategories = () => {
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Override the handleSave to include validation
@@ -93,7 +93,7 @@ const SubCategories = () => {
       setShowAllErrors(true);
       return;
     }
-    
+
     handleSave();
     // Reset validation state
     setTouchedFields({});
@@ -264,9 +264,9 @@ const SubCategories = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Category
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Total Checklist
-                  </th>
+                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Color
                   </th>
@@ -307,9 +307,9 @@ const SubCategories = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {subCategory.categoryName}
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         {subCategory.totalChecklist || 1}
-                      </td>
+                      </td> */}
                       <td className="py-4 px-4">
                         <div
                           className="w-6 h-6 rounded-full"
@@ -455,12 +455,12 @@ const SubCategories = () => {
                   </div>
 
                   {/* Card Stats */}
-                  <div className="text-center p-2 bg-white rounded border mb-3">
+                  {/* <div className="text-center p-2 bg-white rounded border mb-3">
                     <div className="text-lg font-semibold text-gray-900">
                       {subCategory.totalChecklist || 1}
                     </div>
                     <div className="text-xs text-gray-500">Total Checklist</div>
-                  </div>
+                  </div> */}
 
                   {/* Description */}
                   <div className="text-sm text-gray-600">
@@ -530,6 +530,7 @@ const SubCategories = () => {
 
               <div className="space-y-4">
                 {/* Category Select */}
+
                 <div>
                   <select
                     value={modalData.categoryId}
