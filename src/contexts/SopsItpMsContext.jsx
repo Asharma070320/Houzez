@@ -91,7 +91,7 @@ const[wmsid,setWmsid] = useState(null);
   // Fetch checklists for dropdown
   const fetchChecklists = async () => {
     try {
-      const res = await authApi.get("checklist/index");
+      const res = await authApi.get("common/checklist");
       const checklistsData = res.data || [];
       setChecklists(checklistsData);
     } catch (err) {

@@ -11,7 +11,7 @@ import {
   Activity,
 } from "lucide-react";
 import useSOPS_ITP_MS from "../../hooks/useSOPS_ITP_MS";
-import AddSopsModal from "../../modals/SopsModal/AddSopsModal";
+import AddEditSOPPage from "../../modals/SopsModal/AddEditSOPPage"; 
 import Pagination from "../../Components/Pagination";
 
 const SOPS_ITP_MS = () => {
@@ -25,7 +25,7 @@ const SOPS_ITP_MS = () => {
     selectedActivity,
     selectedDocType,
     selectedStatus,
-    isModalOpen,
+    currentView, // Add this to track current view
     editingWMS,
     modalData,
     loading,
@@ -59,10 +59,10 @@ const SOPS_ITP_MS = () => {
     setCurrentPage,
     setItemsPerPage,
 
-    // Modal operations
-    openAddModal,
-    openEditModal,
-    closeModal,
+    // Navigation operations
+    navigateToAdd,
+    navigateToEdit,
+    navigateToList,
 
     // CRUD operations
     handleSave,
@@ -75,7 +75,6 @@ const SOPS_ITP_MS = () => {
   } = useSOPS_ITP_MS();
 
   console.log({paginatedWMSData});
-  
 
   // Get status badge color
   const getStatusBadge = (status) => {
@@ -101,6 +100,26 @@ const SOPS_ITP_MS = () => {
         return <FileText className="w-4 h-4" />;
     }
   };
+
+  // Show full-page form when adding or editing
+  if (currentView === "add" || currentView === "edit") {
+    return (
+      <AddEditSOPPage
+        onBack={navigateToList}
+        onSave={handleSave}
+        editingWMS={editingWMS}
+        modalData={modalData}
+        updateModalData={updateModalData}
+        categoriesOptions={categoriesOptions}
+        availableSubCategories={availableSubCategories}
+        activitiesOptions={activities}
+        checklistsOptions={checklistsOptions}
+        docTypeOptions={docTypeOptions}
+        statusOptions={statusOptions}
+        loading={loading}
+      />
+    );
+  }
 
   if (loading) {
     return (
@@ -142,7 +161,7 @@ const SOPS_ITP_MS = () => {
               </h1>
               <div className="flex items-center gap-2 sm:hidden">
                 <button
-                  onClick={openAddModal}
+                  onClick={navigateToAdd}
                   className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
                 >
                   <Plus className="w-4 h-4" />
@@ -165,7 +184,7 @@ const SOPS_ITP_MS = () => {
             {/* Desktop Add Button */}
             <div className="hidden sm:flex items-center gap-2">
               <button
-                onClick={openAddModal}
+                onClick={navigateToAdd}
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
               >
                 <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -364,9 +383,6 @@ const SOPS_ITP_MS = () => {
                       <div className="text-sm text-gray-900">
                         {wms.activityTitle}
                       </div>
-                      {/* <div className="text-sm text-gray-500">
-                        {wms.activityName}
-                      </div> */}
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-900">
@@ -387,32 +403,15 @@ const SOPS_ITP_MS = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="flex items-center justify-center space-x-2">
                         <button
-                          onClick={() =>{
-                            console.log({wms},'wms ')
-                            openEditModal(wms)}}
+                          onClick={() => {
+                            console.log({wms},'wms ');
+                            navigateToEdit(wms);
+                          }}
                           className="text-blue-600 hover:text-blue-900 p-1"
                           title="Edit"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
-                        {/* <button
-                          onClick={() => toggleActive(wms.id)}
-                          className={`p-1 ${
-                            wms.isActive
-                              ? "text-green-600 hover:text-green-900"
-                              : "text-gray-400 hover:text-gray-600"
-                          }`}
-                          title={wms.isActive ? "Deactivate" : "Activate"}
-                        >
-                          {wms.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                        </button> */}
-                        {/* <button
-                          onClick={() => handleDelete(wms.id)}
-                          className="text-red-600 hover:text-red-900 p-1"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button> */}
                       </div>
                     </td>
                   </tr>
@@ -436,23 +435,6 @@ const SOPS_ITP_MS = () => {
           </div>
         )} */}
       </div>
-
-      {/* Add/Edit Modal */}
-      <AddSopsModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        onSave={handleSave}
-        editingWMS={editingWMS}
-        modalData={modalData}
-        updateModalData={updateModalData}
-        categoriesOptions={categoriesOptions}
-        availableSubCategories={availableSubCategories}
-        activitiesOptions={activities}
-        checklistsOptions={checklistsOptions}
-        docTypeOptions={docTypeOptions}
-        statusOptions={statusOptions}
-        loading={loading}
-      />
     </div>
   );
 };
