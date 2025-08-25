@@ -15,6 +15,7 @@ const MaterialContextProvider = ({ children }) => {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [total,setTotal] = useState(0);
   // Fetch materials with enhanced error handling
   const fetchMaterials = async () => {
     setLoading(true);
@@ -24,6 +25,7 @@ const MaterialContextProvider = ({ children }) => {
         `material/index?page=${currentPage}&limit=${itemsPerPage}`
       );
       setTotalPages(res.pagination.totalPages);
+      setTotal(res?.pagination?.total)
       const materialsData = res.data || [];
       // console.log("materials is ", materialsData);
 
@@ -269,6 +271,7 @@ const MaterialContextProvider = ({ children }) => {
     setLoading,
     setError,
     clearError,
+    total,
   };
 
   return (
