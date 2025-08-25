@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X, User, CheckCircle } from "lucide-react";
+import toast from "react-hot-toast";
 
 const InspectorAssignmentModal = ({
   isOpen,
@@ -26,6 +27,7 @@ const InspectorAssignmentModal = ({
         onClose();
       }
     } catch (error) {
+      toast.error(error);
       console.error("Error assigning inspector:", error);
     } finally {
       setLoading(false);

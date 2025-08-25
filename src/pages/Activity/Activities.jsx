@@ -13,6 +13,7 @@ import {
 import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
+import toast from "react-hot-toast";
 
 const Activities = () => {
   const {
@@ -44,6 +45,7 @@ const Activities = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
+    setSelectedModalCategory,
     setSelectedSubCategory,
     setCurrentPage,
     setItemsPerPage,
@@ -59,7 +61,12 @@ const Activities = () => {
     toggleActive,
     uploadedImageKey,
     handleImageUploadSuccess,
+    handleUploadStart,
     handleImageUploadError,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     // Modal data handlers
     updateModalData,
     handleImageUpload,
@@ -88,6 +95,7 @@ const Activities = () => {
       return;
     }
     handleSave();
+    handleImageUploadSuccess();
   };
 
   // Check if a field should show error
@@ -408,7 +416,7 @@ const Activities = () => {
                         <p className="text-xs text-gray-500 mt-1">
                           {activity.categoryName}
                           {activity.subcategoryName !== "N/A" &&
-                            ` • ${activity.subcategoryName}`}
+                            `${activity.subcategoryName}`}
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <div
@@ -502,17 +510,14 @@ const Activities = () => {
                 {/* Upload Image */}
                 <div className="flex justify-center mb-6">
                   <UploadToSpace
+                    file={file}
+                    setFile={setFile}
+                    previewUrl={previewUrl}
+                    setPreviewUrl={setPreviewUrl}
+                    onUploadStart={handleUploadStart}
+                    onUploadSuccess={handleImageUploadSuccess}
+                    onUploadError={handleImageUploadError}
                     initialImage={modalData.image}
-                    onUploadStart={() => console.log("Upload starting...")}
-                    onUploadSuccess={(imageKey, file) => {
-                      // Store the image key in modalData
-                      updateModalData("image", imageKey);
-                      // Also store the file if needed for immediate upload
-                      setImageFile(file);
-                    }}
-                    onUploadError={(error) => {
-                      toast.error(error);
-                    }}
                   />
                 </div>
                 {shouldShowError("image") && !isImageValid && (
@@ -557,9 +562,10 @@ const Activities = () => {
                     {console.log({ modalData })}
                     <select
                       value={modalData.category}
-                      onChange={(e) =>
-                        updateModalData("category", e.target.value)
-                      }
+                      onChange={(e) => {
+                        updateModalData("category", e.target.value);
+                        setSelectedModalCategory(e.target.value);
+                      }}
                       onBlur={() => handleBlur("category")}
                       className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                         shouldShowError("category") && !isCategoryValid

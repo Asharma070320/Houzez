@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const useMainCategories = () => {
   const {
@@ -30,6 +31,8 @@ const useMainCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
@@ -85,7 +88,6 @@ const useMainCategories = () => {
     setImageFile(file);
     setImageUploading(false);
     setModalData((prev) => ({ ...prev, image: imageUrl }));
-    toast.success("Image uploaded successfully to S3");
   };
 
   const handleUploadError = (errorMessage) => {
@@ -96,6 +98,24 @@ const useMainCategories = () => {
   const handleUploadStart = () => {
     setImageUploading(true);
   };
+  useEffect(() => {
+    if (modalData?.image) {
+      // If initialImage is a full URL, extract just the key part
+      if (modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        // setUploadedKey(key);
+        setPreviewUrl(modalData.image); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        // setUploadedKey(initialImage);
+        setPreviewUrl(`${modalData.image}`);
+      }
+    }
+  }, [modalData.image]);
 
   const handleDelete = async (id) => {
     const category = categories.find((cat) => cat.id === id);
@@ -159,7 +179,7 @@ const useMainCategories = () => {
       name: "",
       color: "#6B7280",
       description: "",
-      image: "/api/placeholder/40/40",
+      image: "",
       isActive: true,
     });
     setIsModalOpen(true);
@@ -183,16 +203,71 @@ const useMainCategories = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingCategory(null);
-    setImageFile(null);
+    setImageFile("");
     setUploadedImageUrl("");
     setImageUploading(false);
-    setModalData({
-      name: "",
-      color: "#6B7280",
-      description: "",
-      image: "/api/placeholder/40/40",
-      isActive: true,
-    });
+    setPreviewUrl("");
+  };
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return;
+
+    // setLoading(true);
+    // setUploadProgress(0);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `categories/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Set only the unique key (not the full URL)
+      // setUploadedKey(uniqueName);
+      // setUploadProgress(100);
+
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      // if (onUploadSuccess) {
+      //   onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
+      // }
+
+      return fullUrl;
+    } catch (err) {
+      console.error("Upload error:", err);
+      // if (onUploadError) onUploadError("Upload failed: " + err.message);
+    } finally {
+      // setLoading(false);
+    }
   };
 
   // Enhanced CRUD operations with proper error handling and toast notifications
@@ -201,11 +276,13 @@ const useMainCategories = () => {
       toast.error("Category name is required");
       return;
     }
+    const url = await handleUpload();
+    console.log("url", url);
 
     try {
       setLoading(true);
       setError(null);
-      const finalImageUrl = uploadedImageUrl || modalData.image;
+      const finalImageUrl = url || modalData.image;
 
       // Prepare the category data as JSON
       const categoryData = {
@@ -375,6 +452,10 @@ const useMainCategories = () => {
     loading,
     error,
     totalPages,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     currentPage,
     itemsPerPage,
     setCurrentPage,

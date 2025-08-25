@@ -43,7 +43,7 @@ const useProjectConfigs = (projectId) => {
   const components = useMemo(() => {
     return (data || []).map((item) => ({
       id: item._id || item.id,
-      structure: item.structure || `component-${item.id}`,
+      structure: item.structure || `Location-${item.id}`,
       towerName: item.towerName || item.name || "Unknown",
       floors: item.floors || 0,
       elements: item.elements || 0,

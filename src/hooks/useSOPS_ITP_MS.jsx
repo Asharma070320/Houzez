@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect } from "react";
 import { useSopsItpMsContext } from "../contexts/SopsItpMsContext";
 import { toast } from "react-hot-toast";
 import { GetActivityCtx } from "../contexts/ActivityContext";
+import { authApi } from "../api/axiosConfig";
+
 
 const useSOPS_ITP_MS = () => {
   const {
@@ -19,20 +21,18 @@ const useSOPS_ITP_MS = () => {
     deleteWMS,
     toggleWMSStatus,
     fetchSopsData,
+    fetchSubCategories,
     totalPages,
     currentPage,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
-    total
+    total,
+    wmsId,
+    wmsid,
   } = useSopsItpMsContext();
 
-  const {data} = GetActivityCtx();
-  console.log(data,"gggg");
-  
-
-//   console.log({activities},"useSops");
-  
+  const { data } = GetActivityCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
@@ -42,7 +42,9 @@ const useSOPS_ITP_MS = () => {
   const [selectedActivity, setSelectedActivity] = useState("");
   const [selectedDocType, setSelectedDocType] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Navigation state - Add this
+  const [currentView, setCurrentView] = useState("list"); // "list", "add", "edit"
   const [editingWMS, setEditingWMS] = useState(null);
 
   const [modalData, setModalData] = useState({
@@ -72,6 +74,22 @@ const useSOPS_ITP_MS = () => {
     fetchSopsData();
   }, []);
 
+  // Fetch subcategories when category filter changes
+  useEffect(() => {
+    if (selectedCategory) {
+      fetchSubCategories(selectedCategory);
+    } else {
+      setSelectedSubCategory("");
+    }
+  }, [selectedCategory]);
+
+  // Fetch subcategories when modal category changes
+  useEffect(() => {
+    if (modalData.categoryId) {
+      fetchSubCategories(modalData.categoryId);
+    }
+  }, [modalData.categoryId]);
+
   // Transform categories for dropdown
   const categoriesOptions = useMemo(() => {
     return (categories || []).map((item) => ({
@@ -82,28 +100,12 @@ const useSOPS_ITP_MS = () => {
 
   // Transform subcategories for dropdown
   const subCategoriesOptions = useMemo(() => {
-    const allSubCategories = (subCategories || []).map((item) => ({
+    return (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
       categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
-
-    if (selectedCategory) {
-      return allSubCategories.filter(
-        (subCat) => subCat.categoryId === selectedCategory
-      );
-    }
-
-    return allSubCategories;
-  }, [subCategories, selectedCategory]);
-
-  // Transform activities for dropdown
-//   const activitiesOptions = useMemo(() => {
-//     return (activities || []).map((item) => ({
-//       id: item._id || item.id,
-//       name: item.activityName,
-//     }));
-//   }, [activities]);
+  }, [subCategories]);
 
   // Transform checklists for dropdown
   const checklistsOptions = useMemo(() => {
@@ -117,7 +119,8 @@ const useSOPS_ITP_MS = () => {
   const docTypeOptions = [
     { value: "SOP", label: "SOP" },
     { value: "ITP", label: "ITP" },
-    { value: "MS", label: "Method Statement" }
+    { value: "MS", label: "Method Statement" },
+    { value: "OTHER", label: "Other"}
   ];
 
   // Status options
@@ -136,12 +139,15 @@ const useSOPS_ITP_MS = () => {
       wmsId: item.wmsId || "",
       creationDate: item.creationDate,
       revisionNo: item.revisionNo || "Rev-0",
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
-      categoryName: item.categoryId?.name || "Unknown Category",
-      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId,
-      subcategoryName: item.subcategoryId?.name || "Unknown Subcategory",
+      
+      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId || item.category?._id || item.category?.id,
+      categoryName: item.categoryId?.name || item.category?.name || "Unknown Category",
+      
+      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId || item.subcategory?._id || item.subcategory?.id,
+      subcategoryName: item.subcategoryId?.name || item.subcategory?.name || "Unknown Subcategory",
+      
       activityId: item.activityId?._id || item.activityId?.id || item.activityId,
-      activityName: item.activityId?.name || "Unknown Activity",
+      activityName: item.activityId?.name || item.activityId?.activityName || "Unknown Activity",
       activityTitle: item.activityTitle || "",
       description: item.description || "",
       sequence: item.sequence || "",
@@ -223,41 +229,75 @@ const useSOPS_ITP_MS = () => {
 
   // Filter subcategories when category changes in modal
   const availableSubCategories = useMemo(() => {
-    if (!modalData.categoryId) return [];
-    return subCategoriesOptions.filter(
-      (subCat) => subCat.categoryId === modalData.categoryId
-    );
-  }, [subCategoriesOptions, modalData.categoryId]);
+    return subCategoriesOptions;
+  }, [subCategoriesOptions]);
 
-  // Modal operations
-  const openAddModal = () => {
+  // Navigation operations - Replace modal operations
+  const navigateToAdd = async () => {
     setEditingWMS(null);
-    setModalData({
-      docType: "SOP",
-      wmsId: "",
-      revisionNo: "Rev-0",
-      categoryId: selectedCategory || "",
-      subcategoryId: "",
-      activityId: "",
-      activityTitle: "",
-      description: "",
-      sequence: "",
-      equipmentUsed: "",
-      materialUsed: "",
-      manPowerUsed: "",
-      qaMeasures: "",
-      safetyMeasures: "",
-      reference: "",
-      checklistIds: [],
-      videoLink: "",
-      emergencyProcedure: "",
-      status: "under_review"
-    });
-    setIsModalOpen(true);
+    
+    // Fetch new WMS ID when opening add modal
+    try {
+      const response = await authApi.get("wms/id");
+      const newWmsId = response.data || "";
+      
+      setModalData({
+        docType: "SOP",
+        wmsId: newWmsId,
+        revisionNo: "Rev-0",
+        categoryId: selectedCategory || "",
+        subcategoryId: "",
+        activityId: "",
+        activityTitle: "",
+        description: "",
+        sequence: "",
+        equipmentUsed: "",
+        materialUsed: "",
+        manPowerUsed: "",
+        qaMeasures: "",
+        safetyMeasures: "",
+        reference: "",
+        checklistIds: [],
+        videoLink: "",
+        emergencyProcedure: "",
+        status: "under_review"
+      });
+    } catch (error) {
+      console.error("Error fetching WMS ID:", error);
+      setModalData({
+        docType: "SOP",
+        wmsId: wmsid || "",
+        revisionNo: "Rev-0",
+        categoryId: selectedCategory || "",
+        subcategoryId: "",
+        activityId: "",
+        activityTitle: "",
+        description: "",
+        sequence: "",
+        equipmentUsed: "",
+        materialUsed: "",
+        manPowerUsed: "",
+        qaMeasures: "",
+        safetyMeasures: "",
+        reference: "",
+        checklistIds: [],
+        videoLink: "",
+        emergencyProcedure: "",
+        status: "under_review"
+      });
+    }
+    
+    setCurrentView("add");
   };
 
-  const openEditModal = (wms) => {
+  const navigateToEdit = async (wms) => {
     setEditingWMS(wms);
+    
+    // Fetch subcategories for the selected category first
+    if (wms.categoryId) {
+      await fetchSubCategories(wms.categoryId);
+    }
+    
     setModalData({
       docType: wms.docType,
       wmsId: wms.wmsId,
@@ -279,11 +319,11 @@ const useSOPS_ITP_MS = () => {
       emergencyProcedure: wms.emergencyProcedure,
       status: wms.status
     });
-    setIsModalOpen(true);
+    setCurrentView("edit");
   };
 
-  const closeModal = () => {
-    setIsModalOpen(false);
+  const navigateToList = () => {
+    setCurrentView("list");
     setEditingWMS(null);
     setModalData({
       docType: "SOP",
@@ -339,7 +379,7 @@ const useSOPS_ITP_MS = () => {
         : await addWMS(modalData);
 
       if (result.success) {
-        closeModal();
+        navigateToList();
         toast.success(
           editingWMS
             ? "WMS updated successfully"
@@ -424,7 +464,7 @@ const useSOPS_ITP_MS = () => {
     setModalData((prev) => {
       const newData = { ...prev, [field]: value };
 
-      // Reset subcategory when category changes
+      // Reset subcategory when category changes and fetch new subcategories
       if (field === "categoryId" && value !== prev.categoryId) {
         newData.subcategoryId = "";
       }
@@ -439,24 +479,6 @@ const useSOPS_ITP_MS = () => {
     setSelectedSubCategory("");
   };
 
-  // Utility functions
-  const clearSearch = () => {
-    setSearchTerm("");
-    setCurrentPage(1);
-  };
-
-  const resetFilters = () => {
-    setSearchTerm("");
-    setSelectedCategory("");
-    setSelectedSubCategory("");
-    setSelectedActivity("");
-    setSelectedDocType("");
-    setSelectedStatus("");
-    setActiveTab("Active");
-    setCurrentPage(1);
-    setItemsPerPage(10);
-  };
-
   return {
     // State
     activeTab,
@@ -466,7 +488,7 @@ const useSOPS_ITP_MS = () => {
     selectedActivity,
     selectedDocType,
     selectedStatus,
-    isModalOpen,
+    currentView, // Add this to track current view
     editingWMS,
     modalData,
     loading,
@@ -484,7 +506,6 @@ const useSOPS_ITP_MS = () => {
     inactiveCount,
     categoriesOptions,
     subCategoriesOptions,
-    // activitiesOptions,
     activities,
     checklistsOptions,
     docTypeOptions,
@@ -503,10 +524,10 @@ const useSOPS_ITP_MS = () => {
     setCurrentPage,
     setItemsPerPage,
 
-    // Modal operations
-    openAddModal,
-    openEditModal,
-    closeModal,
+    // Navigation operations
+    navigateToAdd,
+    navigateToEdit,
+    navigateToList,
 
     // CRUD operations
     handleSave,
@@ -515,10 +536,6 @@ const useSOPS_ITP_MS = () => {
 
     // Modal data handlers
     updateModalData,
-
-    // Utility functions
-    clearSearch,
-    resetFilters,
     activitiess: data
   };
 };

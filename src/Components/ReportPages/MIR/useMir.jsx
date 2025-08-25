@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useMirContext } from "./MirContext";
 import MirDetail from "./MirDetails";
+import toast from "react-hot-toast";
 
 const useMir = (projectId, navigate) => {
   const {
@@ -132,6 +133,7 @@ const useMir = (projectId, navigate) => {
     const result = await updateInspector(mirId, inspectorId);
     if (result.success) {
       // You can show success message here
+      toast.success("Inspector Assigned");
       console.log("Inspector assigned successfully");
       return true;
     } else {

@@ -4,6 +4,9 @@ import { toast } from "react-hot-toast";
 import { ContractorForm } from "./ProjectDetailsComponents/ContractorForm";
 import { UserForm } from "./ProjectDetailsComponents/UserForm";
 import InspectorForm from "./ProjectDetailsComponents/InspectorForm";
+import UsersList from "./ProjectDetailsComponents/UsersList";
+
+import InspectorList from "./ProjectDetailsComponents/InspectorList";
 
 // Contractor List Component (Commented out for now)
 // const ContractorList = ({ property }) => {
@@ -189,16 +192,16 @@ export const UsersPage = ({ projectId, property }) => {
       label: "Enroll Inspector",
     },
     // Commented out for now
-    // {
-    //   id: "list-contractors",
-    //   label: "View Contractors",
-    //   count: property?.contractorId?.length || 0,
-    // },
-    // {
-    //   id: "list-users",
-    //   label: "View Users",
-    //   count: property?.contributorId?.length || 0,
-    // },
+    {
+      id: "list-inspectors",
+      label: "View Inspectors",
+      count: property?.contractorId?.length || 0,
+    },
+    {
+      id: "list-users",
+      label: "View Users",
+      count: property?.contributorId?.length || 0,
+    },
   ];
 
   return (
@@ -258,11 +261,9 @@ export const UsersPage = ({ projectId, property }) => {
             />
           )}
           {/* Commented out for now */}
-          {/* {activeTab === "list-contractors" && (
-          <ContractorList property={property} />
-        )}
+          {activeTab === "list-inspectors" && <InspectorList />}
 
-        {activeTab === "list-users" && <UsersList property={property} />} */}
+          {activeTab === "list-users" && <UsersList />}
         </div>
       </div>
     </div>

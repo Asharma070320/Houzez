@@ -9,15 +9,17 @@ const PreventionContext = ({ children }) => {
   const [preventionData, setPreventionData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const [activities, setActivities] = useState(null);
+  const [checklists, setChecklists] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
-  // Get activities from ActivityContext
-  const { activities, loading: activitiesLoading } = GetActivityCtx();
 
-  const { checklists } = useChecklistContext();
+  // Get activities from ActivityContext
+  // const { activities, loading: activitiesLoading } = GetActivityCtx();
+
+  // const { checklists } = useChecklistContext();
 
   // console.log({checklists});
 
@@ -34,6 +36,26 @@ const PreventionContext = ({ children }) => {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchChecklists = async () => {
+    try {
+      const res = await authApi.get("common/checklist");
+      const checklistsData = res.data || [];
+      setChecklists(checklistsData);
+    } catch (err) {
+      console.error("Error fetching checklists:", err);
+    }
+  };
+
+  const fetchActivites = async () => {
+    try {
+      const res = await authApi.get("common/activity");
+      const activitiesData = res.data || [];
+      setActivities(activitiesData);
+    } catch (err) {
+      console.error("Error fetching checklists:", err);
     }
   };
 
@@ -103,10 +125,15 @@ const PreventionContext = ({ children }) => {
     fetchPreventionData();
   }, [itemsPerPage, currentPage]);
 
+  useEffect(() => {
+    fetchActivites();
+    fetchChecklists();
+  }, []);
   const value = {
     preventionData,
     activities,
-    loading: loading || activitiesLoading,
+    checklists,
+    loading: loading,
     error,
     fetchPreventionData,
     addPrevention,

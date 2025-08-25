@@ -30,6 +30,7 @@ const useMaterials = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
+  const [selectedModalCategory, setSelectedModalCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [materialType, setMaterialType] = useState("");
@@ -76,6 +77,37 @@ const useMaterials = () => {
     fetchCategories();
     fetchMaterials();
   }, []);
+  // useEffect(() => {
+  //   if (!selectedCategory) {
+  //     setSubCategoriesdropdown([]); // reset when category is cleared
+  //     setSelectedSubCategory("");
+  //     return;
+  //   }
+
+  //   const fetchSubCategoriesByCategory = async () => {
+  //     try {
+  //       const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+  //       if (res.success) {
+  //         setSubCategoriesdropdown(
+  //           res.data.map((item) => ({
+  //             id: item._id,
+  //             name: item.name,
+  //           }))
+  //         );
+  //       } else {
+  //         toast.error(res.data.message || "Failed to fetch subcategories");
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching subcategories:", err);
+  //       toast.error("Error fetching subcategories");
+  //     }
+  //   };
+
+  //   fetchSubCategoriesByCategory();
+  // }, [selectedCategory]);
+
+  // Transform categories for dropdown
+
   useEffect(() => {
     if (!selectedCategory) {
       setSubCategoriesdropdown([]); // reset when category is cleared
@@ -86,6 +118,7 @@ const useMaterials = () => {
     const fetchSubCategoriesByCategory = async () => {
       try {
         const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+
         if (res.success) {
           setSubCategoriesdropdown(
             res.data.map((item) => ({
@@ -105,7 +138,35 @@ const useMaterials = () => {
     fetchSubCategoriesByCategory();
   }, [selectedCategory]);
 
-  // Transform categories for dropdown
+  useEffect(() => {
+    if (!selectedModalCategory) return;
+
+    const fetchSubCategoriesByModalCategory = async () => {
+      try {
+        console.log({ selectedModalCategory });
+        const res = await authApi.get(
+          `common/subCategory/${selectedModalCategory}`
+        );
+
+        if (res.success) {
+          setSubCategoriesdropdown(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch subcategories");
+        }
+      } catch (err) {
+        console.error("Error fetching subcategories:", err);
+        toast.error("Error fetching subcategories");
+      }
+    };
+
+    fetchSubCategoriesByModalCategory();
+  }, [selectedModalCategory]);
+
   const categoriesOptions = useMemo(() => {
     return (categories || []).map((item) => ({
       id: item._id || item.id,
@@ -490,6 +551,7 @@ const useMaterials = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
+    setSelectedModalCategory,
     setSelectedSubCategory,
     setMaterialType,
     materialType,

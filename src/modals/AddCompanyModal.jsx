@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from "react";
-import UploadToSpace from "../utils/uploadToSpace"; // Adjust path as needed
+import UploadToSpace from "../utils/uploadToSpace";
 import AddAssignModal from "./AddAssignModal";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
-const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
+const AddCompanyModal = ({
+  isOpen,
+  onClose,
+  onSave,
+  editingCompany,
+  previewUrl,
+  setPreviewUrl,
+  file,
+  setFile,
+}) => {
   const [formData, setFormData] = useState({
     companyName: "",
     shortName: "",
@@ -11,16 +21,36 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     city: "",
     state: "",
     country: "",
+    image: "",
     status: "active",
   });
-  const [logoPreview, setLogoPreview] = useState(null);
+
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
-  const [uploadedImageKey, setUploadedImageKey] = useState("");
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
 
+  // S3 Image handling states - similar to defects
+
+  const [imageUploading, setImageUploading] = useState(false);
+  const [uploadedImageKey, setUploadedImageKey] = useState("");
+
+  // S3 Client setup
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  console.log({ file }, "selected file");
+
   useEffect(() => {
     if (editingCompany) {
+      console.log({ editingCompany });
+
       setFormData({
         id: editingCompany?._id,
         companyName: editingCompany?.companyName || "",
@@ -31,37 +61,59 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
         state: editingCompany?.location?.state || "",
         country: editingCompany?.location?.country || "",
         status: editingCompany?.status || "active",
+        image: editingCompany?.image || "",
       });
 
-      // Set the initial image for UploadToSpace
+      // Set the initial image
       setUploadedImageKey(editingCompany.image || "");
-      setLogoPreview(
-        editingCompany.image
-          ? `${import.meta.env.VITE_ENDPOINT}/${
+
+      // Set preview URL
+      if (editingCompany.image) {
+        if (editingCompany.image.startsWith("http")) {
+          setPreviewUrl(editingCompany.image);
+        } else {
+          setPreviewUrl(
+            `${import.meta.env.VITE_ENDPOINT}/${
               import.meta.env.VITE_BUCKET_NAME
             }/${editingCompany.image}`
-          : null
-      );
+          );
+        }
+      }
     } else {
       resetForm();
     }
   }, [editingCompany, isOpen]);
 
+  // Set preview URL when image changes
+  useEffect(() => {
+    if (formData?.image) {
+      setPreviewUrl(
+        `${import.meta.env.VITE_ENDPOINT}/${import.meta.env.VITE_BUCKET_NAME}/${
+          formData.image
+        }`
+      );
+    }
+  }, [formData.image]);
+  console.log({ formData });
+
   const resetForm = () => {
     setFormData({
       companyName: "",
       shortName: "",
-      logo: null,
+      // logo: null,
       address: "",
       city: "",
       state: "",
       country: "",
       status: "active",
+      image: "",
     });
-    setLogoPreview(null);
+    setPreviewUrl("");
     setUploadedImageKey("");
+    setFile(null);
     setTouchedFields({});
     setShowAllErrors(false);
+    setImageUploading(false);
   };
 
   const handleInputChange = (e) => {
@@ -77,30 +129,87 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
     setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
-  // Handle successful upload
-  const handleUploadSuccess = (imageKey, file) => {
+  // S3 Upload function - similar to defects
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return uploadedImageKey;
+
+    setImageUploading(true);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `companies/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Update states
+      setUploadedImageKey(uniqueName);
+
+      // Construct full URL for preview
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      return uniqueName;
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed: " + err.message);
+      return uploadedImageKey;
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  // Handle successful upload from UploadToSpace component
+  const handleUploadSuccess = (imageKey, uploadedFile) => {
     setUploadedImageKey(imageKey);
     setFormData((prev) => ({
       ...prev,
       logo: imageKey,
+      image: imageKey,
     }));
 
     // Create preview URL
-    const previewUrl = URL.createObjectURL(file);
-    setLogoPreview(previewUrl);
+    const previewUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
+    setPreviewUrl(previewUrl);
+    console.log("previewUrl", previewUrl);
   };
 
   // Handle upload error
   const handleUploadError = (errorMessage) => {
     console.error("Upload error:", errorMessage);
     alert(errorMessage);
+    setImageUploading(false);
+  };
+
+  const handleUploadStart = () => {
+    setImageUploading(true);
   };
 
   // Check if form is valid
   const isFormValid =
     formData.companyName.trim() !== "" &&
     formData.shortName.trim() !== "" &&
-    uploadedImageKey !== "" &&
+    // uploadedImageKey !== "" &&
     formData.address.trim() !== "" &&
     formData.city.trim() !== "" &&
     formData.state.trim() !== "" &&
@@ -120,18 +229,28 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
   const isStateValid = formData.state.trim() !== "";
   const isCountryValid = formData.country.trim() !== "";
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!isFormValid) {
       setShowAllErrors(true);
       return;
     }
 
-    const obj = {
-      ...formData,
-      imageUrl: uploadedImageKey,
-    };
-    onSave(obj);
-    resetForm();
+    try {
+      // Upload image if a new file was selected
+      const finalImageKey = await handleUpload();
+
+      const obj = {
+        ...formData,
+        imageUrl: finalImageKey,
+        image: finalImageKey, // Ensure consistency
+      };
+
+      await onSave(obj);
+      resetForm();
+    } catch (error) {
+      console.error("Error saving company:", error);
+      alert("Error saving company. Please try again.");
+    }
   };
 
   const handleCancel = () => {
@@ -186,11 +305,24 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
 
                   {/* UploadToSpace component */}
                   <UploadToSpace
+                    file={file}
+                    setFile={setFile}
+                    previewUrl={previewUrl}
+                    setPreviewUrl={setPreviewUrl}
                     onUploadSuccess={handleUploadSuccess}
                     onUploadError={handleUploadError}
+                    onUploadStart={handleUploadStart}
                     initialImage={editingCompany?.image || ""}
                     className="w-20 h-25"
                   />
+
+                  {/* {imageUploading && (
+                    <div className="text-center mt-2">
+                      <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-red-500"></div>
+                      <p className="text-xs text-gray-600 mt-1">Uploading...</p>
+                    </div>
+                  )} */}
+
                   {shouldShowError("logo") && !isLogoValid && (
                     <p className="text-red-500 text-xs mt-1">
                       Company logo is required
@@ -384,7 +516,7 @@ const AddCompanyModal = ({ isOpen, onClose, onSave, editingCompany }) => {
               <div className="flex space-x-3 pt-4">
                 <button
                   onClick={handleSubmit}
-                  className="bg-red-400 hover:bg-red-500 text-white px-6 py-2 rounded-md font-medium transition-colors text-sm"
+                  className="bg-red-400 hover:bg-red-500 text-white px-6 py-2 rounded-md font-medium transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {editingCompany ? "Update" : "Save"}
                 </button>

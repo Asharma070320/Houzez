@@ -80,7 +80,7 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
       setTimeout(() => {
         sessionStorage.setItem("selectedComponentId", editingComponent.id);
         onTabChange("layout");
-      }, 1000);
+      }, 500);
     }
   };
 
@@ -206,7 +206,7 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
               <thead>
                 <tr className="border-b border-gray-200">
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Structure
+                    Location
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Given Name
@@ -478,10 +478,10 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
                     </label>
                     <input
                       type="number"
-                      min="0"
+                      min="1"
                       value={modalData.floors}
                       onChange={(e) =>
-                        updateModalData("floors", parseInt(e.target.value) || 0)
+                        updateModalData("floors", parseInt(e.target.value))
                       }
                       className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                       placeholder="Enter number of floors"

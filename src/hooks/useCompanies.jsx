@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import { GetCtx } from "../contexts/CompaniesContext";
 import { useState, useEffect, useMemo } from "react";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const useCompanies = () => {
   const ctx = GetCtx();
@@ -30,8 +31,23 @@ const useCompanies = () => {
   const [editingCompany, setEditingCompany] = useState(null);
   const [latitude, setLatitude] = useState(26.8843285);
   const [longitude, setLongitude] = useState(75.7433657);
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  // S3 Client setup
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
   console.log("latitude", latitude);
 
+  // Geolocation (commented out as in original)
   // useEffect(() => {
   //   if (navigator.geolocation) {
   //     navigator.geolocation.getCurrentPosition(
@@ -71,35 +87,101 @@ const useCompanies = () => {
   const activeCount = companies.filter((c) => c.status === "active").length;
   const inactiveCount = companies.length - activeCount;
 
-  // In your useCompanies hook, ensure the addCompany function uses the image key correctly:
+  // S3 Upload function - similar to defects
+  const handleUpload = async (file) => {
+    console.log({ file }, "check handle upload");
+    if (!file) return null;
+
+    try {
+      // Generate a unique filename
+      const fileExtension = file.name.split(".").pop();
+      const uniqueName = `companies/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await file.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: file.type,
+        ContentLength: file.size,
+      });
+      // Execute the upload
+      await s3.send(command);
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      console.log({ fullUrl }, "jfjfjfjfjfj");
+
+      return fullUrl; // Return only the key, not the full URL
+    } catch (err) {
+      console.error("Upload error:", err);
+      throw new Error("Upload failed: " + err.message);
+    }
+  };
+
+  // Helper function to get full image URL from key
+  const getFullImageUrl = (imageKey) => {
+    if (!imageKey) return null;
+
+    // If it's already a full URL, return as is
+    if (imageKey.startsWith("http")) {
+      return imageKey;
+    }
+
+    // If it's just a key, construct the full URL
+    return `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
+  };
+
+  // Updated addCompany function with better S3 handling
+
+  console.log({ file }, "filelllelelel");
   const addCompany = async (companyData) => {
     console.log({ companyData });
 
     try {
       const location = {
         address: companyData.address || "",
-        // city: companyData.city,
-        // state: companyData.state,
-        // country: companyData.country,
+        // city: companyData.city || "",
+        // state: companyData.state || "",
+        // country: companyData.country || "",
         latitude: latitude,
         longitude: longitude,
       };
 
-      const payload = {
+      // Prepare payload with the image key (not full URL)
+
+      const url = await handleUpload(file);
+
+      console.log(url, "kisi ka bhai kisi ki jaan");
+
+      let payload = {
         companyName: companyData.companyName,
         shortName: companyData.shortName,
         status: companyData.status,
         location,
-        image: companyData.imageUrl || "", // This should be the key from UploadToSpace
+        image: url ? url : "", // Use the key from S3 upload
       };
 
       if (editingCompany) {
+        if (!file) {
+          delete payload.image;
+        }
         await updateCompany(editingCompany._id, payload);
         toast.success("Company Updated");
         setEditingCompany(null);
       } else {
         const res = await createCompany(payload);
-        toast.success("Comapny Added");
+        toast.success("Company Added");
         if (res) {
           await getAllCompanies();
         }
@@ -108,7 +190,7 @@ const useCompanies = () => {
       setIsModalOpen(false);
     } catch (error) {
       console.error("Error saving company:", error);
-      alert("Error saving company. Please try again.");
+      toast.error("Error saving company. Please try again.");
     }
   };
 
@@ -116,29 +198,15 @@ const useCompanies = () => {
     try {
       const newStatus = company.status === "active" ? "inactive" : "active";
 
-      const payload = {
-        companyName: company.companyName,
-        shortName: company.shortName,
-        status: newStatus,
-        location: {
-          address: company.location?.address || "",
-          latitude: company.location?.latitude || "",
-          longitude: company.location?.longitude || "",
-        },
-        // image: companyData.logo.name || "",
-      };
-
+      // Just toggle the status, don't need to rebuild the entire payload
       await toggleStatus(company._id);
       await getAllCompanies();
       toast.success(
         `Company ${newStatus === "active" ? "activated" : "deactivated"}`
       );
-      console.log(
-        `Company ${newStatus === "active" ? "activated" : "deactivated"}`
-      );
     } catch (error) {
       console.error("Error toggling company status:", error);
-      alert("Error updating company status. Please try again.");
+      toast.error("Error updating company status. Please try again.");
     }
   };
 
@@ -150,7 +218,7 @@ const useCompanies = () => {
         toast.success("Company Deleted");
       } catch (error) {
         console.error("Error deleting company:", error);
-        alert("Error deleting company. Please try again.");
+        toast.error("Error deleting company. Please try again.");
       }
     }
   };
@@ -159,13 +227,14 @@ const useCompanies = () => {
     try {
       await restoreCompany(companyId);
       await getAllCompanies();
+      toast.success("Company Restored");
     } catch (error) {
       console.error("Error restoring company:", error);
-      alert("Error restoring company. Please try again.");
+      toast.error("Error restoring company. Please try again.");
     }
   };
 
-  const permanentlyDeleteCompany = async (companyId) => {
+  const permanentlyDeleteCompanyHandler = async (companyId) => {
     if (
       window.confirm(
         "Are you sure you want to permanently delete this company? This action cannot be undone."
@@ -174,16 +243,16 @@ const useCompanies = () => {
       try {
         await permanentDeleteCompany(companyId);
         await getAllCompanies();
+        toast.success("Company Permanently Deleted");
       } catch (error) {
         console.error("Error permanently deleting company:", error);
-        alert("Error permanently deleting company. Please try again.");
+        toast.error("Error permanently deleting company. Please try again.");
       }
     }
   };
 
   const editCompany = (company) => {
     console.log(company, "companyyyyyy");
-
     setEditingCompany(company);
     setIsModalOpen(true);
   };
@@ -205,7 +274,7 @@ const useCompanies = () => {
     editingCompany,
     setEditingCompany,
     restoreCompany: restoreCompanyHandler,
-    permanentlyDeleteCompany,
+    permanentlyDeleteCompany: permanentlyDeleteCompanyHandler,
     toggleCompanyStatus,
     latitude,
     longitude,
@@ -219,6 +288,13 @@ const useCompanies = () => {
     activeCount,
     inactiveCount,
     total,
+    setPreviewUrl,
+    previewUrl,
+    // S3 related functions
+    handleUpload,
+    getFullImageUrl,
+    file,
+    setFile,
   };
 };
 

@@ -3,6 +3,7 @@ import { GetActivityCtx } from "../contexts/ActivityContext";
 import { GetCtx } from "../contexts/CategoryContext"; // Import category context for categories and subcategories
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 import { authApi } from "../api/axiosConfig";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const useActivities = () => {
   const activityCtx = GetActivityCtx();
@@ -34,13 +35,20 @@ const useActivities = () => {
   const [activeTab, setActiveTab] = useState("Active");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedModalCategory, setSelectedModalCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [uploadedImageKey, setUploadedImageKey] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
   const [categories, setCategories] = useState([]);
   const [subCategoriesdropdown, setSubCategoriesdropdown] = useState([]);
+  console.log({ selectedModalCategory });
+
   // Pagination state
   const [modalData, setModalData] = useState({
     activityName: "",
@@ -78,6 +86,44 @@ const useActivities = () => {
     fetchActivities();
   }, []);
 
+  // useEffect(() => {
+  //   if (!selectedCategory) {
+  //     setSubCategoriesdropdown([]); // reset when category is cleared
+  //     setSelectedSubCategory("");
+  //     return;
+  //   }
+
+  //   const fetchSubCategoriesByCategory = async () => {
+  //     try {
+  //       let res;
+  //       if (selectedModalCategory) {
+  //         console.log({ selectedModalCategory });
+
+  //         res = await authApi.get(
+  //           `common/subCategory/${selectedModalCategory}`
+  //         );
+  //       } else {
+  //         res = await authApi.get(`common/subCategory/${selectedCategory}`);
+  //       }
+  //       if (res.success) {
+  //         setSubCategoriesdropdown(
+  //           res.data.map((item) => ({
+  //             id: item._id,
+  //             name: item.name,
+  //           }))
+  //         );
+  //       } else {
+  //         toast.error(res.data.message || "Failed to fetch subcategories");
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching subcategories:", err);
+  //       toast.error("Error fetching subcategories");
+  //     }
+  //   };
+
+  //   fetchSubCategoriesByCategory();
+  // }, [selectedCategory, selectedModalCategory]);
+
   useEffect(() => {
     if (!selectedCategory) {
       setSubCategoriesdropdown([]); // reset when category is cleared
@@ -88,6 +134,7 @@ const useActivities = () => {
     const fetchSubCategoriesByCategory = async () => {
       try {
         const res = await authApi.get(`common/subCategory/${selectedCategory}`);
+
         if (res.success) {
           setSubCategoriesdropdown(
             res.data.map((item) => ({
@@ -107,24 +154,73 @@ const useActivities = () => {
     fetchSubCategoriesByCategory();
   }, [selectedCategory]);
 
+  useEffect(() => {
+    if (!selectedModalCategory) return;
+
+    const fetchSubCategoriesByModalCategory = async () => {
+      try {
+        console.log({ selectedModalCategory });
+        const res = await authApi.get(
+          `common/subCategory/${selectedModalCategory}`
+        );
+
+        if (res.success) {
+          setSubCategoriesdropdown(
+            res.data.map((item) => ({
+              id: item._id,
+              name: item.name,
+            }))
+          );
+        } else {
+          toast.error(res.data.message || "Failed to fetch subcategories");
+        }
+      } catch (err) {
+        console.error("Error fetching subcategories:", err);
+        toast.error("Error fetching subcategories");
+      }
+    };
+
+    fetchSubCategoriesByModalCategory();
+  }, [selectedModalCategory]);
+
   const handleImageUploadSuccess = (imageKey, file) => {
-    setUploadedImageKey(imageKey);
     setImageFile(file);
 
-    // Create a preview URL
-    const previewUrl = `${import.meta.env.VITE_ENDPOINT}/${
-      import.meta.env.VITE_BUCKET_NAME
-    }/${imageKey}`;
-
-    setModalData((prev) => ({
-      ...prev,
-      image: previewUrl,
-    }));
+    // Create a temporary preview URL
+    if (file) {
+      const previewUrl = URL.createObjectURL(file);
+      setModalData((prev) => ({
+        ...prev,
+        image: previewUrl,
+      }));
+    }
   };
-
+  const handleUploadStart = () => {
+    setImageUploading(true);
+  };
   const handleImageUploadError = (error) => {
     toast.error(error);
   };
+
+  useEffect(() => {
+    if (modalData?.image) {
+      // If initialImage is a full URL, extract just the key part
+      if (modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        // setUploadedKey(key);
+        setPreviewUrl(modalData.image); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        // setUploadedKey(initialImage);
+        setPreviewUrl(`${modalData.image}`);
+      }
+    }
+  }, [modalData.image]);
+
   // Extract categories for dropdown (main categories)
   // const categories = useMemo(() => {
   //   return (categoryData?.categories || []).map((item) => ({
@@ -244,7 +340,7 @@ const useActivities = () => {
       category: selectedCategory || "",
       subcategory: selectedSubCategory || "",
       color: "#6B7280",
-      image: "/api/placeholder/40/40",
+      image: "",
       isActive: true,
     });
     setIsModalOpen(true);
@@ -269,14 +365,77 @@ const useActivities = () => {
     setEditingActivity(null);
     setImageFile(null);
     setUploadedImageKey("");
+    setPreviewUrl("");
+
     setModalData({
       activityName: "",
       category: "",
       subcategory: "",
       color: "#6B7280",
-      image: "/api/placeholder/40/40",
+      image: "",
       isActive: true,
     });
+  };
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return;
+
+    // setLoading(true);
+    // setUploadProgress(0);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `categories/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Set only the unique key (not the full URL)
+      // setUploadedKey(uniqueName);
+      // setUploadProgress(100);
+
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      // if (onUploadSuccess) {
+      //   onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
+      // }
+
+      return fullUrl;
+    } catch (err) {
+      console.error("Upload error:", err);
+      // if (onUploadError) onUploadError("Upload failed: " + err.message);
+    } finally {
+      // setLoading(false);
+    }
   };
 
   // Enhanced CRUD operations with proper error handling and toast notifications
@@ -285,6 +444,8 @@ const useActivities = () => {
       toast.error("Please select a category");
       return;
     }
+    const url = await handleUpload();
+    console.log("url", url);
 
     if (!modalData.activityName.trim()) {
       toast.error("Activity name is required");
@@ -295,15 +456,54 @@ const useActivities = () => {
       setLoading(true);
       setError(null);
 
+      // If there's a new image file selected, upload it first
+      let imageUrl = url || modalData.image;
       const activityData = {
         activityName: modalData.activityName.trim(),
         category: modalData.category,
         subcategory: modalData.subcategory,
         color: modalData.color,
         status: modalData.isActive ? "active" : "inactive",
-        // Use the image key from UploadToSpace
-        image: modalData.image,
+        image: imageUrl,
       };
+      // Check if we have a new image file to upload (not a base64 string or existing URL)
+      if (imageFile && typeof imageFile === "object" && !uploadedImageKey) {
+        try {
+          setImageUploading(true);
+
+          // Create a FormData object for the upload
+          const formData = new FormData();
+          formData.append("image", imageFile);
+
+          // Upload the image to your server endpoint that handles S3 uploads
+          const uploadResponse = await authApi.post(
+            "upload/image",
+            activityData
+          );
+
+          if (uploadResponse.success) {
+            imageUrl = uploadResponse.data.imageUrl; // Or the key if you prefer to store just the key
+          } else {
+            toast.error("Failed to upload image");
+            setLoading(false);
+            setImageUploading(false);
+            return;
+          }
+        } catch (uploadError) {
+          console.error("Error uploading image:", uploadError);
+          toast.error("Failed to upload image");
+          setLoading(false);
+          setImageUploading(false);
+          return;
+        } finally {
+          setImageUploading(false);
+        }
+      } else if (uploadedImageKey) {
+        // If we already have an uploaded image key, use it to construct the URL
+        imageUrl = `${import.meta.env.VITE_ENDPOINT}/${
+          import.meta.env.VITE_BUCKET_NAME
+        }/${uploadedImageKey}`;
+      }
 
       const result = editingActivity
         ? await updateActivity(editingActivity.id, activityData)
@@ -508,7 +708,10 @@ const useActivities = () => {
     modalData,
     loading,
     error,
-
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     // Computed values
     filteredActivities,
     totalCount,
@@ -525,6 +728,7 @@ const useActivities = () => {
     setActiveTab,
     setSearchTerm,
     setSelectedCategory,
+    setSelectedModalCategory,
     setSelectedSubCategory,
     currentPage,
     itemsPerPage,
@@ -547,6 +751,7 @@ const useActivities = () => {
     handleImageUpload,
     uploadedImageKey,
     handleImageUploadSuccess,
+    handleUploadStart,
     handleImageUploadError,
     // Pagination helpers
     goToPage,
