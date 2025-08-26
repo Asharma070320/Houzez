@@ -541,7 +541,7 @@ const SubCategories = () => {
               <div className="space-y-4">
                 {/* Category Select */}
 
-                <div>
+                <div className="w-full">
                   <select
                     value={modalData.categoryId}
                     onChange={(e) =>

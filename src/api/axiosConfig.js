@@ -3,6 +3,9 @@ import axios from "axios";
 // Common configuration
 const commonConfig = {
   baseURL: import.meta.env.VITE_API_URL,
+  // headers: {
+  //   'Content-Type': 'application/json',
+  // },
 };
 
 // Instance for authenticated requests
@@ -26,17 +29,7 @@ authApi.interceptors.request.use(
 // Response interceptors (can be shared or customized per instance)
 const responseInterceptor = {
   success: (response) => response.data,
-  error: (error) => {
-    if (error.response?.status === 401) {
-      // Clear storage
-      localStorage.removeItem("token");
-      localStorage.removeItem("userData"); // remove other user info if you store it
-
-      // Redirect to login page
-      window.location.href = "/signin"; // <-- adjust to your login route
-    }
-    return Promise.reject(error);
-  },
+  error: (error) => Promise.reject(error),
 };
 
 authApi.interceptors.response.use(
