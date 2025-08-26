@@ -1,8 +1,155 @@
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, Save, X } from "lucide-react";
-// Import CKEditor
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+
+// Custom upload adapter class
+// class MyUploadAdapter {
+//   constructor(loader) {
+//     this.loader = loader;
+//   }
+
+//   upload() {
+//     return this.loader.file.then(
+//       (file) =>
+//         new Promise((resolve, reject) => {
+//           // Simulate server upload - replace with your actual upload endpoint
+//           console.log("Uploading file:", file.name);
+          
+//           // For demo purposes, we'll create a mock response after a short delay
+//           setTimeout(() => {
+//             // In a real application, you would upload to your server here
+//             // and get back the URL of the uploaded image
+//             const mockImageUrl = `https://placehold.co/600x400/e2e8f0/1e293b?text=Uploaded+${file.name.split('.')[0]}`;
+            
+//             resolve({
+//               default: mockImageUrl
+//             });
+//           }, 1500);
+//         })
+//     );
+//   }
+
+//   abort() {
+//     // Handle abort if needed
+//   }
+// }
+// Custom upload adapter class - Fixed version
+class MyUploadAdapter {
+  constructor(loader) {
+    this.loader = loader;
+  }
+
+  upload() {
+    return this.loader.file.then(
+      (file) =>
+        new Promise((resolve, reject) => {
+          console.log("Uploading file:", file.name);
+          
+          // Create a FileReader to read the file as data URL
+          const reader = new FileReader();
+          
+          reader.onload = (e) => {
+            // Return the actual image data URL so it displays immediately
+            resolve({
+              default: e.target.result // This is the base64 data URL of the image
+            });
+          };
+          
+          reader.onerror = (e) => {
+            reject(new Error('Failed to read file'));
+          };
+          
+          // Read the file as data URL (base64)
+          reader.readAsDataURL(file);
+          
+          // Optional: If you want to upload to server in background
+          // You can do that here without affecting the immediate display
+          // this.uploadToServer(file);
+        })
+    );
+  }
+
+  // Optional: Background upload to server
+  uploadToServer(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    // Replace with your actual upload endpoint
+    fetch('/api/upload', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      console.log('File uploaded to server:', data);
+      // You can update the image src here if needed
+    })
+    .catch(error => {
+      console.error('Server upload failed:', error);
+    });
+  }
+
+  abort() {
+    // Handle abort if needed
+    if (this.reader) {
+      this.reader.abort();
+    }
+  }
+}
+
+// Alternative approach: If you want to upload to server first and then display
+class ServerUploadAdapter {
+  constructor(loader) {
+    this.loader = loader;
+  }
+
+  upload() {
+    return this.loader.file.then(file => this.uploadToServer(file));
+  }
+
+  uploadToServer(file) {
+    return new Promise((resolve, reject) => {
+      const formData = new FormData();
+      formData.append('image', file);
+
+      fetch('/api/upload-image', {  // Replace with your actual endpoint
+        method: 'POST',
+        body: formData,
+        headers: {
+          // Don't set Content-Type, let browser set it with boundary for FormData
+        }
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Assuming your server returns { url: 'http://...' }
+        resolve({
+          default: data.url
+        });
+      })
+      .catch(error => {
+        console.error('Upload failed:', error);
+        reject(error);
+      });
+    });
+  }
+
+  abort() {
+    // Implement abort logic if needed
+  }
+}
+
+// Function to add the upload adapter to the editor
+function MyCustomUploadAdapterPlugin(editor) {
+  editor.plugins.get("FileRepository").createUploadAdapter = (loader) => {
+    return new MyUploadAdapter(loader);
+  };
+}
 
 const AddEditSOPPage = ({
   onBack,
@@ -21,6 +168,7 @@ const AddEditSOPPage = ({
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
 
   // Enhanced CKEditor configuration
   const editorConfiguration = {
@@ -46,13 +194,12 @@ const AddEditSOPPage = ({
         '|',
         'link',
         'blockQuote',
-        // 'insertTable',
+        'imageUpload',
         '|',
         'undo',
         'redo',
-           '|',        'imageUpload',        'imageInsert',  
       ],
-      shouldNotGroupWhenFull: false // Changed to false to prevent grouping
+      shouldNotGroupWhenFull: false
     },
     heading: {
       options: [
@@ -158,14 +305,29 @@ const AddEditSOPPage = ({
       }
     },
     placeholder: 'Start typing here...',
-    // Enhanced list properties
     list: {
       properties: {
         styles: true,
         startIndex: true,
         reversed: true
       }
-    }
+    },
+    // Image upload configuration
+    image: {
+      toolbar: [
+        'imageStyle:inline',
+        'imageStyle:block',
+        'imageStyle:side',
+        '|',
+        'toggleImageCaption',
+        'imageTextAlternative'
+      ],
+      upload: {
+        types: ['jpeg', 'png', 'gif', 'bmp', 'webp']
+      }
+    },
+    // Add the custom upload adapter plugin
+    extraPlugins: [MyCustomUploadAdapterPlugin]
   };
 
   // Simplified configuration for resource fields
@@ -184,7 +346,7 @@ const AddEditSOPPage = ({
         'undo',
         'redo'
       ],
-      shouldNotGroupWhenFull: false // Changed to false to prevent grouping
+      shouldNotGroupWhenFull: false
     },
     placeholder: 'Enter information...',
     list: {
@@ -193,7 +355,9 @@ const AddEditSOPPage = ({
         startIndex: true,
         reversed: true
       }
-    }
+    },
+    // Add the custom upload adapter plugin
+    extraPlugins: [MyCustomUploadAdapterPlugin]
   };
 
   // Field validations
@@ -471,6 +635,32 @@ const AddEditSOPPage = ({
           flex-wrap: wrap !important;
           overflow: visible !important;
         }
+
+        /* Upload status indicator */
+        .upload-status {
+          padding: 8px 12px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-top: none;
+          border-radius: 0 0 6px 6px;
+          font-size: 12px;
+          color: #64748b;
+        }
+        
+        .upload-status.uploading {
+          color: #3b82f6;
+          background: #eff6ff;
+        }
+        
+        .upload-status.success {
+          color: #22c55e;
+          background: #f0fdf4;
+        }
+        
+        .upload-status.error {
+          color: #ef4444;
+          background: #fef2f2;
+        }
       `}</style>
       
       {/* Main Content */}
@@ -499,6 +689,17 @@ const AddEditSOPPage = ({
             </div>
           </div>
           <div className="p-4 sm:p-6 lg:p-8">
+            {/* Upload Status Indicator */}
+            {uploadStatus && (
+              <div className={`mb-4 p-3 rounded-lg text-sm ${
+                uploadStatus.includes("Uploading") ? "bg-blue-50 text-blue-700 border border-blue-200" :
+                uploadStatus.includes("success") ? "bg-green-50 text-green-700 border border-green-200" :
+                uploadStatus.includes("Error") ? "bg-red-50 text-red-700 border border-red-200" : "bg-gray-50 text-gray-700 border border-gray-200"
+              }`}>
+                {uploadStatus}
+              </div>
+            )}
+
             {/* Basic Information Section */}
             <div className="mb-6 sm:mb-8">
               <h2 className="text-base sm:text-lg font-medium text-gray-900 mb-3 sm:mb-4 pb-2 border-b border-gray-200">
