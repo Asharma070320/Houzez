@@ -12,10 +12,12 @@ import {
 import useMir from "./useMir";
 import MaterialDetailsModal from "./components/MaterialDetailsModal";
 import InspectorAssignmentModal from "./components/InspectorAssignmentModal";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 const Mir = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const companyId = location.state?.selectedCompany;
   // You would normally get these from useParams() and useNavigate()
   const { projectId } = useParams(); // Replace with actual project ID // Replace with actual navigate function
 
@@ -52,7 +54,7 @@ const Mir = () => {
     formatDate,
     getStatusColor,
     getMaterialByColor,
-  } = useMir(projectId, navigate);
+  } = useMir(projectId, navigate, companyId);
 
   // Modal states
   const [materialModalData, setMaterialModalData] = useState({

@@ -13,10 +13,13 @@ import {
 import useWir from "./useWir";
 import InspectionImagesModal from "./components/InspectionImagesModal";
 import InspectorAssignmentModal from "../MIR/components/InspectorAssignmentModal";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 const Wir = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const companyId = location.state?.selectedCompany;
+
   const { projectId } = useParams();
 
   const {
@@ -48,7 +51,7 @@ const Wir = () => {
     // Utility functions
     formatDate,
     getStatusColor,
-  } = useWir(projectId, navigate);
+  } = useWir(projectId, navigate, companyId);
 
   // Modal states
   const [inspectionImagesModalData, setInspectionImagesModalData] = useState({

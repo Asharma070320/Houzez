@@ -195,10 +195,10 @@ const useReport = () => {
         navigate(`/qms/${selectedProject}/ncr`);
       }
       if (cardId === "wir" && selectedProject) {
-        navigate(`/qms/${selectedProject}/wir`);
+        navigate(`/qms/${selectedProject}/wir`, { state: { selectedCompany } });
       }
       if (cardId === "mir" && selectedProject) {
-        navigate(`/qms/${selectedProject}/mir`);
+        navigate(`/qms/${selectedProject}/mir`, { state: { selectedCompany } });
       }
       if (cardId === "mar" && selectedProject) {
         navigate(`/qms/${selectedProject}/mar`);

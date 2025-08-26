@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useWirContext } from "./WirContext";
 import toast from "react-hot-toast";
 
-const useWir = (projectId, navigate) => {
+const useWir = (projectId, navigate, companyId) => {
   const {
     wirs,
     inspectors,
@@ -30,7 +30,7 @@ const useWir = (projectId, navigate) => {
   useEffect(() => {
     if (projectId) {
       fetchWirs(projectId);
-      fetchInspectors();
+      fetchInspectors(companyId);
     }
   }, [projectId]);
 
