@@ -7,10 +7,13 @@ const UploadToSpace = ({
   onUploadStart,
   className = "",
   initialImage = "",
+  file,
+  setFile,
+  previewUrl,
+  setPreviewUrl,
 }) => {
-  const [file, setFile] = useState(null);
   const [uploadedKey, setUploadedKey] = useState(""); // Store only the key (unique name)
-  const [previewUrl, setPreviewUrl] = useState(initialImage || ""); // For preview only
+  // For preview only
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -84,7 +87,7 @@ const UploadToSpace = ({
     if (onUploadStart) onUploadStart();
 
     // Start upload automatically when file is selected
-    handleUpload(selectedFile);
+    // handleUpload(selectedFile);
   };
 
   const handleUpload = async (fileToUpload = file) => {
@@ -125,6 +128,7 @@ const UploadToSpace = ({
         import.meta.env.VITE_BUCKET_NAME
       }/${uniqueName}`;
       setPreviewUrl(fullUrl);
+      console.log({ fullUrl }, "this is full urlllll");
 
       if (onUploadSuccess) {
         onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent

@@ -23,6 +23,10 @@ const MainCategories = () => {
     modalData,
     loading,
     error,
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     totalPages,
     currentPage,
     itemsPerPage,
@@ -65,9 +69,9 @@ const MainCategories = () => {
   const [showAllErrors, setShowAllErrors] = useState(false);
 
   // Check if form is valid
-  const isFormValid = 
+  const isFormValid =
     modalData.name.trim() !== "" &&
-    modalData.image !== "" &&
+    // modalData.image !== "" &&
     modalData.description.trim() !== "";
 
   // Check if a field should show error
@@ -82,7 +86,7 @@ const MainCategories = () => {
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
-    setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Override the handleSave to include validation
@@ -91,9 +95,9 @@ const MainCategories = () => {
       setShowAllErrors(true);
       return;
     }
-    
+
     handleSave();
-    // Reset validation state
+    handleUploadSuccess();
     setTouchedFields({});
     setShowAllErrors(false);
   };
@@ -487,6 +491,10 @@ const MainCategories = () => {
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <UploadToSpace
+                  file={file}
+                  setFile={setFile}
+                  previewUrl={previewUrl}
+                  setPreviewUrl={setPreviewUrl}
                   onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
@@ -499,14 +507,14 @@ const MainCategories = () => {
                   </p>
                 )}
               </div>
-              {imageUploading && (
+              {/* {imageUploading && (
                 <div className="text-center mb-4">
                   <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
                   <p className="text-sm text-gray-600 mt-2">
                     Uploading image...
                   </p>
                 </div>
-              )}
+              )} */}
 
               <div className="space-y-4">
                 {/* Name Input */}

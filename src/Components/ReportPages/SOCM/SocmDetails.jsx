@@ -933,7 +933,7 @@ const EnhancedSocmDetail = () => {
                         <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
                           Project Type
                         </label>
-                        <span className="inline-block mt-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
+                        <span className="inline-block mt-1 ml-2 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
                           {socmData.projectId?.projectType}
                         </span>
                       </div>
@@ -1048,7 +1048,7 @@ const EnhancedSocmDetail = () => {
                             href={socmData.defectId.videoLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
+                            className="mt-1 pl-5 inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
                           >
                             <Play className="w-4 h-4" />
                             Watch Video

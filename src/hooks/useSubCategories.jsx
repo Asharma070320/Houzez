@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 import { authApi } from "../api/axiosConfig";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const useSubCategories = () => {
   const {
@@ -31,7 +32,10 @@ const useSubCategories = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubCategory, setEditingSubCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [file, setFile] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [previewUrl, setPreviewUrl] = useState("");
+  console.log({ previewUrl });
 
   const [modalData, setModalData] = useState({
     categoryId: "",
@@ -140,6 +144,7 @@ const useSubCategories = () => {
   const openAddModal = () => {
     setEditingSubCategory(null);
     setImageFile(null);
+
     setModalData({
       categoryId: selectedCategory || "",
       name: "",
@@ -169,14 +174,77 @@ const useSubCategories = () => {
     setIsModalOpen(false);
     setEditingSubCategory(null);
     setImageFile(null);
+    setPreviewUrl("");
     setModalData({
       categoryId: "",
       name: "",
       color: "#6B7280",
       description: "",
-      image: "/api/placeholder/40/40",
+      image: "",
       // isActive: true,
     });
+    setIsModalOpen(false);
+  };
+  const s3 = new S3Client({
+    region: import.meta.env.VITE_REGION,
+    endpoint: import.meta.env.VITE_ENDPOINT,
+    credentials: {
+      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID,
+      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY,
+    },
+    forcePathStyle: true,
+  });
+
+  const handleUpload = async (fileToUpload = file) => {
+    if (!fileToUpload) return;
+
+    // setLoading(true);
+    // setUploadProgress(0);
+
+    try {
+      // Generate a unique filename
+      const fileExtension = fileToUpload.name.split(".").pop();
+      const uniqueName = `categories/${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 9)}.${fileExtension}`;
+
+      // Convert File to ArrayBuffer for proper streaming
+      const arrayBuffer = await fileToUpload.arrayBuffer();
+
+      // Create the command with ArrayBuffer
+      const command = new PutObjectCommand({
+        Bucket: import.meta.env.VITE_BUCKET_NAME,
+        Key: uniqueName,
+        Body: arrayBuffer,
+        ACL: "public-read",
+        ContentType: fileToUpload.type,
+        ContentLength: fileToUpload.size,
+      });
+
+      // Execute the upload
+      await s3.send(command);
+
+      // Set only the unique key (not the full URL)
+      // setUploadedKey(uniqueName);
+      // setUploadProgress(100);
+
+      // Construct full URL for preview (but pass only the key to parent)
+      const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+        import.meta.env.VITE_BUCKET_NAME
+      }/${uniqueName}`;
+      setPreviewUrl(fullUrl);
+
+      // if (onUploadSuccess) {
+      //   onUploadSuccess(uniqueName, fileToUpload); // Pass only the key to parent
+      // }
+
+      return fullUrl;
+    } catch (err) {
+      console.error("Upload error:", err);
+      // if (onUploadError) onUploadError("Upload failed: " + err.message);
+    } finally {
+      // setLoading(false);
+    }
   };
 
   // Enhanced CRUD operations with proper error handling and toast notifications
@@ -186,6 +254,19 @@ const useSubCategories = () => {
       return;
     }
 
+    const finalImage = await handleUpload();
+    const url = finalImage || modalData.image;
+
+    const subCategoryData = {
+      categoryId: modalData.categoryId,
+      name: modalData.name.trim(),
+      description: modalData.description.trim(),
+      color: modalData.color,
+      status: modalData.isActive ? "active" : "inactive",
+      typeName: "subcategory",
+      image: url, // Send only the key, not the full URL
+    };
+    console.log("url", url);
     if (!modalData.name.trim()) {
       toast.error("Sub category name is required");
       return;
@@ -196,24 +277,13 @@ const useSubCategories = () => {
       setError(null);
 
       // Extract just the key from the image URL if it's a full URL
-      let imageKey = modalData.image;
-      if (modalData.image && modalData.image.startsWith("http")) {
-        const url = new URL(modalData.image);
-        imageKey = url.pathname.replace(
-          `/${import.meta.env.VITE_BUCKET_NAME}/`,
-          ""
-        );
-      }
-
-      const subCategoryData = {
-        categoryId: modalData.categoryId,
-        name: modalData.name.trim(),
-        description: modalData.description.trim(),
-        color: modalData.color,
-        status: modalData.isActive ? "active" : "inactive",
-        typeName: "subcategory",
-        image: imageKey, // Send only the key, not the full URL
-      };
+      // let imageKey = modalData.image;
+      // if (modalData.image && modalData.image.startsWith("http")) {
+      //   imageKey = url.pathname.replace(
+      //     `/${import.meta.env.VITE_BUCKET_NAME}/`,
+      //     ""
+      //   );
+      // }
 
       const result = editingSubCategory
         ? await updateSubCategory(editingSubCategory.id, subCategoryData)
@@ -316,6 +386,25 @@ const useSubCategories = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (modalData?.image) {
+      // If initialImage is a full URL, extract just the key part
+      if (modalData.image.startsWith("http")) {
+        const url = new URL(modalData.image);
+        const key = url.pathname.replace(
+          `/${import.meta.env.VITE_BUCKET_NAME}/`,
+          ""
+        );
+        // setUploadedKey(key);
+        setPreviewUrl(modalData.image); // Keep full URL for preview
+      } else {
+        // If it's already just a key, construct preview URL
+        // setUploadedKey(initialImage);
+        setPreviewUrl(`${modalData.image}`);
+      }
+    }
+  }, [modalData.image]);
 
   // Image upload with enhanced validation
   // const handleImageUpload = (event) => {
@@ -432,7 +521,10 @@ const useSubCategories = () => {
     openAddModal,
     openEditModal,
     closeModal,
-
+    file,
+    setFile,
+    previewUrl,
+    setPreviewUrl,
     // CRUD operations
     handleSave,
     handleDelete,
