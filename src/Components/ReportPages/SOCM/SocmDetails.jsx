@@ -1,543 +1,3 @@
-// import React, { useState, useEffect } from "react";
-// import { useParams, useNavigate } from "react-router-dom";
-// import {
-//   ArrowLeft,
-//   Calendar,
-//   MapPin,
-//   User,
-//   AlertTriangle,
-//   FileText,
-//   Image as ImageIcon,
-//   Video,
-//   Download,
-//   ExternalLink,
-// } from "lucide-react";
-// import { useSocmContext } from "./SocmContext";
-// import { toast } from "react-hot-toast";
-
-// const SocmDetail = () => {
-//   const { projectId, socmId } = useParams();
-//   const navigate = useNavigate();
-//   const { getSocm, loading, error } = useSocmContext();
-
-//   const [socmData, setSocmData] = useState(null);
-//   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
-//   console.log({ socmData });
-//   console.log(socmData);
-//   useEffect(() => {
-//     const fetchSocmDetail = async () => {
-//       if (socmId) {
-//         const result = await getSocm(socmId);
-//         if (result.success) {
-//           setSocmData(result.data[0]);
-//         } else {
-//           toast.error(result.error);
-//         }
-//       }
-//     };
-
-//     fetchSocmDetail();
-//   }, [socmId]);
-
-//   const handleBack = () => {
-//     navigate(`/qms/${projectId}/socm`);
-//   };
-
-//   const formatDate = (dateString) => {
-//     if (!dateString) return "N/A";
-//     return new Date(dateString).toLocaleDateString("en-US", {
-//       year: "numeric",
-//       month: "long",
-//       day: "numeric",
-//     });
-//   };
-
-//   const getSeverityColor = (severity) => {
-//     switch (severity?.toLowerCase()) {
-//       case "low":
-//         return "bg-green-100 text-green-800 border-green-200";
-//       case "medium":
-//         return "bg-yellow-100 text-yellow-800 border-yellow-200";
-//       case "major":
-//         return "bg-orange-100 text-orange-800 border-orange-200";
-//       case "critical":
-//         return "bg-red-100 text-red-800 border-red-200";
-//       default:
-//         return "bg-gray-100 text-gray-800 border-gray-200";
-//     }
-//   };
-
-//   const getStatusColor = (status) => {
-//     switch (status?.toLowerCase()) {
-//       case "pending":
-//         return "bg-yellow-100 text-yellow-800 border-yellow-200";
-//       case "in progress":
-//         return "bg-blue-100 text-blue-800 border-blue-200";
-//       case "completed":
-//         return "bg-green-100 text-green-800 border-green-200";
-//       case "resubmitted":
-//         return "bg-purple-100 text-purple-800 border-purple-200";
-//       case "closed":
-//         return "bg-gray-100 text-gray-800 border-gray-200";
-//       default:
-//         return "bg-gray-100 text-gray-800 border-gray-200";
-//     }
-//   };
-
-//   const isVideoFile = (fileName) => {
-//     const videoExtensions = [".mp4", ".avi", ".mov", ".wmv", ".flv", ".webm"];
-//     return videoExtensions.some((ext) => fileName?.toLowerCase().includes(ext));
-//   };
-
-//   const parseComments = (commentString) => {
-//     if (!commentString) return [];
-//     return commentString.split("$$#$$").filter((comment) => comment.trim());
-//   };
-
-//   if (loading) {
-//     return (
-//       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
-//         <div className="text-center">
-//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-//           <p className="mt-4 text-gray-600">Loading SOCM details...</p>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (error) {
-//     return (
-//       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
-//         <div className="text-center">
-//           <p className="text-red-500">Error: {error}</p>
-//           <button
-//             onClick={handleBack}
-//             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
-//           >
-//             Go Back
-//           </button>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (!socmData) {
-//     return (
-//       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
-//         <div className="text-center">
-//           <p className="text-gray-500">SOCM not found</p>
-//           <button
-//             onClick={handleBack}
-//             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
-//           >
-//             Go Back
-//           </button>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
-//       <div className="max-w-7xl mx-auto">
-//         {/* Header */}
-//         <div className="bg-white rounded-lg shadow-sm mb-6">
-//           <div className="p-4 sm:p-6 border-b border-gray-200">
-//             <div className="flex items-center justify-between">
-//               <div className="flex items-center gap-4">
-//                 <button
-//                   onClick={handleBack}
-//                   className="text-gray-500 hover:text-gray-700 p-1"
-//                 >
-//                   <ArrowLeft className="w-5 h-5" />
-//                 </button>
-//                 <div>
-//                   <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 flex items-center gap-3">
-//                     {socmData.socmNumber}
-//                     {socmData.isNcr && (
-//                       <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-//                         NCR
-//                       </span>
-//                     )}
-//                   </h1>
-//                   <p className="text-gray-600 mt-1">
-//                     {socmData.projectId?.name || "Project Details"}
-//                   </p>
-//                 </div>
-//               </div>
-//               <div className="flex items-center gap-2">
-//                 <span
-//                   className={`px-3 py-1 rounded-full text-sm font-medium border ${getSeverityColor(
-//                     socmData.severity
-//                   )}`}
-//                 >
-//                   {socmData.severity}
-//                 </span>
-//                 <span
-//                   className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(
-//                     socmData.socmStatus
-//                   )}`}
-//                 >
-//                   {socmData.socmStatus}
-//                 </span>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-
-//         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-//           {/* Main Information */}
-//           <div className="lg:col-span-2 space-y-6">
-//             {/* Basic Information */}
-//             <div className="bg-white rounded-lg shadow-sm p-6">
-//               <h2 className="text-lg font-semibold text-gray-900 mb-4">
-//                 Basic Information
-//               </h2>
-//               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Element Name
-//                   </label>
-
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData?.elementName || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Defect
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.defectId?.name || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Category
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.categoryId?.name || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Sub-Category
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.subCategoryId?.name || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Activity
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.activityId?.name ||
-//                       socmData.activityId?.activityName ||
-//                       "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Amount to Hold
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     ${socmData.amountToHold || "0"}
-//                   </p>
-//                 </div>
-//               </div>
-//             </div>
-
-//             {/* Location Information */}
-//             <div className="bg-white rounded-lg shadow-sm p-6">
-//               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-//                 <MapPin className="w-5 h-5" />
-//                 Location Details
-//               </h2>
-//               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Tower/Building
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.locationId?.towerName || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Floor/Level
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.subLocationId?.floorName || "N/A"}
-//                   </p>
-//                 </div>
-//               </div>
-//             </div>
-
-//             {/* Personnel Information */}
-//             <div className="bg-white rounded-lg shadow-sm p-6">
-//               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-//                 <User className="w-5 h-5" />
-//                 Personnel
-//               </h2>
-//               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Contractor
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.contractorId?.name || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Sub-Contractor
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.subContractorId?.firstName || "N/A"}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Inspector
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {socmData.inspectorId?.firstName || "N/A"}
-//                   </p>
-//                 </div>
-//               </div>
-//             </div>
-
-//             {/* Issue Types */}
-//             <div className="bg-white rounded-lg shadow-sm p-6">
-//               <h2 className="text-lg font-semibold text-gray-900 mb-4">
-//                 Issue Types
-//               </h2>
-//               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-//                 <div className="flex items-center gap-2">
-//                   <div
-//                     className={`w-3 h-3 rounded-full ${
-//                       socmData.issueType?.workmanShip
-//                         ? "bg-green-500"
-//                         : "bg-gray-300"
-//                     }`}
-//                   ></div>
-//                   <span
-//                     className={
-//                       socmData.issueType?.workmanShip
-//                         ? "text-green-700"
-//                         : "text-gray-500"
-//                     }
-//                   >
-//                     Workmanship
-//                   </span>
-//                 </div>
-//                 <div className="flex items-center gap-2">
-//                   <div
-//                     className={`w-3 h-3 rounded-full ${
-//                       socmData.issueType?.material
-//                         ? "bg-green-500"
-//                         : "bg-gray-300"
-//                     }`}
-//                   ></div>
-//                   <span
-//                     className={
-//                       socmData.issueType?.material
-//                         ? "text-green-700"
-//                         : "text-gray-500"
-//                     }
-//                   >
-//                     Material
-//                   </span>
-//                 </div>
-//                 <div className="flex items-center gap-2">
-//                   <div
-//                     className={`w-3 h-3 rounded-full ${
-//                       socmData.issueType?.designDeviation
-//                         ? "bg-green-500"
-//                         : "bg-gray-300"
-//                     }`}
-//                   ></div>
-//                   <span
-//                     className={
-//                       socmData.issueType?.designDeviation
-//                         ? "text-green-700"
-//                         : "text-gray-500"
-//                     }
-//                   >
-//                     Design Deviation
-//                   </span>
-//                 </div>
-//                 <div className="flex items-center gap-2">
-//                   <div
-//                     className={`w-3 h-3 rounded-full ${
-//                       socmData.issueType?.method
-//                         ? "bg-green-500"
-//                         : "bg-gray-300"
-//                     }`}
-//                   ></div>
-//                   <span
-//                     className={
-//                       socmData.issueType?.method
-//                         ? "text-green-700"
-//                         : "text-gray-500"
-//                     }
-//                   >
-//                     Method
-//                   </span>
-//                 </div>
-//               </div>
-//             </div>
-
-//             {/* Defect Media */}
-//             {socmData.defect && socmData.defect.length > 0 && (
-//               <div className="bg-white rounded-lg shadow-sm p-6">
-//                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
-//                   Defect Evidence
-//                 </h2>
-//                 <div className="space-y-4">
-//                   {socmData.defect.map((defectItem, index) => (
-//                     <div
-//                       key={index}
-//                       className="border border-gray-200 rounded-lg p-4"
-//                     >
-//                       <div className="flex items-start gap-4">
-//                         <div className="flex-shrink-0">
-//                           {isVideoFile(defectItem.fileName) ? (
-//                             <Video className="w-8 h-8 text-purple-500" />
-//                           ) : (
-//                             <ImageIcon className="w-8 h-8 text-blue-500" />
-//                           )}
-//                         </div>
-//                         <div className="flex-1">
-//                           <h3 className="font-medium text-gray-900">
-//                             {defectItem.fileName}
-//                           </h3>
-//                           {defectItem.comment && (
-//                             <div className="mt-2">
-//                               <h4 className="text-sm font-medium text-gray-600 mb-1">
-//                                 Comments:
-//                               </h4>
-//                               <div className="space-y-1">
-//                                 {parseComments(defectItem.comment).map(
-//                                   (comment, commentIndex) => (
-//                                     <p
-//                                       key={commentIndex}
-//                                       className="text-sm text-gray-700 bg-gray-50 p-2 rounded"
-//                                     >
-//                                       {comment}
-//                                     </p>
-//                                   )
-//                                 )}
-//                               </div>
-//                             </div>
-//                           )}
-//                         </div>
-//                       </div>
-//                     </div>
-//                   ))}
-//                 </div>
-//               </div>
-//             )}
-//           </div>
-
-//           {/* Sidebar */}
-//           <div className="space-y-6">
-//             {/* Timeline */}
-//             <div className="bg-white rounded-lg shadow-sm p-6">
-//               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-//                 <Calendar className="w-5 h-5" />
-//                 Timeline
-//               </h2>
-//               <div className="space-y-3">
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Observation Date
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {formatDate(socmData.observationDate)}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Target Date
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {formatDate(socmData.targetDate)}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Created
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {formatDate(socmData.createdAt)}
-//                   </p>
-//                 </div>
-//                 <div>
-//                   <label className="text-sm font-medium text-gray-600">
-//                     Last Updated
-//                   </label>
-//                   <p className="text-gray-900 mt-1">
-//                     {formatDate(socmData.updatedAt)}
-//                   </p>
-//                 </div>
-//               </div>
-//             </div>
-
-//             {/* Progress Updates */}
-//             {socmData.reassignedUpdates &&
-//               socmData.reassignedUpdates.length > 0 && (
-//                 <div className="bg-white rounded-lg shadow-sm p-6">
-//                   <h2 className="text-lg font-semibold text-gray-900 mb-4">
-//                     Progress Updates
-//                   </h2>
-//                   <div className="space-y-4">
-//                     {socmData.reassignedUpdates.map((update, index) => (
-//                       <div
-//                         key={index}
-//                         className="border-l-2 border-blue-200 pl-4"
-//                       >
-//                         <div className="text-sm text-gray-500">
-//                           {formatDate(update.reassignedDate)}
-//                         </div>
-//                         {update.remark && (
-//                           <p className="text-gray-900 mt-1">{update.remark}</p>
-//                         )}
-//                         {update.costOfRepair && (
-//                           <p className="text-sm text-gray-600 mt-1">
-//                             Cost of Repair: ${update.costOfRepair}
-//                           </p>
-//                         )}
-//                       </div>
-//                     ))}
-//                   </div>
-//                 </div>
-//               )}
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* Image Modal */}
-//       {selectedImageIndex !== null && (
-//         <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-//           <div className="relative max-w-4xl max-h-full">
-//             <button
-//               onClick={() => setSelectedImageIndex(null)}
-//               className="absolute top-4 right-4 text-white hover:text-gray-300 text-xl"
-//             >
-//               ✕
-//             </button>
-//             {/* Add image display logic here if needed */}
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default SocmDetail;
-
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -567,114 +27,20 @@ import {
   Play,
   Share2,
   IndianRupee,
+  X,
 } from "lucide-react";
 import { useSocmContext } from "./SocmContext";
-
-// Mock data structure based on your API response
-// const mockSocmData = {
-//   _id: "68a46b021b669f656d97dbb6",
-//   socmNumber: "SOCM-001",
-//   projectId: {
-//     name: "New Construction Pro5",
-//     locationCode: "NC-101",
-//     location: {
-//       address: "123 Main Street, Downtown",
-//       latitude: 28.7041,
-//       longitude: 77.1025,
-//     },
-//     zipcode: "110001",
-//     projectType: "commercial",
-//     status: "active",
-//   },
-//   observationDate: "2025-08-19T00:00:00.000Z",
-//   locationId: {
-//     structure: "component-5",
-//     towerName: "TOWER IMG",
-//     floors: 10,
-//   },
-//   subLocationId: {
-//     structure: "floor-8",
-//     floorName: "floor-8",
-//   },
-//   categoryId: {
-//     name: "Structural Works",
-//     color: "#55353d",
-//   },
-//   subCategoryId: {
-//     name: "Shuttering works",
-//     color: "#325cae",
-//   },
-//   activityId: {
-//     activityName: "Shuttering",
-//     name: "Shuttering",
-//   },
-//   elementName: "test",
-//   defectId: {
-//     name: "Alignment/ Line Issue",
-//     videoLink: "https://www.youtube.com/watch?v=usH06OP-Tto",
-//     issueType: "Workmanship",
-//     severity: "Major",
-//   },
-//   defect: [
-//     {
-//       fileName: "image_with_points_1755605738494.png",
-//       comment: "ffg$$#$$cfg$$#$$fggg",
-//     },
-//   ],
-//   contractorId: {
-//     name: "Martha Contractor",
-//     email: "sam.doe@example.com",
-//     phone: "8888888888",
-//   },
-//   subContractorId: {
-//     firstName: "aman",
-//     email: "aman@gmail.com",
-//     phone: 9876543214,
-//     role: "contributor",
-//   },
-//   inspectorId: {
-//     firstName: "Tech Nove Inspector",
-//     email: "tninspectornew@gmail.com",
-//     phone: 8273838387,
-//     role: "inspector",
-//   },
-//   targetDate: "2025-08-19T00:00:00.000Z",
-//   amountToHold: "500",
-//   isNcr: true,
-//   severity: "Major",
-//   socmStatus: "Reassigned",
-//   issueType: {
-//     workmanShip: true,
-//     material: false,
-//     designDeviation: false,
-//     method: false,
-//   },
-//   reassignedUpdates: [
-//     {
-//       assignedTo: "689d94679028e557090997d0",
-//       reassignedReason: "Test\nfhfjf",
-//       remark: "vsvsvv",
-//       costOfRepair: "558",
-//       reassignedDate: "2025-08-19T12:16:02.518Z",
-//     },
-//     {
-//       assignedTo: "689d89f19028e55709096c65",
-//       reassignedReason: "Test Rejection",
-//       reassignedDate: "2025-08-20T12:17:52.117Z",
-//     },
-//   ],
-//   createdAt: "2025-08-19T12:16:02.524Z",
-//   updatedAt: "2025-08-20T12:26:00.057Z",
-// };
+// Import toast if you're using react-hot-toast or similar
+// import toast from 'react-hot-toast';
 
 const EnhancedSocmDetail = () => {
   const { projectId, socmId } = useParams();
   const navigate = useNavigate();
   const { getSocm, loading, error } = useSocmContext();
-  // Using mock data for demonstration
   const [socmData, setSocmData] = useState(null);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
 
   useEffect(() => {
     const fetchSocmDetail = async () => {
@@ -683,7 +49,9 @@ const EnhancedSocmDetail = () => {
         if (result.success) {
           setSocmData(result.data[0]);
         } else {
-          toast.error(result.error);
+          // Replace with your actual toast implementation or console.error
+          console.error(result.error);
+          // toast.error(result.error);
         }
       }
     };
@@ -713,6 +81,26 @@ const EnhancedSocmDetail = () => {
       month: "long",
       day: "numeric",
     });
+  };
+
+  const getImageUrl = (filename) => {
+    return `${imageUrl}/Socm/${filename}`;
+  };
+
+  const handleImageClick = (imageData) => {
+    console.log("Image clicked:", imageData); // Debug log
+    setSelectedImage(imageData);
+  };
+
+  const handleDownloadImage = (filename) => {
+    const imageUrl = getImageUrl(filename);
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = filename;
+    link.target = "_blank";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const getSeverityColor = (severity) => {
@@ -1254,76 +642,123 @@ const EnhancedSocmDetail = () => {
                   </h2>
                 </div>
                 <div className="p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {socmData.defect.map((defectItem, index) => (
                       <div
                         key={index}
-                        className="border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow"
+                        className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow"
                       >
-                        <div className="flex items-start gap-4">
-                          <div className="flex-shrink-0">
-                            <div
-                              className={`p-3 rounded-lg ${
-                                isVideoFile(defectItem.fileName)
-                                  ? "bg-purple-100"
-                                  : "bg-blue-100"
-                              }`}
-                            >
-                              {isVideoFile(defectItem.fileName) ? (
-                                <Video className="w-8 h-8 text-purple-600" />
-                              ) : (
-                                <ImageIcon className="w-8 h-8 text-blue-600" />
-                              )}
+                        {/* Image Preview */}
+                        <div className="relative aspect-video bg-gray-100">
+                          {isVideoFile(defectItem.fileName) ? (
+                            <div className="flex items-center justify-center h-full bg-purple-100">
+                              <div className="text-center">
+                                <Video className="w-12 h-12 text-purple-600 mx-auto mb-2" />
+                                <p className="text-purple-800 font-medium text-sm">
+                                  Video File
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-gray-900 mb-2">
+                          ) : (
+                            <div className="relative group h-full">
+                              <img
+                                src={getImageUrl(defectItem.fileName)}
+                                alt={defectItem.fileName}
+                                className="w-full h-full object-cover cursor-pointer"
+                                onClick={() => {
+                                  console.log("Direct image click"); // Debug
+                                  handleImageClick({
+                                    url: getImageUrl(defectItem.fileName),
+                                    filename: defectItem.fileName,
+                                    comments: parseComments(defectItem.comment),
+                                    type: "Defect Evidence",
+                                  });
+                                }}
+                              />
+                              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDownloadImage(defectItem.fileName);
+                                  }}
+                                  className="p-2 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                  title="Download"
+                                >
+                                  <Download className="w-4 h-4 text-gray-700" />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* File Info */}
+                        <div className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h3 className="font-semibold text-gray-900 truncate text-sm">
                               {defectItem.fileName}
                             </h3>
-                            <div className="flex items-center gap-2 mb-3">
-                              <span
-                                className={`px-2 py-1 rounded text-xs font-medium ${
-                                  isVideoFile(defectItem.fileName)
-                                    ? "bg-purple-100 text-purple-800"
-                                    : "bg-blue-100 text-blue-800"
-                                }`}
-                              >
-                                {isVideoFile(defectItem.fileName)
-                                  ? "Video"
-                                  : "Image"}
-                              </span>
-                              <button className="text-blue-600 hover:text-blue-800 transition-colors">
-                                <Eye className="w-4 h-4" />
-                              </button>
-                              <button className="text-gray-600 hover:text-gray-800 transition-colors">
-                                <Download className="w-4 h-4" />
-                              </button>
-                            </div>
-
-                            {defectItem.comment && (
-                              <div>
-                                <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-                                  <MessageSquare className="w-4 h-4" />
-                                  Comments (
-                                  {parseComments(defectItem.comment).length})
-                                </h4>
-                                <div className="space-y-2">
-                                  {parseComments(defectItem.comment).map(
-                                    (comment, commentIndex) => (
-                                      <div
-                                        key={commentIndex}
-                                        className="bg-gray-50 p-3 rounded-lg border-l-4 border-blue-500"
-                                      >
-                                        <p className="text-sm text-gray-700">
-                                          {comment}
-                                        </p>
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              </div>
-                            )}
+                            <span
+                              className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
+                                isVideoFile(defectItem.fileName)
+                                  ? "bg-purple-100 text-purple-800"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {isVideoFile(defectItem.fileName)
+                                ? "Video"
+                                : "Image"}
+                            </span>
                           </div>
+
+                          {/* Action Buttons */}
+                          <div className="flex items-center gap-2 mb-3">
+                            <button
+                              onClick={() =>
+                                handleImageClick({
+                                  url: getImageUrl(defectItem.fileName),
+                                  filename: defectItem.fileName,
+                                  comments: parseComments(defectItem.comment),
+                                  type: "Defect Evidence",
+                                })
+                              }
+                              className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-xs font-medium"
+                            >
+                              <Eye className="w-3 h-3" />
+                              View
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleDownloadImage(defectItem.fileName)
+                              }
+                              className="flex items-center gap-1 px-3 py-1.5 bg-gray-50 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-xs font-medium"
+                            >
+                              <Download className="w-3 h-3" />
+                              Download
+                            </button>
+                          </div>
+
+                          {/* Comments */}
+                          {defectItem.comment && (
+                            <div className="pt-3 border-t border-gray-100">
+                              <h4 className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
+                                <MessageSquare className="w-3 h-3" />
+                                Comments (
+                                {parseComments(defectItem.comment).length})
+                              </h4>
+                              <div className="space-y-2 max-h-20 overflow-y-auto">
+                                {parseComments(defectItem.comment).map(
+                                  (comment, commentIndex) => (
+                                    <div
+                                      key={commentIndex}
+                                      className="bg-gray-50 p-2 rounded text-xs text-gray-700 border-l-2 border-blue-400"
+                                    >
+                                      {comment}
+                                    </div>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1414,7 +849,7 @@ const EnhancedSocmDetail = () => {
                                     Cost of Repair
                                   </label>
                                   <p className="text-green-700 font-semibold mt-1">
-                                    ${update.costOfRepair}
+                                    ₹{update.costOfRepair}
                                   </p>
                                 </div>
                               )}
@@ -1431,57 +866,77 @@ const EnhancedSocmDetail = () => {
                             </div>
 
                             {/* Photos */}
-                            {/* {(update.reassignedIssuePhoto?.length > 0 ||
-                              update.coorectivePhoto?.length > 0) && (
-                              <div className="mt-4 pt-4 border-t border-gray-200">
-                                <label className="text-sm font-medium text-gray-600 mb-2 block">
-                                  Attached Photos
-                                </label>
-                                <div className="flex flex-wrap gap-2">
-                                  {update.reassignedIssuePhoto?.map(
-                                    (photo, photoIndex) => (
-                                      <span
-                                        key={photoIndex}
-                                        className="px-2 py-1 bg-red-100 text-red-800 rounded text-xs"
-                                      >
-                                        Issue Photo {photoIndex + 1}
-                                      </span>
-                                    )
-                                  )}
-                                  {update.coorectivePhoto?.map(
-                                    (photo, photoIndex) => (
-                                      <span
-                                        key={photoIndex}
-                                        className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
-                                      >
-                                        Corrective Photo {photoIndex + 1}
-                                      </span>
-                                    )
-                                  )}
-                                </div>
-                              </div>
-                            )} */}
                             {(update.reassignedIssuePhoto?.length > 0 ||
                               update.coorectivePhoto?.length > 0) && (
                               <div className="mt-4 pt-4 border-t border-gray-200">
-                                <label className="text-sm font-medium text-gray-600 mb-2 block">
-                                  Attached Photos
+                                <label className="text-sm font-medium text-gray-600 mb-3 block">
+                                  Attached Photos (
+                                  {(update.reassignedIssuePhoto?.length || 0) +
+                                    (update.coorectivePhoto?.length || 0)}{" "}
+                                  files)
                                 </label>
-                                <div className="flex flex-wrap gap-4">
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
                                   {update.reassignedIssuePhoto?.map(
                                     (photo, photoIndex) => (
                                       <div
-                                        key={photoIndex}
-                                        className="flex flex-col items-center"
+                                        key={`issue-${photoIndex}`}
+                                        className="relative group cursor-pointer aspect-square"
                                       >
                                         <img
-                                          src={photo}
+                                          src={getImageUrl(photo)}
                                           alt={`Issue Photo ${photoIndex + 1}`}
-                                          className="w-24 h-24 object-cover rounded border"
+                                          className="w-full h-full object-cover rounded-lg border border-gray-200 hover:shadow-lg transition-shadow"
+                                          onClick={() => {
+                                            console.log(
+                                              "Timeline issue photo click"
+                                            ); // Debug
+                                            handleImageClick({
+                                              url: getImageUrl(photo),
+                                              filename: photo,
+                                              type: "Issue Photo",
+                                              index: photoIndex + 1,
+                                              updateNumber: index + 1,
+                                            });
+                                          }}
                                         />
-                                        <span className="mt-1 text-xs text-red-600">
-                                          Issue {photoIndex + 1}
-                                        </span>
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                          <button
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              console.log(
+                                                "Timeline issue eye click"
+                                              ); // Debug
+                                              handleImageClick({
+                                                url: getImageUrl(photo),
+                                                filename: photo,
+                                                type: "Issue Photo",
+                                                index: photoIndex + 1,
+                                                updateNumber: index + 1,
+                                              });
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                          >
+                                            <Eye className="w-4 h-4 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                          <button
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleDownloadImage(photo);
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                            title="Download"
+                                          >
+                                            <Download className="w-3 h-3 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-red-600 via-red-600/80 to-transparent rounded-b-lg">
+                                          <span className="block text-white text-xs p-1 font-medium">
+                                            Issue {photoIndex + 1}
+                                          </span>
+                                        </div>
                                       </div>
                                     )
                                   )}
@@ -1489,19 +944,66 @@ const EnhancedSocmDetail = () => {
                                   {update.coorectivePhoto?.map(
                                     (photo, photoIndex) => (
                                       <div
-                                        key={photoIndex}
-                                        className="flex flex-col items-center"
+                                        key={`corrective-${photoIndex}`}
+                                        className="relative group cursor-pointer aspect-square"
                                       >
                                         <img
-                                          src={photo}
+                                          src={getImageUrl(photo)}
                                           alt={`Corrective Photo ${
                                             photoIndex + 1
                                           }`}
-                                          className="w-24 h-24 object-cover rounded border"
+                                          className="w-full h-full object-cover rounded-lg border border-gray-200 hover:shadow-lg transition-shadow"
+                                          onClick={() => {
+                                            console.log(
+                                              "Timeline corrective photo click"
+                                            ); // Debug
+                                            handleImageClick({
+                                              url: getImageUrl(photo),
+                                              filename: photo,
+                                              type: "Corrective Photo",
+                                              index: photoIndex + 1,
+                                              updateNumber: index + 1,
+                                            });
+                                          }}
                                         />
-                                        <span className="mt-1 text-xs text-green-600">
-                                          Corrective {photoIndex + 1}
-                                        </span>
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                          <button
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              console.log(
+                                                "Timeline corrective eye click"
+                                              ); // Debug
+                                              handleImageClick({
+                                                url: getImageUrl(photo),
+                                                filename: photo,
+                                                type: "Corrective Photo",
+                                                index: photoIndex + 1,
+                                                updateNumber: index + 1,
+                                              });
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                          >
+                                            <Eye className="w-4 h-4 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                          <button
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleDownloadImage(photo);
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                            title="Download"
+                                          >
+                                            <Download className="w-3 h-3 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-green-600 via-green-600/80 to-transparent rounded-b-lg">
+                                          <span className="block text-white text-xs p-1 font-medium">
+                                            Fix {photoIndex + 1}
+                                          </span>
+                                        </div>
                                       </div>
                                     )
                                   )}
@@ -1646,33 +1148,102 @@ const EnhancedSocmDetail = () => {
         )}
       </div>
 
-      {/* Image Modal */}
-      {selectedImageIndex !== null && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-          <div className="relative max-w-4xl max-h-full bg-white rounded-lg">
-            <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-lg font-semibold">
-                {socmData.defect[selectedImageIndex]?.fileName}
-              </h3>
-              <button
-                onClick={() => setSelectedImageIndex(null)}
-                className="text-gray-500 hover:text-gray-700 p-1"
-              >
-                <XCircle className="w-6 h-6" />
-              </button>
+      {/* Enhanced Image Modal */}
+      {selectedImage && (
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+          <div className="relative max-w-6xl max-h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
+            {/* Modal Header */}
+            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white">
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  {selectedImage.type && selectedImage.updateNumber
+                    ? `Update ${selectedImage.updateNumber} - ${selectedImage.type} ${selectedImage.index}`
+                    : selectedImage.type
+                    ? `${selectedImage.type}${
+                        selectedImage.index ? ` ${selectedImage.index}` : ""
+                      }`
+                    : selectedImage.filename}
+                </h3>
+                {selectedImage.type && (
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      selectedImage.type.includes("Issue")
+                        ? "bg-red-100 text-red-800"
+                        : selectedImage.type.includes("Corrective")
+                        ? "bg-green-100 text-green-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
+                    {selectedImage.type}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => handleDownloadImage(selectedImage.filename)}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded-lg transition-colors text-sm font-medium"
+                >
+                  <Download className="w-4 h-4" />
+                  Download
+                </button>
+                <button
+                  onClick={() => setSelectedImage(null)}
+                  className="text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
             </div>
-            <div className="p-4">
-              <div className="bg-gray-100 rounded-lg h-96 flex items-center justify-center">
-                <div className="text-center">
-                  <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">
-                    Image preview would appear here
-                  </p>
-                  <p className="text-sm text-gray-500 mt-2">
-                    File: {socmData.defect[selectedImageIndex]?.fileName}
-                  </p>
+
+            {/* Modal Content */}
+            <div
+              className="relative overflow-auto"
+              style={{ maxHeight: "calc(95vh - 140px)" }}
+            >
+              <div className="p-6 bg-gray-50">
+                <div className="flex justify-center">
+                  <img
+                    src={selectedImage.url}
+                    alt={selectedImage.filename}
+                    className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg bg-white"
+                  />
                 </div>
               </div>
+
+              {/* Image Details */}
+              <div className="bg-white p-4 border-t border-gray-200">
+                <div className="flex items-center justify-between text-sm text-gray-600">
+                  <span>Filename: {selectedImage.filename}</span>
+                  <button
+                    onClick={() =>
+                      navigator.clipboard.writeText(selectedImage.url)
+                    }
+                    className="text-blue-600 hover:text-blue-800 font-medium"
+                  >
+                    Copy URL
+                  </button>
+                </div>
+              </div>
+
+              {/* Comments Section */}
+              {selectedImage.comments && selectedImage.comments.length > 0 && (
+                <div className="border-t border-gray-200 bg-gray-50 p-4">
+                  <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" />
+                    Comments ({selectedImage.comments.length})
+                  </h4>
+                  <div className="space-y-3 max-h-40 overflow-y-auto">
+                    {selectedImage.comments.map((comment, commentIndex) => (
+                      <div
+                        key={commentIndex}
+                        className="bg-white p-3 rounded-lg border-l-4 border-blue-500 shadow-sm"
+                      >
+                        <p className="text-sm text-gray-700">{comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

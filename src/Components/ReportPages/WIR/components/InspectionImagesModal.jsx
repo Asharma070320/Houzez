@@ -3,7 +3,8 @@ import { X, Image as ImageIcon, ZoomIn } from "lucide-react";
 
 const InspectionImagesModal = ({ isOpen, onClose, images, wirNo }) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
-
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+  const completeUrl = `${imageUrl}/Wir/`;
   if (!isOpen) return null;
 
   const handleImageClick = (image) => {
@@ -13,10 +14,12 @@ const InspectionImagesModal = ({ isOpen, onClose, images, wirNo }) => {
   const closeImageViewer = () => {
     setSelectedImageIndex(null);
   };
+  console.log({ images });
+  console.log({ selectedImageIndex });
 
   return (
     <>
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="fixed inset-0 bg-black/60 bg-opacity-50 flex items-center justify-center z-50 p-4">
         <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -42,7 +45,7 @@ const InspectionImagesModal = ({ isOpen, onClose, images, wirNo }) => {
                       className="relative border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow group"
                     >
                       <img
-                        src={image}
+                        src={`${completeUrl}${image}`}
                         alt={`Inspection ${index + 1}`}
                         className="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                         onClick={() => handleImageClick(image)}
@@ -50,12 +53,10 @@ const InspectionImagesModal = ({ isOpen, onClose, images, wirNo }) => {
                           e.target.src = "/api/placeholder/300/192";
                         }}
                       />
-
                       {/* Overlay with zoom icon */}
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                      {/* <div className="absolute inset-0 bg-black/60 bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                         <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-
+                      </div> */}
                       {/* Image number */}
                       <div className="absolute top-2 left-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
                         {index + 1}
@@ -105,9 +106,9 @@ const InspectionImagesModal = ({ isOpen, onClose, images, wirNo }) => {
               ✕
             </button>
             <img
-              src={selectedImageIndex}
+              src={`${completeUrl}${selectedImageIndex}`}
               alt="Full size inspection image"
-              className="max-w-full max-h-full object-contain rounded"
+              className="w-xl object-contain rounded"
               onError={(e) => {
                 e.target.src = "/api/placeholder/800/600";
               }}

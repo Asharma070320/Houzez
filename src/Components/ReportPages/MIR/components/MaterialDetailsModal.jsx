@@ -3,7 +3,8 @@ import { X } from "lucide-react";
 
 const MaterialDetailsModal = ({ isOpen, onClose, materials, mirNo }) => {
   if (!isOpen) return null;
-
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+  const completeUrl = `${imageUrl}/Mir/`;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
@@ -34,7 +35,7 @@ const MaterialDetailsModal = ({ isOpen, onClose, materials, mirNo }) => {
                     <div className="flex-shrink-0">
                       {material.image ? (
                         <img
-                          src={material.image}
+                          src={`${completeUrl}${material.image}`}
                           alt="Material"
                           className="w-16 h-16 object-cover rounded-lg border border-gray-200"
                           onError={(e) => {

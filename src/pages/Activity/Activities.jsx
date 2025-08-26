@@ -80,7 +80,7 @@ const Activities = () => {
   const isFormValid =
     modalData.activityName.trim() !== "" &&
     modalData.category !== "" &&
-    modalData.image !== "" &&
+   // modalData.image !== "" &&
     modalData.subcategory !== "";
 
   // Handle field blur (mark as touched)
