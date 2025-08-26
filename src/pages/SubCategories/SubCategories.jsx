@@ -563,14 +563,14 @@ const SubCategories = () => {
               <div className="space-y-4">
                 {/* Category Select */}
 
-                <div className="w-full">
+                <div className="w-full ">
                   <select
                     value={modalData.categoryId}
                     onChange={(e) =>
                       updateModalData("categoryId", e.target.value)
                     }
                     onBlur={() => handleBlur("categoryId")}
-                    className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
+                    className={`block w-full px-4 py-3 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
                       shouldShowError("categoryId") && !isCategoryValid
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100 focus:bg-white"
