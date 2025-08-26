@@ -566,105 +566,106 @@ import {
   Info,
   Play,
   Share2,
+  IndianRupee,
 } from "lucide-react";
 import { useSocmContext } from "./SocmContext";
 
 // Mock data structure based on your API response
-const mockSocmData = {
-  _id: "68a46b021b669f656d97dbb6",
-  socmNumber: "SOCM-001",
-  projectId: {
-    name: "New Construction Pro5",
-    locationCode: "NC-101",
-    location: {
-      address: "123 Main Street, Downtown",
-      latitude: 28.7041,
-      longitude: 77.1025,
-    },
-    zipcode: "110001",
-    projectType: "commercial",
-    status: "active",
-  },
-  observationDate: "2025-08-19T00:00:00.000Z",
-  locationId: {
-    structure: "component-5",
-    towerName: "TOWER IMG",
-    floors: 10,
-  },
-  subLocationId: {
-    structure: "floor-8",
-    floorName: "floor-8",
-  },
-  categoryId: {
-    name: "Structural Works",
-    color: "#55353d",
-  },
-  subCategoryId: {
-    name: "Shuttering works",
-    color: "#325cae",
-  },
-  activityId: {
-    activityName: "Shuttering",
-    name: "Shuttering",
-  },
-  elementName: "test",
-  defectId: {
-    name: "Alignment/ Line Issue",
-    videoLink: "https://www.youtube.com/watch?v=usH06OP-Tto",
-    issueType: "Workmanship",
-    severity: "Major",
-  },
-  defect: [
-    {
-      fileName: "image_with_points_1755605738494.png",
-      comment: "ffg$$#$$cfg$$#$$fggg",
-    },
-  ],
-  contractorId: {
-    name: "Martha Contractor",
-    email: "sam.doe@example.com",
-    phone: "8888888888",
-  },
-  subContractorId: {
-    firstName: "aman",
-    email: "aman@gmail.com",
-    phone: 9876543214,
-    role: "contributor",
-  },
-  inspectorId: {
-    firstName: "Tech Nove Inspector",
-    email: "tninspectornew@gmail.com",
-    phone: 8273838387,
-    role: "inspector",
-  },
-  targetDate: "2025-08-19T00:00:00.000Z",
-  amountToHold: "500",
-  isNcr: true,
-  severity: "Major",
-  socmStatus: "Reassigned",
-  issueType: {
-    workmanShip: true,
-    material: false,
-    designDeviation: false,
-    method: false,
-  },
-  reassignedUpdates: [
-    {
-      assignedTo: "689d94679028e557090997d0",
-      reassignedReason: "Test\nfhfjf",
-      remark: "vsvsvv",
-      costOfRepair: "558",
-      reassignedDate: "2025-08-19T12:16:02.518Z",
-    },
-    {
-      assignedTo: "689d89f19028e55709096c65",
-      reassignedReason: "Test Rejection",
-      reassignedDate: "2025-08-20T12:17:52.117Z",
-    },
-  ],
-  createdAt: "2025-08-19T12:16:02.524Z",
-  updatedAt: "2025-08-20T12:26:00.057Z",
-};
+// const mockSocmData = {
+//   _id: "68a46b021b669f656d97dbb6",
+//   socmNumber: "SOCM-001",
+//   projectId: {
+//     name: "New Construction Pro5",
+//     locationCode: "NC-101",
+//     location: {
+//       address: "123 Main Street, Downtown",
+//       latitude: 28.7041,
+//       longitude: 77.1025,
+//     },
+//     zipcode: "110001",
+//     projectType: "commercial",
+//     status: "active",
+//   },
+//   observationDate: "2025-08-19T00:00:00.000Z",
+//   locationId: {
+//     structure: "component-5",
+//     towerName: "TOWER IMG",
+//     floors: 10,
+//   },
+//   subLocationId: {
+//     structure: "floor-8",
+//     floorName: "floor-8",
+//   },
+//   categoryId: {
+//     name: "Structural Works",
+//     color: "#55353d",
+//   },
+//   subCategoryId: {
+//     name: "Shuttering works",
+//     color: "#325cae",
+//   },
+//   activityId: {
+//     activityName: "Shuttering",
+//     name: "Shuttering",
+//   },
+//   elementName: "test",
+//   defectId: {
+//     name: "Alignment/ Line Issue",
+//     videoLink: "https://www.youtube.com/watch?v=usH06OP-Tto",
+//     issueType: "Workmanship",
+//     severity: "Major",
+//   },
+//   defect: [
+//     {
+//       fileName: "image_with_points_1755605738494.png",
+//       comment: "ffg$$#$$cfg$$#$$fggg",
+//     },
+//   ],
+//   contractorId: {
+//     name: "Martha Contractor",
+//     email: "sam.doe@example.com",
+//     phone: "8888888888",
+//   },
+//   subContractorId: {
+//     firstName: "aman",
+//     email: "aman@gmail.com",
+//     phone: 9876543214,
+//     role: "contributor",
+//   },
+//   inspectorId: {
+//     firstName: "Tech Nove Inspector",
+//     email: "tninspectornew@gmail.com",
+//     phone: 8273838387,
+//     role: "inspector",
+//   },
+//   targetDate: "2025-08-19T00:00:00.000Z",
+//   amountToHold: "500",
+//   isNcr: true,
+//   severity: "Major",
+//   socmStatus: "Reassigned",
+//   issueType: {
+//     workmanShip: true,
+//     material: false,
+//     designDeviation: false,
+//     method: false,
+//   },
+//   reassignedUpdates: [
+//     {
+//       assignedTo: "689d94679028e557090997d0",
+//       reassignedReason: "Test\nfhfjf",
+//       remark: "vsvsvv",
+//       costOfRepair: "558",
+//       reassignedDate: "2025-08-19T12:16:02.518Z",
+//     },
+//     {
+//       assignedTo: "689d89f19028e55709096c65",
+//       reassignedReason: "Test Rejection",
+//       reassignedDate: "2025-08-20T12:17:52.117Z",
+//     },
+//   ],
+//   createdAt: "2025-08-19T12:16:02.524Z",
+//   updatedAt: "2025-08-20T12:26:00.057Z",
+// };
 
 const EnhancedSocmDetail = () => {
   const { projectId, socmId } = useParams();
@@ -1164,13 +1165,13 @@ const EnhancedSocmDetail = () => {
                 <div className="p-6 space-y-4">
                   <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
                     <div className="flex items-center gap-2">
-                      <DollarSign className="w-5 h-5 text-yellow-600" />
+                      <IndianRupee className="w-5 h-5 text-yellow-600" />
                       <span className="font-medium text-gray-700">
                         Amount to Hold
                       </span>
                     </div>
                     <span className="text-xl font-bold text-yellow-700">
-                      ${socmData.amountToHold || "0"}
+                      ₹{socmData.amountToHold || "0"}
                     </span>
                   </div>
 
@@ -1430,7 +1431,7 @@ const EnhancedSocmDetail = () => {
                             </div>
 
                             {/* Photos */}
-                            {(update.reassignedIssuePhoto?.length > 0 ||
+                            {/* {(update.reassignedIssuePhoto?.length > 0 ||
                               update.coorectivePhoto?.length > 0) && (
                               <div className="mt-4 pt-4 border-t border-gray-200">
                                 <label className="text-sm font-medium text-gray-600 mb-2 block">
@@ -1455,6 +1456,53 @@ const EnhancedSocmDetail = () => {
                                       >
                                         Corrective Photo {photoIndex + 1}
                                       </span>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )} */}
+                            {(update.reassignedIssuePhoto?.length > 0 ||
+                              update.coorectivePhoto?.length > 0) && (
+                              <div className="mt-4 pt-4 border-t border-gray-200">
+                                <label className="text-sm font-medium text-gray-600 mb-2 block">
+                                  Attached Photos
+                                </label>
+                                <div className="flex flex-wrap gap-4">
+                                  {update.reassignedIssuePhoto?.map(
+                                    (photo, photoIndex) => (
+                                      <div
+                                        key={photoIndex}
+                                        className="flex flex-col items-center"
+                                      >
+                                        <img
+                                          src={photo}
+                                          alt={`Issue Photo ${photoIndex + 1}`}
+                                          className="w-24 h-24 object-cover rounded border"
+                                        />
+                                        <span className="mt-1 text-xs text-red-600">
+                                          Issue {photoIndex + 1}
+                                        </span>
+                                      </div>
+                                    )
+                                  )}
+
+                                  {update.coorectivePhoto?.map(
+                                    (photo, photoIndex) => (
+                                      <div
+                                        key={photoIndex}
+                                        className="flex flex-col items-center"
+                                      >
+                                        <img
+                                          src={photo}
+                                          alt={`Corrective Photo ${
+                                            photoIndex + 1
+                                          }`}
+                                          className="w-24 h-24 object-cover rounded border"
+                                        />
+                                        <span className="mt-1 text-xs text-green-600">
+                                          Corrective {photoIndex + 1}
+                                        </span>
+                                      </div>
                                     )
                                   )}
                                 </div>
