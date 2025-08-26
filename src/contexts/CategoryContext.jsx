@@ -148,7 +148,7 @@ const CategoryContext = ({ children }) => {
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
       }
-
+      console.log({categoryData})
       const response = await authApi.post("category/store", categoryData);
 
       console.log("Category added successfully:", response.data);
