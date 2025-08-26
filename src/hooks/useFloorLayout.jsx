@@ -356,14 +356,14 @@ const useFloorLayouts = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this floor layout?")) {
+    // if (window.confirm("Are you sure you want to delete this floor layout?")) {
       const res = await deleteFloorLayout(id);
       if (!res.success) {
         alert(res.error || "Failed to delete floor layout");
       } else {
         toast.success("Deleted Successfully");
       }
-    }
+    // }
   };
 
   // const toggleActive = async (id) => {

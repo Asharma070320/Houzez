@@ -317,9 +317,9 @@ const useSubCategories = () => {
       return;
     }
 
-    if (
-      window.confirm(`Are you sure you want to delete "${subCategory.name}"?`)
-    ) {
+    // if (
+    //   window.confirm(`Are you sure you want to delete "${subCategory.name}"?`)
+    // ) {
       try {
         setLoading(true);
         const result = await deleteSubCategory(id);
@@ -343,7 +343,7 @@ const useSubCategories = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

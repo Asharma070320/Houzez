@@ -164,7 +164,7 @@ const useProperties = () => {
       }
     }
 
-    if (window.confirm(`Are you sure you want to delete "${property.name}"?`)) {
+    // if (window.confirm(`Are you sure you want to delete "${property.name}"?`)) {
       try {
         setLoading(true);
         const result = await deleteProperty(id);
@@ -185,7 +185,7 @@ const useProperties = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

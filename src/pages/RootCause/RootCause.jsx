@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -63,8 +63,27 @@ const RootCause = () => {
     openVideoPreview,
   } = useRootCause();
 
-  console.log({totalCount,totalPages});
-  
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [rootCauseToDelete, setRootCauseToDelete] = useState(null);
+
+  // Delete modal handlers
+  const openDeleteModal = (rootCause) => {
+    setRootCauseToDelete(rootCause);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setRootCauseToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (rootCauseToDelete) {
+      handleDelete(rootCauseToDelete._id);
+      closeDeleteModal();
+    }
+  };
 
   const getPageNumbers = () => {
     const pages = [];
@@ -93,17 +112,6 @@ const RootCause = () => {
     return activity?.activityName || "No activity";
   };
 
-  const getChecklistName = (checklist) => {
-    if (typeof checklist === "object" && checklist?.name) {
-      return checklist.categoryName;
-    }
-
-    const checklistId =
-      typeof checklist === "object" ? checklist._id : checklist;
-    // const foundChecklist = checklists?.find((c) => c._id === checklistId);
-    return foundChecklist?.name || "Unknown Checklist";
-  };
-
   if (loading) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -130,8 +138,6 @@ const RootCause = () => {
       </div>
     );
   }
-
-  console.log(activities, "Roott");
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -236,9 +242,6 @@ const RootCause = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     PDF
                   </th>
-                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Checklists
-                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
@@ -250,7 +253,7 @@ const RootCause = () => {
               <tbody>
                 {filteredRootCauses.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="py-8 text-center text-gray-500">
+                    <td colSpan="6" className="py-8 text-center text-gray-500">
                       No root causes found
                     </td>
                   </tr>
@@ -296,26 +299,6 @@ const RootCause = () => {
                           "No PDF"
                         )}
                       </td>
-                      {/* <td className="py-4 px-4 text-gray-600">
-                        {rootCause.checklistId.length > 0 ? (
-                          <div className="flex flex-wrap gap-1 max-w-xs">
-                            {rootCause.checklistId.map(
-                              (checklistItem, index) => (
-                                <span
-                                  key={`${rootCause._id}-checklist-${index}`}
-                                  className="bg-gray-100 px-2 py-1 rounded-full text-xs"
-                                >
-                                  {typeof checklistItem === "object"
-                                    ? checklistItem.name
-                                    : getChecklistName(checklistItem)}
-                                </span>
-                              )
-                            )}
-                          </div>
-                        ) : (
-                          "No checklist"
-                        )}
-                      </td> */}
                       <td className="py-4 px-4">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -339,7 +322,7 @@ const RootCause = () => {
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(rootCause._id)}
+                            onClick={() => openDeleteModal(rootCause)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
@@ -420,7 +403,7 @@ const RootCause = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(rootCause._id)}
+                        onClick={() => openDeleteModal(rootCause)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -473,25 +456,6 @@ const RootCause = () => {
                         <p>No PDF</p>
                       )}
                     </div>
-                    <div>
-                      <p className="text-gray-600">Checklists:</p>
-                      {/* <div className="flex flex-wrap gap-1 mt-1">
-                        {rootCause.checklistId.map((checklistItem) => (
-                          <span
-                            key={
-                              typeof checklistItem === "object"
-                                ? checklistItem._id
-                                : checklistItem
-                            }
-                            className="bg-gray-100 px-2 py-1 rounded-full text-xs"
-                          >
-                            {typeof checklistItem === "object"
-                              ? checklistItem.name
-                              : getChecklistName(checklistItem)}
-                          </span>
-                        ))}
-                      </div> */}
-                    </div>
                   </div>
                 </div>
               ))
@@ -500,50 +464,6 @@ const RootCause = () => {
         </div>
 
         {/* Pagination */}
-        {/* {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {getPageNumbers().map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md ${
-                      currentPage === page
-                        ? "bg-red-500 text-white"
-                        : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )} */}
         <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Results info */}
@@ -582,6 +502,56 @@ const RootCause = () => {
         onClose={closeVideoModal}
         videoUrl={videoPreviewUrl}
       />
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{rootCauseToDelete?.title}"
+                    </span>
+                    ?
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

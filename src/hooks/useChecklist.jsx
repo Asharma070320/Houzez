@@ -313,9 +313,9 @@ const useChecklists = () => {
       return;
     }
 
-    if (
-      window.confirm(`Are you sure you want to delete "${checklist.name}"?`)
-    ) {
+    // if (
+    //   window.confirm(`Are you sure you want to delete "${checklist.name}"?`)
+    // ) {
       try {
         setLoading(true);
         const result = await deleteChecklist(id);
@@ -341,7 +341,7 @@ const useChecklists = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

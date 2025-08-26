@@ -411,7 +411,7 @@ const useMaterials = () => {
       return;
     }
 
-    if (window.confirm(`Are you sure you want to delete "${material.name}"?`)) {
+    // if (window.confirm(`Are you sure you want to delete "${material.name}"?`)) {
       try {
         setLoading(true);
         const result = await deleteMaterial(id);
@@ -435,7 +435,7 @@ const useMaterials = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

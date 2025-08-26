@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -59,7 +59,31 @@ const Properties = () => {
     // Context functions
     addProperty,
   } = useProperties();
+
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [propertyToDelete, setPropertyToDelete] = useState(null);
+
   console.log("filtered", filteredProperties);
+
+  // Delete modal handlers
+  const openDeleteModal = (property) => {
+    setPropertyToDelete(property);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setPropertyToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (propertyToDelete) {
+      handleDelete(propertyToDelete.id);
+      closeDeleteModal();
+    }
+  };
+
   // Handle property save
   const handleSaveProperty = async (propertyData) => {
     console.log("property data", propertyData);
@@ -83,6 +107,7 @@ const Properties = () => {
     navigate(`/projects/${projectId}/property-details`);
   };
   console.log({ filteredProperties }, "filtered projects");
+  
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -277,9 +302,6 @@ const Properties = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     No. of Users
                   </th>
-                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    City
-                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Address
                   </th>
@@ -294,7 +316,7 @@ const Properties = () => {
               <tbody>
                 {filteredProperties.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="py-8 text-center text-gray-500">
+                    <td colSpan="7" className="py-8 text-center text-gray-500">
                       No properties found
                     </td>
                   </tr>
@@ -325,12 +347,6 @@ const Properties = () => {
                           {property.numberOfUsers}
                         </div>
                       </td>
-                      {/* <td className="py-4 px-4 text-gray-600">
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-red-400" />
-                          {property.city}
-                        </div>
-                      </td> */}
                       <td className="py-4 px-4 text-gray-600">
                         <div
                           className="max-w-xs truncate"
@@ -360,7 +376,7 @@ const Properties = () => {
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(property.id)}
+                            onClick={() => openDeleteModal(property)}
                             className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
                             title="Delete"
                           >
@@ -453,25 +469,11 @@ const Properties = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(property.id)}
+                        onClick={() => openDeleteModal(property)}
                         className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                      {/* <button
-                        onClick={() => toggleActive(property.id)}
-                        className={`p-1 rounded transition-colors ${
-                          property.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
-                        }`}
-                      >
-                        {property.isActive ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
-                      </button> */}
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
@@ -571,6 +573,56 @@ const Properties = () => {
         userInfo={user}
         loading={loading}
       />
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{propertyToDelete?.name}"
+                    </span>
+                    {/* ? This action cannot be undone. */}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

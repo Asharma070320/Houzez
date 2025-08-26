@@ -55,6 +55,10 @@ const Companies = () => {
     setPreviewUrl,
   } = useCompanies();
 
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [companyToDelete, setCompanyToDelete] = useState(null);
+
   const handleModalClose = () => {
     setIsModalOpen(false);
     setEditingCompany(null);
@@ -72,11 +76,30 @@ const Companies = () => {
     console.log("Company set", company);
   };
 
+  // Delete modal handlers
+  const openDeleteModal = (company) => {
+    setCompanyToDelete(company);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setCompanyToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (companyToDelete) {
+      deleteCompany(companyToDelete._id);
+      closeDeleteModal();
+    }
+  };
+
   // Handle delete action
   const handleDelete = (companyId) => {
-    // if (window.confirm("Are you sure you want to delete this company?")) {
-    deleteCompany(companyId);
-    // }
+    const company = filteredCompanies.find(c => c._id === companyId);
+    if (company) {
+      openDeleteModal(company);
+    }
   };
 
   return (
@@ -217,7 +240,23 @@ const Companies = () => {
                       key={company._id}
                       className="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow relative"
                     >
-                      {/* Action Buttons for Grid View - Individual Icons */}
+                      {/* Action Buttons for Grid View */}
+                      <div className="absolute top-2 right-2 flex gap-1">
+                        <button
+                          onClick={() => handleEdit(company)}
+                          className="text-orange-500 hover:text-orange-700 p-1 bg-white rounded shadow-sm"
+                          title="Edit"
+                        >
+                          <Edit className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(company._id)}
+                          className="text-red-500 hover:text-red-700 p-1 bg-white rounded shadow-sm"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
 
                       <div className="flex flex-col items-center text-center ">
                         <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-medium mb-3">
@@ -427,6 +466,56 @@ const Companies = () => {
         previewUrl={previewUrl}
         setPreviewUrl={setPreviewUrl}
       />
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{companyToDelete?.companyName}"
+                    </span>
+                    ?
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
