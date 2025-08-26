@@ -24,6 +24,9 @@ const AuthRoute = ({ children }) => {
       />
     );
   }
+  //  else {
+  //   return <Navigate to={ROUTES.PUBLIC.SIGN_IN} />;
+  // }
 
   return children;
 };

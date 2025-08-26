@@ -107,7 +107,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.SOPS_ITP_MS}
           element={
             <ProtectedRoute>
+              <SopsItpMsContext>
               <SOPS_ITP_MS />
+              </SopsItpMsContext>
             </ProtectedRoute>
           }
         />
