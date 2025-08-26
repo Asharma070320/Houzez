@@ -6,6 +6,7 @@ const App = () => {
   const { user } = useAuth();
   return (
     <AuthProvider>
+      
       <CategoryContext>
         <RouterConfig />
       </CategoryContext>
