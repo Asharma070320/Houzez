@@ -11,22 +11,27 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useMirContext } from "./MirContext";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
-const MirDetail = ({ onBack }) => {
+const MirDetail = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { projectId } = useParams();
   const mirData = location.state?.mir;
   console.log({ mirData }, "mir in detials");
-
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+  const completeUrl = `${imageUrl}/Mir/`;
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
-
+  const handleBack = () => {
+    navigate(`/qms/${projectId}/mir`);
+  };
   if (!mirData) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-500">MIR not found</p>
           <button
-            onClick={onBack}
+            onClick={handleBack}
             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
           >
             Go Back
@@ -80,7 +85,7 @@ const MirDetail = ({ onBack }) => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <button
-                  onClick={onBack}
+                  onClick={handleBack}
                   className="text-gray-500 hover:text-gray-700 p-1"
                 >
                   <ArrowLeft className="w-5 h-5" />
@@ -182,7 +187,7 @@ const MirDetail = ({ onBack }) => {
                         <div className="flex-shrink-0">
                           {material?.image ? (
                             <img
-                              src={material?.image}
+                              src={`${completeUrl}${material?.image}`}
                               alt="Material"
                               className="w-20 h-20 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80"
                               onClick={() =>
@@ -266,7 +271,7 @@ const MirDetail = ({ onBack }) => {
                   </p>
                   {mirData?.mtcImage && (
                     <img
-                      src={mirData?.mtcImage}
+                      src={`${completeUrl}${mirData?.mtcImage}`}
                       alt="MTC Certificate"
                       className="w-full h-32 object-cover rounded border border-gray-200 cursor-pointer hover:opacity-80"
                       onClick={() => setSelectedImageIndex(mirData?.mtcImage)}
@@ -289,7 +294,7 @@ const MirDetail = ({ onBack }) => {
                   </p>
                   {mirData?.tpcImage && (
                     <img
-                      src={mirData?.tpcImage}
+                      src={`${completeUrl}${mirData?.tpcImage}`}
                       alt="TPC Certificate"
                       className="w-full h-32 object-cover rounded border border-gray-200 cursor-pointer hover:opacity-80"
                       onClick={() => setSelectedImageIndex(mirData?.tpcImage)}
@@ -315,7 +320,7 @@ const MirDetail = ({ onBack }) => {
                       className="border border-gray-200 rounded-lg p-2"
                     >
                       <img
-                        src={image}
+                        src={`${completeUrl}${image}`}
                         alt={`Invoice ${index + 1}`}
                         className="w-full h-48 object-cover rounded cursor-pointer hover:opacity-80"
                         onClick={() => setSelectedImageIndex(image)}
@@ -406,7 +411,7 @@ const MirDetail = ({ onBack }) => {
                       Inspector Signature
                     </label>
                     <img
-                      src={mirData?.inspectorSign}
+                      src={`${completeUrl}${mirData?.inspectorSign}`}
                       alt="Inspector Signature"
                       className="mt-2 w-full max-w-32 h-16 object-contain border border-gray-200 rounded"
                       onError={(e) => {
@@ -467,7 +472,7 @@ const MirDetail = ({ onBack }) => {
               ✕
             </button>
             <img
-              src={selectedImageIndex}
+              src={`${completeUrl}${selectedImageIndex}`}
               alt="Full size view"
               className="max-w-full max-h-full object-contain rounded"
               onError={(e) => {

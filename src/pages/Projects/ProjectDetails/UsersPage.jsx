@@ -160,8 +160,6 @@ export const UsersPage = ({ projectId, property }) => {
     setHasContractor(true);
     setContractorId(newContractor._id);
 
-    toast.success("You can now enroll users for this contractor!");
-
     // Auto-switch to users tab
     setTimeout(() => {
       setActiveTab("user");
