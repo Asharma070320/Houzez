@@ -371,7 +371,7 @@ const useDefect = () => {
     }
 
     if (result.success) {
-      toast.success("Defect Added");
+      // toast.success("Defect Added");
       closeModal();
       toast.success(
         editingDefect
@@ -382,9 +382,10 @@ const useDefect = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this defect?")) {
-      await ctx.deleteDefect(id);
-    }
+    // if (window.confirm("Are you sure you want to delete this defect?")) {
+    // }
+    await ctx.deleteDefect(id);
+    toast.success("Delete Successfully")
   };
 
   const toggleActive = async (id) => {

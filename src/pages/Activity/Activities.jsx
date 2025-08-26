@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search,
   Plus,
@@ -76,6 +76,10 @@ const Activities = () => {
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
 
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [activityToDelete, setActivityToDelete] = useState(null);
+
   // Check if form is valid
   const isFormValid =
     modalData.activityName.trim() !== "" &&
@@ -98,6 +102,24 @@ const Activities = () => {
     handleImageUploadSuccess();
   };
 
+  // Delete modal handlers
+  const openDeleteModal = (activity) => {
+    setActivityToDelete(activity);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setActivityToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (activityToDelete) {
+      handleDelete(activityToDelete.id);
+      closeDeleteModal();
+    }
+  };
+
   // Check if a field should show error
   const shouldShowError = (fieldName) => {
     return showAllErrors || touchedFields[fieldName];
@@ -108,6 +130,14 @@ const Activities = () => {
   const isCategoryValid = modalData.category !== "";
   const isImageValid = modalData.image !== "";
   const isSubCategoryValid = modalData.subcategory !== "";
+
+  // Reset validation when modal closes
+  useEffect(() => {
+    if (!isModalOpen) {
+      setTouchedFields({});
+      setShowAllErrors(false);
+    }
+  }, [isModalOpen]);
 
   if (loading) {
     return (
@@ -353,7 +383,7 @@ const Activities = () => {
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(activity.id)}
+                            onClick={() => openDeleteModal(activity)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
@@ -445,7 +475,7 @@ const Activities = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(activity.id)}
+                        onClick={() => openDeleteModal(activity)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -699,6 +729,56 @@ const Activities = () => {
                   ) : (
                     "Save Activity"
                   )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation Modal */}
+        {isDeleteModalOpen && (
+          <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+            <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+              {/* Header */}
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Confirm Delete
+                </h3>
+              </div>
+              
+              {/* Content */}
+              <div className="px-6 py-4">
+                <div className="flex items-center mb-4">
+                  <div className="flex-shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                      <Trash2 className="w-6 h-6 text-red-600" />
+                    </div>
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm text-gray-600">
+                      Are you sure you want to delete{" "}
+                      <span className="font-medium text-gray-900">
+                        "{activityToDelete?.activityName}"
+                      </span>
+                      {/* ? This action cannot be undone. */}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                <button
+                  onClick={closeDeleteModal}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+                >
+                  No, Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+                >
+                  Yes, Delete
                 </button>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -63,6 +63,28 @@ const Prevention = () => {
     handleVideoUpload,
     openVideoPreview,
   } = usePrevention();
+
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [preventionToDelete, setPreventionToDelete] = useState(null);
+
+  // Delete modal handlers
+  const openDeleteModal = (prevention) => {
+    setPreventionToDelete(prevention);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setPreventionToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (preventionToDelete) {
+      handleDelete(preventionToDelete._id);
+      closeDeleteModal();
+    }
+  };
 
   const getPageNumbers = () => {
     const pages = [];
@@ -278,15 +300,6 @@ const Prevention = () => {
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {prevention.videoLink ? (
-                          // <button
-                          //   // onClick={() =>
-                          //   //   openVideoPreview(prevention.videoLink)
-                          //   // }
-                          //   className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
-                          // >
-                          //   <Video className="w-4 h-4" />
-                          //   <span>View</span>
-                          // </button>
                           <a
                             href={prevention.videoLink}
                             target="_blank"
@@ -303,7 +316,6 @@ const Prevention = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {prevention.pdfFile ? (
                           <a
-                            // href={prevention.pdfFile}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
@@ -358,7 +370,7 @@ const Prevention = () => {
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(prevention._id)}
+                            onClick={() => openDeleteModal(prevention)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
@@ -439,7 +451,7 @@ const Prevention = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(prevention._id)}
+                        onClick={() => openDeleteModal(prevention)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -558,6 +570,56 @@ const Prevention = () => {
         onClose={closeVideoModal}
         videoUrl={videoPreviewUrl}
       />
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{preventionToDelete?.title}"
+                    </span>
+                    ?
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

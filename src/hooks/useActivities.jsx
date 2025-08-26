@@ -537,11 +537,11 @@ const useActivities = () => {
       return;
     }
 
-    if (
-      window.confirm(
-        `Are you sure you want to delete "${activity.activityName}"?`
-      )
-    ) {
+    // if (
+    //   window.confirm(
+    //     `Are you sure you want to delete "${activity.activityName}"?`
+    //   )
+    // ) {
       try {
         setLoading(true);
         const result = await deleteActivity(id);
@@ -565,7 +565,7 @@ const useActivities = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

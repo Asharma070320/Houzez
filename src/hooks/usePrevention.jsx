@@ -197,7 +197,7 @@ const usePrevention = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this prevention?")) {
+    // if (window.confirm("Are you sure you want to delete this prevention?")) {
       try {
         await deletePrevention(id);
         toast.success("Prevention deleted successfully");
@@ -206,7 +206,7 @@ const usePrevention = () => {
           err.response?.data?.message || "Failed to delete prevention"
         );
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

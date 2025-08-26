@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Search,
   Plus,
@@ -75,6 +75,29 @@ const FloorLayouts = () => {
     updateModalData,
     checklists,
   } = useFloorLayouts();
+
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [layoutToDelete, setLayoutToDelete] = useState(null);
+
+  // Delete modal handlers
+  const openDeleteModal = (layout) => {
+    setLayoutToDelete(layout);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setLayoutToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (layoutToDelete) {
+      handleDelete(layoutToDelete.id);
+      closeDeleteModal();
+    }
+  };
+
   console.log({ filteredLayouts });
   console.log({ paginatedLayouts });
 
@@ -250,31 +273,18 @@ const FloorLayouts = () => {
                           onClick={() => openEditModal(layout)}
                           className="text-orange-500 hover:text-orange-700"
                           disabled={loading}
+                          title="Edit"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(layout.id)}
+                          onClick={() => openDeleteModal(layout)}
                           className="text-red-500 hover:text-red-700"
                           disabled={loading}
+                          title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                        {/* <button
-                          onClick={() => toggleActive(layout.id)}
-                          className={`${
-                            layout.isActive
-                              ? "text-green-500 hover:text-green-700"
-                              : "text-gray-500 hover:text-gray-700"
-                          }`}
-                          disabled={loading}
-                        >
-                          {layout.isActive ? (
-                            <Eye className="w-4 h-4" />
-                          ) : (
-                            <EyeOff className="w-4 h-4" />
-                          )}
-                        </button> */}
                         <div className="flex items-center justify-between">
                           <button
                             type="button"
@@ -351,27 +361,12 @@ const FloorLayouts = () => {
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDelete(layout.id)}
+                      onClick={() => openDeleteModal(layout)}
                       className="text-red-500 hover:text-red-700 p-1"
                       disabled={loading}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    {/* <button
-                      onClick={() => toggleActive(layout.id)}
-                      className={`p-1 ${
-                        layout.isActive
-                          ? "text-green-500 hover:text-green-700"
-                          : "text-gray-500 hover:text-gray-700"
-                      }`}
-                      disabled={loading}
-                    >
-                      {layout.isActive ? (
-                        <Eye className="w-4 h-4" />
-                      ) : (
-                        <EyeOff className="w-4 h-4" />
-                      )}
-                    </button> */}
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
@@ -482,6 +477,56 @@ const FloorLayouts = () => {
           onClose={closeChecklistModal}
           layout={selectedLayout}
         />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete the floor layout{" "}
+                    <span className="font-medium text-gray-900">
+                      "{layoutToDelete?.name}"
+                    </span>
+                    ?
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

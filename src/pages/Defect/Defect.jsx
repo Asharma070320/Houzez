@@ -31,10 +31,8 @@ const Defect = () => {
     // Computed values
     filteredCategories,
     totalCount,
-
     activeCount,
     inactiveCount,
-
     // State setters
     setActiveTab,
     setSearchTerm,
@@ -48,7 +46,6 @@ const Defect = () => {
     openAddModal,
     openEditModal,
     closeModal,
-
     // CRUD operations
     handleSave,
     handleDelete,
@@ -66,7 +63,6 @@ const Defect = () => {
     setFile,
     previewUrl,
     setPreviewUrl,
-
     // Context functions
     retryFetch,
   } = useDefect();
@@ -75,6 +71,10 @@ const Defect = () => {
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [defectToDelete, setDefectToDelete] = useState(null);
 
   // Check if form is valid
   const isFormValid =
@@ -117,6 +117,24 @@ const Defect = () => {
   const isSeverityValid = modalData.severity !== "";
   const isRootCauseValid = modalData.rootCauseId !== "";
   const isPreventiveActionValid = modalData.preventiveActionId !== "";
+
+  // Delete modal handlers
+  const openDeleteModal = (defect) => {
+    setDefectToDelete(defect);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setDefectToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (defectToDelete) {
+      handleDelete(defectToDelete.id);
+      closeDeleteModal();
+    }
+  };
 
   // Pagination helpers
   const getPageNumbers = () => {
@@ -362,7 +380,7 @@ const Defect = () => {
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(defect.id)}
+                            onClick={() => openDeleteModal(defect)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
@@ -454,7 +472,7 @@ const Defect = () => {
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(defect.id)}
+                        onClick={() => openDeleteModal(defect)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -529,7 +547,7 @@ const Defect = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
@@ -779,10 +797,10 @@ const Defect = () => {
                       ))}
                     </select>
                     {shouldShowError("rootCauseId") && !isRootCauseValid && (
-                      <p className="text-red-500 text-xs mt-1">
-                        Root cause is required
-                      </p>
-                    )}
+                    <p className="text-red-500 text-xs mt-1">
+                      Root cause is required
+                    </p>
+                  )}
                   </div>
 
                   {/* Root Cause Item */}
@@ -907,6 +925,56 @@ const Defect = () => {
                 className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Saving..." : "Save"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{defectToDelete?.name}"
+                    </span>
+                    {/* ? This action cannot be undone. */}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
               </button>
             </div>
           </div>

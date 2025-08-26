@@ -61,6 +61,28 @@ const Checklists = () => {
     checklists,
   } = useChecklists();
 
+  // State for delete confirmation modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [checklistToDelete, setChecklistToDelete] = useState(null);
+
+  // Delete modal handlers
+  const openDeleteModal = (checklist) => {
+    setChecklistToDelete(checklist);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setChecklistToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (checklistToDelete) {
+      handleDelete(checklistToDelete.id);
+      closeDeleteModal();
+    }
+  };
+
   console.log("Debug data:", {
     loading,
     error,
@@ -300,29 +322,12 @@ const Checklists = () => {
                             <Bolt className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(checklist.id)}
+                            onClick={() => openDeleteModal(checklist)}
                             className="text-red-500 hover:text-red-700"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          {/* <button
-                            onClick={() => toggleActive(checklist.id)}
-                            className={`${
-                              checklist.isActive
-                                ? "text-green-500 hover:text-green-700"
-                                : "text-gray-500 hover:text-gray-700"
-                            }`}
-                            title={
-                              checklist.isActive ? "Deactivate" : "Activate"
-                            }
-                          >
-                            {checklist.isActive ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </button> */}
                           <div className="flex items-center justify-between">
                             <button
                               type="button"
@@ -415,7 +420,7 @@ const Checklists = () => {
                         <Bolt className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(checklist.id)}
+                        onClick={() => openDeleteModal(checklist)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -456,20 +461,6 @@ const Checklists = () => {
                     <div className="text-xs">
                       {new Date(checklist.createdAt).toLocaleDateString()}
                     </div>
-                    {/* <button
-                      onClick={() => toggleActive(checklist.id)}
-                      className={`p-1 ${
-                        checklist.isActive
-                          ? "text-green-500 hover:text-green-700"
-                          : "text-gray-500 hover:text-gray-700"
-                      }`}
-                    >
-                      {checklist.isActive ? (
-                        <Eye className="w-4 h-4" />
-                      ) : (
-                        <EyeOff className="w-4 h-4" />
-                      )}
-                    </button> */}
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
@@ -511,50 +502,6 @@ const Checklists = () => {
             />
           </div>
         </div>
-        {/* {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-sm text-gray-600 whitespace-nowrap">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
-              </div>
-
-              <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto justify-center sm:justify-start">
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {getPageNumbers().map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium rounded-md ${
-                      currentPage === page
-                        ? "bg-red-500 text-white"
-                        : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-2 py-1 sm:px-3 sm:py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )} */}
       </div>
 
       {/* Modal */}
@@ -690,6 +637,56 @@ const Checklists = () => {
                   : modalData.editCategoriesOnly
                   ? "Submit"
                   : "Next"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{checklistToDelete?.name}"
+                    </span>
+                    {/* ? This action cannot be undone. */}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
               </button>
             </div>
           </div>

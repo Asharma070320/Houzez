@@ -256,7 +256,7 @@ const useRootCause = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this root cause?")) {
+    // if (window.confirm("Are you sure you want to delete this root cause?")) {
       try {
         await deleteRootCause(id);
         toast.success("Root cause deleted successfully");
@@ -265,7 +265,7 @@ const useRootCause = () => {
           err.response?.data?.message || "Failed to delete root cause"
         );
       }
-    }
+    // }
   };
 
   const toggleActive = async (id) => {

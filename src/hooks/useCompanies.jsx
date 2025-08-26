@@ -211,7 +211,7 @@ const useCompanies = () => {
   };
 
   const deleteCompanyHandler = async (companyId) => {
-    if (window.confirm("Are you sure you want to delete this company?")) {
+    // if (window.confirm("Are you sure you want to delete this company?")) {
       try {
         await deleteCompany(companyId);
         await getAllCompanies();
@@ -220,7 +220,7 @@ const useCompanies = () => {
         console.error("Error deleting company:", error);
         toast.error("Error deleting company. Please try again.");
       }
-    }
+    // }
   };
 
   const restoreCompanyHandler = async (companyId) => {

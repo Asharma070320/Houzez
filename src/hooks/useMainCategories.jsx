@@ -124,7 +124,7 @@ const useMainCategories = () => {
       return;
     }
 
-    if (window.confirm(`Are you sure you want to delete "${category.name}"?`)) {
+    // if (window.confirm(`Are you sure you want to delete "${category.name}"?`)) {
       try {
         setLoading(true);
         const result = await deleteCategory(id);
@@ -150,7 +150,7 @@ const useMainCategories = () => {
       } finally {
         setLoading(false);
       }
-    }
+    // }
   };
   // ---------Pagination calculations -------------
   const totalCount = filteredCategories.length;
