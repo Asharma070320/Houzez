@@ -4,8 +4,6 @@ import { toast } from "react-hot-toast";
 import { GetCtx } from "../../../contexts/CompaniesContext"; // Import the companies context
 
 const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
-  console.log("userInfo", userInfo);
-
   // Use the companies context to fetch companies for superadmin
   const { companiesData, getAllCompanies } = GetCtx();
 
@@ -23,7 +21,7 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
     projectType: "residential", // default value
     status: "active", // or "Inactive"
   });
-  console.log("formdata", formData);
+
   const [addressSuggestions, setAddressSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -275,6 +273,29 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
         }
       }
     );
+
+    //fixing api trigger
+    // const service = new window.google.maps.places.AutocompleteService();
+    // service.getPlacePredictions(
+    //   {
+    //     input: query,
+    //     componentRestrictions: { country: "in" },
+    //     // 👇 prevents viewport-based calls
+    //     bounds: null,
+    //     strictBounds: false,
+    //   },
+    //   (predictions, status) => {
+    //     if (
+    //       status === window.google.maps.places.PlacesServiceStatus.OK &&
+    //       predictions
+    //     ) {
+    //       setAddressSuggestions(predictions.slice(0, 5));
+    //       setShowSuggestions(true);
+    //     } else {
+    //       setAddressSuggestions([]);
+    //     }
+    //   }
+    // );
   };
 
   const selectAddress = (prediction) => {
