@@ -327,7 +327,7 @@ export default function FormBuilderPage() {
         : `checklist/store`;
       const method = isEditing ? "put" : "post";
 
-      const response = await authApi.post(endpoint, payload);
+      const response = await authApi[method](endpoint, payload);
 
       console.log({ payload });
 
