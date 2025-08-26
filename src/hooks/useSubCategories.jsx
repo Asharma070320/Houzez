@@ -406,36 +406,6 @@ const useSubCategories = () => {
     }
   }, [modalData.image]);
 
-  // Image upload with enhanced validation
-  // const handleImageUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (!file) return;
-
-  //   // Validate file type
-  //   const validTypes = [
-  //     "image/jpeg",
-  //     "image/jpg",
-  //     "image/png",
-  //     "image/gif",
-  //     "image/webp",
-  //   ];
-
-  //   if (!validTypes.includes(file.type)) {
-  //     toast.error("Please select a valid image file (JPEG, PNG, GIF, WebP)");
-  //     return;
-  //   }
-
-  //   // Validate file size (5MB limit)
-  //   if (file.size > 5 * 1024 * 1024) {
-  //     toast.error("Image must be smaller than 5MB");
-  //     return;
-  //   }
-
-  //   setImageFile(file);
-  //   const imageUrl = URL.createObjectURL(file);
-  //   setModalData((prev) => ({ ...prev, image: imageUrl }));
-  //   toast.success("Image uploaded successfully");
-  // };
   // In useSubCategories hook
   const handleUploadSuccess = (imageKey, file) => {
     setImageFile(file);
@@ -444,7 +414,7 @@ const useSubCategories = () => {
       import.meta.env.VITE_BUCKET_NAME
     }/${imageKey}`;
     setModalData((prev) => ({ ...prev, image: fullUrl }));
-    toast.success("Image uploaded successfully");
+    console.log("Image uploaded in SubCat");
   };
 
   const handleUploadError = (errorMessage) => {

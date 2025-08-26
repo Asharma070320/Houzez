@@ -36,20 +36,35 @@ import { useSocmContext } from "./SocmContext";
 const EnhancedSocmDetail = () => {
   const { projectId, socmId } = useParams();
   const navigate = useNavigate();
-  const { getSocm, loading, error } = useSocmContext();
-  const [socmData, setSocmData] = useState(null);
+  const { getSocm, loading, error, socmData, setSocmData } = useSocmContext();
+  console.log({ socmData });
+
   const [selectedImage, setSelectedImage] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
   const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+
+  // useEffect(() => {
+  //   const fetchSocmDetail = async () => {
+  //     if (socmId) {
+  //       await getSocm(socmId);
+  //     } else {
+  //       // Replace with your actual toast implementation or console.error
+  //       console.error(result.error);
+  //       // toast.error(result.error);
+  //     }
+  //   };
+
+  //   fetchSocmDetail();
+  // }, [socmId]);
 
   useEffect(() => {
     const fetchSocmDetail = async () => {
       if (socmId) {
         const result = await getSocm(socmId);
         if (result.success) {
-          setSocmData(result.data[0]);
+          // Data is now available in the context's socmData state
+          console.log("SOCM data loaded:", result.data);
         } else {
-          // Replace with your actual toast implementation or console.error
           console.error(result.error);
           // toast.error(result.error);
         }
@@ -58,7 +73,6 @@ const EnhancedSocmDetail = () => {
 
     fetchSocmDetail();
   }, [socmId]);
-
   const handleBack = () => {
     navigate(`/qms/${projectId}/socm`);
   };
@@ -141,18 +155,65 @@ const EnhancedSocmDetail = () => {
   };
 
   const getIssueTypeCount = () => {
-    const types = socmData?.issueType || {};
+    const types = socmData.issueType || {};
     return Object.values(types).filter(Boolean).length;
   };
 
   const getDaysOverdue = () => {
     if (!socmData?.targetDate) return null;
-    const target = new Date(socmData.targetDate);
+    const target = new Date(socmData?.targetDate);
     const today = new Date();
     const diffTime = today - target;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays > 0 ? diffDays : null;
   };
+
+  // if (!socmData) {
+  //   return (
+  //     <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
+  //       <div className="text-center">
+  //         <AlertTriangle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+  //         <p className="text-gray-500 text-lg">SOCM not found</p>
+  //         <button
+  //           onClick={handleBack}
+  //           className="mt-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+  //         >
+  //           Go Back
+  //         </button>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
+  const overdueDays = getDaysOverdue();
+  if (loading) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading SOCM details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
+        <div className="text-center">
+          <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-4" />
+          <p className="text-gray-500 text-lg mb-2">Error loading SOCM</p>
+          <p className="text-red-500 text-sm mb-4">{error}</p>
+          <button
+            onClick={handleBack}
+            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!socmData) {
     return (
@@ -170,9 +231,6 @@ const EnhancedSocmDetail = () => {
       </div>
     );
   }
-
-  const overdueDays = getDaysOverdue();
-
   return (
     <div className="bg-gray-50 min-h-screen">
       {/* Hero Header */}

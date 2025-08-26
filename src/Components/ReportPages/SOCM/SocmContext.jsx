@@ -7,7 +7,7 @@ const SocmContextProvider = ({ children }) => {
   const [socms, setSocms] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const [socmData, setSocmData] = useState(null);
   // Pagination state
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -44,9 +44,11 @@ const SocmContextProvider = ({ children }) => {
   const getSocm = async (socmId) => {
     try {
       setError(null);
+      setLoading(true);
       const response = await authApi.get(`client/report/socm/detail/${socmId}`);
 
       if (response.success) {
+        setSocmData(response.data[0]);
         return { success: true, data: response.data };
       } else {
         return {
@@ -62,6 +64,8 @@ const SocmContextProvider = ({ children }) => {
         "Failed to fetch SOCM details";
       setError(errorMessage);
       return { success: false, error: errorMessage };
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -79,7 +83,7 @@ const SocmContextProvider = ({ children }) => {
     totalPages,
     currentPage,
     itemsPerPage,
-
+    socmData,
     // State
     loading,
     error,
@@ -88,7 +92,7 @@ const SocmContextProvider = ({ children }) => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-
+    setSocmData,
     // Fetch functions
     fetchSocms,
     getSocm,
