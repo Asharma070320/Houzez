@@ -387,13 +387,13 @@ const Socm = () => {
                       >
                         <Eye className="w-4 h-4" />
                       </button>
-                      <button
+                      {/* <button
                         onClick={() => handleEditSocm(socm.id)}
                         className="text-orange-500 hover:text-orange-700 p-1"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
-                      </button>
+                      </button> */}
                     </div>
                   </div>
 

@@ -218,13 +218,24 @@ const useDefect = () => {
 
     if (result.success) {
       const defectData = result.data;
+      console.log("defectData", defectData.issueType);
+
+      // Handle issueType conversion - if it's a string, split it into array
+      let issueTypeArray = [];
+      if (typeof defectData.issueType === "string") {
+        // Split by comma and trim each value
+        issueTypeArray = defectData.issueType
+          .split(",")
+          .map((item) => item.trim());
+      } else if (Array.isArray(defectData.issueType)) {
+        issueTypeArray = defectData.issueType;
+      }
+
       setModalData({
         name: defectData.name || "",
         videoLink: defectData.videoLink || "",
         activityId: defectData.activityId?._id || "",
-        issueType: Array.isArray(defectData.issueType)
-          ? defectData.issueType
-          : [defectData.issueType].filter(Boolean),
+        issueType: issueTypeArray,
         severity: defectData.severity || "Major",
         rootCauseId: defectData.rootCauseId?._id || "",
         preventiveActionId: defectData.preventiveActionId?._id || "",
@@ -232,14 +243,19 @@ const useDefect = () => {
         isActive: defectData.isActive,
       });
     } else {
-      // Fallback to current defect data
+      // Fallback to current defect data - also handle string conversion
+      let issueTypeArray = [];
+      if (typeof defect.issueType === "string") {
+        issueTypeArray = defect.issueType.split(",").map((item) => item.trim());
+      } else if (Array.isArray(defect.issueType)) {
+        issueTypeArray = defect.issueType;
+      }
+
       setModalData({
         name: defect.name || "",
         videoLink: defect.videoLink || "",
         activityId: defect.activityId || "",
-        issueType: Array.isArray(defect.issueType)
-          ? defect.issueType
-          : [defect.issueType].filter(Boolean),
+        issueType: issueTypeArray,
         severity: defect.severity || "Major",
         rootCauseId: defect.rootCauseId || "",
         preventiveActionId: defect.preventiveActionId || "",
