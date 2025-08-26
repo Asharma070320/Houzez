@@ -1311,6 +1311,16 @@ export default function FormBuilderPage() {
                                                         required
                                                         className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
                                                       />
+                                                      <div className="flex gap-1">
+                                                        <Info className="text-gray-400 size-4" />
+
+                                                        <p className="text-[12px]">
+                                                          Name should be unique
+                                                          and should contain
+                                                          only alphabets
+                                                        </p>
+                                                      </div>
+
                                                       <ErrorMessage
                                                         name={`name_${subInput.uniqueId}`}
                                                         component="div"
