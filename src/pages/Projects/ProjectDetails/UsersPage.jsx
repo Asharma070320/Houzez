@@ -167,6 +167,7 @@ export const UsersPage = ({ projectId, property }) => {
   };
 
   const companyId = property?.companyId?._id || property?.companyId;
+  console.log({ companyId });
 
   useState(() => {
     if (!hasContractor) {
@@ -259,9 +260,11 @@ export const UsersPage = ({ projectId, property }) => {
             />
           )}
           {/* Commented out for now */}
-          {activeTab === "list-inspectors" && <InspectorList />}
+          {activeTab === "list-inspectors" && (
+            <InspectorList companyId={companyId} />
+          )}
 
-          {activeTab === "list-users" && <UsersList />}
+          {activeTab === "list-users" && <UsersList companyId={companyId} />}
         </div>
       </div>
     </div>

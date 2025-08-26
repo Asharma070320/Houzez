@@ -52,6 +52,7 @@ import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
 import SopsItpMsContext from "../contexts/SopsItpMsContext";
 import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
+import { ConditionalWrapper } from "./ConditionalWrapper";
 
 const RouterConfig = () => {
   return (
@@ -108,7 +109,7 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <SopsItpMsContext>
-              <SOPS_ITP_MS />
+                <SOPS_ITP_MS />
               </SopsItpMsContext>
             </ProtectedRoute>
           }
@@ -240,9 +241,9 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <PropertyProvider>
-                <CompaniesContext>
+                <ConditionalWrapper>
                   <Projects />
-                </CompaniesContext>
+                </ConditionalWrapper>
               </PropertyProvider>
             </ProtectedRoute>
           }
@@ -260,13 +261,13 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              <CompaniesContext>
+              <ConditionalWrapper>
                 <ProjectConfigProvider>
                   <PropertyProvider>
                     <ProjectPageLayoutWrapper />
                   </PropertyProvider>
                 </ProjectConfigProvider>
-              </CompaniesContext>
+              </ConditionalWrapper>
             </ProtectedRoute>
           }
         />

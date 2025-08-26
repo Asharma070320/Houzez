@@ -123,10 +123,14 @@ const PropertyProvider = ({ children }) => {
     }
   };
 
-  const getAllUsers = async () => {
+  const getAllUsers = async ({ companyId }) => {
     try {
+      console.log({ companyId }, "in getAllUsers");
+
       setError(null);
-      const res = await authApi.get("client/user/getAllUsers");
+      const res = await authApi.get(
+        `client/user/getAllUsers?companyId=${companyId}`
+      );
       if (res.success) {
         return { success: true, data: res.data };
       }
@@ -140,10 +144,12 @@ const PropertyProvider = ({ children }) => {
     }
   };
 
-  const getAllInspector = async () => {
+  const getAllInspector = async ({ companyId }) => {
     try {
       setError(null);
-      const res = await authApi.get("client/user/getAllInspector");
+      const res = await authApi.get(
+        `client/user/getAllInspector?companyId=${companyId}`
+      );
       if (res.success) {
         return { success: true, data: res.data };
       }
