@@ -673,10 +673,11 @@ const Defect = () => {
                           className="flex items-center gap-2"
                         >
                           <input
-                            type="radio"
+                            type="checkbox"
                             name="issueType"
                             value={issueType}
-                            checked={modalData.issueType === issueType}
+                            checked={modalData.issueType.includes(issueType)}
+                            // checked={modalData.issueType === issueType}
                             onChange={(e) => {
                               updateModalData("issueType", e.target.value);
                               if (!touchedFields.issueType) {
