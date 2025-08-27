@@ -1,5 +1,12 @@
 import React, { useState } from "react";
+import * as Yup from "yup";
 import { X } from "lucide-react";
+
+// Define Yup validation schema
+const validationSchema = Yup.object().shape({
+  shortCode: Yup.string().trim().required("Short code is required"),
+  description: Yup.string().trim().required("Description is required"),
+});
 
 const PredictiveDictionaryAddEditModal = ({
   isOpen,
@@ -12,35 +19,47 @@ const PredictiveDictionaryAddEditModal = ({
 }) => {
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [errors, setErrors] = useState({});
 
   if (!isOpen) return null;
 
-  // Check if form is valid
-  const isFormValid =
-    modalData.shortCode.trim() !== "" && modalData.description.trim() !== "";
-
-  // Handle field blur (mark as touched)
+  // Handle field blur
   const handleBlur = (fieldName) => {
     setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
+    validateField(fieldName, modalData[fieldName]);
   };
 
-  // Handle save with validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
+  // Validate a single field
+  const validateField = (fieldName, value) => {
+    Yup.reach(validationSchema, fieldName)
+      .validate(value)
+      .then(() => {
+        setErrors((prevErrors) => ({ ...prevErrors, [fieldName]: "" }));
+      })
+      .catch((err) => {
+        setErrors((prevErrors) => ({ ...prevErrors, [fieldName]: err.message }));
+      });
+  };
+
+  // Validate all fields on save
+  const handleSaveWithValidation = async () => {
+    try {
+      await validationSchema.validate(modalData, { abortEarly: false });
+      setErrors({});
+      handleSave();
+    } catch (err) {
+      const formattedErrors = {};
+      err.inner.forEach((e) => {
+        formattedErrors[e.path] = e.message;
+      });
+      setErrors(formattedErrors);
       setShowAllErrors(true);
-      return;
     }
-    handleSave();
   };
 
-  // Check if a field should show error
   const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
+    return (showAllErrors || touchedFields[fieldName]) && errors[fieldName];
   };
-
-  // Field validations
-  const isShortCodeValid = modalData.shortCode.trim() !== "";
-  const isDescriptionValid = modalData.description.trim() !== "";
 
   return (
     <div className="fixed inset-0 backdrop-blur-[2px] bg-black/30 flex items-center justify-center z-50 p-4">
@@ -61,6 +80,7 @@ const PredictiveDictionaryAddEditModal = ({
 
         <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
           <div className="space-y-4">
+            {/* Short Code */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Short Code *
@@ -68,33 +88,38 @@ const PredictiveDictionaryAddEditModal = ({
               <input
                 type="text"
                 value={modalData.shortCode}
-                onChange={(e) => updateModalData("shortCode", e.target.value)}
+                onChange={(e) =>
+                  updateModalData("shortCode", e.target.value)
+                }
                 onBlur={() => handleBlur("shortCode")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                  shouldShowError("shortCode") && !isShortCodeValid
+                  shouldShowError("shortCode")
                     ? "border-red-500"
                     : "border-gray-300"
                 }`}
                 placeholder="Enter short code (e.g., Sh-01)"
                 required
               />
-              {shouldShowError("shortCode") && !isShortCodeValid && (
+              {shouldShowError("shortCode") && (
                 <p className="text-red-500 text-xs mt-1">
-                  Short code is required
+                  {errors.shortCode}
                 </p>
               )}
             </div>
 
+            {/* Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Description *
               </label>
               <textarea
                 value={modalData.description}
-                onChange={(e) => updateModalData("description", e.target.value)}
+                onChange={(e) =>
+                  updateModalData("description", e.target.value)
+                }
                 onBlur={() => handleBlur("description")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base min-h-[100px] resize-vertical ${
-                  shouldShowError("description") && !isDescriptionValid
+                  shouldShowError("description")
                     ? "border-red-500"
                     : "border-gray-300"
                 }`}
@@ -102,17 +127,16 @@ const PredictiveDictionaryAddEditModal = ({
                 rows={4}
                 required
               />
-              {shouldShowError("description") && !isDescriptionValid && (
+              {shouldShowError("description") && (
                 <p className="text-red-500 text-xs mt-1">
-                  Description is required
+                  {errors.description}
                 </p>
               )}
             </div>
 
+            {/* Status */}
             <div className="flex items-center justify-between pt-2">
-              <label className="text-sm font-medium text-gray-700">
-                Status
-              </label>
+              <label className="text-sm font-medium text-gray-700">Status</label>
               <button
                 type="button"
                 onClick={() =>
@@ -122,7 +146,9 @@ const PredictiveDictionaryAddEditModal = ({
                   )
                 }
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  modalData.status === "active" ? "bg-green-500" : "bg-gray-300"
+                  modalData.status === "active"
+                    ? "bg-green-500"
+                    : "bg-gray-300"
                 }`}
               >
                 <span
@@ -142,6 +168,7 @@ const PredictiveDictionaryAddEditModal = ({
           </div>
         </div>
 
+        {/* Save Button */}
         <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
           <button
             onClick={handleSaveWithValidation}
