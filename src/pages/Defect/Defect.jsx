@@ -110,7 +110,7 @@ const Defect = () => {
   };
 
   // Field validations
-  const isImageValid = modalData.image !== "";
+  // const isImageValid = modalData.image !== "";
   const isActivityValid = modalData.activityId !== "";
   const isNameValid = modalData.name.trim() !== "";
   const isVideoValid = modalData.videoLink !== "";
