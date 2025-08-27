@@ -584,7 +584,7 @@ const Materials = () => {
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               <div className="space-y-4">
                 {/* Type selection */}
-                <div>
+                <div className="w-full">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Type *
                   </label>
@@ -594,7 +594,7 @@ const Materials = () => {
                       updateModalData("materialsAndType", e.target.value)
                     }
                     onBlur={() => handleBlur("materialsAndType")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("materialsAndType") && !isTypeValid
                         ? "border-red-500"
                         : "border-gray-300"
@@ -612,7 +612,7 @@ const Materials = () => {
                 </div>
 
                 {/* Category Selection */}
-                <div>
+                <div className="w-full">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Category *
                   </label>
@@ -624,7 +624,7 @@ const Materials = () => {
                       setSelectedModalCategory(e.target.value);
                     }}
                     onBlur={() => handleBlur("categoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("categoryId") && !isCategoryValid
                         ? "border-red-500"
                         : "border-gray-300"
@@ -645,7 +645,7 @@ const Materials = () => {
                 </div>
 
                 {/* Subcategory Selection */}
-                <div>
+                <div className="w-full">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Subcategory *
                   </label>
@@ -655,7 +655,7 @@ const Materials = () => {
                       updateModalData("subcategoryId", e.target.value)
                     }
                     onBlur={() => handleBlur("subcategoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("subcategoryId") && !isSubcategoryValid
                         ? "border-red-500"
                         : "border-gray-300"
@@ -665,10 +665,10 @@ const Materials = () => {
                     <option value="">Select Subcategory</option>
                     {/* {console.log({ availableSubCategories })} */}
                     {subCategoriesdropdown.map((subCategory) => (
-                    <option key={subCategory.id} value={subCategory.id}>
-                      {subCategory.name}
-                    </option>
-                  ))}
+                      <option key={subCategory.id} value={subCategory.id}>
+                        {subCategory.name}
+                      </option>
+                    ))}
                   </select>
                   {shouldShowError("subcategoryId") && !isSubcategoryValid && (
                     <p className="text-red-500 text-xs mt-1">
@@ -702,7 +702,7 @@ const Materials = () => {
                 </div>
 
                 {/* Checklist Selection */}
-                <div>
+                <div className="w-full">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Checklist *
                   </label>
@@ -712,7 +712,7 @@ const Materials = () => {
                       updateModalData("checklistId", e.target.value)
                     }
                     onBlur={() => handleBlur("checklistId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("checklistId") && !isChecklistValid
                         ? "border-red-500"
                         : "border-gray-300"
@@ -806,7 +806,7 @@ const Materials = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -826,7 +826,7 @@ const Materials = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button

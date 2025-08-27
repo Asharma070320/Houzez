@@ -204,14 +204,14 @@ const FloorLayoutModal = ({
                   </p>
                 )}
               </div>
-              <div>
+              <div className="w-full">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Type
                 </label>
                 <select
                   value={modalData.type || "residential"}
                   onChange={(e) => updateModalData("type", e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
+                  className="min-w-full h-12 px-4 py-3 bg-gray-100 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:bg-white text-sm sm:text-base"
                   disabled={loading}
                 >
                   <option value="residential">Residential</option>
@@ -395,25 +395,25 @@ const FloorLayoutModal = ({
               </label>
             </div> */}
             {/* Status Toggle */}
-<div className="flex items-center justify-between">
-  <label className="text-sm font-medium text-gray-700">
-    Status
-  </label>
-  <button
-    type="button"
-    onClick={() => updateModalData("status", !modalData.status)}
-    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-      modalData.status ? "bg-green-500" : "bg-gray-300"
-    }`}
-    disabled={loading}
-  >
-    <span
-      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-        modalData.status ? "translate-x-6" : "translate-x-1"
-      }`}
-    />
-  </button>
-</div>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium text-gray-700">
+                Status
+              </label>
+              <button
+                type="button"
+                onClick={() => updateModalData("status", !modalData.status)}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  modalData.status ? "bg-green-500" : "bg-gray-300"
+                }`}
+                disabled={loading}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    modalData.status ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
           </div>
         </div>
 

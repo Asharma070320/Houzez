@@ -741,7 +741,7 @@ export default function FormBuilderPage() {
           {/* Sidebar - Field Palette */}
           {!isPreviewMode && (
             <div className="w-80 bg-white border-r border-gray-200 shadow-sm">
-              <div className="p-6 border-b border-gray-200">
+              <div className="p-3 border-b border-gray-200">
                 <h2 className="text-lg font-semibold text-gray-900 mb-2">
                   Form Elements
                 </h2>

@@ -84,7 +84,7 @@ const Activities = () => {
   const isFormValid =
     modalData.activityName.trim() !== "" &&
     modalData.category !== "" &&
-   // modalData.image !== "" &&
+    // modalData.image !== "" &&
     modalData.subcategory !== "";
 
   // Handle field blur (mark as touched)
@@ -585,7 +585,7 @@ const Activities = () => {
                   </div>
 
                   {/* Category Select */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
@@ -597,7 +597,7 @@ const Activities = () => {
                         setSelectedModalCategory(e.target.value);
                       }}
                       onBlur={() => handleBlur("category")}
-                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                      className={`min-w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                         shouldShowError("category") && !isCategoryValid
                           ? "border-red-500"
                           : "border-gray-300"
@@ -619,7 +619,7 @@ const Activities = () => {
 
                   {/* SubCategory Select */}
                   {/* SubCategory Select */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       SubCategory
                     </label>
@@ -629,7 +629,7 @@ const Activities = () => {
                         updateModalData("subcategory", e.target.value)
                       }
                       onBlur={() => handleBlur("subcategory")}
-                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                      className={`min-w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                         shouldShowError("subcategory") && !isSubCategoryValid
                           ? "border-red-500"
                           : "border-gray-300"
@@ -745,7 +745,7 @@ const Activities = () => {
                   Confirm Delete
                 </h3>
               </div>
-              
+
               {/* Content */}
               <div className="px-6 py-4">
                 <div className="flex items-center mb-4">
@@ -765,7 +765,7 @@ const Activities = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Footer */}
               <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
                 <button

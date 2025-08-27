@@ -129,7 +129,7 @@ const RootCauseAddEditModal = ({
               )}
             </div>
 
-            <div>
+            <div className="w-full">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Activity *
               </label>
@@ -137,7 +137,7 @@ const RootCauseAddEditModal = ({
                 value={modalData.activityId || ""}
                 onChange={(e) => updateModalData("activityId", e.target.value)}
                 onBlur={() => handleBlur("activityId")}
-                className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                   shouldShowError("activityId") && !isActivityValid
                     ? "border-red-500"
                     : "border-gray-300"
