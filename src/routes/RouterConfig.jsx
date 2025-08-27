@@ -55,6 +55,10 @@ import WirDetail from "../Components/ReportPages/WIR/WirDetails";
 import { ConditionalWrapper } from "./ConditionalWrapper";
 import Users from "../pages/Users/Users";
 import UserContext, { UserUserContext } from "../contexts/UserContext";
+import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictionary";
+import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
+import NcrContextProvider from "../Components/ReportPages/NCR/NcrContext";
+import NcrDetails from "../Components/ReportPages/NCR/NcrDetails";
 
 const RouterConfig = () => {
   return (
@@ -192,9 +196,19 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_NCR}
           element={
             <ProtectedRoute>
-              <ReportContext>
+              <NcrContextProvider>
                 <Ncr />
-              </ReportContext>
+              </NcrContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_NCR_NCRDETAILS}
+          element={
+            <ProtectedRoute>
+              <NcrContextProvider>
+                <NcrDetails />
+              </NcrContextProvider>
             </ProtectedRoute>
           }
         />
@@ -381,6 +395,16 @@ const RouterConfig = () => {
               <RootCauseContext>
                 <RootCause />
               </RootCauseContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.DICTIONARY}
+          element={
+            <ProtectedRoute>
+              <PredictiveDictionaryContext>
+                <PredictiveDictionary />
+              </PredictiveDictionaryContext>
             </ProtectedRoute>
           }
         />

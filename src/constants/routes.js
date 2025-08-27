@@ -14,6 +14,7 @@ export const ROUTES = {
     REPORT_MIR_MIRDETAILS: "/qms/:projectId/mir/:mirId",
     REPORT_WMS: "/qms/:projectId/wms",
     REPORT_NCR: "/qms/:projectId/ncr",
+    REPORT_NCR_NCRDETAILS: "/qms/:projectId/ncr/:ncrId",
     REPORT_WIR: "/qms/:projectId/wir",
     REPORT_MIR_WIRDETAILS: "/qms/:projectId/wir/:wirId",
     MAIN_CATEGORY: "/main-category",
@@ -148,12 +149,12 @@ export const getNavItems = (userRole) => {
     //   icon: "MapPin",
     //   path: ROUTES.PRIVATE.LOCATION,
     // },
-    // {
-    //   id: "dictionary",
-    //   label: "Predictive Dictionary",
-    //   icon: "Book",
-    //   path: ROUTES.PRIVATE.DICTIONARY,
-    // },
+    {
+      id: "dictionary",
+      label: "Predictive Dictionary",
+      icon: "Book",
+      path: ROUTES.PRIVATE.DICTIONARY,
+    },
     // {
     //   id: "payments",
     //   label: "Payments & Plans",
