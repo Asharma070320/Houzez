@@ -136,61 +136,61 @@ export const getNavItems = (userRole) => {
       icon: "FileText",
       path: ROUTES.PRIVATE.SOPS_ITP_MS,
     },
-    // {
-    //   id: "users",
-    //   label: "Users",
-    //   icon: "Users2",
-    //   path: ROUTES.PRIVATE.USERS,
-    // },
-    // {
-    //   id: "location",
-    //   label: "Location / Area",
-    //   icon: "MapPin",
-    //   path: ROUTES.PRIVATE.LOCATION,
-    // },
-    // {
-    //   id: "dictionary",
-    //   label: "Predictive Dictionary",
-    //   icon: "Book",
-    //   path: ROUTES.PRIVATE.DICTIONARY,
-    // },
-    // {
-    //   id: "payments",
-    //   label: "Payments & Plans",
-    //   icon: "CreditCard",
-    //   path: ROUTES.PRIVATE.PAYMENTS,
-    // },
+    {
+      id: "users",
+      label: "Users",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.USERS,
+    },
+    {
+      id: "location",
+      label: "Location / Area",
+      icon: "MapPin",
+      path: ROUTES.PRIVATE.LOCATION,
+    },
+    {
+      id: "dictionary",
+      label: "Predictive Dictionary",
+      icon: "Book",
+      path: ROUTES.PRIVATE.DICTIONARY,
+    },
+    {
+      id: "payments",
+      label: "Payments & Plans",
+      icon: "CreditCard",
+      path: ROUTES.PRIVATE.PAYMENTS,
+    },
 
-    // {
-    //   id: "broadcast",
-    //   label: "Broadcast",
-    //   icon: "Megaphone",
-    //   path: ROUTES.PRIVATE.BROADCAST,
-    // },
-    // {
-    //   id: "settings",
-    //   label: "Settings",
-    //   icon: "Settings",
-    //   path: ROUTES.PRIVATE.SETTINGS,
-    // },
-    // {
-    //   id: "learnings",
-    //   label: "Learnings",
-    //   icon: "GraduationCap",
-    //   path: ROUTES.PRIVATE.LEARNINGS,
-    // },
-    // {
-    //   id: "email-templates",
-    //   label: "Email Templates",
-    //   icon: "Mail",
-    //   path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
-    // },
-    // {
-    //   id: "report-styles",
-    //   label: "Report Styles",
-    //   icon: "FileBarChart",
-    //   path: ROUTES.PRIVATE.REPORT_STYLES,
-    // },
+    {
+      id: "broadcast",
+      label: "Broadcast",
+      icon: "Megaphone",
+      path: ROUTES.PRIVATE.BROADCAST,
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: "Settings",
+      path: ROUTES.PRIVATE.SETTINGS,
+    },
+    {
+      id: "learnings",
+      label: "Learnings",
+      icon: "GraduationCap",
+      path: ROUTES.PRIVATE.LEARNINGS,
+    },
+    {
+      id: "email-templates",
+      label: "Email Templates",
+      icon: "Mail",
+      path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
+    },
+    {
+      id: "report-styles",
+      label: "Report Styles",
+      icon: "FileBarChart",
+      path: ROUTES.PRIVATE.REPORT_STYLES,
+    },
   ];
 
   console.log("userRole", userRole);
