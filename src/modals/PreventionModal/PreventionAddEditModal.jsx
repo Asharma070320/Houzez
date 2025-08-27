@@ -8,6 +8,28 @@ import {
   Check,
   Loader2,
 } from "lucide-react";
+import * as yup from "yup";
+
+// Define validation schema
+const validationSchema = yup.object().shape({
+  title: yup.string().required("Title is required"),
+  activityId: yup.string().required("Activity is required"),
+  videoLink: yup
+    .string()
+    .url("Video link must be a valid URL")
+    .required("Video link is required"),
+  pdfFile: yup
+    .string()
+    .test(
+      "pdf-validation",
+      "PDF file is required",
+      function (value) {
+        // Allow either a URL string or a file object
+        return value || this.parent.pdfFileObject;
+      }
+    ),
+  // Note: checklistId and status are optional fields
+});
 
 const PreventionAddEditModal = ({
   isOpen,
@@ -25,43 +47,67 @@ const PreventionAddEditModal = ({
   openVideoPreview,
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [touchedFields, setTouchedFields] = useState({});
-  const [showAllErrors, setShowAllErrors] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
 
   if (!isOpen) return null;
 
-  // Check if form is valid (all fields are required)
-  const isFormValid =
-    modalData.title.trim() !== "" &&
-    modalData.activityId !== "" &&
-    modalData.videoLink !== "" &&
-    (modalData.pdfFile !== "" || modalData.pdfFileObject !== null);
+  // Validate form using Yup
+  const validateField = async (field, value) => {
+    try {
+      // Validate just this field
+      await validationSchema.validateAt(field, { [field]: value, pdfFileObject: modalData.pdfFileObject });
+      // Clear error if validation passes
+      setErrors(prev => ({ ...prev, [field]: "" }));
+    } catch (error) {
+      // Set error message if validation fails
+      setErrors(prev => ({ ...prev, [field]: error.message }));
+    }
+  };
 
-  // Handle field blur (mark as touched)
+  // Handle field blur
   const handleBlur = (fieldName) => {
-    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
+    setTouched(prev => ({ ...prev, [fieldName]: true }));
+    validateField(fieldName, modalData[fieldName]);
+  };
+
+  // Handle field change with validation
+  const handleChange = (field, value) => {
+    updateModalData(field, value);
+    
+    // Validate field if it's been touched before
+    if (touched[field]) {
+      validateField(field, value);
+    }
   };
 
   // Handle save with validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
-      setShowAllErrors(true);
-      return;
+  const handleSaveWithValidation = async () => {
+    // Mark all fields as touched to show all errors
+    const allTouched = Object.keys(validationSchema.fields).reduce((acc, field) => {
+      acc[field] = true;
+      return acc;
+    }, {});
+    setTouched(allTouched);
+    
+    try {
+      // Validate entire form
+      await validationSchema.validate({
+        ...modalData,
+        pdfFile: modalData.pdfFile, // Explicitly pass to handle the custom validation
+      }, { abortEarly: false });
+      
+      // If validation passes, call the save function
+      handleSave();
+    } catch (error) {
+      // If validation fails, set all errors
+      const newErrors = {};
+      error.inner.forEach(err => {
+        newErrors[err.path] = err.message;
+      });
+      setErrors(newErrors);
     }
-    handleSave();
   };
-
-  // Check if a field should show error
-  const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
-  };
-
-  // Field validations
-  const isTitleValid = modalData.title.trim() !== "";
-  const isActivityValid = modalData.activityId !== "";
-  const isVideoValid = modalData.videoLink !== "";
-  const isPdfValid =
-    modalData.pdfFile !== "" || modalData.pdfFileObject !== null;
 
   const toggleChecklist = (checklistId) => {
     const currentChecklists = [...modalData.checklistId];
@@ -84,7 +130,7 @@ const PreventionAddEditModal = ({
   // Function to handle manual PDF URL input
   const handlePdfUrlChange = (e) => {
     const url = e.target.value;
-    updateModalData("pdfFile", url);
+    handleChange("pdfFile", url);
     // Clear the file object if user is typing a URL
     if (url && modalData.pdfFileObject) {
       updateModalData("pdfFileObject", null);
@@ -115,18 +161,16 @@ const PreventionAddEditModal = ({
               <input
                 type="text"
                 value={modalData.title}
-                onChange={(e) => updateModalData("title", e.target.value)}
+                onChange={(e) => handleChange("title", e.target.value)}
                 onBlur={() => handleBlur("title")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                  shouldShowError("title") && !isTitleValid
-                    ? "border-red-500"
-                    : "border-gray-300"
+                  errors.title ? "border-red-500" : "border-gray-300"
                 }`}
                 placeholder="Enter preventive action title"
                 required
               />
-              {shouldShowError("title") && !isTitleValid && (
-                <p className="text-red-500 text-xs mt-1">Title is required</p>
+              {errors.title && (
+                <p className="text-red-500 text-xs mt-1">{errors.title}</p>
               )}
             </div>
 
@@ -136,12 +180,10 @@ const PreventionAddEditModal = ({
               </label>
               <select
                 value={modalData.activityId || ""}
-                onChange={(e) => updateModalData("activityId", e.target.value)}
+                onChange={(e) => handleChange("activityId", e.target.value)}
                 onBlur={() => handleBlur("activityId")}
                 className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                  shouldShowError("activityId") && !isActivityValid
-                    ? "border-red-500"
-                    : "border-gray-300"
+                  errors.activityId ? "border-red-500" : "border-gray-300"
                 }`}
               >
                 <option value="">Select an activity</option>
@@ -151,10 +193,8 @@ const PreventionAddEditModal = ({
                   </option>
                 ))}
               </select>
-              {shouldShowError("activityId") && !isActivityValid && (
-                <p className="text-red-500 text-xs mt-1">
-                  Activity is required
-                </p>
+              {errors.activityId && (
+                <p className="text-red-500 text-xs mt-1">{errors.activityId}</p>
               )}
             </div>
 
@@ -166,45 +206,17 @@ const PreventionAddEditModal = ({
                 <input
                   type="text"
                   value={modalData.videoLink || ""}
-                  onChange={(e) => updateModalData("videoLink", e.target.value)}
+                  onChange={(e) => handleChange("videoLink", e.target.value)}
                   onBlur={() => handleBlur("videoLink")}
                   className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                    shouldShowError("videoLink") && !isVideoValid
-                      ? "border-red-500"
-                      : "border-gray-300"
+                    errors.videoLink ? "border-red-500" : "border-gray-300"
                   }`}
                   placeholder="Enter video URL"
                 />
-                {/* <input
-                  type="file"
-                  accept="video/*"
-                  onChange={handleVideoUpload}
-                  className="hidden"
-                  id="video-upload"
-                />
-                <label 
-                  htmlFor="video-upload" 
-                  className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center"
-                >
-                  <Video className="w-4 h-4 mr-2" />
-                  Upload
-                </label> */}
               </div>
-              {shouldShowError("videoLink") && !isVideoValid && (
-                <p className="text-red-500 text-xs mt-1">
-                  Video link is required
-                </p>
+              {errors.videoLink && (
+                <p className="text-red-500 text-xs mt-1">{errors.videoLink}</p>
               )}
-              {/* {modalData.videoLink && (
-                <button
-                  type="button"
-                  onClick={() => openVideoPreview(modalData.videoLink)}
-                  className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
-                >
-                  <Eye className="w-4 h-4" />
-                  Preview Video
-                </button>
-              )} */}
             </div>
 
             <div>
@@ -218,9 +230,7 @@ const PreventionAddEditModal = ({
                   onChange={handlePdfUrlChange}
                   onBlur={() => handleBlur("pdfFile")}
                   className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                    shouldShowError("pdfFile") && !isPdfValid
-                      ? "border-red-500"
-                      : "border-gray-300"
+                    errors.pdfFile ? "border-red-500" : "border-gray-300"
                   }`}
                   placeholder="Enter PDF URL or upload a file"
                   disabled={uploadingPdf}
@@ -245,10 +255,8 @@ const PreventionAddEditModal = ({
                   />
                 </label>
               </div>
-              {shouldShowError("pdfFile") && !isPdfValid && (
-                <p className="text-red-500 text-xs mt-1">
-                  PDF file is required
-                </p>
+              {errors.pdfFile && (
+                <p className="text-red-500 text-xs mt-1">{errors.pdfFile}</p>
               )}
               {modalData.pdfFileObject && (
                 <div className="mt-2 text-green-600 text-sm flex items-center gap-1">
