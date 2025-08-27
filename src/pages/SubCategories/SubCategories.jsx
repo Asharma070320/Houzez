@@ -541,7 +541,7 @@ const SubCategories = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col justify-center mb-6">
                 <UploadToSpace
                   file={file}
                   setFile={setFile}
@@ -553,7 +553,7 @@ const SubCategories = () => {
                   initialImage={modalData.image}
                   className="mx-auto"
                 />
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>

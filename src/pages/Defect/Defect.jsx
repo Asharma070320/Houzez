@@ -14,6 +14,7 @@ import useDefect from "../../hooks/useDefects";
 import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
+import { Field } from "formik";
 
 const Defect = () => {
   const {
@@ -71,7 +72,7 @@ const Defect = () => {
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
-
+  const [isImagePresent, SetIsImagePresent] = useState("");
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [defectToDelete, setDefectToDelete] = useState(null);
@@ -135,6 +136,7 @@ const Defect = () => {
       closeDeleteModal();
     }
   };
+  console.log({ modalData });
 
   // Pagination helpers
   const getPageNumbers = () => {
@@ -581,7 +583,7 @@ const Defect = () => {
                 />
               </div>
 
-              {shouldShowError("image") && !isImageValid && (
+              {shouldShowError("image") && !file && (
                 <p className="text-red-500 text-xs text-center mb-4">
                   Image is required
                 </p>
@@ -589,7 +591,7 @@ const Defect = () => {
 
               <div className="space-y-4">
                 {/* Activity Dropdown */}
-                <div>
+                <div className="w-full">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Activity *
                   </label>
@@ -599,7 +601,7 @@ const Defect = () => {
                       updateModalData("activityId", e.target.value)
                     }
                     onBlur={() => handleBlur("activityId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       shouldShowError("activityId") && !isActivityValid
                         ? "border-red-500"
                         : "border-gray-300"
@@ -798,10 +800,10 @@ const Defect = () => {
                       ))}
                     </select>
                     {shouldShowError("rootCauseId") && !isRootCauseValid && (
-                    <p className="text-red-500 text-xs mt-1">
-                      Root cause is required
-                    </p>
-                  )}
+                      <p className="text-red-500 text-xs mt-1">
+                        Root cause is required
+                      </p>
+                    )}
                   </div>
 
                   {/* Root Cause Item */}
@@ -942,7 +944,7 @@ const Defect = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -962,7 +964,7 @@ const Defect = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button

@@ -550,7 +550,7 @@ const Activities = () => {
                     initialImage={modalData.image}
                   />
                 </div>
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs text-center -mt-4 mb-4">
                     Image is required
                   </p>

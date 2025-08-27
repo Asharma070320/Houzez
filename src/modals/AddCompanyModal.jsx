@@ -444,7 +444,7 @@ const AddCompanyModal = ({
                       className="w-20 h-25"
                     />
 
-                    {shouldShowError("logo") && !isLogoValid && (
+                    {shouldShowError("logo") && !file && (
                       <p className="text-red-500 text-xs mt-1">
                         Company logo is required
                       </p>
