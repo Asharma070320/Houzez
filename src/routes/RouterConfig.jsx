@@ -54,7 +54,7 @@ import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
 import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictionary";
 import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
-
+import { ConditionalWrapper } from "../routes/ConditionalWrapper";
 const RouterConfig = () => {
   return (
     <Routes>

@@ -12,7 +12,7 @@ import {
 import useMainCategories from "../../hooks/useMainCategories";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
-
+import * as Yup from "yup";
 const MainCategories = () => {
   const {
     // State
@@ -67,16 +67,31 @@ const MainCategories = () => {
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [errors, setErrors] = useState({});
 
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
 
   // Check if form is valid
-  const isFormValid =
-    modalData.name.trim() !== "" &&
-    // modalData.image !== "" &&
-    modalData.description.trim() !== "";
+  const categorySchema = Yup.object().shape({
+    name: Yup.string().trim().required("Name is required"),
+    // image: Yup.string().trim().required("Image is required"),
+    description: Yup.string().trim().required("Description is required"),
+    isActive: Yup.boolean(),
+  });
+  const validateForm = async () => {
+    try {
+      await categorySchema.validate(modalData, { abortEarly: false });
+      return { valid: true, errors: {} };
+    } catch (err) {
+      const errors = {};
+      err.inner.forEach((e) => {
+        errors[e.path] = e.message;
+      });
+      return { valid: false, errors };
+    }
+  };
 
   // Check if a field should show error
   const shouldShowError = (fieldName) => {
@@ -94,12 +109,19 @@ const MainCategories = () => {
   };
 
   // Override the handleSave to include validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
+  const handleSaveWithValidation = async () => {
+    const { valid, errors } = await validateForm();
+    console.log({ valid });
+    console.log({ errors });
+
+    if (!valid) {
+      setErrors(errors);
       setShowAllErrors(true);
       return;
     }
+    console.log("hii");
 
+    setErrors({});
     handleSave();
     handleUploadSuccess();
     setTouchedFields({});
@@ -511,7 +533,7 @@ const MainCategories = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col justify-center mb-6">
                 <UploadToSpace
                   file={file}
                   setFile={setFile}
@@ -523,7 +545,7 @@ const MainCategories = () => {
                   initialImage={modalData.image}
                   className="flex justify-center"
                 />
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
@@ -539,16 +561,14 @@ const MainCategories = () => {
                     onChange={(e) => updateModalData("name", e.target.value)}
                     onBlur={() => handleBlur("name")}
                     className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
-                      shouldShowError("name") && !isNameValid
+                      errors.name
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100 focus:bg-white"
                     }`}
                     placeholder="Name *"
                   />
-                  {shouldShowError("name") && !isNameValid && (
-                    <p className="text-red-500 text-xs mt-1">
-                      Name is required
-                    </p>
+                  {errors.name && (
+                    <p className="text-red-500 text-xs mt-1">{errors.name}</p>
                   )}
                 </div>
 
@@ -561,16 +581,16 @@ const MainCategories = () => {
                     }
                     onBlur={() => handleBlur("description")}
                     className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base ${
-                      shouldShowError("description") && !isDescriptionValid
+                      errors.description
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100"
                     }`}
                     rows="4"
                     placeholder="Description *"
                   />
-                  {shouldShowError("description") && !isDescriptionValid && (
+                  {errors.description && (
                     <p className="text-red-500 text-xs mt-1">
-                      Description is required
+                      {errors.description}
                     </p>
                   )}
                 </div>
@@ -633,7 +653,7 @@ const MainCategories = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -653,7 +673,7 @@ const MainCategories = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button
