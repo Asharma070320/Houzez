@@ -15,6 +15,7 @@ import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
 import { Field } from "formik";
+import * as Yup from "yup";
 
 const Defect = () => {
   const {
@@ -76,32 +77,56 @@ const Defect = () => {
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [defectToDelete, setDefectToDelete] = useState(null);
-
+  const [errors, setErrors] = useState({});
   // Check if form is valid
-  const isFormValid =
-    // modalData.image !== "" &&
-    modalData.activityId !== "" &&
-    modalData.name.trim() !== "" &&
-    modalData.videoLink !== "" &&
-    modalData.issueType !== "" &&
-    modalData.severity !== "" &&
-    modalData.rootCauseId !== "" &&
-    modalData.preventiveActionId !== "";
-
+  const defectSchema = Yup.object().shape({
+    activityId: Yup.string().required("Activity is required"),
+    name: Yup.string().trim().required("Defect name is required"),
+    videoLink: Yup.string()
+      .url("Enter a valid URL")
+      .required("Video link is required"),
+    issueType: Yup.array()
+      .of(Yup.string())
+      .min(1, "At least one issue type is required"),
+    severity: Yup.string().required("Severity is required"),
+    rootCauseId: Yup.string().required("Root cause is required"),
+    preventiveActionId: Yup.string().required("Preventive action is required"),
+  });
+  const validateForm = async () => {
+    try {
+      await defectSchema.validate(modalData, { abortEarly: false });
+      return { valid: true, errors: {} };
+    } catch (err) {
+      const errors = {};
+      err.inner.forEach((e) => {
+        errors[e.path] = e.message;
+      });
+      return { valid: false, errors };
+    }
+  };
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
     setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
   // Handle save with validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
+  const handleSaveWithValidation = async () => {
+    const { valid, errors } = await validateForm();
+    console.log({ valid });
+    console.log({ errors });
+
+    if (!valid) {
+      setErrors(errors);
       setShowAllErrors(true);
       return;
     }
+    console.log("hii");
 
+    setErrors({});
     handleSave();
     handleUploadSuccess();
+    setTouchedFields({});
+    setShowAllErrors(false);
   };
 
   // Check if a field should show error

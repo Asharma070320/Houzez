@@ -99,9 +99,6 @@ const MainCategories = () => {
   };
 
   // Field validations
-  const isNameValid = modalData.name.trim() !== "";
-  const isImageValid = modalData.image !== "";
-  const isDescriptionValid = modalData.description.trim() !== "";
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
