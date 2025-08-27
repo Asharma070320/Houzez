@@ -52,7 +52,8 @@ import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
 import SopsItpMsContext from "../contexts/SopsItpMsContext";
 import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
-import { ConditionalWrapper } from "./ConditionalWrapper";
+import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictionary";
+import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
 
 const RouterConfig = () => {
   return (
@@ -369,6 +370,16 @@ const RouterConfig = () => {
               <RootCauseContext>
                 <RootCause />
               </RootCauseContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.DICTIONARY}
+          element={
+            <ProtectedRoute>
+              <PredictiveDictionaryContext>
+                <PredictiveDictionary />
+              </PredictiveDictionaryContext>
             </ProtectedRoute>
           }
         />
