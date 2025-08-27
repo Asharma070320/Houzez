@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { usePropertyContext } from "../../../../contexts/PropertyContext";
 import { toast } from "react-hot-toast";
 
-const UsersList = () => {
+const UsersList = (companyId) => {
   const { getAllUsers, loading, setLoading } = usePropertyContext();
   const [users, setUsers] = useState([]);
   const [fetchLoading, setFetchLoading] = useState(false);
@@ -15,7 +15,7 @@ const UsersList = () => {
   const fetchUsers = async () => {
     setFetchLoading(true);
     try {
-      const result = await getAllUsers();
+      const result = await getAllUsers(companyId);
       if (result.success) {
         setUsers(result.data);
       } else {

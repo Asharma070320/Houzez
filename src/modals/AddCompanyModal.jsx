@@ -1574,8 +1574,6 @@
 
 // export default AddCompanyModal;
 
-
-
 import React, { useState, useEffect, useRef } from "react";
 import UploadToSpace from "../utils/uploadToSpace";
 import AddAssignModal from "./AddAssignModal";
@@ -2069,8 +2067,7 @@ const AddCompanyModal = ({
                   </div>
                 </div>
                 <p className="text-xs text-gray-500">
-                  * png, jpg file formats are allowed. size limit up to 5MB is
-                  supported
+                  * png, jpg file formats are allowed
                 </p>
 
                 <div className="rounded-md p-4">

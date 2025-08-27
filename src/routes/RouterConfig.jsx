@@ -52,8 +52,13 @@ import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
 import SopsItpMsContext from "../contexts/SopsItpMsContext";
 import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
+import { ConditionalWrapper } from "./ConditionalWrapper";
+import Users from "../pages/Users/Users";
+import UserContext, { UserUserContext } from "../contexts/UserContext";
 import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictionary";
 import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
+import NcrContextProvider from "../Components/ReportPages/NCR/NcrContext";
+import NcrDetails from "../Components/ReportPages/NCR/NcrDetails";
 
 const RouterConfig = () => {
   return (
@@ -110,7 +115,7 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <SopsItpMsContext>
-              <SOPS_ITP_MS />
+                <SOPS_ITP_MS />
               </SopsItpMsContext>
             </ProtectedRoute>
           }
@@ -191,9 +196,19 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_NCR}
           element={
             <ProtectedRoute>
-              <ReportContext>
+              <NcrContextProvider>
                 <Ncr />
-              </ReportContext>
+              </NcrContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_NCR_NCRDETAILS}
+          element={
+            <ProtectedRoute>
+              <NcrContextProvider>
+                <NcrDetails />
+              </NcrContextProvider>
             </ProtectedRoute>
           }
         />
@@ -242,9 +257,9 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <PropertyProvider>
-                <CompaniesContext>
+                <ConditionalWrapper>
                   <Projects />
-                </CompaniesContext>
+                </ConditionalWrapper>
               </PropertyProvider>
             </ProtectedRoute>
           }
@@ -262,13 +277,13 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_TAB}
           element={
             <ProtectedRoute>
-              <CompaniesContext>
+              <ConditionalWrapper>
                 <ProjectConfigProvider>
                   <PropertyProvider>
                     <ProjectPageLayoutWrapper />
                   </PropertyProvider>
                 </ProjectConfigProvider>
-              </CompaniesContext>
+              </ConditionalWrapper>
             </ProtectedRoute>
           }
         />
@@ -364,6 +379,16 @@ const RouterConfig = () => {
           }
         />
         <Route
+          path={ROUTES.PRIVATE.USERS}
+          element={
+            <ProtectedRoute>
+              <UserContext>
+                <Users />
+              </UserContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={ROUTES.PRIVATE.ROOT_CAUSE}
           element={
             <ProtectedRoute>
@@ -378,8 +403,8 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <PredictiveDictionaryContext>
-             <PredictiveDictionary />
-             </PredictiveDictionaryContext>
+                <PredictiveDictionary />
+              </PredictiveDictionaryContext>
             </ProtectedRoute>
           }
         />

@@ -12,22 +12,27 @@ import {
   Eye,
 } from "lucide-react";
 import { useWirContext } from "./WirContext";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
-const WirDetail = ({ onBack }) => {
+const WirDetail = () => {
   const location = useLocation();
   const wirData = location.state?.wir;
+  const { projectId } = useParams();
   console.log({ wirData }, "wir in details");
-
+  const navigate = useNavigate();
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
-
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+  const completeUrl = `${imageUrl}/Wir/`;
+  const handleBack = () => {
+    navigate(`/qms/${projectId}/wir`);
+  };
   if (!wirData) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-500">WIR not found</p>
           <button
-            onClick={onBack}
+            onClick={handleBack}
             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
           >
             Go Back
@@ -79,7 +84,7 @@ const WirDetail = ({ onBack }) => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <button
-                  onClick={onBack}
+                  onClick={handleBack}
                   className="text-gray-500 hover:text-gray-700 p-1"
                 >
                   <ArrowLeft className="w-5 h-5" />
@@ -189,7 +194,7 @@ const WirDetail = ({ onBack }) => {
                         className="border border-gray-200 rounded-lg p-2"
                       >
                         <img
-                          src={image}
+                          src={`${completeUrl}${image}`}
                           alt={`Inspection ${index + 1}`}
                           className="w-full h-48 object-cover rounded cursor-pointer hover:opacity-80"
                           onClick={() => setSelectedImageIndex(image)}
@@ -221,7 +226,7 @@ const WirDetail = ({ onBack }) => {
                 </h2>
                 <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
                   <img
-                    src={wirData?.signatureImage}
+                    src={`${completeUrl}${wirData?.signatureImage}`}
                     alt="Signature"
                     className="max-w-64 h-32 object-contain mx-auto border border-gray-300 rounded bg-white cursor-pointer hover:opacity-80"
                     onClick={() =>
@@ -423,7 +428,7 @@ const WirDetail = ({ onBack }) => {
               ✕
             </button>
             <img
-              src={selectedImageIndex}
+              src={`${completeUrl}${selectedImageIndex}`}
               alt="Full size view"
               className="max-w-full max-h-full object-contain rounded"
               onError={(e) => {

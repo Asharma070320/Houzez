@@ -42,9 +42,11 @@ const WirContextProvider = ({ children }) => {
   };
 
   // Fetch all inspectors
-  const fetchInspectors = async () => {
+  const fetchInspectors = async (companyId) => {
     try {
-      const res = await authApi.get(`client/user/getAllInspector`);
+      const res = await authApi.get(
+        `client/user/getAllInspector?companyId=${companyId}`
+      );
       if (res.success) {
         setInspectors(res.data || []);
       } else {

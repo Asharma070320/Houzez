@@ -3,7 +3,7 @@ import { useMirContext } from "./MirContext";
 import MirDetail from "./MirDetails";
 import toast from "react-hot-toast";
 
-const useMir = (projectId, navigate) => {
+const useMir = (projectId, navigate, companyId) => {
   const {
     mirs,
     inspectors,
@@ -32,7 +32,7 @@ const useMir = (projectId, navigate) => {
   useEffect(() => {
     if (projectId) {
       fetchMirs(projectId);
-      fetchInspectors();
+      fetchInspectors(companyId);
     }
   }, [projectId]);
 

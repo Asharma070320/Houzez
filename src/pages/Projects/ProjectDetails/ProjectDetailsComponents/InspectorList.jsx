@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { usePropertyContext } from "../../../../contexts/PropertyContext";
 import { toast } from "react-hot-toast";
 
-const InspectorList = () => {
+const InspectorList = (companyId) => {
   const { getAllInspector, loading, setLoading } = usePropertyContext();
   const [inspectors, setInspectors] = useState([]);
   const [fetchLoading, setFetchLoading] = useState(false);
@@ -15,7 +15,7 @@ const InspectorList = () => {
   const fetchInspectors = async () => {
     setFetchLoading(true);
     try {
-      const result = await getAllInspector();
+      const result = await getAllInspector(companyId);
       if (result.success) {
         setInspectors(result.data);
       } else {

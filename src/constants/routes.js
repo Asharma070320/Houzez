@@ -14,6 +14,7 @@ export const ROUTES = {
     REPORT_MIR_MIRDETAILS: "/qms/:projectId/mir/:mirId",
     REPORT_WMS: "/qms/:projectId/wms",
     REPORT_NCR: "/qms/:projectId/ncr",
+    REPORT_NCR_NCRDETAILS: "/qms/:projectId/ncr/:ncrId",
     REPORT_WIR: "/qms/:projectId/wir",
     REPORT_MIR_WIRDETAILS: "/qms/:projectId/wir/:wirId",
     MAIN_CATEGORY: "/main-category",
@@ -142,62 +143,62 @@ export const getNavItems = (userRole) => {
       icon: "Users2",
       path: ROUTES.PRIVATE.USERS,
     },
-    {
-      id: "location",
-      label: "Location / Area",
-      icon: "MapPin",
-      path: ROUTES.PRIVATE.LOCATION,
-    },
+    // {
+    //   id: "location",
+    //   label: "Location / Area",
+    //   icon: "MapPin",
+    //   path: ROUTES.PRIVATE.LOCATION,
+    // },
     {
       id: "dictionary",
       label: "Predictive Dictionary",
       icon: "Book",
       path: ROUTES.PRIVATE.DICTIONARY,
     },
-    {
-      id: "payments",
-      label: "Payments & Plans",
-      icon: "CreditCard",
-      path: ROUTES.PRIVATE.PAYMENTS,
-    },
+    // {
+    //   id: "payments",
+    //   label: "Payments & Plans",
+    //   icon: "CreditCard",
+    //   path: ROUTES.PRIVATE.PAYMENTS,
+    // },
 
-    {
-      id: "broadcast",
-      label: "Broadcast",
-      icon: "Megaphone",
-      path: ROUTES.PRIVATE.BROADCAST,
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      icon: "Settings",
-      path: ROUTES.PRIVATE.SETTINGS,
-    },
-    {
-      id: "learnings",
-      label: "Learnings",
-      icon: "GraduationCap",
-      path: ROUTES.PRIVATE.LEARNINGS,
-    },
-    {
-      id: "email-templates",
-      label: "Email Templates",
-      icon: "Mail",
-      path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
-    },
-    {
-      id: "report-styles",
-      label: "Report Styles",
-      icon: "FileBarChart",
-      path: ROUTES.PRIVATE.REPORT_STYLES,
-    },
+    // {
+    //   id: "broadcast",
+    //   label: "Broadcast",
+    //   icon: "Megaphone",
+    //   path: ROUTES.PRIVATE.BROADCAST,
+    // },
+    // {
+    //   id: "settings",
+    //   label: "Settings",
+    //   icon: "Settings",
+    //   path: ROUTES.PRIVATE.SETTINGS,
+    // },
+    // {
+    //   id: "learnings",
+    //   label: "Learnings",
+    //   icon: "GraduationCap",
+    //   path: ROUTES.PRIVATE.LEARNINGS,
+    // },
+    // {
+    //   id: "email-templates",
+    //   label: "Email Templates",
+    //   icon: "Mail",
+    //   path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
+    // },
+    // {
+    //   id: "report-styles",
+    //   label: "Report Styles",
+    //   icon: "FileBarChart",
+    //   path: ROUTES.PRIVATE.REPORT_STYLES,
+    // },
   ];
 
   console.log("userRole", userRole);
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects", "qms"].includes(item.id)
+      ["dashboard", "projects", "qms", "users"].includes(item.id)
     );
   }
 

@@ -160,8 +160,6 @@ export const UsersPage = ({ projectId, property }) => {
     setHasContractor(true);
     setContractorId(newContractor._id);
 
-    toast.success("You can now enroll users for this contractor!");
-
     // Auto-switch to users tab
     setTimeout(() => {
       setActiveTab("user");
@@ -169,8 +167,9 @@ export const UsersPage = ({ projectId, property }) => {
   };
 
   const companyId = property?.companyId?._id || property?.companyId;
+  console.log({ companyId });
 
-  useState(() => {
+  useEffect(() => {
     if (!hasContractor) {
       setActiveTab("contractor");
     }
@@ -180,7 +179,7 @@ export const UsersPage = ({ projectId, property }) => {
     {
       id: "contractor",
       label: "Enroll Contractor",
-      disabled: hasContractor, // Disable if contractor already exists
+      // Disable if contractor already exists
     },
     {
       id: "user",
@@ -261,9 +260,11 @@ export const UsersPage = ({ projectId, property }) => {
             />
           )}
           {/* Commented out for now */}
-          {activeTab === "list-inspectors" && <InspectorList />}
+          {activeTab === "list-inspectors" && (
+            <InspectorList companyId={companyId} />
+          )}
 
-          {activeTab === "list-users" && <UsersList />}
+          {activeTab === "list-users" && <UsersList companyId={companyId} />}
         </div>
       </div>
     </div>
