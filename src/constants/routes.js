@@ -136,12 +136,12 @@ export const getNavItems = (userRole) => {
       icon: "FileText",
       path: ROUTES.PRIVATE.SOPS_ITP_MS,
     },
-    // {
-    //   id: "users",
-    //   label: "Users",
-    //   icon: "Users2",
-    //   path: ROUTES.PRIVATE.USERS,
-    // },
+    {
+      id: "users",
+      label: "Users",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.USERS,
+    },
     // {
     //   id: "location",
     //   label: "Location / Area",
@@ -197,7 +197,7 @@ export const getNavItems = (userRole) => {
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects", "qms"].includes(item.id)
+      ["dashboard", "projects", "qms", "users"].includes(item.id)
     );
   }
 

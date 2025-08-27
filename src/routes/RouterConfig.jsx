@@ -53,6 +53,8 @@ import SopsItpMsContext from "../contexts/SopsItpMsContext";
 import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
 import { ConditionalWrapper } from "./ConditionalWrapper";
+import Users from "../pages/Users/Users";
+import UserContext, { UserUserContext } from "../contexts/UserContext";
 
 const RouterConfig = () => {
   return (
@@ -359,6 +361,16 @@ const RouterConfig = () => {
               <PreventionContext>
                 <Prevention />
               </PreventionContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.USERS}
+          element={
+            <ProtectedRoute>
+              <UserContext>
+                <Users />
+              </UserContext>
             </ProtectedRoute>
           }
         />

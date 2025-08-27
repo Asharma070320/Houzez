@@ -1208,7 +1208,7 @@ const EnhancedSocmDetail = () => {
 
       {/* Enhanced Image Modal */}
       {selectedImage && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/60 bg-opacity-80 flex items-center justify-center z-50 p-4">
           <div className="relative max-w-6xl max-h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white">
@@ -1236,7 +1236,7 @@ const EnhancedSocmDetail = () => {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex ml-2 items-center gap-3">
                 <button
                   onClick={() => handleDownloadImage(selectedImage.filename)}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded-lg transition-colors text-sm font-medium"
@@ -1269,7 +1269,7 @@ const EnhancedSocmDetail = () => {
               </div>
 
               {/* Image Details */}
-              <div className="bg-white p-4 border-t border-gray-200">
+              {/* <div className="bg-white p-4 border-t border-gray-200">
                 <div className="flex items-center justify-between text-sm text-gray-600">
                   <span>Filename: {selectedImage.filename}</span>
                   <button
@@ -1281,7 +1281,7 @@ const EnhancedSocmDetail = () => {
                     Copy URL
                   </button>
                 </div>
-              </div>
+              </div> */}
 
               {/* Comments Section */}
               {selectedImage.comments && selectedImage.comments.length > 0 && (
