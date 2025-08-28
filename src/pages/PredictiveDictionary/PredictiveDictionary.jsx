@@ -1,12 +1,5 @@
-import React, { useState } from "react";
-import {
-  Search,
-  Plus,
-  Edit,
-  Trash2,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Search, Plus, Edit, Trash2, Eye, EyeOff } from "lucide-react";
 import usePredictiveDictionary from "../../hooks/usePredictiveDictionary";
 import PredictiveDictionaryAddEditModal from "../../modals/PredictiveDictionaryModal/PredictiveDictionaryAddEditModal";
 import Pagination from "../../Components/Pagination";
@@ -20,6 +13,7 @@ const PredictiveDictionary = () => {
     editingDictionary,
     modalData,
     loading,
+    searchLoading,
     error,
     currentPage,
     itemsPerPage,
@@ -55,7 +49,10 @@ const PredictiveDictionary = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [dictionaryToDelete, setDictionaryToDelete] = useState(null);
 
-  // Delete modal handlers
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
+  console.log(localSearchTerm);
+
+  // Delete modal
   const openDeleteModal = (dictionary) => {
     setDictionaryToDelete(dictionary);
     setIsDeleteModalOpen(true);
@@ -73,15 +70,50 @@ const PredictiveDictionary = () => {
     }
   };
 
+  // Debounce function
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+
   if (loading) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading predictive dictionaries...</p>
+          <p className="mt-4 text-gray-600">
+            Loading predictive dictionaries...
+          </p>
         </div>
       </div>
     );
+  }
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
   }
 
   if (error) {
@@ -126,8 +158,8 @@ const PredictiveDictionary = () => {
                 type="text"
                 placeholder="Search by code or description..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
 
@@ -154,7 +186,8 @@ const PredictiveDictionary = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* {activeCount} */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -164,7 +197,8 @@ const PredictiveDictionary = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -225,7 +259,10 @@ const PredictiveDictionary = () => {
                         {dictionary.shortCode}
                       </td>
                       <td className="py-4 px-4 text-gray-600 max-w-xs">
-                        <div className="truncate" title={dictionary.description}>
+                        <div
+                          className="truncate"
+                          title={dictionary.description}
+                        >
                           {dictionary.description}
                         </div>
                       </td>
@@ -312,7 +349,8 @@ const PredictiveDictionary = () => {
                         {dictionary.shortCode}
                       </h3>
                       <p className="text-xs text-gray-500 mt-1">
-                        Created: {new Date(dictionary.createdAt).toLocaleDateString()}
+                        Created:{" "}
+                        {new Date(dictionary.createdAt).toLocaleDateString()}
                       </p>
                       <div className="mt-2">
                         <span
@@ -408,7 +446,7 @@ const PredictiveDictionary = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -428,7 +466,7 @@ const PredictiveDictionary = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button

@@ -1,0 +1,258 @@
+import { useState, useMemo, useEffect } from "react";
+import { useNcrContext } from "./NcrContext";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+
+const useNcr = () => {
+  const { projectId } = useParams();
+  const navigate = useNavigate();
+
+  const {
+    ncrs,
+    loading,
+    error,
+    setLoading,
+    setError,
+    fetchNcrs,
+    getNcr,
+    totalPages,
+    currentPage,
+    itemsPerPage,
+    setCurrentPage,
+    setItemsPerPage,
+    setTotalPages,
+  } = useNcrContext();
+
+  // UI State
+  const [activeTab, setActiveTab] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [selectedSeverity, setSelectedSeverity] = useState("");
+
+  // Fetch NCRs on component mount and when projectId changes
+  useEffect(() => {
+    if (projectId) {
+      fetchNcrs(projectId);
+    }
+  }, [projectId]);
+  console.log(ncrs?.[0]?.ncrNumber);
+
+  // Transform NCRs data for consistent structure
+  const ncrsData = useMemo(() => {
+    return (ncrs || []).map((item) => ({
+      id: item._id,
+      socmNumber: item.socmNumber || "",
+      projectName: item.projectId?.name || "Unknown Project",
+      observationDate: item.observationDate,
+      locationName: item.locationId?.towerName || "Unknown Location",
+      subLocationName: item.subLocationId?.floorName || "Unknown Sub-Location",
+      categoryName: item.categoryId?.name || "Unknown Category",
+      subCategoryName: item.subCategoryId?.name || "Unknown Sub-Category",
+      activityName:
+        item.activityId?.name ||
+        item.activityId?.activityName ||
+        "Unknown Activity",
+      elementName: item.elementName || "",
+      defectName: item.defectId?.name || "Unknown Defect",
+      contractorName: item.contractorId?.name || "Unknown Contractor",
+      subContractorName:
+        item.subContractorId?.firstName || "Unknown Sub-Contractor",
+      inspectorName: item.inspectorId?.firstName || "Unknown Inspector",
+      targetDate: item.targetDate,
+      amountToHold: item.amountToHold || "0",
+      isNcr: item.isNcr || false,
+      severity: item.severity || "Low",
+      socmStatus: item.socmStatus || "Pending",
+      issueType: item.issueType || {},
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      defectImages: item.defect || [],
+      ncrNumber: item?.ncrNumber || "NA",
+    }));
+  }, [ncrs]);
+
+  // Enhanced filtering
+  const filteredNcrs = useMemo(() => {
+    return ncrsData.filter((ncr) => {
+      const matchesTab =
+        activeTab === "All" ||
+        (activeTab === "NCR" && ncr.isNcr) ||
+        (activeTab === "Non-NCR" && !ncr.isNcr);
+
+      const matchesSearch =
+        ncr.socmNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        ncr.elementName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        ncr.defectName.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesStatus = selectedStatus
+        ? ncr.socmStatus === selectedStatus
+        : true;
+
+      const matchesSeverity = selectedSeverity
+        ? ncr.severity === selectedSeverity
+        : true;
+
+      return matchesTab && matchesSearch && matchesStatus && matchesSeverity;
+    });
+  }, [ncrsData, activeTab, searchTerm, selectedStatus, selectedSeverity]);
+
+  // Pagination calculations
+  const totalCount = filteredNcrs.length;
+  const calculatedTotalPages = Math.ceil(totalCount / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedNcrs = filteredNcrs.slice(startIndex, endIndex);
+
+  // Update total pages when filtered data changes
+  useEffect(() => {
+    setTotalPages(calculatedTotalPages);
+  }, [calculatedTotalPages, setTotalPages]);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    activeTab,
+    searchTerm,
+    selectedStatus,
+    selectedSeverity,
+    itemsPerPage,
+    setCurrentPage,
+  ]);
+
+  // Calculate counts for tabs
+  const allCount = ncrsData.length;
+  const ncrCount = ncrsData.filter((ncr) => ncr.isNcr).length;
+  const nonNcrCount = ncrsData.filter((ncr) => !ncr.isNcr).length;
+
+  // Status options
+  const statusOptions = [
+    { value: "", label: "All Statuses" },
+    { value: "Pending", label: "Pending" },
+    { value: "In Progress", label: "In Progress" },
+    { value: "Completed", label: "Completed" },
+    { value: "Resubmitted", label: "Resubmitted" },
+    { value: "Closed", label: "Closed" },
+  ];
+
+  // Severity options
+  const severityOptions = [
+    { value: "", label: "All Severities" },
+    { value: "Low", label: "Low" },
+    { value: "Medium", label: "Medium" },
+    { value: "Major", label: "Major" },
+    { value: "Critical", label: "Critical" },
+  ];
+
+  // Navigation functions
+  const handleViewNcr = (ncrId) => {
+    navigate(`/qms/${projectId}/ncr/${ncrId}`);
+  };
+
+  const handleEditNcr = (ncrId) => {
+    // Navigate to edit page if needed
+    navigate(`/qms/${projectId}/ncr/edit/${ncrId}`);
+  };
+
+  // Utility functions
+  const clearSearch = () => {
+    setSearchTerm("");
+    setCurrentPage(1);
+  };
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setSelectedStatus("");
+    setSelectedSeverity("");
+    setActiveTab("All");
+    setCurrentPage(1);
+    setItemsPerPage(10);
+  };
+
+  // Format date helper
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    return new Date(dateString).toLocaleDateString();
+  };
+
+  // Get severity color
+  const getSeverityColor = (severity) => {
+    switch (severity?.toLowerCase()) {
+      case "low":
+        return "bg-green-100 text-green-800";
+      case "medium":
+        return "bg-yellow-100 text-yellow-800";
+      case "major":
+        return "bg-orange-100 text-orange-800";
+      case "critical":
+        return "bg-red-100 text-red-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  // Get status color
+  const getStatusColor = (status) => {
+    switch (status?.toLowerCase()) {
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
+      case "in progress":
+        return "bg-blue-100 text-blue-800";
+      case "completed":
+        return "bg-green-100 text-green-800";
+      case "resubmitted":
+        return "bg-purple-100 text-purple-800";
+      case "closed":
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  return {
+    // State
+    activeTab,
+    searchTerm,
+    selectedStatus,
+    selectedSeverity,
+    loading,
+    error,
+    currentPage,
+    itemsPerPage,
+    projectId,
+
+    // Computed values
+    filteredNcrs: paginatedNcrs,
+    totalCount,
+    totalPages: calculatedTotalPages,
+    allCount,
+    ncrCount,
+    nonNcrCount,
+    statusOptions,
+    severityOptions,
+    allNcrs: ncrsData,
+
+    // State setters
+    setActiveTab,
+    setSearchTerm,
+    setSelectedStatus,
+    setSelectedSeverity,
+    setCurrentPage,
+    setItemsPerPage,
+
+    // Actions
+    handleViewNcr,
+    handleEditNcr,
+    fetchNcrs,
+    getNcr,
+
+    // Utility functions
+    clearSearch,
+    resetFilters,
+    formatDate,
+    getSeverityColor,
+    getStatusColor,
+  };
+};
+
+export default useNcr;

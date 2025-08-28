@@ -169,7 +169,7 @@ export const UsersPage = ({ projectId, property }) => {
   const companyId = property?.companyId?._id || property?.companyId;
   console.log({ companyId });
 
-  useState(() => {
+  useEffect(() => {
     if (!hasContractor) {
       setActiveTab("contractor");
     }
@@ -179,7 +179,7 @@ export const UsersPage = ({ projectId, property }) => {
     {
       id: "contractor",
       label: "Enroll Contractor",
-      disabled: hasContractor, // Disable if contractor already exists
+      // Disable if contractor already exists
     },
     {
       id: "user",

@@ -11,7 +11,7 @@ import {
   Activity,
 } from "lucide-react";
 import useSOPS_ITP_MS from "../../hooks/useSOPS_ITP_MS";
-import AddEditSOPPage from "../../modals/SopsModal/AddEditSOPPage"; 
+import AddEditSOPPage from "../../modals/SopsModal/AddEditSOPPage";
 import Pagination from "../../Components/Pagination";
 
 const SOPS_ITP_MS = () => {
@@ -74,7 +74,7 @@ const SOPS_ITP_MS = () => {
     activitiess,
   } = useSOPS_ITP_MS();
 
-  console.log({paginatedWMSData});
+  console.log({ paginatedWMSData });
 
   // Get status badge color
   const getStatusBadge = (status) => {
@@ -82,7 +82,7 @@ const SOPS_ITP_MS = () => {
       approved: "bg-green-100 text-green-800",
       under_review: "bg-yellow-100 text-yellow-800",
       draft: "bg-gray-100 text-gray-800",
-      rejected: "bg-red-100 text-red-800"
+      rejected: "bg-red-100 text-red-800",
     };
     return statusConfig[status] || "bg-gray-100 text-gray-800";
   };
@@ -206,7 +206,8 @@ const SOPS_ITP_MS = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -216,7 +217,8 @@ const SOPS_ITP_MS = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -349,12 +351,19 @@ const SOPS_ITP_MS = () => {
             <tbody className="bg-white divide-y divide-gray-200">
               {paginatedWMSData.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
+                  <td
+                    colSpan="6"
+                    className="px-6 py-12 text-center text-gray-500"
+                  >
                     <div className="flex flex-col items-center">
                       <FileText className="w-12 h-12 text-gray-300 mb-4" />
                       <p className="text-lg font-medium">No WMS found</p>
                       <p className="text-sm">
-                        {searchTerm || selectedCategory || selectedActivity || selectedDocType || selectedStatus
+                        {searchTerm ||
+                        selectedCategory ||
+                        selectedActivity ||
+                        selectedDocType ||
+                        selectedStatus
                           ? "Try adjusting your filters"
                           : "Get started by adding a new Work Method Statement"}
                       </p>
@@ -393,18 +402,25 @@ const SOPS_ITP_MS = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(wms.status)}`}>
-                        {statusOptions.find(s => s.value === wms.status)?.label || wms.status}
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(
+                          wms.status
+                        )}`}
+                      >
+                        {statusOptions.find((s) => s.value === wms.status)
+                          ?.label || wms.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {wms.createdAt ? new Date(wms.createdAt).toLocaleDateString() : "N/A"}
+                      {wms.createdAt
+                        ? new Date(wms.createdAt).toLocaleDateString()
+                        : "N/A"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="flex items-center justify-center space-x-2">
                         <button
                           onClick={() => {
-                            console.log({wms},'wms ');
+                            console.log({ wms }, "wms ");
                             navigateToEdit(wms);
                           }}
                           className="text-blue-600 hover:text-blue-900 p-1"

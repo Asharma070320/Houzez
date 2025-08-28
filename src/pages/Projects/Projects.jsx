@@ -107,7 +107,7 @@ const Properties = () => {
     navigate(`/projects/${projectId}/property-details`);
   };
   console.log({ filteredProperties }, "filtered projects");
-  
+
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -228,7 +228,8 @@ const Properties = () => {
                     : "bg-white text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -238,7 +239,8 @@ const Properties = () => {
                     : "bg-white text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -584,7 +586,7 @@ const Properties = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -604,7 +606,7 @@ const Properties = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button
