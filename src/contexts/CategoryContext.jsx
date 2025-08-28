@@ -7,6 +7,7 @@ const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [categoryCurrentPage, setCategoryCurrentPage] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
 
@@ -14,8 +15,8 @@ const CategoryContext = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
 
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [total,setTotal] = useState(0);
-  const [subTotal,setSubTotal] = useState(0)
+  const [total, setTotal] = useState(0);
+  const [subTotal, setSubTotal] = useState(0);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
   const fetchCategories = async () => {
@@ -23,11 +24,11 @@ const CategoryContext = ({ children }) => {
     setError(null);
     try {
       const res = await authApi.get(
-        `category/index?page=${currentPage}&limit=${itemsPerPage}`
+        `category/index?page=${categoryCurrentPage}&limit=${itemsPerPage}`
       );
       const categories = res.data || [];
       setTotalPages(res.pagination.totalPages);
-      setTotal(res?.pagination?.total)
+      setTotal(res?.pagination?.total);
 
       // console.log("categories is ", categories);
       // Normalize category data to ensure consistent status handling
@@ -92,7 +93,7 @@ const CategoryContext = ({ children }) => {
       );
       const subCategories = res.data || [];
       setTotalPages(res.pagination.totalPages);
-      setSubTotal(res?.pagination?.total)
+      setSubTotal(res?.pagination?.total);
 
       // Normalize subcategory data
       const normalizedSubCategories = subCategories.map((subCat) => ({
@@ -120,7 +121,7 @@ const CategoryContext = ({ children }) => {
       fetchCategories();
       fetchSubCategories();
     }
-  }, [isAuthenticated, itemsPerPage, currentPage]);
+  }, [isAuthenticated, itemsPerPage, currentPage, categoryCurrentPage]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -148,7 +149,7 @@ const CategoryContext = ({ children }) => {
       if (categoryData.image instanceof File) {
         formData.append("image", categoryData.image);
       }
-      console.log({categoryData})
+      console.log({ categoryData });
       const response = await authApi.post("category/store", categoryData);
 
       console.log("Category added successfully:", response.data);
@@ -408,7 +409,9 @@ const CategoryContext = ({ children }) => {
     error,
     totalPages,
     currentPage,
-
+    categoryCurrentPage,
+    setCategoryCurrentPage,
+    CategoryContext,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
@@ -437,7 +440,7 @@ const CategoryContext = ({ children }) => {
     setError,
     clearError,
     total,
-    subTotal
+    subTotal,
   };
 
   return (

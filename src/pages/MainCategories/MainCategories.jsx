@@ -31,6 +31,8 @@ const MainCategories = () => {
     currentPage,
     itemsPerPage,
     setCurrentPage,
+    categoryCurrentPage,
+    setCategoryCurrentPage,
     setItemsPerPage,
     setTotalPages,
     // Computed values
@@ -76,10 +78,28 @@ const MainCategories = () => {
   // Check if form is valid
   const categorySchema = Yup.object().shape({
     name: Yup.string().trim().required("Name is required"),
-    // image: Yup.string().trim().required("Image is required"),
     description: Yup.string().trim().required("Description is required"),
     isActive: Yup.boolean(),
   });
+  useEffect(() => {
+    const validate = async () => {
+      try {
+        await categorySchema.validate(modalData, { abortEarly: false });
+        setErrors({});
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+        setErrors(newErrors);
+      }
+    };
+
+    if (isModalOpen) {
+      validate();
+    }
+  }, [modalData, isModalOpen]);
+
   const validateForm = async () => {
     try {
       await categorySchema.validate(modalData, { abortEarly: false });
@@ -95,7 +115,7 @@ const MainCategories = () => {
 
   // Check if a field should show error
   const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
+    return showAllErrors || (touchedFields[fieldName] && errors[fieldName]);
   };
 
   // Field validations
@@ -107,6 +127,15 @@ const MainCategories = () => {
 
   // Override the handleSave to include validation
   const handleSaveWithValidation = async () => {
+    const allFieldsTouched = Object.keys(categorySchema.fields).reduce(
+      (acc, field) => {
+        acc[field] = true;
+        return acc;
+      },
+      {}
+    );
+    setTouchedFields(allFieldsTouched);
+
     const { valid, errors } = await validateForm();
     console.log({ valid });
     console.log({ errors });
@@ -237,7 +266,8 @@ const MainCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -247,7 +277,8 @@ const MainCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -497,13 +528,16 @@ const MainCategories = () => {
             {/* Results info */}
             <div className="text-sm text-gray-600">
               Showing{" "}
-              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
-              results
+              {Math.min(
+                (categoryCurrentPage - 1) * itemsPerPage + 1,
+                totalCount
+              )}{" "}
+              to {Math.min(categoryCurrentPage * itemsPerPage, totalCount)} of{" "}
+              {totalCount} results
             </div>
             <Pagination
-              pageNo={currentPage}
-              setPageNo={setCurrentPage}
+              pageNo={categoryCurrentPage}
+              setPageNo={setCategoryCurrentPage}
               totalPages={totalPages}
             />
           </div>
@@ -564,7 +598,7 @@ const MainCategories = () => {
                     }`}
                     placeholder="Name *"
                   />
-                  {errors.name && (
+                  {shouldShowError("name") && (
                     <p className="text-red-500 text-xs mt-1">{errors.name}</p>
                   )}
                 </div>

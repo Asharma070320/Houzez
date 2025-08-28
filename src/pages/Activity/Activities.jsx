@@ -123,7 +123,7 @@ const Activities = () => {
 
     setErrors({});
     handleSave();
-    handleImageUploadS();
+    handleImageUploadSuccess();
     setTouchedFields({});
     setShowAllErrors(false);
   };
