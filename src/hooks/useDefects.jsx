@@ -19,7 +19,7 @@ const useDefect = () => {
     videoLink: "",
     activityId: "",
     issueType: [],
-    severity: "Major",
+    severity: "",
     rootCauseId: "",
     preventiveActionId: "",
     image: "",
@@ -197,7 +197,7 @@ const useDefect = () => {
       videoLink: "",
       activityId: "",
       issueType: [],
-      severity: "Major",
+      severity: "",
       rootCauseId: "",
       preventiveActionId: "",
       image: "",
@@ -401,7 +401,7 @@ const useDefect = () => {
     // if (window.confirm("Are you sure you want to delete this defect?")) {
     // }
     await ctx.deleteDefect(id);
-    toast.success("Delete Successfully")
+    toast.success("Delete Successfully");
   };
 
   const toggleActive = async (id) => {
