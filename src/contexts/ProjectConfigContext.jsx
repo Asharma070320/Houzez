@@ -4,20 +4,50 @@
 // export const ProjectConfigContext = createContext({});
 
 // const ProjectConfigProvider = ({ children }) => {
-//   const [data, setData] = useState([]);
+//   const [data, setData] = useState(() => {
+//     // Initialize with persisted data if available
+//     const savedData = sessionStorage.getItem("projectConfigData");
+//     return savedData ? JSON.parse(savedData) : [];
+//   });
 //   const [loading, setLoading] = useState(false);
 //   const [error, setError] = useState(null);
-//   console.log({data},"componentdata");
-  
+//   const [currentProjectId, setCurrentProjectId] = useState(() => {
+//     return sessionStorage.getItem("currentProjectId") || null;
+//   });
+
+//   console.log({ data }, "componentdata");
+
+//   // Persist data whenever it changes
+//   // useEffect(() => {
+//   //   sessionStorage.setItem("projectConfigData", JSON.stringify(data));
+//   // }, [data]);
+
+//   // Persist current project ID
+//   useEffect(() => {
+//     if (currentProjectId) {
+//       sessionStorage.setItem("currentProjectId", currentProjectId);
+//     }
+//   }, [currentProjectId]);
+
 //   // Fetch project configs/components
 //   const fetchProjectConfigs = async (projectId) => {
 //     if (!projectId) return;
+
+//     setCurrentProjectId(projectId);
+
+//     // If we already have data for this project, don't refetch unless forced
+//     const savedProjectId = sessionStorage.getItem("currentProjectId");
+//     if (savedProjectId === projectId && data.length > 0) {
+//       return;
+//     }
 
 //     setLoading(true);
 //     setError(null);
 //     try {
 //       const res = await authApi.get(`client/projectConfig/index/${projectId}`);
 //       const configs = res?.data || [];
+//       console.log({ configs });
+//       console.log(res, "res is");
 //       console.log("project configs", configs);
 
 //       // Normalize data
@@ -41,6 +71,38 @@
 //     }
 //   };
 
+//   // Force refresh data (use this when you need to refresh from server)
+//   const refreshProjectConfigs = async (projectId) => {
+//     const projectIdToUse = projectId || currentProjectId;
+//     if (!projectIdToUse) return;
+
+//     setLoading(true);
+//     setError(null);
+//     try {
+//       const res = await authApi.get(
+//         `client/projectConfig/index/${projectIdToUse}`
+//       );
+//       const configs = res?.data || [];
+
+//       const normalizedConfigs = configs.map((config) => ({
+//         ...config,
+//         id: config._id || config.id,
+//         isActive: config.status === "active" || config.isActive === true,
+//         status: config.status || (config.isActive ? "active" : "inactive"),
+//         floors: config.floors || 0,
+//         elements: config.elements || 0,
+//         layouts: config.layouts || 0,
+//       }));
+
+//       setData(normalizedConfigs);
+//     } catch (err) {
+//       setError("Failed to fetch project configurations");
+//       console.error("Error fetching project configs:", err);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
 //   // Add new project config/component
 //   const addProjectConfig = async (configData) => {
 //     try {
@@ -50,7 +112,7 @@
 //       if (res?.success) {
 //         // Refresh the list after adding
 //         if (configData.projectId) {
-//           await fetchProjectConfigs(configData.projectId);
+//           await refreshProjectConfigs(configData.projectId);
 //         }
 //         return { success: true, data: res.data };
 //       }
@@ -216,7 +278,16 @@
 
 //   // Retry fetching
 //   const retryFetch = async (projectId) => {
-//     await fetchProjectConfigs(projectId);
+//     const projectIdToUse = projectId || currentProjectId;
+//     await refreshProjectConfigs(projectIdToUse);
+//   };
+
+//   // Clear persisted data (use when user logs out or switches projects)
+//   const clearPersistedData = () => {
+//     sessionStorage.removeItem("projectConfigData");
+//     sessionStorage.removeItem("currentProjectId");
+//     setData([]);
+//     setCurrentProjectId(null);
 //   };
 
 //   const values = {
@@ -225,13 +296,16 @@
 //     components: data, // Alias for components
 //     loading,
 //     error,
+//     currentProjectId,
 //     fetchProjectConfigs,
+//     refreshProjectConfigs,
 //     retryFetch,
 //     addProjectConfig,
 //     updateProjectConfig,
 //     deleteProjectConfig,
 //     getProjectConfig,
 //     addFloorsToComponent,
+//     clearPersistedData,
 //     setLoading,
 //     setError,
 //     clearError,
@@ -254,40 +328,21 @@ import { authApi } from "../api/axiosConfig";
 export const ProjectConfigContext = createContext({});
 
 const ProjectConfigProvider = ({ children }) => {
-  const [data, setData] = useState(() => {
-    // Initialize with persisted data if available
-    const savedData = sessionStorage.getItem('projectConfigData');
-    return savedData ? JSON.parse(savedData) : [];
-  });
+  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [currentProjectId, setCurrentProjectId] = useState(() => {
-    return sessionStorage.getItem('currentProjectId') || null;
-  });
+  const [currentProjectId, setCurrentProjectId] = useState(null);
 
-  console.log({data},"componentdata");
+  console.log({ data }, "componentdata");
 
-  // Persist data whenever it changes
-  useEffect(() => {
-    sessionStorage.setItem('projectConfigData', JSON.stringify(data));
-  }, [data]);
-
-  // Persist current project ID
-  useEffect(() => {
-    if (currentProjectId) {
-      sessionStorage.setItem('currentProjectId', currentProjectId);
-    }
-  }, [currentProjectId]);
-  
   // Fetch project configs/components
   const fetchProjectConfigs = async (projectId) => {
     if (!projectId) return;
 
     setCurrentProjectId(projectId);
-    
+
     // If we already have data for this project, don't refetch unless forced
-    const savedProjectId = sessionStorage.getItem('currentProjectId');
-    if (savedProjectId === projectId && data.length > 0) {
+    if (currentProjectId === projectId && data.length > 0) {
       return;
     }
 
@@ -296,6 +351,8 @@ const ProjectConfigProvider = ({ children }) => {
     try {
       const res = await authApi.get(`client/projectConfig/index/${projectId}`);
       const configs = res?.data || [];
+      console.log({ configs });
+      console.log(res, "res is");
       console.log("project configs", configs);
 
       // Normalize data
@@ -327,7 +384,9 @@ const ProjectConfigProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await authApi.get(`client/projectConfig/index/${projectIdToUse}`);
+      const res = await authApi.get(
+        `client/projectConfig/index/${projectIdToUse}`
+      );
       const configs = res?.data || [];
 
       const normalizedConfigs = configs.map((config) => ({
@@ -528,10 +587,8 @@ const ProjectConfigProvider = ({ children }) => {
     await refreshProjectConfigs(projectIdToUse);
   };
 
-  // Clear persisted data (use when user logs out or switches projects)
-  const clearPersistedData = () => {
-    sessionStorage.removeItem('projectConfigData');
-    sessionStorage.removeItem('currentProjectId');
+  // Clear data (use when user logs out or switches projects)
+  const clearData = () => {
     setData([]);
     setCurrentProjectId(null);
   };
@@ -551,7 +608,7 @@ const ProjectConfigProvider = ({ children }) => {
     deleteProjectConfig,
     getProjectConfig,
     addFloorsToComponent,
-    clearPersistedData,
+    clearData,
     setLoading,
     setError,
     clearError,

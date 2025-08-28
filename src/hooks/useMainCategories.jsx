@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -23,17 +23,22 @@ const useMainCategories = () => {
     setTotalPages,
     toggleStatus,
     total,
+    searchTerm, // Get from context
+    setSearchTerm, // Get from context
+    statusFilter, // Get from context
+    setStatusFilter, // Get from context
+    searchLoading, // Get from context
   } = GetCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
-
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   // Pagination state
@@ -47,6 +52,36 @@ const useMainCategories = () => {
     image: "/api/placeholder/40/40",
     isActive: true,
   });
+
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1);
+    }, 500),
+    []
+  );
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Mapped Categories (UI shape) with proper status handling
   const categories = useMemo(() => {
@@ -73,16 +108,17 @@ const useMainCategories = () => {
   }, [data]);
 
   // Enhanced filtering with proper status handling
-  const filteredCategories = useMemo(() => {
-    return categories.filter((category) => {
-      const matchesTab =
-        activeTab === "Active" ? category.isActive : !category.isActive;
-      const matchesSearch = category.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [categories, activeTab, searchTerm]);
+  const filteredCategories = categories;
+  // const filteredCategories = useMemo(() => {
+  //   return categories.filter((category) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? category.isActive : !category.isActive;
+  //     const matchesSearch = category.name
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [categories, activeTab, searchTerm]);
   const handleUploadSuccess = (imageUrl, file) => {
     setUploadedImageUrl(imageUrl);
     setImageFile(file);
@@ -125,31 +161,31 @@ const useMainCategories = () => {
     }
 
     // if (window.confirm(`Are you sure you want to delete "${category.name}"?`)) {
-      try {
-        setLoading(true);
-        const result = await deleteCategory(id);
+    try {
+      setLoading(true);
+      const result = await deleteCategory(id);
 
-        if (result.success) {
-          toast.success("Category deleted successfully");
-          // Refresh data
-          if (fetchCategories) {
-            await fetchCategories();
-          }
-          // Adjust pagination if needed
-          const newTotalCount = categories.length - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete category");
+      if (result.success) {
+        toast.success("Category deleted successfully");
+        // Refresh data
+        if (fetchCategories) {
+          await fetchCategories();
         }
-      } catch (err) {
-        console.error("Error deleting category:", err);
-        toast.error("Failed to delete category");
-      } finally {
-        setLoading(false);
+        // Adjust pagination if needed
+        const newTotalCount = categories.length - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
+        }
+      } else {
+        toast.error(result.error || "Failed to delete category");
       }
+    } catch (err) {
+      console.error("Error deleting category:", err);
+      toast.error("Failed to delete category");
+    } finally {
+      setLoading(false);
+    }
     // }
   };
   // ---------Pagination calculations -------------
@@ -167,9 +203,16 @@ const useMainCategories = () => {
   // }, [activeTab, searchTerm, itemsPerPage]);
 
   // Calculate active/inactive counts
-  const activeCount = categories.filter((cat) => cat.isActive).length;
-  const inactiveCount = categories.length - activeCount;
+  // const activeCount = categories.filter((cat) => cat.isActive).length;
+  // const inactiveCount = categories.length - activeCount;
 
+  const activeCount = useMemo(() => {
+    return categories.filter((dict) => dict.status === "active").length;
+  }, [categories]);
+
+  const inactiveCount = useMemo(() => {
+    return categories.filter((dict) => dict.status !== "active").length;
+  }, [categories]);
   // Modal operations
   const openAddModal = () => {
     setEditingCategory(null);
@@ -468,6 +511,11 @@ const useMainCategories = () => {
     activeCount,
     inactiveCount,
     allCategories: categories,
+
+    //search
+    searchLoading,
+    localSearchTerm,
+    handleSearchChange,
 
     // State setters
     setActiveTab,

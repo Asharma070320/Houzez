@@ -17,7 +17,7 @@ const SubCategories = () => {
   const {
     // State
     activeTab,
-    searchTerm,
+    searchSubTerm,
     isModalOpen,
     editingSubCategory,
     modalData,
@@ -38,7 +38,7 @@ const SubCategories = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
+    setSearchSubTerm,
     setSelectedCategory,
     setCurrentPage,
     setItemsPerPage,
@@ -62,7 +62,12 @@ const SubCategories = () => {
     handleUploadSuccess,
     handleUploadError,
     handleUploadStart,
+    //search
+    searchSubLoading,
+    localSearchTerm,
+    handleSearchChange,
   } = useSubCategories();
+  console.log({ searchSubLoading });
 
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
@@ -147,6 +152,9 @@ const SubCategories = () => {
     );
   }
 
+  {
+    searchSubLoading && <p className="text-sm text-gray-500">Searching...</p>;
+  }
   if (error) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -192,8 +200,8 @@ const SubCategories = () => {
                 type="text"
                 placeholder="Search by Name..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
 

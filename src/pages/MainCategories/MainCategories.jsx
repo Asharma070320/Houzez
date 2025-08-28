@@ -17,7 +17,7 @@ const MainCategories = () => {
   const {
     // State
     activeTab,
-    searchTerm,
+
     isModalOpen,
     editingCategory,
     modalData,
@@ -42,7 +42,6 @@ const MainCategories = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
 
     // Modal operations
     openAddModal,
@@ -62,8 +61,11 @@ const MainCategories = () => {
     updateModalData,
     handleImageUpload,
     fetchCategories,
+    searchLoading,
+    localSearchTerm,
+    handleSearchChange,
   } = useMainCategories();
-
+  console.log({ searchLoading });
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
@@ -142,6 +144,9 @@ const MainCategories = () => {
       </div>
     );
   }
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
+  }
 
   if (error) {
     return (
@@ -188,8 +193,8 @@ const MainCategories = () => {
                 type="text"
                 placeholder="Search by Name..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
 
@@ -633,7 +638,7 @@ const MainCategories = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -653,7 +658,7 @@ const MainCategories = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button

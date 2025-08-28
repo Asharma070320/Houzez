@@ -11,9 +11,13 @@ const PredictiveDictionaryContext = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
+
+  //add these
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchLoading, setSearchLoading] = useState(false);
+
+  //add these
   const fetchPredictiveDictionaryData = async (isSearch = false) => {
     try {
       if (isSearch) {
@@ -53,6 +57,8 @@ const PredictiveDictionaryContext = ({ children }) => {
       }
     }
   };
+
+  //add this useEffect
 
   useEffect(() => {
     setCurrentPage(1);
