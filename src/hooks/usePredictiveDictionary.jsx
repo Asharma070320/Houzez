@@ -6,6 +6,7 @@ const usePredictiveDictionary = () => {
   const {
     predictiveDictionaryData,
     loading,
+    searchLoading,
     error,
     fetchPredictiveDictionaryData,
     addPredictiveDictionary,
@@ -19,10 +20,14 @@ const usePredictiveDictionary = () => {
     setTotalPages,
     totalCount,
     toggleStatus,
+    searchTerm, // Get searchTerm from context
+    setSearchTerm, // Get setSearchTerm from context
+    statusFilter, // Get statusFilter from context
+    setStatusFilter, // Get setStatusFilter from context
   } = usePredictiveDictionaryContext();
 
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDictionary, setEditingDictionary] = useState(null);
 
@@ -32,34 +37,53 @@ const usePredictiveDictionary = () => {
     status: "active",
   });
 
+  useEffect(() => {
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
+
   const dictionaries = useMemo(() => {
-    return (predictiveDictionaryData || []).map((item) => ({
-      _id: item._id,
-      shortCode: item.shortCode,
-      description: item.description,
-      status: item.status || "active",
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt,
-    }));
+    return predictiveDictionaryData || [];
   }, [predictiveDictionaryData]);
 
-  const filteredDictionaries = useMemo(() => {
-    return dictionaries.filter((dictionary) => {
-      const matchesTab =
-        activeTab === "Active"
-          ? dictionary.status === "active"
-          : dictionary.status !== "active";
-      const matchesSearch =
-        dictionary.shortCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        dictionary.description.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [dictionaries, activeTab, searchTerm]);
+  // Remove frontend filtering since it's now handled by the backend
+  const filteredDictionaries = dictionaries;
 
-  const activeCount = dictionaries.filter(
-    (dict) => dict.status === "active"
-  ).length;
-  const inactiveCount = dictionaries.length - activeCount;
+  const activeCount = useMemo(() => {
+    return dictionaries.filter((dict) => dict.status === "active").length;
+  }, [dictionaries]);
+
+  const inactiveCount = useMemo(() => {
+    return dictionaries.filter((dict) => dict.status !== "active").length;
+  }, [dictionaries]);
+
+  // const dictionaries = useMemo(() => {
+  //   return (predictiveDictionaryData || []).map((item) => ({
+  //     _id: item._id,
+  //     shortCode: item.shortCode,
+  //     description: item.description,
+  //     status: item.status || "active",
+  //     createdAt: item.createdAt,
+  //     updatedAt: item.updatedAt,
+  //   }));
+  // }, [predictiveDictionaryData]);
+
+  // const filteredDictionaries = useMemo(() => {
+  //   return dictionaries.filter((dictionary) => {
+  //     const matchesTab =
+  //       activeTab === "Active"
+  //         ? dictionary.status === "active"
+  //         : dictionary.status !== "active";
+  //     const matchesSearch =
+  //       dictionary.shortCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       dictionary.description.toLowerCase().includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [dictionaries, activeTab, searchTerm]);
+
+  // const activeCount = dictionaries.filter(
+  //   (dict) => dict.status === "active"
+  // ).length;
+  // const inactiveCount = dictionaries.length - activeCount;
 
   const openAddModal = () => {
     setEditingDictionary(null);
@@ -142,7 +166,9 @@ const usePredictiveDictionary = () => {
       const newStatus = dictionary.status === "active" ? "inactive" : "active";
       await toggleStatus(id);
       toast.success(
-        `Predictive dictionary ${newStatus === "active" ? "activated" : "deactivated"}`
+        `Predictive dictionary ${
+          newStatus === "active" ? "activated" : "deactivated"
+        }`
       );
     } catch (err) {
       toast.error("Failed to update predictive dictionary status");
@@ -160,6 +186,7 @@ const usePredictiveDictionary = () => {
     editingDictionary,
     modalData,
     loading,
+    searchLoading,
     error,
     filteredDictionaries,
     totalCount,
@@ -179,6 +206,7 @@ const usePredictiveDictionary = () => {
     handleDelete,
     toggleActive,
     updateModalData,
+    setSearchTerm,
   };
 };
 

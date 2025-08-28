@@ -51,6 +51,7 @@ const Ncr = () => {
     getSeverityColor,
     getStatusColor,
   } = useNcr();
+  console.log({ filteredNcrs });
 
   if (loading) {
     return (
@@ -217,7 +218,7 @@ const Ncr = () => {
                         <div className="flex items-center">
                           <div>
                             <div className="text-gray-900 font-medium">
-                              {ncr.socmNumber}
+                              {ncr.ncrNumber}
                             </div>
                             {ncr.isNcr && (
                               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">

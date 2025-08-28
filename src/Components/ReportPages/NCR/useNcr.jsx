@@ -35,6 +35,7 @@ const useNcr = () => {
       fetchNcrs(projectId);
     }
   }, [projectId]);
+  console.log(ncrs?.[0]?.ncrNumber);
 
   // Transform NCRs data for consistent structure
   const ncrsData = useMemo(() => {
@@ -66,6 +67,7 @@ const useNcr = () => {
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       defectImages: item.defect || [],
+      ncrNumber: item?.ncrNumber || "NA",
     }));
   }, [ncrs]);
 

@@ -1,7 +1,1283 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  User,
+  AlertTriangle,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  Download,
+  ExternalLink,
+  Building,
+  DollarSign,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Eye,
+  Users,
+  Tag,
+  Layers,
+  Activity,
+  MessageSquare,
+  History,
+  Info,
+  Play,
+  Share2,
+  IndianRupee,
+  X,
+} from "lucide-react";
+import { useNcrContext } from "./NcrContext";
+// Import toast if you're using react-hot-toast or similar
+// import toast from 'react-hot-toast';
 
-const NcrDetails = () => {
-  return <div>NcrDetails</div>;
+const EnhancedNcrDetail = () => {
+  const { projectId, ncrId } = useParams();
+  const navigate = useNavigate();
+  const { getNcr, loading, error, ncrData, setNcrData } = useNcrContext();
+  console.log({ ncrData });
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [activeTab, setActiveTab] = useState("overview");
+  const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
+
+  useEffect(() => {
+    const fetchNcrDetail = async () => {
+      if (ncrId) {
+        const result = await getNcr(ncrId);
+        if (result.success) {
+          // Data is now available in the context's ncrData state
+          console.log("NCR data loaded:", result.data);
+        } else {
+          console.error(result.error);
+          // toast.error(result.error);
+        }
+      }
+    };
+
+    fetchNcrDetail();
+  }, [ncrId]);
+
+  const handleBack = () => {
+    navigate(`/qms/${projectId}/ncr`);
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatDateOnly = (dateString) => {
+    if (!dateString) return "N/A";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  const getImageUrl = (filename) => {
+    return `${imageUrl}/Socm/${filename}`;
+  };
+
+  const handleImageClick = (imageData) => {
+    console.log("Image clicked:", imageData); // Debug log
+    setSelectedImage(imageData);
+  };
+
+  const handleDownloadImage = (filename) => {
+    const imageUrl = getImageUrl(filename);
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = filename;
+    link.target = "_blank";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const getSeverityColor = (severity) => {
+    const colors = {
+      low: "bg-green-100 text-green-800 border-green-200",
+      medium: "bg-yellow-100 text-yellow-800 border-yellow-200",
+      major: "bg-orange-100 text-orange-800 border-orange-200",
+      critical: "bg-red-100 text-red-800 border-red-200",
+    };
+    return (
+      colors[severity?.toLowerCase()] ||
+      "bg-gray-100 text-gray-800 border-gray-200"
+    );
+  };
+
+  const getStatusColor = (status) => {
+    const colors = {
+      pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
+      "in progress": "bg-blue-100 text-blue-800 border-blue-200",
+      completed: "bg-green-100 text-green-800 border-green-200",
+      reassigned: "bg-purple-100 text-purple-800 border-purple-200",
+      closed: "bg-gray-100 text-gray-800 border-gray-200",
+    };
+    return (
+      colors[status?.toLowerCase()] ||
+      "bg-gray-100 text-gray-800 border-gray-200"
+    );
+  };
+
+  const isVideoFile = (fileName) => {
+    const videoExtensions = [".mp4", ".avi", ".mov", ".wmv", ".flv", ".webm"];
+    return videoExtensions.some((ext) => fileName?.toLowerCase().includes(ext));
+  };
+
+  const parseComments = (commentString) => {
+    if (!commentString) return [];
+    return commentString.split("$$#$$").filter((comment) => comment.trim());
+  };
+
+  const getIssueTypeCount = () => {
+    const types = ncrData.issueType || {};
+    return Object.values(types).filter(Boolean).length;
+  };
+
+  const getDaysOverdue = () => {
+    if (!ncrData?.targetDate) return null;
+    const target = new Date(ncrData?.targetDate);
+    const today = new Date();
+    const diffTime = today - target;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : null;
+  };
+
+  const overdueDays = getDaysOverdue();
+  if (loading) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading NCR details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
+        <div className="text-center">
+          <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-4" />
+          <p className="text-gray-500 text-lg mb-2">Error loading NCR</p>
+          <p className="text-red-500 text-sm mb-4">{error}</p>
+          <button
+            onClick={handleBack}
+            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ncrData) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
+        <div className="text-center">
+          <AlertTriangle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-500 text-lg">NCR not found</p>
+          <button
+            onClick={handleBack}
+            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="bg-gray-50 min-h-screen">
+      {/* Hero Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-6">
+            {/* Navigation */}
+            <div className="flex items-center gap-4 mb-6">
+              <button
+                onClick={handleBack}
+                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                <span className="hidden sm:inline">Back to NCRs</span>
+              </button>
+              <div className="text-sm text-gray-500">
+                {ncrData.projectId?.name} / NCRs / {ncrData.socmNumber}
+              </div>
+            </div>
+
+            {/* Header Content */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex-1">
+                <div className="flex items-center gap-4 mb-2">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                    {ncrData.socmNumber}
+                  </h1>
+                  {ncrData.isNcr && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 border border-red-200">
+                      <AlertTriangle className="w-4 h-4 mr-1" />
+                      NCR
+                    </span>
+                  )}
+                </div>
+                <p className="text-lg text-gray-600 mb-4">
+                  {ncrData.elementName}
+                </p>
+                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                  <div className="flex items-center gap-1">
+                    <Building className="w-4 h-4" />
+                    {ncrData.locationId?.towerName} -{" "}
+                    {ncrData.subLocationId?.floorName}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4" />
+                    Created {formatDateOnly(ncrData.createdAt)}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Activity className="w-4 h-4" />
+                    {ncrData.categoryId?.name}
+                  </div>
+                </div>
+              </div>
+
+              {/* Status Badges */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`px-4 py-2 rounded-lg text-sm font-medium border ${getSeverityColor(
+                      ncrData.severity
+                    )}`}
+                  >
+                    {ncrData.severity} Severity
+                  </span>
+                  <span
+                    className={`px-4 py-2 rounded-lg text-sm font-medium border ${getStatusColor(
+                      ncrData.socmStatus
+                    )}`}
+                  >
+                    {ncrData.socmStatus}
+                  </span>
+                </div>
+                {overdueDays && (
+                  <span className="px-4 py-2 rounded-lg text-sm font-medium bg-red-50 text-red-700 border border-red-200">
+                    {overdueDays} days overdue
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Tabs */}
+        <div className="mb-8">
+          <div className="border-b border-gray-200">
+            <nav className="-mb-px flex space-x-8">
+              {[
+                { id: "overview", label: "Overview", icon: Info },
+                { id: "media", label: "Evidence", icon: ImageIcon },
+                { id: "timeline", label: "Timeline", icon: History },
+                { id: "personnel", label: "Personnel", icon: Users },
+              ].map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`flex items-center gap-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === id
+                      ? "border-blue-500 text-blue-600"
+                      : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === "overview" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Main Details */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Project Information */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                    <Building className="w-5 h-5 text-blue-500" />
+                    Project Information
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Project Name
+                        </label>
+                        <p className="text-lg font-medium text-gray-900 mt-1">
+                          {ncrData.projectId?.name}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Location Code
+                        </label>
+                        <p className="text-gray-900 mt-1 font-mono">
+                          {ncrData.projectId?.locationCode}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Project Type
+                        </label>
+                        <span className="inline-block mt-1 ml-2 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium capitalize">
+                          {ncrData.projectId?.projectType}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Address
+                        </label>
+                        <p className="text-gray-900 mt-1">
+                          {ncrData.projectId?.location?.address}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Zip Code
+                        </label>
+                        <p className="text-gray-900 mt-1">
+                          {ncrData.projectId?.zipcode}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Coordinates
+                        </label>
+                        <p className="text-gray-900 mt-1 font-mono text-sm">
+                          {ncrData.projectId?.location?.latitude},{" "}
+                          {ncrData.projectId?.location?.longitude}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Issue Details */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5 text-orange-500" />
+                    Issue Details
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Defect Type
+                        </label>
+                        <p className="text-lg font-medium text-gray-900 mt-1">
+                          {ncrData.defectId?.name}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Category
+                        </label>
+                        <div className="mt-1 flex items-center gap-2">
+                          <div
+                            className="w-3 h-3 rounded-full"
+                            style={{
+                              backgroundColor: ncrData.categoryId?.color,
+                            }}
+                          ></div>
+                          <span className="font-medium text-gray-900">
+                            {ncrData.categoryId?.name}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Sub-Category
+                        </label>
+                        <div className="mt-1 flex items-center gap-2">
+                          <div
+                            className="w-3 h-3 rounded-full"
+                            style={{
+                              backgroundColor: ncrData.subCategoryId?.color,
+                            }}
+                          ></div>
+                          <span className="font-medium text-gray-900">
+                            {ncrData.subCategoryId?.name}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Activity
+                        </label>
+                        <p className="text-lg font-medium text-gray-900 mt-1">
+                          {ncrData.activityId?.activityName ||
+                            ncrData.activityId?.name}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                          Element Name
+                        </label>
+                        <p className="text-gray-900 mt-1">
+                          {ncrData.elementName}
+                        </p>
+                      </div>
+                      {ncrData.defectId?.videoLink && (
+                        <div>
+                          <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                            Reference Video
+                          </label>
+                          <a
+                            href={ncrData.defectId.videoLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-1 pl-5 inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 transition-colors"
+                          >
+                            <Play className="w-4 h-4" />
+                            Watch Video
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Issue Types */}
+                  <div className="mt-6 pt-6 border-t border-gray-100">
+                    <label className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3 block">
+                      Issue Classification ({getIssueTypeCount()} types)
+                    </label>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {[
+                        {
+                          key: "workmanShip",
+                          label: "Workmanship",
+                          icon: "🔨",
+                        },
+                        { key: "material", label: "Material", icon: "📦" },
+                        {
+                          key: "designDeviation",
+                          label: "Design Deviation",
+                          icon: "📐",
+                        },
+                        { key: "method", label: "Method", icon: "⚙️" },
+                      ].map(({ key, label, icon }) => (
+                        <div
+                          key={key}
+                          className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
+                            ncrData.issueType?.[key]
+                              ? "bg-green-50 border-green-200 text-green-800"
+                              : "bg-gray-50 border-gray-200 text-gray-500"
+                          }`}
+                        >
+                          <span className="text-lg">{icon}</span>
+                          <div className="flex items-center gap-2">
+                            <div
+                              className={`w-2 h-2 rounded-full ${
+                                ncrData.issueType?.[key]
+                                  ? "bg-green-500"
+                                  : "bg-gray-300"
+                              }`}
+                            ></div>
+                            <span className="font-medium text-sm">{label}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Location Details */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-red-500" />
+                    Location Details
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="text-center p-4 bg-gray-50 rounded-lg">
+                      <Building className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                      <label className="text-sm font-medium text-gray-500 uppercase tracking-wide block">
+                        Tower/Building
+                      </label>
+                      <p className="text-lg font-semibold text-gray-900 mt-1">
+                        {ncrData.locationId?.towerName}
+                      </p>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {ncrData.locationId?.floors} floors
+                      </p>
+                    </div>
+                    <div className="text-center p-4 bg-gray-50 rounded-lg">
+                      <Layers className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                      <label className="text-sm font-medium text-gray-500 uppercase tracking-wide block">
+                        Floor/Level
+                      </label>
+                      <p className="text-lg font-semibold text-gray-900 mt-1">
+                        {ncrData.subLocationId?.floorName}
+                      </p>
+                      <p className="text-sm text-gray-500 mt-1">
+                        Structure: {ncrData.subLocationId?.structure}
+                      </p>
+                    </div>
+                    <div className="text-center p-4 bg-gray-50 rounded-lg">
+                      <Tag className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                      <label className="text-sm font-medium text-gray-500 uppercase tracking-wide block">
+                        Element
+                      </label>
+                      <p className="text-lg font-semibold text-gray-900 mt-1">
+                        {ncrData.elementName}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-8">
+              {/* Key Metrics */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    Key Metrics
+                  </h2>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <IndianRupee className="w-5 h-5 text-yellow-600" />
+                      <span className="font-medium text-gray-700">
+                        Amount to Hold
+                      </span>
+                    </div>
+                    <span className="text-xl font-bold text-yellow-700">
+                      ₹{ncrData.amountToHold || "0"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <History className="w-5 h-5 text-blue-600" />
+                      <span className="font-medium text-gray-700">Updates</span>
+                    </div>
+                    <span className="text-xl font-bold text-blue-700">
+                      {ncrData.reassignedUpdates?.length || 0}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-5 h-5 text-purple-600" />
+                      <span className="font-medium text-gray-700">
+                        Evidence Files
+                      </span>
+                    </div>
+                    <span className="text-xl font-bold text-purple-700">
+                      {ncrData.defect?.length || 0}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Timeline Summary */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-green-500" />
+                    Timeline Summary
+                  </h2>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-sm text-gray-600">Observed</span>
+                    <span className="font-medium text-gray-900">
+                      {formatDateOnly(ncrData.observationDate)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-sm text-gray-600">Target Date</span>
+                    <span
+                      className={`font-medium ${
+                        overdueDays ? "text-red-600" : "text-gray-900"
+                      }`}
+                    >
+                      {formatDateOnly(ncrData.targetDate)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-sm text-gray-600">Created</span>
+                    <span className="font-medium text-gray-900">
+                      {formatDateOnly(ncrData.createdAt)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-sm text-gray-600">Last Updated</span>
+                    <span className="font-medium text-gray-900">
+                      {formatDateOnly(ncrData.updatedAt)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "media" && (
+          <div className="space-y-8">
+            {/* Evidence Files */}
+            {ncrData.defect && ncrData.defect.length > 0 ? (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-blue-500" />
+                    Defect Evidence ({ncrData.defect.length} files)
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {ncrData.defect.map((defectItem, index) => (
+                      <div
+                        key={index}
+                        className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow"
+                      >
+                        {/* Image Preview */}
+                        <div className="relative aspect-video bg-gray-100">
+                          {isVideoFile(defectItem.fileName) ? (
+                            <div className="flex items-center justify-center h-full bg-purple-100">
+                              <div className="text-center">
+                                <Video className="w-12 h-12 text-purple-600 mx-auto mb-2" />
+                                <p className="text-purple-800 font-medium text-sm">
+                                  Video File
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="relative group h-full">
+                              <img
+                                src={getImageUrl(defectItem.fileName)}
+                                alt={defectItem.fileName}
+                                className="w-full h-full object-cover cursor-pointer"
+                                onClick={() => {
+                                  console.log("Direct image click"); // Debug
+                                  handleImageClick({
+                                    url: getImageUrl(defectItem.fileName),
+                                    filename: defectItem.fileName,
+                                    comments: parseComments(defectItem.comment),
+                                    type: "Defect Evidence",
+                                  });
+                                }}
+                              />
+                              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDownloadImage(defectItem.fileName);
+                                  }}
+                                  className="p-2 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                  title="Download"
+                                >
+                                  <Download className="w-4 h-4 text-gray-700" />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* File Info */}
+                        <div className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h3 className="font-semibold text-gray-900 truncate text-sm">
+                              {defectItem.fileName}
+                            </h3>
+                            <span
+                              className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
+                                isVideoFile(defectItem.fileName)
+                                  ? "bg-purple-100 text-purple-800"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {isVideoFile(defectItem.fileName)
+                                ? "Video"
+                                : "Image"}
+                            </span>
+                          </div>
+
+                          {/* Action Buttons */}
+                          <div className="flex items-center gap-2 mb-3">
+                            <button
+                              onClick={() =>
+                                handleImageClick({
+                                  url: getImageUrl(defectItem.fileName),
+                                  filename: defectItem.fileName,
+                                  comments: parseComments(defectItem.comment),
+                                  type: "Defect Evidence",
+                                })
+                              }
+                              className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-xs font-medium"
+                            >
+                              <Eye className="w-3 h-3" />
+                              View
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleDownloadImage(defectItem.fileName)
+                              }
+                              className="flex items-center gap-1 px-3 py-1.5 bg-gray-50 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-xs font-medium"
+                            >
+                              <Download className="w-3 h-3" />
+                              Download
+                            </button>
+                          </div>
+
+                          {/* Comments */}
+                          {defectItem.comment && (
+                            <div className="pt-3 border-t border-gray-100">
+                              <h4 className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
+                                <MessageSquare className="w-3 h-3" />
+                                Comments (
+                                {parseComments(defectItem.comment).length})
+                              </h4>
+                              <div className="space-y-2 max-h-20 overflow-y-auto">
+                                {parseComments(defectItem.comment).map(
+                                  (comment, commentIndex) => (
+                                    <div
+                                      key={commentIndex}
+                                      className="bg-gray-50 p-2 rounded text-xs text-gray-700 border-l-2 border-blue-400"
+                                    >
+                                      {comment}
+                                    </div>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+                <ImageIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  No Evidence Files
+                </h3>
+                <p className="text-gray-500">
+                  No images or videos have been uploaded for this SOCM.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "timeline" && (
+          <div className="space-y-8">
+            {/* Progress Updates Timeline */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+              <div className="p-6 border-b border-gray-100">
+                <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                  <History className="w-5 h-5 text-indigo-500" />
+                  Progress Timeline ({ncrData.reassignedUpdates?.length ||
+                    0}{" "}
+                  updates)
+                </h2>
+              </div>
+              <div className="p-6">
+                {ncrData.reassignedUpdates &&
+                ncrData.reassignedUpdates.length > 0 ? (
+                  <div className="relative">
+                    {/* Timeline line */}
+                    <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+
+                    <div className="space-y-8">
+                      {ncrData.reassignedUpdates.map((update, index) => (
+                        <div
+                          key={index}
+                          className="relative flex items-start gap-6"
+                        >
+                          {/* Timeline node */}
+                          <div className="flex-shrink-0 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center relative z-10">
+                            <span className="text-white font-bold text-sm">
+                              {index + 1}
+                            </span>
+                          </div>
+
+                          {/* Update content */}
+                          <div className="flex-1 bg-gray-50 rounded-xl p-6">
+                            <div className="flex items-center justify-between mb-4">
+                              <h3 className="font-semibold text-gray-900">
+                                Update #{index + 1}
+                              </h3>
+                              <span className="text-sm text-gray-500">
+                                {formatDate(update.reassignedDate)}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {update.reassignedReason && (
+                                <div>
+                                  <label className="text-sm font-medium text-gray-600">
+                                    Reason
+                                  </label>
+                                  <p className="text-gray-900 mt-1 whitespace-pre-line">
+                                    {update.reassignedReason}
+                                  </p>
+                                </div>
+                              )}
+                              {update.remark && (
+                                <div>
+                                  <label className="text-sm font-medium text-gray-600">
+                                    Remarks
+                                  </label>
+                                  <p className="text-gray-900 mt-1">
+                                    {update.remark}
+                                  </p>
+                                </div>
+                              )}
+                              {update.costOfRepair && (
+                                <div>
+                                  <label className="text-sm font-medium text-gray-600">
+                                    Cost of Repair
+                                  </label>
+                                  <p className="text-green-700 font-semibold mt-1">
+                                    ₹{update.costOfRepair}
+                                  </p>
+                                </div>
+                              )}
+                              {update.assignedTo && (
+                                <div>
+                                  <label className="text-sm font-medium text-gray-600">
+                                    Assigned To
+                                  </label>
+                                  <p className="text-gray-900 mt-1 font-mono text-sm">
+                                    {update.assignedTo}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Photos */}
+                            {(update.reassignedIssuePhoto?.length > 0 ||
+                              update.coorectivePhoto?.length > 0) && (
+                              <div className="mt-4 pt-4 border-t border-gray-200">
+                                <label className="text-sm font-medium text-gray-600 mb-3 block">
+                                  Attached Photos (
+                                  {(update.reassignedIssuePhoto?.length || 0) +
+                                    (update.coorectivePhoto?.length || 0)}{" "}
+                                  files)
+                                </label>
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                                  {update.reassignedIssuePhoto?.map(
+                                    (photo, photoIndex) => (
+                                      <div
+                                        key={`issue-${photoIndex}`}
+                                        className="relative group cursor-pointer aspect-square"
+                                      >
+                                        <img
+                                          src={getImageUrl(photo)}
+                                          alt={`Issue Photo ${photoIndex + 1}`}
+                                          className="w-full h-full object-cover rounded-lg border border-gray-200 hover:shadow-lg transition-shadow"
+                                          onClick={() => {
+                                            console.log(
+                                              "Timeline issue photo click"
+                                            ); // Debug
+                                            handleImageClick({
+                                              url: getImageUrl(photo),
+                                              filename: photo,
+                                              type: "Issue Photo",
+                                              index: photoIndex + 1,
+                                              updateNumber: index + 1,
+                                            });
+                                          }}
+                                        />
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                          <button
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              console.log(
+                                                "Timeline issue eye click"
+                                              ); // Debug
+                                              handleImageClick({
+                                                url: getImageUrl(photo),
+                                                filename: photo,
+                                                type: "Issue Photo",
+                                                index: photoIndex + 1,
+                                                updateNumber: index + 1,
+                                              });
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                          >
+                                            <Eye className="w-4 h-4 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                          <button
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleDownloadImage(photo);
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                            title="Download"
+                                          >
+                                            <Download className="w-3 h-3 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-red-600 via-red-600/80 to-transparent rounded-b-lg">
+                                          <span className="block text-white text-xs p-1 font-medium">
+                                            Issue {photoIndex + 1}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    )
+                                  )}
+
+                                  {update.coorectivePhoto?.map(
+                                    (photo, photoIndex) => (
+                                      <div
+                                        key={`corrective-${photoIndex}`}
+                                        className="relative group cursor-pointer aspect-square"
+                                      >
+                                        <img
+                                          src={getImageUrl(photo)}
+                                          alt={`Corrective Photo ${
+                                            photoIndex + 1
+                                          }`}
+                                          className="w-full h-full object-cover rounded-lg border border-gray-200 hover:shadow-lg transition-shadow"
+                                          onClick={() => {
+                                            console.log(
+                                              "Timeline corrective photo click"
+                                            ); // Debug
+                                            handleImageClick({
+                                              url: getImageUrl(photo),
+                                              filename: photo,
+                                              type: "Corrective Photo",
+                                              index: photoIndex + 1,
+                                              updateNumber: index + 1,
+                                            });
+                                          }}
+                                        />
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                          <button
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              console.log(
+                                                "Timeline corrective eye click"
+                                              ); // Debug
+                                              handleImageClick({
+                                                url: getImageUrl(photo),
+                                                filename: photo,
+                                                type: "Corrective Photo",
+                                                index: photoIndex + 1,
+                                                updateNumber: index + 1,
+                                              });
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                          >
+                                            <Eye className="w-4 h-4 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                          <button
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleDownloadImage(photo);
+                                            }}
+                                            className="p-1 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full shadow-lg transition-colors"
+                                            title="Download"
+                                          >
+                                            <Download className="w-3 h-3 text-gray-700" />
+                                          </button>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-green-600 via-green-600/80 to-transparent rounded-b-lg">
+                                          <span className="block text-white text-xs p-1 font-medium">
+                                            Fix {photoIndex + 1}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <History className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                      No Updates Yet
+                    </h3>
+                    <p className="text-gray-500">
+                      This SOCM has no progress updates recorded.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "personnel" && (
+          <div className="space-y-8">
+            {/* Personnel Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Inspector */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Eye className="w-5 h-5 text-blue-500" />
+                    Inspector
+                  </h3>
+                </div>
+                <div className="p-6">
+                  <div className="text-center mb-4">
+                    <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <User className="w-8 h-8 text-blue-600" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900">
+                      {ncrData.inspectorId?.firstName}
+                    </h4>
+                    <p className="text-sm text-gray-500 capitalize">
+                      {ncrData.inspectorId?.role}
+                    </p>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Email:</span>
+                      <span className="text-gray-900">
+                        {ncrData.inspectorId?.email}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Phone:</span>
+                      <span className="text-gray-900">
+                        {ncrData.inspectorId?.phone}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contractor */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Building className="w-5 h-5 text-green-500" />
+                    Contractor
+                  </h3>
+                </div>
+                <div className="p-6">
+                  <div className="text-center mb-4">
+                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Users className="w-8 h-8 text-green-600" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900">
+                      {ncrData.contractorId?.name}
+                    </h4>
+                    <p className="text-sm text-gray-500">Primary Contractor</p>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Email:</span>
+                      <span className="text-gray-900">
+                        {ncrData.contractorId?.email}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Phone:</span>
+                      <span className="text-gray-900">
+                        {ncrData.contractorId?.phone}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sub-Contractor */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="p-6 border-b border-gray-100">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <User className="w-5 h-5 text-purple-500" />
+                    Sub-Contractor
+                  </h3>
+                </div>
+                <div className="p-6">
+                  <div className="text-center mb-4">
+                    <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <User className="w-8 h-8 text-purple-600" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900">
+                      {ncrData.subContractorId?.firstName}
+                    </h4>
+                    <p className="text-sm text-gray-500 capitalize">
+                      {ncrData.subContractorId?.role}
+                    </p>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Email:</span>
+                      <span className="text-gray-900">
+                        {ncrData.subContractorId?.email}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">Phone:</span>
+                      <span className="text-gray-900">
+                        {ncrData.subContractorId?.phone}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Enhanced Image Modal */}
+      {selectedImage && (
+        <div className="fixed inset-0 bg-black/60 bg-opacity-80 flex items-center justify-center z-50 p-4">
+          <div className="relative max-w-6xl max-h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
+            {/* Modal Header */}
+            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white">
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  {selectedImage.type && selectedImage.updateNumber
+                    ? `Update ${selectedImage.updateNumber} - ${selectedImage.type} ${selectedImage.index}`
+                    : selectedImage.type
+                    ? `${selectedImage.type}${
+                        selectedImage.index ? ` ${selectedImage.index}` : ""
+                      }`
+                    : selectedImage.filename}
+                </h3>
+                {selectedImage.type && (
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      selectedImage.type.includes("Issue")
+                        ? "bg-red-100 text-red-800"
+                        : selectedImage.type.includes("Corrective")
+                        ? "bg-green-100 text-green-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
+                    {selectedImage.type}
+                  </span>
+                )}
+              </div>
+              <div className="flex ml-2 items-center gap-3">
+                <button
+                  onClick={() => handleDownloadImage(selectedImage.filename)}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded-lg transition-colors text-sm font-medium"
+                >
+                  <Download className="w-4 h-4" />
+                  Download
+                </button>
+                <button
+                  onClick={() => setSelectedImage(null)}
+                  className="text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Content */}
+            <div
+              className="relative overflow-auto"
+              style={{ maxHeight: "calc(95vh - 140px)" }}
+            >
+              <div className="p-6 bg-gray-50">
+                <div className="flex justify-center">
+                  <img
+                    src={selectedImage.url}
+                    alt={selectedImage.filename}
+                    className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Image Details */}
+              {/* <div className="bg-white p-4 border-t border-gray-200">
+                                                <div className="flex items-center justify-between text-sm text-gray-600">
+                                                  <span>Filename: {selectedImage.filename}</span>
+                                                  <button
+                                                    onClick={() =>
+                                                      navigator.clipboard.writeText(selectedImage.url)
+                                                    }
+                                                    className="text-blue-600 hover:text-blue-800 font-medium"
+                                                  >
+                                                    Copy URL
+                                                  </button>
+                                                </div>
+                                              </div> */}
+
+              {/* Comments Section */}
+              {selectedImage.comments && selectedImage.comments.length > 0 && (
+                <div className="border-t border-gray-200 bg-gray-50 p-4">
+                  <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" />
+                    Comments ({selectedImage.comments.length})
+                  </h4>
+                  <div className="space-y-3 max-h-40 overflow-y-auto">
+                    {selectedImage.comments.map((comment, commentIndex) => (
+                      <div
+                        key={commentIndex}
+                        className="bg-white p-3 rounded-lg border-l-4 border-blue-500 shadow-sm"
+                      >
+                        <p className="text-sm text-gray-700">{comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
-export default NcrDetails;
+export default EnhancedNcrDetail;

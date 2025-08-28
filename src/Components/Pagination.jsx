@@ -7,6 +7,7 @@ const Pagination = ({ pageNo, setPageNo, totalPages }) => {
     if (pageNo < 2) return;
     setPageNo((prev) => prev - 1);
   };
+  console.log({ totalPages });
 
   const handleNext = () => {
     if (pageNo > totalPages - 1) return;
@@ -164,6 +165,10 @@ const Pagination = ({ pageNo, setPageNo, totalPages }) => {
 
     return PageNumbers;
   };
+
+  if (totalPages === 0) {
+    return null;
+  }
 
   return (
     <>

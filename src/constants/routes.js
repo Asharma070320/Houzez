@@ -198,7 +198,7 @@ export const getNavItems = (userRole) => {
   // Role-based filtering (adjust logic as needed)
   if (userRole === "clientadmin") {
     return allItems.filter((item) =>
-      ["dashboard", "projects", "qms", "users"].includes(item.id)
+      ["dashboard", "projects", "qms"].includes(item.id)
     );
   }
 

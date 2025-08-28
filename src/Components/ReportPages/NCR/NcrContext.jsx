@@ -25,6 +25,9 @@ const NcrContextProvider = ({ children }) => {
       if (res.success) {
         const ncrsData = res.data || [];
         setNcrs(ncrsData);
+        console.log({ ncrs }, "ncrh");
+        // console.log({ ncrData });
+
         // Calculate total pages based on data length
         setTotalPages(Math.ceil(ncrsData.length / itemsPerPage));
       } else {
