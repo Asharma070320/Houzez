@@ -168,20 +168,20 @@ const useReport = () => {
       count: 11,
       color: "bg-cyan-100 border-cyan-200",
     },
-    {
-      id: "mar",
-      name: "MAR",
-      icon: "💡",
-      count: null,
-      color: "bg-gray-100 border-gray-200",
-    },
-    {
-      id: "wms",
-      name: "WMS",
-      icon: "📦",
-      count: null,
-      color: "bg-yellow-100 border-yellow-200",
-    },
+    // {
+    //   id: "mar",
+    //   name: "MAR",
+    //   icon: "💡",
+    //   count: null,
+    //   color: "bg-gray-100 border-gray-200",
+    // },
+    // {
+    //   id: "wms",
+    //   name: "WMS",
+    //   icon: "📦",
+    //   count: null,
+    //   color: "bg-yellow-100 border-yellow-200",
+    // },
   ];
 
   // Handle card click

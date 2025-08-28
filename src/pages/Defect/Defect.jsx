@@ -638,7 +638,7 @@ const Defect = () => {
                       </option>
                     ))}
                   </select>
-                  {errors.activityId && (
+                  {shouldShowError("activityId") && (
                     <p className="text-red-500 text-xs mt-1">
                       {errors.activityId}
                     </p>
@@ -660,7 +660,7 @@ const Defect = () => {
                     }`}
                     placeholder="Defect Name"
                   />
-                  {errors.name && (
+                  {shouldShowError("name") && (
                     <p className="text-red-500 text-xs mt-1">{errors.name}</p>
                   )}
                 </div>
@@ -683,7 +683,7 @@ const Defect = () => {
                     placeholder="Video Link (To be pasted here)- to educate about defect"
                     pattern="https?://.*"
                   />
-                  {errors.videoLink && (
+                  {shouldShowError("videoLink") && (
                     <p className="text-red-500 text-xs mt-1">
                       {errors.videoLink}
                     </p>
@@ -750,7 +750,7 @@ const Defect = () => {
                       )
                     )}
                   </div>
-                  {errors.checkbox && (
+                  {shouldShowError("checkbox") && (
                     <p className="text-red-500 text-xs mt-2">
                       Issue type is required
                     </p>
@@ -790,7 +790,7 @@ const Defect = () => {
                       </label>
                     ))}
                   </div>
-                  {errors.severity && (
+                  {shouldShowError("severity") && (
                     <p className="text-red-500 text-xs mt-2">
                       Severity is required
                     </p>
@@ -830,7 +830,7 @@ const Defect = () => {
                         </option>
                       ))}
                     </select>
-                    {errors.rootCauseId && (
+                    {shouldShowError("rootCauseId") && (
                       <p className="text-red-500 text-xs mt-1">
                         Root cause is required
                       </p>
@@ -899,7 +899,7 @@ const Defect = () => {
                         </option>
                       ))}
                     </select>
-                    {errors.preventiveActionId && (
+                    {shouldShowError("preventiveActionId") && (
                       <p className="text-red-500 text-xs mt-1">
                         Preventive action is required
                       </p>
