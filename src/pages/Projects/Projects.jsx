@@ -12,12 +12,14 @@ import {
   MapPin,
   Users,
   Calendar,
+  LayoutDashboard,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import useProperties from "../../hooks/useProperties";
 import AddPropertyModal from "./components/AddPropertyModal";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
+import Dashboard from "../Dashboard/Dashboard";
 
 const Properties = () => {
   const navigate = useNavigate();
@@ -108,6 +110,9 @@ const Properties = () => {
   };
   console.log({ filteredProperties }, "filtered projects");
 
+  const handleDashboard = (projectId) => {
+    navigate(`/dashboard/${projectId}`);
+  };
   // Pagination helpers
   const getPageNumbers = () => {
     const pages = [];
@@ -325,10 +330,14 @@ const Properties = () => {
                 ) : (
                   filteredProperties.map((property) => (
                     <tr
+                      onClick={() => handleDashboard(property.id)}
                       key={property.id}
                       className="border-b border-gray-100 hover:bg-red-50 transition-colors"
                     >
-                      <td className="py-4 px-4 text-gray-900 font-medium">
+                      <td
+                        onClick={() => handleDashboard(property.id)}
+                        className="py-4 px-4 text-gray-900 font-medium cursor-pointer"
+                      >
                         {property.name}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
@@ -376,6 +385,14 @@ const Properties = () => {
                             title="Edit"
                           >
                             <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDashboard(property.id)}
+                            className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
+                            title="Edit"
+                          >
+                            <LayoutDashboard className="w-4 h-4" />
+                            {/* <Edit className="w-4 h-4" /> */}
                           </button>
                           <button
                             onClick={() => openDeleteModal(property)}
