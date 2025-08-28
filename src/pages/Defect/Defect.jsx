@@ -138,7 +138,7 @@ const Defect = () => {
 
   // Check if a field should show error
   const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
+    return showAllErrors || touchedFields[fieldName] || errors[fieldName];
   };
 
   // Delete modal handlers
