@@ -16,13 +16,42 @@ const MaterialContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total,setTotal] = useState(0);
+
+  //
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
+
+
   // Fetch materials with enhanced error handling
-  const fetchMaterials = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchMaterials = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
     try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
       const res = await authApi.get(
-        `material/index?page=${currentPage}&limit=${itemsPerPage}`
+        `material/index`,{params}
       );
       setTotalPages(res.pagination.totalPages);
       setTotal(res?.pagination?.total)
@@ -38,9 +67,30 @@ const MaterialContextProvider = ({ children }) => {
         "Failed to fetch materials";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+       if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
+
+   //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+  
+
+  //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchMaterials(true); // search loader
+    } else {
+      fetchMaterials(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+
 
   // Fetch categories for dropdown
   const fetchCategories = async () => {
@@ -272,6 +322,11 @@ const MaterialContextProvider = ({ children }) => {
     setError,
     clearError,
     total,
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

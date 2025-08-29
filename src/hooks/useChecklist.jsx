@@ -22,11 +22,16 @@ const useChecklists = () => {
     setCurrentPage,
     setItemsPerPage,
     toggleStatus,
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   } = useChecklistContext();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingChecklist, setEditingChecklist] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -112,31 +117,37 @@ const useChecklists = () => {
   console.log("Raw data from context:", checklists);
 
   // Enhanced filtering with proper status handling
-  const filteredChecklists = useMemo(() => {
-    return checklists.filter((checklist) => {
-      const matchesTab =
-        activeTab === "Active" ? checklist.isActive : !checklist.isActive;
-      const matchesSearch = checklist.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [checklists, activeTab, searchTerm]);
+  // const filteredChecklists = useMemo(() => {
+  //   return checklists.filter((checklist) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? checklist.isActive : !checklist.isActive;
+  //     const matchesSearch = checklist.name
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [checklists, activeTab, searchTerm]);
+  const filteredChecklists = checklists;
   console.log("filteredChecklistsfilteredChecklists", { filteredChecklists });
 
   // Pagination calculations
   const totalCount = filteredChecklists.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedChecklists = filteredChecklists.slice(startIndex, endIndex);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedChecklists = filteredChecklists.slice(startIndex, endIndex);
 
   // console.log({ paginatedChecklists });
 
   // Reset to first page when filters change
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
+
+  //
   useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = checklists.filter(
@@ -430,6 +441,7 @@ const useChecklists = () => {
     // State
     activeTab,
     searchTerm,
+    searchLoading,//
     isModalOpen,
     editingChecklist,
     modalData,

@@ -182,6 +182,27 @@ const useReport = () => {
     //   count: null,
     //   color: "bg-yellow-100 border-yellow-200",
     // },
+    {
+      id: "learning",
+      name: "Learnings",
+      icon: "💡",
+      count: null,
+      color: "bg-yellow-100 border-yellow-200",
+    },
+    {
+      id: "concrete",
+      name: "Concrete",
+      icon: "💡",
+      count: null,
+      color: "bg-yellow-100 border-red-200",
+    },
+    {
+      id: "goodpractice",
+      name: "GoodPractices",
+      icon: "💡",
+      count: null,
+      color: "bg-yellow-100 border-red-200",
+    },
   ];
 
   // Handle card click
@@ -205,6 +226,15 @@ const useReport = () => {
       }
       if (cardId === "wms" && selectedProject) {
         navigate(`/qms/${selectedProject}/wms`);
+      }
+      if (cardId === "learning" && selectedProject) {
+        navigate(`/qms/${selectedProject}/learnings`);
+      }
+      if (cardId === "concrete" && selectedProject) {
+        navigate(`/qms/${selectedProject}/concrete`);
+      }
+      if (cardId === "goodpractice" && selectedProject) {
+        navigate(`/qms/${selectedProject}/goodpractices`);
       }
       // You can add more cases for other report cards here
     },

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Search,
   Eye,
@@ -13,6 +13,7 @@ import {
 import useWir from "./useWir";
 import InspectionImagesModal from "./components/InspectionImagesModal";
 import InspectorAssignmentModal from "../MIR/components/InspectorAssignmentModal";
+import Pagination from "../../Pagination"; // Same pagination component as MIR
 import { useLocation, useNavigate, useParams } from "react-router";
 
 const Wir = () => {
@@ -26,6 +27,8 @@ const Wir = () => {
     // State
     searchTerm,
     selectedStatus,
+    statusFilter,
+    searchLoading,
     loading,
     error,
     currentPage,
@@ -41,6 +44,7 @@ const Wir = () => {
     // State setters
     setSearchTerm,
     setSelectedStatus,
+    setStatusFilter,
     setCurrentPage,
     setItemsPerPage,
 
@@ -52,6 +56,9 @@ const Wir = () => {
     formatDate,
     getStatusColor,
   } = useWir(projectId, navigate, companyId);
+
+  // Local search term for debouncing - same as MIR implementation
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
 
   // Modal states
   const [inspectionImagesModalData, setInspectionImagesModalData] = useState({
@@ -66,6 +73,36 @@ const Wir = () => {
     wirNo: "",
     currentInspectorId: "",
   });
+
+  // Debounce function - same as MIR implementation
+  const debounce = useCallback((func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  }, []);
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1);
+    }, 500),
+    []
+  );
+
+  // Search change handler
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync search terms
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
 
   // Handle inspection images click
   const handleInspectionImagesClick = (images, wirNo) => {
@@ -144,33 +181,42 @@ const Wir = () => {
               </h1>
             </div>
 
-            {/* Search Bar */}
+            {/* Search Bar - Updated with debounced functionality */}
             <div className="relative w-full sm:w-1/2 md:w-1/3">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by WIR number, drawing, or description..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
+              {searchLoading && (
+                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+                </div>
+              )}
             </div>
           </div>
+          {/* Display search loading indicator like in MIR */}
+          {searchLoading && (
+            <p className="text-sm text-gray-500 mt-1">Searching...</p>
+          )}
         </div>
 
         {/* Filters */}
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {/* Right side controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:ml-auto">
+            {/* Left side filters */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Status Filter */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Status:
                 </span>
                 <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
                   className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                 >
                   {statusOptions.map((option) => (
@@ -180,7 +226,10 @@ const Wir = () => {
                   ))}
                 </select>
               </div>
+            </div>
 
+            {/* Right side controls */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:ml-auto">
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Show:</span>
@@ -434,28 +483,12 @@ const Wir = () => {
               {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
               results
             </div>
-            {/* Simple pagination buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setCurrentPage(Math.min(totalPages, currentPage + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
+            {/* Pagination using the same component as MAR */}
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
         </div>
       </div>

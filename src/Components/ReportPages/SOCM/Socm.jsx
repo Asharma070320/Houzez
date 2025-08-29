@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Search,
   Eye,
@@ -15,6 +15,9 @@ import Pagination from "../../Pagination";
 const Socm = () => {
   const {
     // State
+    statusFilter,
+    searchLoading,
+    setStatusFilter,
     activeTab,
     searchTerm,
     selectedStatus,
@@ -52,6 +55,36 @@ const Socm = () => {
     getStatusColor,
   } = useSocm();
 
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
+  const debounce = useCallback((func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  }, []);
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1);
+    }, 500),
+    []
+  );
+
+  // Search change handler
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync search terms
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+
   if (loading) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -61,6 +94,9 @@ const Socm = () => {
         </div>
       </div>
     );
+  }
+  {
+    searchLoading && <p className="text-sm text-gray-500 mt-1">Searching...</p>;
   }
 
   if (error) {
@@ -98,8 +134,8 @@ const Socm = () => {
                 type="text"
                 placeholder="Search by SOCM number, element, or defect..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
           </div>
@@ -143,9 +179,9 @@ const Socm = () => {
             </div> */}
 
             {/* Right side controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:ml-auto">
               {/* Status Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Status:
                 </span>
@@ -160,10 +196,10 @@ const Socm = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Severity Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Severity:
                 </span>
@@ -178,7 +214,7 @@ const Socm = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">

@@ -23,11 +23,16 @@ const useMaterials = () => {
     setItemsPerPage,
     setTotalPages,
     total,
+    searchTerm, // Get searchTerm from context
+    setSearchTerm, // Get setSearchTerm from context
+    statusFilter, // Get statusFilter from context
+    setStatusFilter, // Get setStatusFilter from context
+    searchLoading,//
   } = useMaterialContext();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [selectedModalCategory, setSelectedModalCategory] = useState("");
@@ -235,49 +240,45 @@ const useMaterials = () => {
   }, [materials]);
 
   // Enhanced filtering with proper status handling
-  const filteredMaterials = useMemo(() => {
-    return materialsData.filter((material) => {
-      const matchesTab =
-        activeTab === "Active" ? material.isActive : !material.isActive;
-      const matchesSearch = material.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory
-        ? material.categoryId === selectedCategory
-        : true;
-      const matchesSubCategory = selectedSubCategory
-        ? material.subcategoryId === selectedSubCategory
-        : true;
+  // const filteredMaterials = useMemo(() => {
+  //   return materialsData.filter((material) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? material.isActive : !material.isActive;
+  //     const matchesSearch = material.name
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     const matchesCategory = selectedCategory
+  //       ? material.categoryId === selectedCategory
+  //       : true;
+  //     const matchesSubCategory = selectedSubCategory
+  //       ? material.subcategoryId === selectedSubCategory
+  //       : true;
 
-      return (
-        matchesTab && matchesSearch && matchesCategory && matchesSubCategory
-      );
-    });
-  }, [
-    materialsData,
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-  ]);
+  //     return (
+  //       matchesTab && matchesSearch && matchesCategory && matchesSubCategory
+  //     );
+  //   });
+  // }, [
+  //   materialsData,
+  //   activeTab,
+  //   searchTerm,
+  //   selectedCategory,
+  //   selectedSubCategory,
+  // ]);
+  const filteredMaterials = materialsData;
 
   // Pagination calculations
   const totalCount = filteredMaterials.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedMaterials = filteredMaterials.slice(startIndex, endIndex);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedMaterials = filteredMaterials.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
+  //
   useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-    itemsPerPage,
-  ]);
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = materialsData.filter(
@@ -521,6 +522,7 @@ const useMaterials = () => {
     // State
     activeTab,
     searchTerm,
+    searchLoading,
     selectedCategory,
     selectedSubCategory,
     isModalOpen,
