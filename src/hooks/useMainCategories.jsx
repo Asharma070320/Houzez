@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { ImageOff } from "lucide-react";
 
 const useMainCategories = () => {
   const {
@@ -51,7 +52,7 @@ const useMainCategories = () => {
     name: "",
     color: "#6B7280",
     description: "",
-    image: "/api/placeholder/40/40",
+    image: "",
     isActive: true,
   });
 
@@ -90,9 +91,7 @@ const useMainCategories = () => {
     const categoriesArray = data?.categories || data || [];
     return categoriesArray.map((item) => ({
       id: item._id || item.id,
-      image:
-        item.image ||
-        "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
+      image: item.image,
       name: item.name,
       totalSubCategory: item.totalSubCategory || 0,
       totalItems: item.totalItems || 0,

@@ -120,15 +120,26 @@ const Activities = () => {
     activityName: Yup.string().trim().required("Activity name is required"),
     category: Yup.string().required("Category is required"),
     subcategory: Yup.string().required("SubCategory is required"),
-    // image: Yup.string().required("Image is required"),
-    // color is optional, so we skip validation here
   });
-  // Check if form is valid
+  useEffect(() => {
+    const validate = async () => {
+      try {
+        await activitySchema.validate(modalData, { abortEarly: false });
+        setErrors({});
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+        setErrors(newErrors);
+      }
+    };
 
+    if (isModalOpen) {
+      validate();
+    }
+  }, [modalData, isModalOpen]);
   // Handle field blur (mark as touched)
-  const handleBlur = (fieldName) => {
-    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
-  };
 
   const validateForm = async () => {
     try {
@@ -142,9 +153,23 @@ const Activities = () => {
       return { valid: false, errors };
     }
   };
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || (touchedFields[fieldName] && errors[fieldName]);
+  };
+  const handleBlur = (fieldName) => {
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
+  };
 
   // Handle save with validation
   const handleSaveWithValidation = async () => {
+    const allFieldsTouched = Object.keys(activitySchema.fields).reduce(
+      (acc, field) => {
+        acc[field] = true;
+        return acc;
+      },
+      {}
+    );
+    setTouchedFields(allFieldsTouched);
     const { valid, errors } = await validateForm();
     console.log({ valid });
     console.log({ errors });
@@ -181,9 +206,6 @@ const Activities = () => {
   };
 
   // Check if a field should show error
-  const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
-  };
 
   // Reset validation when modal closes
   useEffect(() => {
@@ -301,7 +323,7 @@ const Activities = () => {
             {/* Right side controls - Updated to match Materials layout */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Category Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Category:
                 </span>
@@ -317,10 +339,10 @@ const Activities = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* SubCategory Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   SubCategory:
                 </span>
@@ -337,7 +359,7 @@ const Activities = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
@@ -541,18 +563,19 @@ const Activities = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => toggleActive(activity.id)}
-                        className={`p-1 ${
-                          activity.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          activity.isActive ? "bg-green-500" : "bg-gray-300"
                         }`}
                       >
-                        {activity.isActive ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            activity.isActive
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
@@ -610,11 +633,11 @@ const Activities = () => {
                     initialImage={modalData.image}
                   />
                 </div>
-                {shouldShowError("image") && !file && (
+                {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs text-center -mt-4 mb-4">
                     Image is required
                   </p>
-                )}
+                )} */}
 
                 <div className="space-y-4">
                   {/* Activity Name Input */}
@@ -636,7 +659,7 @@ const Activities = () => {
                       }`}
                       placeholder="Activity Name"
                     />
-                    {errors.activityName && (
+                    {shouldShowError("activityName") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.activityName}
                       </p>
@@ -667,7 +690,7 @@ const Activities = () => {
                         </option>
                       ))}
                     </select>
-                    {errors.category && (
+                    {shouldShowError("category") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.category}
                       </p>
@@ -701,7 +724,7 @@ const Activities = () => {
                     </select>
 
                     {/* Error Message BELOW select */}
-                    {errors.subcategory && (
+                    {shouldShowError("subcategory") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.subcategory}
                       </p>

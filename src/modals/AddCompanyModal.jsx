@@ -13,6 +13,7 @@ const AddCompanyModal = ({
   setPreviewUrl,
   file,
   setFile,
+  filteredCompanies,
 }) => {
   const [formData, setFormData] = useState({
     companyName: "",
@@ -32,20 +33,26 @@ const AddCompanyModal = ({
     },
     zipcode: "",
   });
+  console.log({ editingCompany });
 
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
-  const [touchedFields, setTouchedFields] = useState({});
+  const [touchedFields, setTouchedFields] = useState();
   const [showAllErrors, setShowAllErrors] = useState(false);
-
+  const [assingeeId, setAssigneeId] = useState([]);
   // S3 Image handling states
   const [imageUploading, setImageUploading] = useState(false);
   const [uploadedImageKey, setUploadedImageKey] = useState("");
-
   // Address autocomplete states
   const [addressSuggestions, setAddressSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const mapkey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
+  // companies.map((item, index) => {
+  //   // console.log("item.assigneeId", item.assigneeId);
+
+  //   setAssigneeId(item.assigneeId);
+  //   // console.log({ assigneeId });
+  // });
   // S3 Client setup
   const s3 = new S3Client({
     region: import.meta.env.VITE_REGION,
@@ -86,6 +93,11 @@ const AddCompanyModal = ({
       // Set the initial image
       setUploadedImageKey(editingCompany.image || "");
 
+      const arr = filteredCompanies.map((item, index) => {
+        return item.assigneeId?._id;
+        // console.log("SetassigneeId", item.assigneeId?._id);
+      });
+      setAssigneeId(arr);
       // Set preview URL
       if (editingCompany.image) {
         if (editingCompany.image.startsWith("http")) {
@@ -102,6 +114,7 @@ const AddCompanyModal = ({
       resetForm();
     }
   }, [editingCompany, isOpen]);
+  console.log({ assingeeId });
 
   // Load Google Places API when modal opens
   useEffect(() => {
@@ -444,11 +457,11 @@ const AddCompanyModal = ({
                       className="w-20 h-25"
                     />
 
-                    {shouldShowError("logo") && !file && (
+                    {/* {shouldShowError("logo") && !file && (
                       <p className="text-red-500 text-xs mt-1">
                         Company logo is required
                       </p>
-                    )}
+                    )} */}
                   </div>
 
                   <div className="flex-1 space-y-3 min-w-0">
@@ -668,14 +681,22 @@ const AddCompanyModal = ({
             >
               {editingCompany ? "Update" : "Save"}
             </button>
-            {editingCompany && (
-              <button
-                onClick={() => setIsAssignModalOpen(true)}
-                className="bg-gray-500 hover:bg-gray-700 text-white px-6 py-2 rounded-md border border-gray-300 font-medium transition-colors text-sm"
-              >
-                Add Assign
-              </button>
-            )}
+            {editingCompany &&
+              (editingCompany.assigneeId ? (
+                <button
+                  disabled
+                  className="bg-gray-500 cursor-not-allowed text-white px-6 py-2 rounded-md border border-gray-300 font-medium transition-colors text-sm"
+                >
+                  Assigned
+                </button>
+              ) : (
+                <button
+                  onClick={() => setIsAssignModalOpen(true)}
+                  className="bg-gray-500 hover:bg-gray-700 text-white px-6 py-2 rounded-md border border-gray-300 font-medium transition-colors text-sm"
+                >
+                  Add Assign
+                </button>
+              ))}
           </div>
         </div>
       </div>

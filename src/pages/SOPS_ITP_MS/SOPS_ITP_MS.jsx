@@ -75,40 +75,40 @@ const SOPS_ITP_MS = () => {
 
     searchTerm,
     setSearchTerm,
-    searchLoading
+    searchLoading,
   } = useSOPS_ITP_MS();
 
-  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
   //
-    const debounce = (func, delay) => {
-        let timer;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => func.apply(this, args), delay);
-        };
-      };
-    
-      // Debounced search handler
-      const debouncedSearch = useCallback(
-        debounce((value) => {
-          setSearchTerm(value);
-          setCurrentPage(1); // Reset to first page when searching
-        }, 500),
-        []
-      );
-    
-      // Update local search term and trigger debounced search
-      const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setLocalSearchTerm(value);
-        debouncedSearch(value);
-      };
-    
-      // Sync local search term with context search term when it changes externally
-      useEffect(() => {
-        setLocalSearchTerm(searchTerm);
-      }, [searchTerm]);
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
   //
 
   console.log({ paginatedWMSData });
@@ -267,7 +267,7 @@ const SOPS_ITP_MS = () => {
             {/* Filter Controls */}
             <div className="flex flex-wrap items-center gap-4">
               {/* Doc Type Filter */}
-              <div className="flex items-center gap-2 min-w-0">
+              {/* <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Type:
                 </span>
@@ -283,10 +283,10 @@ const SOPS_ITP_MS = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Activity Filter */}
-              <div className="flex items-center gap-2 min-w-0">
+              {/* <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Activity:
                 </span>
@@ -303,9 +303,9 @@ const SOPS_ITP_MS = () => {
                   ))}
                 </select>
               </div>
-
+ */}
               {/* Status Filter */}
-              <div className="flex items-center gap-2 min-w-0">
+              {/* <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Status:
                 </span>
@@ -321,10 +321,10 @@ const SOPS_ITP_MS = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Category Filter */}
-              <div className="flex items-center gap-2 min-w-0">
+              {/* <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Category:
                 </span>
@@ -340,10 +340,10 @@ const SOPS_ITP_MS = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Subcategory Filter */}
-              <div className="flex items-center gap-2 min-w-0">
+              {/* <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Subcategory:
                 </span>
@@ -360,7 +360,7 @@ const SOPS_ITP_MS = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

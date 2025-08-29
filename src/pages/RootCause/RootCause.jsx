@@ -67,37 +67,37 @@ const RootCause = () => {
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [rootCauseToDelete, setRootCauseToDelete] = useState(null);
-  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
   //
-    const debounce = (func, delay) => {
-        let timer;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => func.apply(this, args), delay);
-        };
-      };
-    
-      // Debounced search handler
-      const debouncedSearch = useCallback(
-        debounce((value) => {
-          setSearchTerm(value);
-          setCurrentPage(1); // Reset to first page when searching
-        }, 500),
-        []
-      );
-    
-      // Update local search term and trigger debounced search
-      const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setLocalSearchTerm(value);
-        debouncedSearch(value);
-      };
-    
-      // Sync local search term with context search term when it changes externally
-      useEffect(() => {
-        setLocalSearchTerm(searchTerm);
-      }, [searchTerm]);
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
   //
 
   // Delete modal handlers
@@ -326,7 +326,9 @@ const RootCause = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {rootCause.pdfFile ? (
                           <a
-                            href={rootCause.pdfFile}
+                            href={`${import.meta.env.VITE_ENDPOINT}/${
+                              import.meta.env.VITE_BUCKET_NAME
+                            }/${rootCause.pdfFile}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
@@ -448,18 +450,26 @@ const RootCause = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => toggleActive(rootCause._id)}
-                        className={`p-1 ${
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
                           rootCause.status === "active"
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
+                            ? "bg-green-500"
+                            : "bg-gray-300"
                         }`}
+                        title={
+                          rootCause.status === "active"
+                            ? "Deactivate"
+                            : "Activate"
+                        }
                       >
-                        {rootCause.status === "active" ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            rootCause.status === "active"
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
@@ -483,7 +493,9 @@ const RootCause = () => {
                       <p className="text-gray-600">PDF:</p>
                       {rootCause.pdfFile ? (
                         <a
-                          href={rootCause.pdfFile}
+                          href={`${import.meta.env.VITE_ENDPOINT}/${
+                            import.meta.env.VITE_BUCKET_NAME
+                          }/${rootCause.pdfFile}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-500 hover:text-blue-700 flex items-center gap-1"

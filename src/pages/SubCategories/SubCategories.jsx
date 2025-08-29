@@ -250,7 +250,7 @@ const SubCategories = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Category Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Filter:
                 </span>
@@ -266,7 +266,7 @@ const SubCategories = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
@@ -476,18 +476,19 @@ const SubCategories = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => toggleActive(subCategory.id)}
-                        className={`p-1 ${
-                          subCategory.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          subCategory.isActive ? "bg-green-500" : "bg-gray-300"
                         }`}
                       >
-                        {subCategory.isActive ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            subCategory.isActive
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
@@ -563,11 +564,11 @@ const SubCategories = () => {
                   initialImage={modalData.image}
                   className="mx-auto"
                 />
-                {shouldShowError("image") && !file && (
+                {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className="space-y-4">

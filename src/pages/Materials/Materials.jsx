@@ -307,7 +307,7 @@ const Materials = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Category Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Category:
                 </span>
@@ -323,10 +323,10 @@ const Materials = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Subcategory Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   SubCategory:
                 </span>
@@ -343,7 +343,7 @@ const Materials = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
@@ -539,18 +539,19 @@ const Materials = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => toggleActive(material.id)}
-                        className={`p-1 ${
-                          material.isActive
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          material.isActive ? "bg-green-500" : "bg-gray-300"
                         }`}
                       >
-                        {material.isActive ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            material.isActive
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
@@ -645,7 +646,7 @@ const Materials = () => {
               <div className="space-y-4">
                 {/* Type selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Type *
                   </label>
                   <select
@@ -654,7 +655,7 @@ const Materials = () => {
                       handleChange("materialsAndType", e.target.value)
                     }
                     onBlur={() => handleBlur("materialsAndType")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.materialsAndType
                         ? "border-red-500"
                         : "border-gray-300"
@@ -673,14 +674,14 @@ const Materials = () => {
 
                 {/* Category Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Category *
                   </label>
                   <select
                     value={modalData.categoryId}
                     onChange={(e) => handleCategoryChange(e.target.value)}
                     onBlur={() => handleBlur("categoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.categoryId ? "border-red-500" : "border-gray-300"
                     }`}
                   >
@@ -700,7 +701,7 @@ const Materials = () => {
 
                 {/* Subcategory Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Subcategory *
                   </label>
                   <select
@@ -709,7 +710,7 @@ const Materials = () => {
                       handleChange("subcategoryId", e.target.value)
                     }
                     onBlur={() => handleBlur("subcategoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.subcategoryId
                         ? "border-red-500"
                         : "border-gray-300"
@@ -752,7 +753,7 @@ const Materials = () => {
 
                 {/* Checklist Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Checklist *
                   </label>
                   <select
@@ -761,7 +762,7 @@ const Materials = () => {
                       handleChange("checklistId", e.target.value)
                     }
                     onBlur={() => handleBlur("checklistId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.checklistId ? "border-red-500" : "border-gray-300"
                     }`}
                   >

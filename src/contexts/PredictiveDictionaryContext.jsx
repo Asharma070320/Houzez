@@ -14,11 +14,12 @@ const PredictiveDictionaryContext = ({ children }) => {
 
   //add these
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
 
   //add these
   const fetchPredictiveDictionaryData = async (isSearch = false) => {
+    console.log({ statusFilter });
     try {
       if (isSearch) {
         setSearchLoading(true);

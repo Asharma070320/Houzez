@@ -5,23 +5,22 @@ export const UserCompanyContext = createContext({});
 
 const CompaniesContext = ({ children }) => {
   const [companiesData, setCompaniesData] = useState([]);
+  // const [assigneeId, setAssigneeId] = useState();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [total,setTotal] = useState(0);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
 
   //
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("active");
-    const [searchLoading, setSearchLoading] = useState(false);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // GET: Fetch all companies
   const getAllCompanies = async (isSearch = false) => {
-     try {
-    
+    try {
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -43,16 +42,20 @@ const CompaniesContext = ({ children }) => {
         params.status = statusFilter;
       }
       //
-      const response = await authApi.get(
-        `company/index`,{params}
-      );
+      const response = await authApi.get(`company/index`, { params });
+      console.log({ response });
+
       setCompaniesData(response.data);
+
+      // console.log("assigneeId", assigneeId);
+      // setAssigneeId(response.data.assigneeId);
+
       setTotalPages(response.pagination.totalPages);
       setTotal(response.pagination.total);
       // console.log("company", response);
     } catch (err) {
       console.log("Error fetching companies:", err);
-    }finally {
+    } finally {
       //
       if (isSearch) {
         setSearchLoading(false);
@@ -62,20 +65,19 @@ const CompaniesContext = ({ children }) => {
     }
   };
 
-   //
-    useEffect(() => {
+  //
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
 
-   //
-    useEffect(() => {
+  //
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       getAllCompanies(true); // search loader
     } else {
       getAllCompanies(false); // normal loader
     }
   }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
-
 
   // PUT: Update company data
   const updateCompany = async (id, companyData) => {
@@ -198,8 +200,8 @@ const CompaniesContext = ({ children }) => {
     searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   useEffect(() => {

@@ -21,11 +21,11 @@ const useCompanies = () => {
     permanentDeleteCompany,
     toggleStatus,
     total,
-     searchTerm, // Get searchTerm from context
+    searchTerm, // Get searchTerm from context
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
     setStatusFilter, // Get setStatusFilter from context
-    searchLoading,//
+    searchLoading, //
   } = ctx;
 
   const [companies, setCompanies] = useState([]);
@@ -90,14 +90,14 @@ const useCompanies = () => {
 
   const filteredCompanies = companies;
 
+  console.log({ filteredCompanies });
 
   const totalCount = filteredCompanies.length;
 
-  
   //
   useEffect(() => {
-      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-    }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   const activeCount = companies.filter((c) => c.status === "active").length;
   const inactiveCount = companies.length - activeCount;
@@ -227,14 +227,14 @@ const useCompanies = () => {
 
   const deleteCompanyHandler = async (companyId) => {
     // if (window.confirm("Are you sure you want to delete this company?")) {
-      try {
-        await deleteCompany(companyId);
-        await getAllCompanies();
-        toast.success("Company Deleted");
-      } catch (error) {
-        console.error("Error deleting company:", error);
-        toast.error("Error deleting company. Please try again.");
-      }
+    try {
+      await deleteCompany(companyId);
+      await getAllCompanies();
+      toast.success("Company Deleted");
+    } catch (error) {
+      console.error("Error deleting company:", error);
+      toast.error("Error deleting company. Please try again.");
+    }
     // }
   };
 

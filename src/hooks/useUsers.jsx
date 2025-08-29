@@ -25,7 +25,7 @@ const useUsers = () => {
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
     setStatusFilter, // Get setStatusFilter from context
-    searchLoading,//
+    searchLoading, //
   } = GetUserCtx();
 
   // UI State
@@ -73,8 +73,6 @@ const useUsers = () => {
     return uniqueRoles.sort();
   }, [users]);
 
-
-
   ///
   // Enhanced filtering with proper status handling
   // const filteredUsers = useMemo(() => {
@@ -91,7 +89,7 @@ const useUsers = () => {
   //   });
   // }, [users, activeTab, searchTerm, selectedRole]);
 
-  const filteredUsers = users;//
+  const filteredUsers = users; //
 
   // Pagination calculations
   const totalCount = filteredUsers.length;
@@ -108,8 +106,8 @@ const useUsers = () => {
 
   //
   useEffect(() => {
-      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-    }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = users.filter((user) => user.isActive).length;
@@ -304,8 +302,8 @@ const useUsers = () => {
   return {
     // State
     activeTab,
-    searchTerm,//
-    searchLoading,//
+    searchTerm, //
+    searchLoading, //
     selectedRole,
     isModalOpen,
     editingUser,
@@ -313,6 +311,7 @@ const useUsers = () => {
     error,
 
     // Computed values
+    filteredUsers,
     filteredUsers,
     totalCount,
     totalPages,
@@ -324,7 +323,7 @@ const useUsers = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,//
+    setSearchTerm, //
     setSelectedRole,
     currentPage,
     itemsPerPage,

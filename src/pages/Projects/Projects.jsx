@@ -447,7 +447,10 @@ const Properties = () => {
                   {/* Card Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
-                      <h3 className="font-medium text-gray-900 text-sm sm:text-base mb-2">
+                      <h3
+                        className="font-medium text-gray-900 text-sm sm:text-base mb-2"
+                        onClick={() => handleDashboard(property.id)}
+                      >
                         {property.name}
                       </h3>
 
@@ -492,6 +495,14 @@ const Properties = () => {
                         className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDashboard(property.id)}
+                        className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
+                        title="Dashboard"
+                      >
+                        <LayoutDashboard className="w-4 h-4" />
+                        {/* <Edit className="w-4 h-4" /> */}
                       </button>
                       <div className="flex items-center justify-between">
                         <button
