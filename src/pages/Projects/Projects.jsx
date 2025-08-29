@@ -330,7 +330,7 @@ const Properties = () => {
                 ) : (
                   filteredProperties.map((property) => (
                     <tr
-                      onClick={() => handleDashboard(property.id)}
+                      // onClick={() => handleDashboard(property.id)}
                       key={property.id}
                       className="border-b border-gray-100 hover:bg-red-50 transition-colors"
                     >
