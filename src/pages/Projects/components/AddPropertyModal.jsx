@@ -502,7 +502,7 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Company Select */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Select Company
                     </label>
@@ -512,7 +512,7 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
                         handleInputChange("companyId", e.target.value)
                       }
                       disabled={userInfo?.role === "clientadmin"}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                      className="min-w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                     >
                       <option value="">{getCompanyDisplayName()}</option>
                       {userInfo?.role === "superadmin" &&
@@ -562,7 +562,7 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
                   </div>
 
                   {/* Timezone */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Time Zone
                     </label>
@@ -571,7 +571,7 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
                       onChange={(e) =>
                         handleInputChange("timeZone", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      className="min-w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
                     >
                       {timezones.map((tz) => (
                         <option key={tz} value={tz}>
@@ -711,57 +711,45 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
               </div>
 
               {/* Project Type */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Project Type
-                </label>
-                <select
-                  value={formData.projectType}
-                  onChange={(e) =>
-                    handleInputChange("projectType", e.target.value)
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                >
-                  <option value="residential">Residential</option>
-                  <option value="commercial">Commercial</option>
-                  <option value="industrial">Industrial</option>
-                  <option value="mixed">Mixed Use</option>
-                </select>
-              </div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Project Type
+              </label>
+              <div className="flex justify-between gap-10 items-center">
+                <div className="w-1/2">
+                  <select
+                    value={formData.projectType}
+                    onChange={(e) =>
+                      handleInputChange("projectType", e.target.value)
+                    }
+                    className="min-w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  >
+                    <option value="residential">Residential</option>
+                    <option value="commercial">Commercial</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="mixed">Mixed Use</option>
+                  </select>
+                </div>
 
-              {/* Status */}
-              {/* <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Status
-                </label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => handleInputChange("status", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                >
-                  <option value="Active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </select>
-              </div> */}
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-gray-700">
-                  Status
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFormData((prev) => ({ ...prev, status: !prev.status }))
-                  }
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    formData.status ? "bg-green-500" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      formData.status ? "translate-x-6" : "translate-x-1"
+                <div className="flex w-1/2 items-center justify-between">
+                  <label className="text-sm font-medium text-gray-700">
+                    Status
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({ ...prev, status: !prev.status }))
+                    }
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      formData.status ? "bg-green-500" : "bg-gray-300"
                     }`}
-                  />
-                </button>
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        formData.status ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

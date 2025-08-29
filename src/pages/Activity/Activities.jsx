@@ -14,7 +14,7 @@ import useActivities from "../../hooks/useActivities";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
 import toast from "react-hot-toast";
-
+import * as Yup from "yup";
 const Activities = () => {
   const {
     // State
@@ -79,29 +79,54 @@ const Activities = () => {
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState(null);
+  const [errors, setErrors] = useState({});
 
+  const activitySchema = Yup.object().shape({
+    activityName: Yup.string().trim().required("Activity name is required"),
+    category: Yup.string().required("Category is required"),
+    subcategory: Yup.string().required("SubCategory is required"),
+    // image: Yup.string().required("Image is required"),
+    // color is optional, so we skip validation here
+  });
   // Check if form is valid
-  const isFormValid =
-    modalData.activityName.trim() !== "" &&
-    modalData.category !== "" &&
-   // modalData.image !== "" &&
-    modalData.subcategory !== "";
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
     setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
   };
 
+  const validateForm = async () => {
+    try {
+      await activitySchema.validate(modalData, { abortEarly: false });
+      return { valid: true, errors: {} };
+    } catch (err) {
+      const errors = {};
+      err.inner.forEach((e) => {
+        errors[e.path] = e.message;
+      });
+      return { valid: false, errors };
+    }
+  };
+
   // Handle save with validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
+  const handleSaveWithValidation = async () => {
+    const { valid, errors } = await validateForm();
+    console.log({ valid });
+    console.log({ errors });
+
+    if (!valid) {
+      setErrors(errors);
       setShowAllErrors(true);
       return;
     }
+    console.log("hii");
+
+    setErrors({});
     handleSave();
     handleImageUploadSuccess();
+    setTouchedFields({});
+    setShowAllErrors(false);
   };
-
   // Delete modal handlers
   const openDeleteModal = (activity) => {
     setActivityToDelete(activity);
@@ -125,17 +150,10 @@ const Activities = () => {
     return showAllErrors || touchedFields[fieldName];
   };
 
-  // Field validations
-  const isActivityNameValid = modalData.activityName.trim() !== "";
-  const isCategoryValid = modalData.category !== "";
-  const isImageValid = modalData.image !== "";
-  const isSubCategoryValid = modalData.subcategory !== "";
-
   // Reset validation when modal closes
   useEffect(() => {
     if (!isModalOpen) {
-      setTouchedFields({});
-      setShowAllErrors(false);
+      setErrors({});
     }
   }, [isModalOpen]);
 
@@ -224,7 +242,8 @@ const Activities = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -234,7 +253,8 @@ const Activities = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -550,7 +570,7 @@ const Activities = () => {
                     initialImage={modalData.image}
                   />
                 </div>
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs text-center -mt-4 mb-4">
                     Image is required
                   </p>
@@ -569,23 +589,22 @@ const Activities = () => {
                         updateModalData("activityName", e.target.value)
                       }
                       onBlur={() => handleBlur("activityName")}
-                      className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                        shouldShowError("activityName") && !isActivityNameValid
+                      className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base  ${
+                        errors.activityName
                           ? "border-red-500"
                           : "border-gray-300"
                       }`}
                       placeholder="Activity Name"
                     />
-                    {shouldShowError("activityName") &&
-                      !isActivityNameValid && (
-                        <p className="text-red-500 text-xs mt-1">
-                          Activity name is required
-                        </p>
-                      )}
+                    {errors.activityName && (
+                      <p className="text-red-500 text-xs mt-1">
+                        {errors.activityName}
+                      </p>
+                    )}
                   </div>
 
                   {/* Category Select */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
@@ -597,10 +616,8 @@ const Activities = () => {
                         setSelectedModalCategory(e.target.value);
                       }}
                       onBlur={() => handleBlur("category")}
-                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                        shouldShowError("category") && !isCategoryValid
-                          ? "border-red-500"
-                          : "border-gray-300"
+                      className={`min-w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                        errors.category ? "border-red-500" : "border-gray-300"
                       }`}
                     >
                       <option value="">Select Category</option>
@@ -610,16 +627,16 @@ const Activities = () => {
                         </option>
                       ))}
                     </select>
-                    {shouldShowError("category") && !isCategoryValid && (
+                    {errors.category && (
                       <p className="text-red-500 text-xs mt-1">
-                        Category is required
+                        {errors.category}
                       </p>
                     )}
                   </div>
 
                   {/* SubCategory Select */}
                   {/* SubCategory Select */}
-                  <div>
+                  <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       SubCategory
                     </label>
@@ -629,8 +646,8 @@ const Activities = () => {
                         updateModalData("subcategory", e.target.value)
                       }
                       onBlur={() => handleBlur("subcategory")}
-                      className={`w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                        shouldShowError("subcategory") && !isSubCategoryValid
+                      className={`min-w-full px-4 py-3 border rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                        errors.subcategory
                           ? "border-red-500"
                           : "border-gray-300"
                       }`}
@@ -644,9 +661,9 @@ const Activities = () => {
                     </select>
 
                     {/* Error Message BELOW select */}
-                    {shouldShowError("subcategory") && !isSubCategoryValid && (
+                    {errors.subcategory && (
                       <p className="text-red-500 text-xs mt-1">
-                        SubCategory is required
+                        {errors.subcategory}
                       </p>
                     )}
                   </div>
@@ -745,7 +762,7 @@ const Activities = () => {
                   Confirm Delete
                 </h3>
               </div>
-              
+
               {/* Content */}
               <div className="px-6 py-4">
                 <div className="flex items-center mb-4">
@@ -765,7 +782,7 @@ const Activities = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Footer */}
               <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
                 <button

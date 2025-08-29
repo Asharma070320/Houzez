@@ -193,7 +193,8 @@ const RootCause = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -203,7 +204,8 @@ const RootCause = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -468,8 +470,7 @@ const RootCause = () => {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Results info */}
             <div className="text-sm text-gray-600">
-              Showing{" "}
-              {Math.min((currentPage - 1) * itemsPerPage + 1)} to{" "}
+              Showing {Math.min((currentPage - 1) * itemsPerPage + 1)} to{" "}
               {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
               results
             </div>
@@ -513,7 +514,7 @@ const RootCause = () => {
                 Confirm Delete
               </h3>
             </div>
-            
+
             {/* Content */}
             <div className="px-6 py-4">
               <div className="flex items-center mb-4">
@@ -533,7 +534,7 @@ const RootCause = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
               <button

@@ -7,6 +7,7 @@ const CategoryContext = ({ children }) => {
   const [data, setData] = useState([]);
   const [subCategoryData, setSubCategoryData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [categoryCurrentPage, setCategoryCurrentPage] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
 
@@ -37,7 +38,7 @@ const CategoryContext = ({ children }) => {
       }
 
       const params = {
-        page: currentPage,
+        page: categoryCurrentPage,
         limit: itemsPerPage,
       };
 
@@ -85,7 +86,10 @@ const CategoryContext = ({ children }) => {
   };
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, statusSubFilter]);
+  }, [statusSubFilter]);
+  useEffect(() => {
+    setCategoryCurrentPage(1);
+  }, [statusFilter]);
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -188,7 +192,7 @@ const CategoryContext = ({ children }) => {
     } else {
       fetchCategories(false); // normal loader
     }
-  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+  }, [itemsPerPage, categoryCurrentPage, searchTerm, statusFilter]);
 
   useEffect(() => {
     if (searchSubTerm !== "" || statusSubFilter !== "all") {
@@ -514,7 +518,9 @@ const CategoryContext = ({ children }) => {
     setSearchSubTerm,
     statusSubFilter,
     setStatusSubFilter,
-
+    categoryCurrentPage,
+    setCategoryCurrentPage,
+    CategoryContext,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,

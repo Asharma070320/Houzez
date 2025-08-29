@@ -12,7 +12,7 @@ import {
 import useMainCategories from "../../hooks/useMainCategories";
 import Pagination from "../../Components/Pagination";
 import UploadToSpace from "../../utils/uploadToSpace";
-
+import * as Yup from "yup";
 const MainCategories = () => {
   const {
     // State
@@ -31,6 +31,8 @@ const MainCategories = () => {
     currentPage,
     itemsPerPage,
     setCurrentPage,
+    categoryCurrentPage,
+    setCategoryCurrentPage,
     setItemsPerPage,
     setTotalPages,
     // Computed values
@@ -69,26 +71,56 @@ const MainCategories = () => {
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [errors, setErrors] = useState({});
 
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
 
   // Check if form is valid
-  const isFormValid =
-    modalData.name.trim() !== "" &&
-    // modalData.image !== "" &&
-    modalData.description.trim() !== "";
+  const categorySchema = Yup.object().shape({
+    name: Yup.string().trim().required("Name is required"),
+    description: Yup.string().trim().required("Description is required"),
+    isActive: Yup.boolean(),
+  });
+  useEffect(() => {
+    const validate = async () => {
+      try {
+        await categorySchema.validate(modalData, { abortEarly: false });
+        setErrors({});
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+        setErrors(newErrors);
+      }
+    };
+
+    if (isModalOpen) {
+      validate();
+    }
+  }, [modalData, isModalOpen]);
+
+  const validateForm = async () => {
+    try {
+      await categorySchema.validate(modalData, { abortEarly: false });
+      return { valid: true, errors: {} };
+    } catch (err) {
+      const errors = {};
+      err.inner.forEach((e) => {
+        errors[e.path] = e.message;
+      });
+      return { valid: false, errors };
+    }
+  };
 
   // Check if a field should show error
   const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
+    return showAllErrors || (touchedFields[fieldName] && errors[fieldName]);
   };
 
   // Field validations
-  const isNameValid = modalData.name.trim() !== "";
-  const isImageValid = modalData.image !== "";
-  const isDescriptionValid = modalData.description.trim() !== "";
 
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
@@ -96,12 +128,28 @@ const MainCategories = () => {
   };
 
   // Override the handleSave to include validation
-  const handleSaveWithValidation = () => {
-    if (!isFormValid) {
+  const handleSaveWithValidation = async () => {
+    const allFieldsTouched = Object.keys(categorySchema.fields).reduce(
+      (acc, field) => {
+        acc[field] = true;
+        return acc;
+      },
+      {}
+    );
+    setTouchedFields(allFieldsTouched);
+
+    const { valid, errors } = await validateForm();
+    console.log({ valid });
+    console.log({ errors });
+
+    if (!valid) {
+      setErrors(errors);
       setShowAllErrors(true);
       return;
     }
+    console.log("hii");
 
+    setErrors({});
     handleSave();
     handleUploadSuccess();
     setTouchedFields({});
@@ -223,7 +271,8 @@ const MainCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -233,7 +282,8 @@ const MainCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -483,13 +533,16 @@ const MainCategories = () => {
             {/* Results info */}
             <div className="text-sm text-gray-600">
               Showing{" "}
-              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
-              results
+              {Math.min(
+                (categoryCurrentPage - 1) * itemsPerPage + 1,
+                totalCount
+              )}{" "}
+              to {Math.min(categoryCurrentPage * itemsPerPage, totalCount)} of{" "}
+              {totalCount} results
             </div>
             <Pagination
-              pageNo={currentPage}
-              setPageNo={setCurrentPage}
+              pageNo={categoryCurrentPage}
+              setPageNo={setCategoryCurrentPage}
               totalPages={totalPages}
             />
           </div>
@@ -516,7 +569,7 @@ const MainCategories = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col justify-center mb-6">
                 <UploadToSpace
                   file={file}
                   setFile={setFile}
@@ -528,7 +581,7 @@ const MainCategories = () => {
                   initialImage={modalData.image}
                   className="flex justify-center"
                 />
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
@@ -544,16 +597,14 @@ const MainCategories = () => {
                     onChange={(e) => updateModalData("name", e.target.value)}
                     onBlur={() => handleBlur("name")}
                     className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
-                      shouldShowError("name") && !isNameValid
+                      errors.name
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100 focus:bg-white"
                     }`}
                     placeholder="Name *"
                   />
-                  {shouldShowError("name") && !isNameValid && (
-                    <p className="text-red-500 text-xs mt-1">
-                      Name is required
-                    </p>
+                  {shouldShowError("name") && (
+                    <p className="text-red-500 text-xs mt-1">{errors.name}</p>
                   )}
                 </div>
 
@@ -566,16 +617,16 @@ const MainCategories = () => {
                     }
                     onBlur={() => handleBlur("description")}
                     className={`w-full px-4 py-3 border-0 rounded-md text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-red-500 focus:bg-white resize-none text-sm sm:text-base ${
-                      shouldShowError("description") && !isDescriptionValid
+                      errors.description
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100"
                     }`}
                     rows="4"
                     placeholder="Description *"
                   />
-                  {shouldShowError("description") && !isDescriptionValid && (
+                  {shouldShowError("description") && (
                     <p className="text-red-500 text-xs mt-1">
-                      Description is required
+                      {errors.description}
                     </p>
                   )}
                 </div>

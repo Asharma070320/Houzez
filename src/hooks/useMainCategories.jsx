@@ -13,10 +13,12 @@ const useMainCategories = () => {
     addCategory,
     updateCategory,
     deleteCategory,
+    categoryCurrentPage,
     currentPage,
     fetchCategories,
     totalPages,
-
+    setCategoryCurrentPage,
+    CategoryContext,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
@@ -42,7 +44,7 @@ const useMainCategories = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   // Pagination state
-  // const [currentPage, setCurrentPage] = useState(1);
+  // const [categoryCurrentPage, setCurrentPage] = useState(1);
   // const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [modalData, setModalData] = useState({
@@ -174,8 +176,8 @@ const useMainCategories = () => {
         // Adjust pagination if needed
         const newTotalCount = categories.length - 1;
         const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-        if (currentPage > newTotalPages && newTotalPages > 0) {
-          setCurrentPage(newTotalPages);
+        if (categoryCurrentPage > newTotalPages && newTotalPages > 0) {
+          setCategoryCurrentPage(newTotalPages);
         }
       } else {
         toast.error(result.error || "Failed to delete category");
@@ -191,7 +193,7 @@ const useMainCategories = () => {
   // ---------Pagination calculations -------------
   const totalCount = filteredCategories.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const startIndex = (categoryCurrentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedCategories = filteredCategories.slice(startIndex, endIndex);
 
@@ -468,9 +470,10 @@ const useMainCategories = () => {
 
   const goToFirstPage = () => setCurrentPage(1);
   const goToLastPage = () => setCurrentPage(totalPages);
-  const goToPreviousPage = () => setCurrentPage(Math.max(1, currentPage - 1));
+  const goToPreviousPage = () =>
+    setCurrentPage(Math.max(1, categoryCurrentPage - 1));
   const goToNextPage = () =>
-    setCurrentPage(Math.min(totalPages, currentPage + 1));
+    setCurrentPage(Math.min(totalPages, categoryCurrentPage + 1));
 
   // Search and filter helpers
   const clearSearch = () => {
@@ -499,7 +502,9 @@ const useMainCategories = () => {
     setFile,
     previewUrl,
     setPreviewUrl,
-    currentPage,
+    categoryCurrentPage,
+    setCategoryCurrentPage,
+    CategoryContext,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
@@ -535,7 +540,8 @@ const useMainCategories = () => {
     handleUploadStart,
     imageUploading,
     uploadedImageUrl,
-
+    categoryCurrentPage,
+    setCategoryCurrentPage,
     // Modal data handlers
     updateModalData,
     handleImageUpload,

@@ -59,6 +59,7 @@ import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictio
 import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
 import NcrContextProvider from "../Components/ReportPages/NCR/NcrContext";
 import NcrDetails from "../Components/ReportPages/NCR/NcrDetails";
+import ProjectDashboard from "../pages/ProjectDashboard/ProjectDashboard";
 
 const RouterConfig = () => {
   return (
@@ -78,6 +79,14 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_DASHBOARD}
+          element={
+            <ProtectedRoute>
+              <ProjectDashboard />
             </ProtectedRoute>
           }
         />

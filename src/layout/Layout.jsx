@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet, useLocation, useParams } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -8,13 +8,14 @@ const Layout = () => {
   const { isAuthenticated } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { projectId } = useParams();
 
   // Extract current section from pathname
   const currentSection = location.pathname.split("/")[1] || "dashboard";
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {isAuthenticated && (
+      {isAuthenticated && !location.pathname?.includes(`/dashboard/${projectId}`) && (
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       )}
 

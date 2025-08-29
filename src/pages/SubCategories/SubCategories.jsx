@@ -231,7 +231,8 @@ const SubCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active ({activeCount})
+                Active
+                {/* ({activeCount}) */}
               </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
@@ -241,7 +242,8 @@ const SubCategories = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive ({inactiveCount})
+                Inactive
+                {/* ({inactiveCount}) */}
               </button>
             </div>
 
@@ -549,7 +551,7 @@ const SubCategories = () => {
             {/* Content */}
             <div className="px-6 sm:px-8 py-6 flex-1 overflow-y-auto">
               {/* Upload Image */}
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col justify-center mb-6">
                 <UploadToSpace
                   file={file}
                   setFile={setFile}
@@ -561,7 +563,7 @@ const SubCategories = () => {
                   initialImage={modalData.image}
                   className="mx-auto"
                 />
-                {shouldShowError("image") && !isImageValid && (
+                {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
@@ -571,14 +573,14 @@ const SubCategories = () => {
               <div className="space-y-4">
                 {/* Category Select */}
 
-                <div className="w-full ">
+                <div className="w-full">
                   <select
                     value={modalData.categoryId}
                     onChange={(e) =>
                       updateModalData("categoryId", e.target.value)
                     }
                     onBlur={() => handleBlur("categoryId")}
-                    className={`block w-full px-4 py-3 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border-0 rounded-md text-gray-700 focus:ring-2 focus:ring-red-500 text-sm sm:text-base ${
                       shouldShowError("categoryId") && !isCategoryValid
                         ? "bg-red-50 border border-red-500"
                         : "bg-gray-100 focus:bg-white"

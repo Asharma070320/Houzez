@@ -10,6 +10,7 @@ const UploadToSpace = ({
   file,
   setFile,
   previewUrl,
+
   setPreviewUrl,
 }) => {
   const [uploadedKey, setUploadedKey] = useState(""); // Store only the key (unique name)
@@ -154,7 +155,7 @@ const UploadToSpace = ({
     <div className={`upload-to-space ${className}`}>
       <label className="cursor-pointer">
         <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors relative overflow-hidden">
-          {previewUrl && previewUrl !== "/api/placeholder/40/40" ? (
+          {previewUrl && previewUrl !== "" ? (
             <img
               src={previewUrl}
               alt="Upload preview"
@@ -187,6 +188,7 @@ const UploadToSpace = ({
           className="hidden"
           accept="image/*"
           disabled={loading}
+          required
         />
       </label>
 

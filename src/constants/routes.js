@@ -41,6 +41,7 @@ export const ROUTES = {
     EMAIL_TEMPLATES: "/email-templates",
     REPORT_STYLES: "/report-styles",
     ACTIVITY: "/activity",
+    PROJECT_DASHBOARD : '/dashboard/:projectId',
     // QMS: "/qms",
     MANAGE_CHECKLIST: "/manage-checklist",
   },

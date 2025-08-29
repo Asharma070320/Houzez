@@ -44,7 +44,10 @@ const PredictiveDictionaryContext = ({ children }) => {
       const response = await authApi.get(`predictiveDictionary/index`, {
         params,
       });
+      console.log({ response });
+
       setPredictiveDictionaryData(response?.data);
+
       setTotalPages(response?.pagination?.totalPages);
       setTotalCount(response?.pagination?.total);
     } catch (err) {

@@ -30,7 +30,8 @@ const usePredictiveDictionary = () => {
   // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDictionary, setEditingDictionary] = useState(null);
-
+  const [activeCount, setActive] = useState("");
+  const [inActive, setInActive] = useState("");
   const [modalData, setModalData] = useState({
     shortCode: "",
     description: "",
@@ -48,11 +49,19 @@ const usePredictiveDictionary = () => {
   // Remove frontend filtering since it's now handled by the backend
   const filteredDictionaries = dictionaries;
 
-  const activeCount = useMemo(() => {
-    return dictionaries.filter((dict) => dict.status === "active").length;
-  }, [dictionaries]);
+  useEffect(() => {
+    const act = predictiveDictionaryData.filter(
+      (dict) => dict.status === "active"
+    ).length;
+    // JSON.stringify(act);
+    setActive(act);
+  }, [predictiveDictionaryData]);
 
   const inactiveCount = useMemo(() => {
+    console.log(
+      "inactive Count",
+      dictionaries.filter((dict) => dict.status !== "active").length
+    );
     return dictionaries.filter((dict) => dict.status !== "active").length;
   }, [dictionaries]);
 

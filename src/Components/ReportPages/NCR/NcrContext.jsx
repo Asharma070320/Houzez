@@ -44,23 +44,89 @@ const NcrContextProvider = ({ children }) => {
   };
 
   // Get single NCR for viewing details
+  // const getNcr = async (ncrId) => {
+  //   try {
+  //     setError(null);
+  //     setLoading(true);
+  //     const response = await authApi.get(`client/report/socm/detail/${ncrId}`);
+
+  //     if (response.success) {
+  //       setNcrData(response.data[0]);
+  //       return { success: true, data: response.data };
+  //     } else {
+  //       return {
+  //         success: false,
+  //         error: response.message || "Failed to fetch NCR details",
+  //       };
+  //     }
+  //   } catch (err) {
+  //     console.error("Error fetching NCR:", err);
+  //     const errorMessage =
+  //       err.response?.data?.message ||
+  //       err.message ||
+  //       "Failed to fetch NCR details";
+  //     setError(errorMessage);
+  //     return { success: false, error: errorMessage };
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const getNcr = async (ncrId) => {
     try {
       setError(null);
       setLoading(true);
+
       const response = await authApi.get(`client/report/socm/detail/${ncrId}`);
 
-      if (response.success) {
-        setNcrData(response.data[0]);
-        return { success: true, data: response.data };
-      } else {
-        return {
-          success: false,
-          error: response.message || "Failed to fetch NCR details",
-        };
+      // Debug logs
+      console.log("NCR API Response:", response);
+      console.log("Response status:", response.status);
+
+      // Handle 304 Not Modified
+      if (response.status === 304) {
+        const data = response.data;
+        if (data && (Array.isArray(data) ? data.length > 0 : true)) {
+          const ncrDetail = Array.isArray(data) ? data[0] : data;
+          setNcrData(ncrDetail);
+          return { success: true, data: Array.isArray(data) ? data : [data] };
+        }
       }
+
+      // Handle normal successful response
+      if (response.success || response.status === 200) {
+        const data = response.data;
+        if (data && (Array.isArray(data) ? data.length > 0 : true)) {
+          const ncrDetail = Array.isArray(data) ? data[0] : data;
+          setNcrData(ncrDetail);
+          return { success: true, data: Array.isArray(data) ? data : [data] };
+        } else {
+          setError("NCR data is empty");
+          return { success: false, error: "NCR data is empty" };
+        }
+      }
+
+      // Handle unsuccessful response
+      const errorMessage = response.message || "Failed to fetch NCR details";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
     } catch (err) {
       console.error("Error fetching NCR:", err);
+
+      // Handle axios error responses
+      if (err.response) {
+        console.log("Error response status:", err.response.status);
+        console.log("Error response data:", err.response.data);
+
+        // Still check for usable data in error response
+        if (err.response.status === 304 && err.response.data) {
+          const data = err.response.data;
+          const ncrDetail = Array.isArray(data) ? data[0] : data;
+          setNcrData(ncrDetail);
+          return { success: true, data: Array.isArray(data) ? data : [data] };
+        }
+      }
+
       const errorMessage =
         err.response?.data?.message ||
         err.message ||
