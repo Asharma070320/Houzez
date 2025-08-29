@@ -69,7 +69,7 @@ const Prevention = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [preventionToDelete, setPreventionToDelete] = useState(null);
 
-   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
   // Delete modal handlers
   const openDeleteModal = (prevention) => {
@@ -89,38 +89,36 @@ const Prevention = () => {
     }
   };
 
-  
   //
-    const debounce = (func, delay) => {
-        let timer;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => func.apply(this, args), delay);
-        };
-      };
-    
-      // Debounced search handler
-      const debouncedSearch = useCallback(
-        debounce((value) => {
-          setSearchTerm(value);
-          setCurrentPage(1); // Reset to first page when searching
-        }, 500),
-        []
-      );
-    
-      // Update local search term and trigger debounced search
-      const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setLocalSearchTerm(value);
-        debouncedSearch(value);
-      };
-    
-      // Sync local search term with context search term when it changes externally
-      useEffect(() => {
-        setLocalSearchTerm(searchTerm);
-      }, [searchTerm]);
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
   //
-  
 
   const getPageNumbers = () => {
     const pages = [];
@@ -503,18 +501,26 @@ const Prevention = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => toggleActive(prevention._id)}
-                        className={`p-1 ${
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
                           prevention.status === "active"
-                            ? "text-green-500 hover:text-green-700"
-                            : "text-gray-500 hover:text-gray-700"
+                            ? "bg-green-500"
+                            : "bg-gray-300"
                         }`}
+                        title={
+                          prevention.status === "active"
+                            ? "Deactivate"
+                            : "Activate"
+                        }
                       >
-                        {prevention.status === "active" ? (
-                          <Eye className="w-4 h-4" />
-                        ) : (
-                          <EyeOff className="w-4 h-4" />
-                        )}
+                        <span
+                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                            prevention.status === "active"
+                              ? "translate-x-5"
+                              : "translate-x-1"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
