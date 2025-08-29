@@ -14,12 +14,39 @@ const ChecklistContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch checklists with enhanced error handling
-  const fetchChecklists = async () => {
-    setLoading(true);
-    setError(null);
-    try {
+  //
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
+  const fetchChecklists = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
+     try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
+      //
       const res = await authApi.get(
-        `/checklist/index?limit=${itemsPerPage}&page=${currentPage}`
+        `/checklist/index?`,{params}
       );
       console.log({ res });
       const checklists = res.data?.data || res.data || [];
@@ -49,13 +76,29 @@ const ChecklistContextProvider = ({ children }) => {
         "Failed to fetch checklists";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+       if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    fetchChecklists();
-  }, [itemsPerPage, currentPage]);
+//
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+  
+  //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchChecklists(true); // search loader
+    } else {
+      fetchChecklists(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -239,6 +282,11 @@ const ChecklistContextProvider = ({ children }) => {
     setLoading,
     setError,
     clearError,
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

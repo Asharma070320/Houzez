@@ -26,6 +26,11 @@ const useActivities = () => {
     setTotalPages,
     toggleStatus,
     total,
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -33,7 +38,7 @@ const useActivities = () => {
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedModalCategory, setSelectedModalCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
@@ -282,50 +287,57 @@ const useActivities = () => {
   }, [activityData?.activities]);
   console.log("activites in ", activities);
   // Enhanced filtering with proper status handling
-  const filteredActivities = useMemo(() => {
-    return activities.filter((activity) => {
-      const matchesTab =
-        activeTab === "Active" ? activity.isActive : !activity.isActive;
-      const matchesSearch = activity.activityName
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory
-        ? activity.categoryId === selectedCategory
-        : true;
-      const matchesSubCategory = selectedSubCategory
-        ? activity.subcategoryId === selectedSubCategory
-        : true;
-      return (
-        matchesTab && matchesSearch && matchesCategory && matchesSubCategory
-      );
-    });
-  }, [
-    activities,
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-  ]);
+  // const filteredActivities = useMemo(() => {
+  //   return activities.filter((activity) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? activity.isActive : !activity.isActive;
+  //     const matchesSearch = activity.activityName
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     const matchesCategory = selectedCategory
+  //       ? activity.categoryId === selectedCategory
+  //       : true;
+  //     const matchesSubCategory = selectedSubCategory
+  //       ? activity.subcategoryId === selectedSubCategory
+  //       : true;
+  //     return (
+  //       matchesTab && matchesSearch && matchesCategory && matchesSubCategory
+  //     );
+  //   });
+  // }, [
+  //   activities,
+  //   activeTab,
+  //   searchTerm,
+  //   selectedCategory,
+  //   selectedSubCategory,
+  // ]);
+
+  const filteredActivities = activities;
+  
 
   // Pagination calculations
   const totalCount = filteredActivities.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedActivities = filteredActivities.slice(startIndex, endIndex);
-  console.log("paginatied activites", paginatedActivities);
-  console.log("filtered activies in hook", filteredActivities);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedActivities = filteredActivities.slice(startIndex, endIndex);
+  // console.log("paginatied activites", paginatedActivities);
+  // console.log("filtered activies in hook", filteredActivities);
 
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-    itemsPerPage,
-  ]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [
+  //   activeTab,
+  //   searchTerm,
+  //   selectedCategory,
+  //   selectedSubCategory,
+  //   itemsPerPage,
+  // ]);
+  //
+    useEffect(() => {
+        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+      }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = activities.filter((activity) => activity.isActive).length;
@@ -763,6 +775,9 @@ const useActivities = () => {
     // Utility functions
     clearSearch,
     resetFilters,
+    searchTerm,
+    searchLoading,
+    setSearchTerm,
   };
 };
 
