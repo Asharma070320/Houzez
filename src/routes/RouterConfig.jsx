@@ -60,7 +60,12 @@ import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext
 import NcrContextProvider from "../Components/ReportPages/NCR/NcrContext";
 import NcrDetails from "../Components/ReportPages/NCR/NcrDetails";
 import ProjectDashboard from "../pages/ProjectDashboard/ProjectDashboard";
-
+import MarContextProvider from "../Components/ReportPages/MAR/MarContext";
+import Learning from "../Components/ReportPages/LEARNING/Learning";
+import LearningContextProvider from "../Components/ReportPages/LEARNING/LearningContext";
+import Concrete from "../Components/ReportPages/CONCRETE/Concrete";
+import GoodPractices from "../Components/ReportPages/GOODPRACTICES/GoodPractices";
+import ConcreteContextProvider from "../Components/ReportPages/CONCRETE/ConcreteContext";
 const RouterConfig = () => {
   return (
     <Routes>
@@ -153,9 +158,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_MAR}
           element={
             <ProtectedRoute>
-              <ReportContext>
+              <MarContextProvider>
                 <Mar />
-              </ReportContext>
+              </MarContextProvider>
             </ProtectedRoute>
           }
         />
@@ -238,6 +243,36 @@ const RouterConfig = () => {
               <WirContextProvider>
                 <WirDetail />
               </WirContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_LEARNING}
+          element={
+            <ProtectedRoute>
+              <LearningContextProvider>
+                <Learning />
+              </LearningContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_CONCRETE}
+          element={
+            <ProtectedRoute>
+              <ConcreteContextProvider>
+                <Concrete />
+              </ConcreteContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_GOODPRACTICES}
+          element={
+            <ProtectedRoute>
+              <LearningContextProvider>
+                <GoodPractices />
+              </LearningContextProvider>
             </ProtectedRoute>
           }
         />
