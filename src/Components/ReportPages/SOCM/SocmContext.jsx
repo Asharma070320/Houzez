@@ -13,20 +13,57 @@ const SocmContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [totalCount, setTotalCount] = useState(0);
+  const [searchLoading, setSearchLoading] = useState(false);
+
   // Fetch SOCMs with enhanced error handling
   const fetchSocms = async (projectId) => {
     if (!projectId) return;
 
-    setLoading(true);
-    setError(null);
+    // setLoading(true);
+    // setError(null);
     try {
-      const res = await authApi.get(`client/report/socm/${projectId}`);
+      if (searchTerm || statusFilter !== "all") {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
+      const res = await authApi.get(`client/report/socm/${projectId}`, {
+        params,
+      });
 
       if (res.success) {
         const socmsData = res.data || [];
         setSocms(socmsData);
+
+        if (res.pagination) {
+          setTotalPages(
+            res.pagination.totatPages ||
+              Math.ceil(socmsData.length / itemsPerPage)
+          );
+          setTotalCount(res.pagination.total || socmsData.length);
+        } else {
+          setTotalPages(Math.ceil(socmsData.length / itemsPerPage));
+          setTotalCount(socmsData.length);
+        }
         // Calculate total pages based on data length
-        setTotalPages(Math.ceil(socmsData.length / itemsPerPage));
       } else {
         setError(res.message || "Failed to fetch SOCMs");
       }
@@ -37,9 +74,13 @@ const SocmContextProvider = ({ children }) => {
       setError(errorMessage);
     } finally {
       setLoading(false);
+      setSearchLoading(false);
     }
   };
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, itemsPerPage, statusFilter]);
   // Get single SOCM for viewing details
   // const getSocm = async (socmId) => {
   //   try {
@@ -169,6 +210,13 @@ const SocmContextProvider = ({ children }) => {
     setLoading,
     setError,
     clearError,
+    // Search functionality
+    searchTerm,
+    setSearchTerm,
+    statusFilter,
+    setStatusFilter,
+    totalCount,
+    searchLoading,
   };
 
   return <SocmContext.Provider value={values}>{children}</SocmContext.Provider>;

@@ -21,11 +21,17 @@ const useSocm = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    searchTerm,
+    setSearchTerm,
+    statusFilter,
+    setStatusFilter,
+    totalCount,
+    searchLoading,
   } = useSocmContext();
 
   // UI State
   const [activeTab, setActiveTab] = useState("All");
-  const [searchTerm, setSearchTerm] = useState("");
+  //const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [selectedSeverity, setSelectedSeverity] = useState("");
 
@@ -34,7 +40,7 @@ const useSocm = () => {
     if (projectId) {
       fetchSocms(projectId);
     }
-  }, [projectId]);
+  }, [projectId, currentPage, itemsPerPage, searchTerm, statusFilter]);
 
   // Transform SOCMs data for consistent structure
   const socmsData = useMemo(() => {
@@ -70,53 +76,54 @@ const useSocm = () => {
   }, [socms]);
 
   // Enhanced filtering
-  const filteredSocms = useMemo(() => {
-    return socmsData.filter((socm) => {
-      const matchesTab =
-        activeTab === "All" ||
-        (activeTab === "NCR" && socm.isNcr) ||
-        (activeTab === "Non-NCR" && !socm.isNcr);
+  // const filteredSocms = useMemo(() => {
+  //   return socmsData.filter((socm) => {
+  //     const matchesTab =
+  //       activeTab === "All" ||
+  //       (activeTab === "NCR" && socm.isNcr) ||
+  //       (activeTab === "Non-NCR" && !socm.isNcr);
 
-      const matchesSearch =
-        socm.socmNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        socm.elementName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        socm.defectName.toLowerCase().includes(searchTerm.toLowerCase());
+  //     const matchesSearch =
+  //       socm.socmNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       socm.elementName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       socm.defectName.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesStatus = selectedStatus
-        ? socm.socmStatus === selectedStatus
-        : true;
+  //     const matchesStatus = selectedStatus
+  //       ? socm.socmStatus === selectedStatus
+  //       : true;
 
-      const matchesSeverity = selectedSeverity
-        ? socm.severity === selectedSeverity
-        : true;
+  //     const matchesSeverity = selectedSeverity
+  //       ? socm.severity === selectedSeverity
+  //       : true;
 
-      return matchesTab && matchesSearch && matchesStatus && matchesSeverity;
-    });
-  }, [socmsData, activeTab, searchTerm, selectedStatus, selectedSeverity]);
+  //     return matchesTab && matchesSearch && matchesStatus && matchesSeverity;
+  //   });
+  // }, [socmsData, activeTab, searchTerm, selectedStatus, selectedSeverity]);
 
+  const filteredSocms = socmsData;
   // Pagination calculations
-  const totalCount = filteredSocms.length;
-  const calculatedTotalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedSocms = filteredSocms.slice(startIndex, endIndex);
+  // const totalCount = filteredSocms.length;
+  // const calculatedTotalPages = Math.ceil(totalCount / itemsPerPage);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedSocms = filteredSocms.slice(startIndex, endIndex);
 
   // Update total pages when filtered data changes
-  useEffect(() => {
-    setTotalPages(calculatedTotalPages);
-  }, [calculatedTotalPages, setTotalPages]);
+  // useEffect(() => {
+  //   setTotalPages(calculatedTotalPages);
+  // }, [calculatedTotalPages, setTotalPages]);
 
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    activeTab,
-    searchTerm,
-    selectedStatus,
-    selectedSeverity,
-    itemsPerPage,
-    setCurrentPage,
-  ]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [
+  //   activeTab,
+  //   searchTerm,
+  //   selectedStatus,
+  //   selectedSeverity,
+  //   itemsPerPage,
+  //   setCurrentPage,
+  // ]);
 
   // Calculate counts for tabs
   const allCount = socmsData.length;
@@ -144,6 +151,8 @@ const useSocm = () => {
 
   // Navigation functions
   const handleViewSocm = (socmId) => {
+    console.log({ socmId }, "inhandle");
+
     navigate(`/qms/${projectId}/socm/${socmId}`);
   };
 
@@ -220,9 +229,9 @@ const useSocm = () => {
     projectId,
 
     // Computed values
-    filteredSocms: paginatedSocms,
+    filteredSocms,
     totalCount,
-    totalPages: calculatedTotalPages,
+    totalPages,
     allCount,
     ncrCount,
     nonNcrCount,
@@ -250,6 +259,9 @@ const useSocm = () => {
     formatDate,
     getSeverityColor,
     getStatusColor,
+    statusFilter,
+    searchLoading,
+    setStatusFilter,
   };
 };
 
