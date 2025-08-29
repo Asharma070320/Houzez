@@ -9,6 +9,7 @@ import {
   Loader2,
 } from "lucide-react";
 import * as yup from "yup";
+import UploadToSpace from "../../utils/uploadToSpace"; // Import the component
 
 // Define validation schema
 const validationSchema = yup.object().shape({
@@ -18,13 +19,7 @@ const validationSchema = yup.object().shape({
     .string()
     .url("Video link must be a valid URL")
     .required("Video link is required"),
-  pdfFile: yup
-    .string()
-    .test("pdf-validation", "PDF file is required", function (value) {
-      // Allow either a URL string or a file object
-      return value || this.parent.pdfFileObject;
-    }),
-  // Note: checklistId and status are optional fields
+  pdfFile: yup.string().required("PDF file is required"),
 });
 
 const RootCauseAddEditModal = ({
@@ -35,31 +30,50 @@ const RootCauseAddEditModal = ({
   activities,
   checklists,
   loading,
-  uploadingPdf,
   updateModalData,
   handleSave,
-  handlePdfUpload,
   handleVideoUpload,
   openVideoPreview,
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [pdfFile, setPdfFile] = useState(null);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState(modalData.pdfFile || "");
 
   if (!isOpen) return null;
+
+  // Handle PDF upload success
+  const handlePdfUploadSuccess = (uploadedKey, file) => {
+    const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${uploadedKey}`;
+
+    updateModalData("pdfFile", uploadedKey); // Store only the key
+    setPdfPreviewUrl(fullUrl); // Store full URL for preview
+    setPdfFile(file);
+
+    // Clear any PDF errors
+    setErrors((prev) => ({ ...prev, pdfFile: "" }));
+  };
+
+  // Handle PDF upload error
+  const handlePdfUploadError = (error) => {
+    console.error("PDF upload error:", error);
+    setErrors((prev) => ({ ...prev, pdfFile: "PDF upload failed" }));
+  };
+
+  // Handle PDF upload start
+  const handlePdfUploadStart = () => {
+    // You can show loading state if needed
+  };
 
   // Validate form using Yup
   const validateField = async (field, value) => {
     try {
-      // Validate just this field
-      await validationSchema.validateAt(field, {
-        [field]: value,
-        pdfFileObject: modalData.pdfFileObject,
-      });
-      // Clear error if validation passes
+      await validationSchema.validateAt(field, { [field]: value });
       setErrors((prev) => ({ ...prev, [field]: "" }));
     } catch (error) {
-      // Set error message if validation fails
       setErrors((prev) => ({ ...prev, [field]: error.message }));
     }
   };
@@ -73,8 +87,6 @@ const RootCauseAddEditModal = ({
   // Handle field change with validation
   const handleChange = (field, value) => {
     updateModalData(field, value);
-
-    // Validate field if it's been touched before
     if (touched[field]) {
       validateField(field, value);
     }
@@ -82,7 +94,6 @@ const RootCauseAddEditModal = ({
 
   // Handle save with validation
   const handleSaveWithValidation = async () => {
-    // Mark all fields as touched to show all errors
     const allTouched = Object.keys(validationSchema.fields).reduce(
       (acc, field) => {
         acc[field] = true;
@@ -93,19 +104,9 @@ const RootCauseAddEditModal = ({
     setTouched(allTouched);
 
     try {
-      // Validate entire form
-      await validationSchema.validate(
-        {
-          ...modalData,
-          pdfFile: modalData.pdfFile, // Explicitly pass to handle the custom validation
-        },
-        { abortEarly: false }
-      );
-
-      // If validation passes, call the save function
+      await validationSchema.validate(modalData, { abortEarly: false });
       handleSave();
     } catch (error) {
-      // If validation fails, set all errors
       const newErrors = {};
       error.inner.forEach((err) => {
         newErrors[err.path] = err.message;
@@ -130,14 +131,6 @@ const RootCauseAddEditModal = ({
   const getChecklistName = (id) => {
     const checklist = checklists?.find((c) => c._id === id);
     return checklist ? checklist.title : "Unknown Checklist";
-  };
-
-  const handlePdfUrlChange = (e) => {
-    const url = e.target.value;
-    handleChange("pdfFile", url);
-    if (url && modalData.pdfFileObject) {
-      updateModalData("pdfFileObject", null);
-    }
   };
 
   return (
@@ -226,60 +219,33 @@ const RootCauseAddEditModal = ({
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 PDF File *
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={modalData.pdfFile || ""}
-                  onChange={handlePdfUrlChange}
-                  onBlur={() => handleBlur("pdfFile")}
-                  className={`flex-1 px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
-                    errors.pdfFile ? "border-red-500" : "border-gray-300"
-                  }`}
-                  placeholder="Enter PDF URL or upload a file"
-                  disabled={uploadingPdf}
-                />
-                <label
-                  className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-md flex items-center ${
-                    uploadingPdf ? "opacity-50" : ""
-                  }`}
-                >
-                  {uploadingPdf ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Paperclip className="w-4 h-4 mr-2" />
-                  )}
-                  {uploadingPdf ? "Uploading..." : "Upload"}
-                  <input
-                    type="file"
-                    accept=".pdf"
-                    onChange={handlePdfUpload}
-                    className="hidden"
-                    disabled={uploadingPdf}
-                  />
-                </label>
-              </div>
+              <UploadToSpace
+                file={pdfFile}
+                setFile={setPdfFile}
+                previewUrl={pdfPreviewUrl}
+                setPreviewUrl={setPdfPreviewUrl}
+                onUploadSuccess={handlePdfUploadSuccess}
+                onUploadError={handlePdfUploadError}
+                onUploadStart={handlePdfUploadStart}
+                initialImage={modalData.pdfFile}
+                className="flex justify-center mb-2"
+                acceptFileTypes="application/pdf"
+                maxFileSize={10 * 1024 * 1024} // 10MB for PDFs
+              />
               {errors.pdfFile && (
                 <p className="text-red-500 text-xs mt-1">{errors.pdfFile}</p>
               )}
-              {modalData.pdfFileObject && (
-                <div className="mt-2 text-green-600 text-sm flex items-center gap-1">
-                  <Paperclip className="w-4 h-4" />
-                  File ready for upload: {modalData.pdfFile}
-                </div>
+              {pdfPreviewUrl && (
+                <a
+                  href={pdfPreviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500 text-sm flex items-center gap-1 hover:underline mt-2"
+                >
+                  <Eye className="w-4 h-4" />
+                  View PDF
+                </a>
               )}
-              {modalData.pdfFile &&
-                !modalData.pdfFileObject &&
-                modalData.pdfFile.startsWith("http") && (
-                  <a
-                    href={modalData.pdfFile}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 text-blue-500 text-sm flex items-center gap-1 hover:underline"
-                  >
-                    <Eye className="w-4 h-4" />
-                    View PDF
-                  </a>
-                )}
             </div>
 
             <div className="flex items-center justify-between pt-2">
@@ -318,7 +284,7 @@ const RootCauseAddEditModal = ({
         <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
           <button
             onClick={handleSaveWithValidation}
-            disabled={loading || uploadingPdf}
+            disabled={loading}
             className="w-full py-3 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (

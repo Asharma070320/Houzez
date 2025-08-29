@@ -289,7 +289,9 @@ const RootCause = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {rootCause.pdfFile ? (
                           <a
-                            href={rootCause.pdfFile}
+                            href={`${import.meta.env.VITE_ENDPOINT}/${
+                              import.meta.env.VITE_BUCKET_NAME
+                            }/${rootCause.pdfFile}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
@@ -446,7 +448,9 @@ const RootCause = () => {
                       <p className="text-gray-600">PDF:</p>
                       {rootCause.pdfFile ? (
                         <a
-                          href={rootCause.pdfFile}
+                          href={`${import.meta.env.VITE_ENDPOINT}/${
+                            import.meta.env.VITE_BUCKET_NAME
+                          }/${rootCause.pdfFile}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-500 hover:text-blue-700 flex items-center gap-1"

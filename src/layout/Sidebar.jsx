@@ -65,7 +65,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 lg:hidden z-40"
+          className="fixed inset-0 bg-black/60 bg-opacity-50 lg:hidden z-40"
           onClick={onClose}
         />
       )}

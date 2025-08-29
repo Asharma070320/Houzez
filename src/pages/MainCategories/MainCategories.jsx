@@ -437,9 +437,9 @@ const MainCategories = () => {
                   className="bg-gray-50 rounded-lg p-4 border border-gray-200"
                 >
                   {/* Card Header */}
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      {category.image}
+                  <div className="flex items-start  w-full  mb-3">
+                    <div className="flex items-center justify-between w-full gap-3">
+                      {category.name}
                       <img
                         src={category.image}
                         alt={category.name}
@@ -447,7 +447,7 @@ const MainCategories = () => {
                       />
                       <div>
                         <h3 className="font-medium text-gray-900 text-sm sm:text-base">
-                          {category.name}
+                          {category.description}
                         </h3>
                         <div className="flex items-center gap-2 mt-1">
                           <div

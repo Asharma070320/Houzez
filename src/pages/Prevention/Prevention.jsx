@@ -318,6 +318,9 @@ const Prevention = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {prevention.pdfFile ? (
                           <a
+                            href={`${import.meta.env.VITE_ENDPOINT}/${
+                              import.meta.env.VITE_BUCKET_NAME
+                            }/${prevention.pdfFile}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
@@ -494,7 +497,9 @@ const Prevention = () => {
                       <p className="text-gray-600">PDF:</p>
                       {prevention.pdfFile ? (
                         <a
-                          href={prevention.pdfFile}
+                          href={`${import.meta.env.VITE_ENDPOINT}/${
+                            import.meta.env.VITE_BUCKET_NAME
+                          }/${prevention.pdfFile}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-500 hover:text-blue-700 flex items-center gap-1"
