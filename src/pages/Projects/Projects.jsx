@@ -389,7 +389,7 @@ const Properties = () => {
                           <button
                             onClick={() => handleDashboard(property.id)}
                             className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
-                            title="Edit"
+                            title="Dashboard"
                           >
                             <LayoutDashboard className="w-4 h-4" />
                             {/* <Edit className="w-4 h-4" /> */}

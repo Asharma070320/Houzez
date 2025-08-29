@@ -43,6 +43,8 @@ const EnhancedSocmDetail = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
 
+  console.log({ loading }, "loading");
+
   // useEffect(() => {
   //   const fetchSocmDetail = async () => {
   //     if (socmId) {
@@ -215,6 +217,10 @@ const EnhancedSocmDetail = () => {
     );
   }
 
+  if (loading) {
+    return <div>loading...</div>;
+  }
+
   if (!socmData) {
     return (
       <div className="bg-gray-50 min-h-screen p-4 flex items-center justify-center">
@@ -231,6 +237,7 @@ const EnhancedSocmDetail = () => {
       </div>
     );
   }
+
   return (
     <div className="bg-gray-50 min-h-screen">
       {/* Hero Header */}
