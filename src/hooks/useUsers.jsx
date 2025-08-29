@@ -95,7 +95,7 @@ const useUsers = () => {
 
   // Pagination calculations
   const totalCount = filteredUsers.length;
-  //
+
   // const startIndex = (currentPage - 1) * itemsPerPage;
   // const endIndex = startIndex + itemsPerPage;
   // const paginatedUsers = filteredUsers.slice(startIndex, endIndex);

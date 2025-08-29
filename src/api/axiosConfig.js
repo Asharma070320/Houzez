@@ -29,10 +29,10 @@ const responseInterceptor = {
   error: (error) => {
     if (error.response?.status === 401) {
       // Clear storage
-      //localStorage.removeItem("token");
-      //localStorage.removeItem("userData"); // remove other user info if you store it
+      localStorage.removeItem("token");
+      localStorage.removeItem("userData"); // remove other user info if you store it
       // Redirect to login page
-      //window.location.href = "/signin"; // <-- adjust to your login route
+      window.location.href = "/signin"; // <-- adjust to your login route
     }
     return Promise.reject(error);
   },

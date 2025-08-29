@@ -1854,6 +1854,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
   const [layouts, setLayouts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  console.log({ selectedComponent });
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
@@ -2069,6 +2070,8 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
 
   // Handle delete
   const handleDelete = async (floorId) => {
+    console.log(selectedComponent, "inside delete");
+
     const floor = floors.find((f) => f.id === floorId);
     if (!floor) return;
 
@@ -2078,12 +2081,13 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
       try {
         setLoading(true);
         const res = await authApi.delete(
-          `client/projectConfig/floor/delete/${floorId}`
+          `client/projectConfig/floor/delete/${floorId}/${selectedComponent}`
         );
 
         if (res?.success) {
           toast.success("Floor deleted successfully");
-          fetchFloors(selectedComponent);
+          await fetchFloors(selectedComponent);
+          await fetchProjectConfigs(projectId);
         } else {
           toast.error("Failed to delete floor");
         }
