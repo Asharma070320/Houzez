@@ -17,15 +17,45 @@ const CategoryContext = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchLoading, setSearchLoading] = useState(false);
+
+  const [searchSubTerm, setSearchSubTerm] = useState("");
+  const [statusSubFilter, setStatusSubFilter] = useState("all");
+  const [searchSubLoading, setSearchSubLoading] = useState(false);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
-  const fetchCategories = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchCategories = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
     try {
-      const res = await authApi.get(
-        `category/index?page=${categoryCurrentPage}&limit=${itemsPerPage}`
-      );
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: categoryCurrentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
+
+      const res = await authApi.get(`category/index`, { params });
+      // const res = await authApi.get(
+      //   `category/index?page=${currentPage}&limit=${itemsPerPage}`
+      // );
       const categories = res.data || [];
       setTotalPages(res.pagination.totalPages);
       setTotal(res?.pagination?.total);
@@ -47,9 +77,20 @@ const CategoryContext = ({ children }) => {
         "Failed to fetch categories";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusSubFilter]);
+  useEffect(() => {
+    setCategoryCurrentPage(1);
+  }, [statusFilter]);
+
   const toggleStatus = async (id) => {
     setLoading(true);
     setError(null);
@@ -81,16 +122,35 @@ const CategoryContext = ({ children }) => {
   };
 
   // Fetch subcategories with enhanced error handling
-  const fetchSubCategories = async (subCategoryData) => {
-    setLoading(true);
-    setError(null);
-    console.log({ subCategoryData });
+  const fetchSubCategories = async (isSearch = false) => {
+    // setLoading(true);
+    //setError(null);
+    //console.log({ subCategoryData });
 
     try {
-      const res = await authApi.get(
-        `sub-category/index?page=${currentPage}&limit=${itemsPerPage}`,
-        subCategoryData
-      );
+      if (isSearch) {
+        setSearchSubLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchSubTerm) {
+        params.search = searchSubTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusSubFilter !== "all") {
+        params.status = statusSubFilter;
+      }
+
+      const res = await authApi.get(`sub-category/index`, { params });
+
       const subCategories = res.data || [];
       setTotalPages(res.pagination.totalPages);
       setSubTotal(res?.pagination?.total);
@@ -112,16 +172,51 @@ const CategoryContext = ({ children }) => {
         "Failed to fetch subcategories";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (isSearch) {
+        setSearchSubLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     fetchCategories();
+  //     fetchSubCategories();
+  //   }
+  // }, [isAuthenticated, itemsPerPage, currentPage]);
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchCategories();
-      fetchSubCategories();
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchCategories(true); // search loader
+    } else {
+      fetchCategories(false); // normal loader
     }
-  }, [isAuthenticated, itemsPerPage, currentPage, categoryCurrentPage]);
+  }, [itemsPerPage, categoryCurrentPage, searchTerm, statusFilter]);
+
+  useEffect(() => {
+    if (searchSubTerm !== "" || statusSubFilter !== "all") {
+      console.log("inside");
+
+      fetchSubCategories(true); // search loader
+    } else {
+      fetchSubCategories(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchSubTerm, statusSubFilter]);
+
+  // useEffect(() => {
+  //   const isSearching = searchTerm !== "" || statusFilter !== "all";
+
+  //   // Fetch categories if the function exists
+  //   if (typeof fetchCategories === "function") {
+  //     fetchCategories(isSearching);
+  //   }
+
+  //   // Fetch subcategories if the function exists
+  //   if (typeof fetchSubCategories === "function") {
+  //     fetchSubCategories(isSearching);
+  //   }
+  // }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -409,6 +504,20 @@ const CategoryContext = ({ children }) => {
     error,
     totalPages,
     currentPage,
+
+    //search
+    searchTerm,
+    searchLoading,
+    setSearchTerm,
+    statusFilter,
+    setStatusFilter,
+
+    //for subcat
+    searchSubTerm,
+    searchSubLoading,
+    setSearchSubTerm,
+    statusSubFilter,
+    setStatusSubFilter,
     categoryCurrentPage,
     setCategoryCurrentPage,
     CategoryContext,

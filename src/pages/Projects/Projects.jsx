@@ -330,7 +330,7 @@ const Properties = () => {
                 ) : (
                   filteredProperties.map((property) => (
                     <tr
-                      onClick={() => handleDashboard(property.id)}
+                      // onClick={() => handleDashboard(property.id)}
                       key={property.id}
                       className="border-b border-gray-100 hover:bg-red-50 transition-colors"
                     >
@@ -389,7 +389,7 @@ const Properties = () => {
                           <button
                             onClick={() => handleDashboard(property.id)}
                             className="text-red-500 hover:text-red-700 p-1 rounded transition-colors"
-                            title="Edit"
+                            title="Dashboard"
                           >
                             <LayoutDashboard className="w-4 h-4" />
                             {/* <Edit className="w-4 h-4" /> */}

@@ -1,3 +1,116 @@
+// import React from "react";
+// import {
+//   Search,
+//   Plus,
+//   Edit,
+//   Trash2,
+//   Eye,
+//   EyeOff,
+//   ChevronLeft,
+//   ChevronRight,
+//   Building2,
+// } from "lucide-react";
+// import useProjectConfigs from "../../../../hooks/useProjectConfigs"; // Adjust import path as needed
+
+// const ConfigDetails = ({ projectId, property, onTabChange }) => {
+//   const {
+//     // State
+//     activeTab,
+//     searchTerm,
+//     isModalOpen,
+//     editingComponent,
+//     modalData,
+//     loading,
+//     error,
+//     currentPage,
+//     itemsPerPage,
+//     fetchProjectConfigs,
+
+//     // Computed values
+//     filteredComponents,
+//     totalCount,
+//     totalPages,
+//     activeCount,
+//     inactiveCount,
+//     paginatedComponents,
+
+//     // State setters
+//     setActiveTab,
+//     setSearchTerm,
+//     setCurrentPage,
+//     setItemsPerPage,
+
+//     // Modal operations
+//     openAddModal,
+//     openEditModal,
+//     closeModal,
+
+//     // CRUD operations
+//     handleSave,
+//     handleDelete,
+//     toggleActive,
+
+//     // Modal data handlers
+//     updateModalData,
+//   } = useProjectConfigs(projectId);
+
+//   // Pagination helpers
+//   const getPageNumbers = () => {
+//     const pages = [];
+//     const maxVisible = 5;
+//     let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+//     let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+//     if (endPage - startPage < maxVisible - 1) {
+//       startPage = Math.max(1, endPage - maxVisible + 1);
+//     }
+
+//     for (let i = startPage; i <= endPage; i++) {
+//       pages.push(i);
+//     }
+//     return pages;
+//   };
+
+//   // Handle save with navigation logic
+//   const handleSaveWithNavigation = async () => {
+//     const result = await handleSave();
+
+//     // If floors were added during edit, navigate to layouts after a delay
+//     if (result && result.shouldNavigateToLayouts && onTabChange) {
+//       setTimeout(() => {
+//         sessionStorage.setItem("selectedComponentId", editingComponent.id);
+//         onTabChange("layout");
+//       }, 500);
+//     }
+//   };
+
+//   if (loading && filteredComponents.length === 0) {
+//     return (
+//       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+//         <div className="text-center">
+//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+//           <p className="mt-4 text-gray-600">Loading components...</p>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   if (error) {
+//     return (
+//       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+//         <div className="text-center">
+//           <p className="text-red-500">Error: {error}</p>
+//           <button
+//             onClick={fetchProjectConfigs}
+//             className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
+//           >
+//             Retry
+//           </button>
+//         </div>
+//       </div>
+//     );
+//   }
+
 import React from "react";
 import {
   Search,
@@ -12,7 +125,7 @@ import {
 } from "lucide-react";
 import useProjectConfigs from "../../../../hooks/useProjectConfigs"; // Adjust import path as needed
 
-const ConfigDetails = ({ projectId, property, onTabChange }) => {
+const ConfigDetails = ({ projectId, property }) => {
   const {
     // State
     activeTab,
@@ -32,7 +145,6 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
     totalPages,
     activeCount,
     inactiveCount,
-    paginatedComponents,
 
     // State setters
     setActiveTab,
@@ -71,19 +183,6 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
     return pages;
   };
 
-  // Handle save with navigation logic
-  const handleSaveWithNavigation = async () => {
-    const result = await handleSave();
-
-    // If floors were added during edit, navigate to layouts after a delay
-    if (result && result.shouldNavigateToLayouts && onTabChange) {
-      setTimeout(() => {
-        sessionStorage.setItem("selectedComponentId", editingComponent.id);
-        onTabChange("layout");
-      }, 500);
-    }
-  };
-
   if (loading && filteredComponents.length === 0) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -110,7 +209,6 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
       </div>
     );
   }
-
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
       <div className="bg-white rounded-lg shadow-sm max-w-7xl mx-auto">
@@ -229,7 +327,7 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
                 </tr>
               </thead>
               <tbody>
-                {paginatedComponents?.length === 0 ? (
+                {filteredComponents?.length === 0 ? (
                   <tr>
                     <td colSpan="7" className="py-8 text-center text-gray-500">
                       No components found
@@ -515,7 +613,7 @@ const ConfigDetails = ({ projectId, property, onTabChange }) => {
 
             <div className="px-6 sm:px-8 py-4 border-t border-gray-200 flex-shrink-0">
               <button
-                onClick={handleSaveWithNavigation}
+                onClick={handleSave}
                 disabled={loading || !modalData.towerName.trim()}
                 className="w-full py-3 bg-red-400 text-white rounded-md hover:bg-red-500 transition-colors font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >

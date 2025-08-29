@@ -31,7 +31,6 @@ const responseInterceptor = {
       // Clear storage
       localStorage.removeItem("token");
       localStorage.removeItem("userData"); // remove other user info if you store it
-
       // Redirect to login page
       window.location.href = "/signin"; // <-- adjust to your login route
     }

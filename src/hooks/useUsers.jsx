@@ -85,9 +85,9 @@ const useUsers = () => {
 
   // Pagination calculations
   const totalCount = filteredUsers.length;
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -288,7 +288,7 @@ const useUsers = () => {
     error,
 
     // Computed values
-    filteredUsers: paginatedUsers,
+    filteredUsers,
     totalCount,
     totalPages,
     total,

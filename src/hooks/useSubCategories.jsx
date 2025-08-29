@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { GetCtx } from "../contexts/CategoryContext";
 import { toast } from "react-hot-toast"; // Make sure you have react-hot-toast installed
 import { authApi } from "../api/axiosConfig";
@@ -23,11 +23,16 @@ const useSubCategories = () => {
     setItemsPerPage,
     setTotalPages,
     subTotal,
+    searchSubTerm,
+    searchSubLoading,
+    setSearchSubTerm,
+    statusSubFilter,
+    setStatusSubFilter, // Get from context
   } = GetCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  //const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubCategory, setEditingSubCategory] = useState(null);
@@ -35,6 +40,8 @@ const useSubCategories = () => {
   const [file, setFile] = useState(null);
   const [categories, setCategories] = useState([]);
   const [previewUrl, setPreviewUrl] = useState("");
+
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchSubTerm);
   console.log({ previewUrl });
 
   const [modalData, setModalData] = useState({
@@ -45,6 +52,36 @@ const useSubCategories = () => {
     image: "/api/placeholder/40/40",
     // isActive: true,
   });
+
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchSubTerm(value);
+      setCurrentPage(1);
+    }, 500),
+    []
+  );
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  useEffect(() => {
+    setLocalSearchTerm(searchSubTerm);
+  }, [searchSubTerm]);
+
+  useEffect(() => {
+    setStatusSubFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusSubFilter]);
 
   // Fetch subcategories on component mount
   useEffect(() => {
@@ -107,19 +144,20 @@ const useSubCategories = () => {
   }, [data?.subCategories]);
 
   // Enhanced filtering with proper status handling
-  const filteredSubCategories = useMemo(() => {
-    return subCategories.filter((subCategory) => {
-      const matchesTab =
-        activeTab === "Active" ? subCategory.isActive : !subCategory.isActive;
-      const matchesSearch = subCategory.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory
-        ? subCategory.categoryId === selectedCategory
-        : true;
-      return matchesTab && matchesSearch && matchesCategory;
-    });
-  }, [subCategories, activeTab, searchTerm, selectedCategory]);
+  // const filteredSubCategories = useMemo(() => {
+  //   return subCategories.filter((subCategory) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? subCategory.isActive : !subCategory.isActive;
+  //     const matchesSearch = subCategory.name
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     const matchesCategory = selectedCategory
+  //       ? subCategory.categoryId === selectedCategory
+  //       : true;
+  //     return matchesTab && matchesSearch && matchesCategory;
+  //   });
+  // }, [subCategories, activeTab, searchTerm, selectedCategory]);
+  const filteredSubCategories = subCategories;
 
   // Pagination calculations
   const totalCount = filteredSubCategories.length;
@@ -132,14 +170,21 @@ const useSubCategories = () => {
   );
 
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, selectedCategory, itemsPerPage]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, selectedCategory, itemsPerPage]);
 
   // Calculate active/inactive counts
-  const activeCount = subCategories.filter((subCat) => subCat.isActive).length;
-  const inactiveCount = subCategories.length - activeCount;
+  // const activeCount = subCategories.filter((subCat) => subCat.isActive).length;
+  // const inactiveCount = subCategories.length - activeCount;
 
+  const activeCount = useMemo(() => {
+    return subCategories.filter((dict) => dict.status === "active").length;
+  }, [subCategories]);
+
+  const inactiveCount = useMemo(() => {
+    return subCategories.filter((dict) => dict.status !== "active").length;
+  }, [subCategories]);
   // Modal operations
   const openAddModal = () => {
     setEditingSubCategory(null);
@@ -320,29 +365,29 @@ const useSubCategories = () => {
     // if (
     //   window.confirm(`Are you sure you want to delete "${subCategory.name}"?`)
     // ) {
-      try {
-        setLoading(true);
-        const result = await deleteSubCategory(id);
+    try {
+      setLoading(true);
+      const result = await deleteSubCategory(id);
 
-        if (result.success) {
-          toast.success("Sub category deleted successfully");
-          // Refresh subcategories
-          await fetchSubCategories();
-          // Adjust pagination if needed
-          const newTotalCount = subCategories.length - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete sub category");
+      if (result.success) {
+        toast.success("Sub category deleted successfully");
+        // Refresh subcategories
+        await fetchSubCategories();
+        // Adjust pagination if needed
+        const newTotalCount = subCategories.length - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
         }
-      } catch (err) {
-        console.error("Error deleting sub category:", err);
-        toast.error("Failed to delete sub category");
-      } finally {
-        setLoading(false);
+      } else {
+        toast.error(result.error || "Failed to delete sub category");
       }
+    } catch (err) {
+      console.error("Error deleting sub category:", err);
+      toast.error("Failed to delete sub category");
+    } finally {
+      setLoading(false);
+    }
     // }
   };
 
@@ -444,12 +489,12 @@ const useSubCategories = () => {
 
   // Search and filter helpers
   const clearSearch = () => {
-    setSearchTerm("");
+    setSearchSubTerm("");
     setCurrentPage(1);
   };
 
   const resetFilters = () => {
-    setSearchTerm("");
+    setSearchSubTerm("");
     setSelectedCategory("");
     setActiveTab("Active");
     setCurrentPage(1);
@@ -457,9 +502,14 @@ const useSubCategories = () => {
   };
 
   return {
+    //search
+    searchSubLoading,
+    localSearchTerm,
+    handleSearchChange,
+
     // State
     activeTab,
-    searchTerm,
+    searchSubTerm,
     selectedCategory,
     isModalOpen,
     editingSubCategory,
@@ -484,7 +534,7 @@ const useSubCategories = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
+    setSearchSubTerm,
     setSelectedCategory,
 
     // Modal operations

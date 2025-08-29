@@ -18,7 +18,7 @@ const MainCategories = () => {
   const {
     // State
     activeTab,
-    searchTerm,
+
     isModalOpen,
     editingCategory,
     modalData,
@@ -45,7 +45,6 @@ const MainCategories = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
 
     // Modal operations
     openAddModal,
@@ -65,8 +64,11 @@ const MainCategories = () => {
     updateModalData,
     handleImageUpload,
     fetchCategories,
+    searchLoading,
+    localSearchTerm,
+    handleSearchChange,
   } = useMainCategories();
-
+  console.log({ searchLoading });
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
@@ -191,6 +193,9 @@ const MainCategories = () => {
       </div>
     );
   }
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
+  }
 
   if (error) {
     return (
@@ -237,8 +242,8 @@ const MainCategories = () => {
                 type="text"
                 placeholder="Search by Name..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
 
