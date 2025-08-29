@@ -64,8 +64,10 @@ import MarContextProvider from "../Components/ReportPages/MAR/MarContext";
 import Learning from "../Components/ReportPages/LEARNING/Learning";
 import LearningContextProvider from "../Components/ReportPages/LEARNING/LearningContext";
 import Concrete from "../Components/ReportPages/CONCRETE/Concrete";
-import GoodPractices from "../Components/ReportPages/GOODPRACTICES/GoodPractices";
+
 import ConcreteContextProvider from "../Components/ReportPages/CONCRETE/ConcreteContext";
+import GoodPracticeContextProvider from "../Components/ReportPages/GOODPRACTICES/GoodPracticeContext";
+import GoodPractice from "../Components/ReportPages/GOODPRACTICES/GoodPractice";
 const RouterConfig = () => {
   return (
     <Routes>
@@ -270,9 +272,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_GOODPRACTICES}
           element={
             <ProtectedRoute>
-              <LearningContextProvider>
-                <GoodPractices />
-              </LearningContextProvider>
+              <GoodPracticeContextProvider>
+                <GoodPractice />
+              </GoodPracticeContextProvider>
             </ProtectedRoute>
           }
         />
