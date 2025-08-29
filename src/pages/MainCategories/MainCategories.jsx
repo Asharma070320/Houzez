@@ -8,6 +8,7 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  ImageOff,
 } from "lucide-react";
 import useMainCategories from "../../hooks/useMainCategories";
 import Pagination from "../../Components/Pagination";
@@ -433,6 +434,7 @@ const MainCategories = () => {
                   {/* Card Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
+                      {category.image}
                       <img
                         src={category.image}
                         alt={category.name}
@@ -576,11 +578,11 @@ const MainCategories = () => {
                   initialImage={modalData.image}
                   className="flex justify-center"
                 />
-                {shouldShowError("image") && !file && (
+                {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className="space-y-4">

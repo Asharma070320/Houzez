@@ -188,7 +188,7 @@ const UploadToSpace = ({
           className="hidden"
           accept="image/*"
           disabled={loading}
-          required
+          // required
         />
       </label>
 

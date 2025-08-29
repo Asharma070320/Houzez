@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Search,
   Plus,
@@ -89,17 +89,31 @@ const Defect = () => {
       .nullable()
       .required("Video link is required")
       .url("Enter a valid URL (include http:// or https://)"),
-    checkbox: Yup.array()
-      .of(Yup.string())
-      .min(1, "At least one issue type is required"),
-    severity: Yup.string().required("Severity is required"),
+    issueType: Yup.string().required("Issue Type is required"),
+    severity: Yup.string().required("Nature of Issue is required"),
     rootCauseId: Yup.string().required("Root cause is required"),
     preventiveActionId: Yup.string().required("Preventive action is required"),
   });
+  useEffect(() => {
+    const validate = async () => {
+      try {
+        await defectSchema.validate(modalData, { abortEarly: false });
+        setErrors({});
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+        setErrors(newErrors);
+      }
+    };
+
+    if (isModalOpen) {
+      validate();
+    }
+  }, [modalData, isModalOpen]);
   const validateForm = async () => {
     try {
-      console.log("modalDatamodalData", { modalData });
-
       await defectSchema.validate(modalData, { abortEarly: false });
       return { valid: true, errors: {} };
     } catch (err) {
@@ -110,6 +124,9 @@ const Defect = () => {
       return { valid: false, errors };
     }
   };
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || (touchedFields[fieldName] && errors[fieldName]);
+  };
   // Handle field blur (mark as touched)
   const handleBlur = (fieldName) => {
     setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
@@ -117,6 +134,14 @@ const Defect = () => {
 
   // Handle save with validation
   const handleSaveWithValidation = async () => {
+    const allFieldsTouched = Object.keys(defectSchema.fields).reduce(
+      (acc, field) => {
+        acc[field] = true;
+        return acc;
+      },
+      {}
+    );
+    setTouchedFields(allFieldsTouched);
     const { valid, errors } = await validateForm();
 
     console.log({ valid });
@@ -137,9 +162,6 @@ const Defect = () => {
   };
 
   // Check if a field should show error
-  const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName] || errors[fieldName];
-  };
 
   // Delete modal handlers
   const openDeleteModal = (defect) => {
@@ -607,11 +629,11 @@ const Defect = () => {
                 />
               </div>
 
-              {shouldShowError("image") && !file && (
+              {/* {shouldShowError("image") && !file && (
                 <p className="text-red-500 text-xs text-center mb-4">
                   Image is required
                 </p>
-              )}
+              )} */}
 
               <div className="space-y-4">
                 {/* Activity Dropdown */}
@@ -707,33 +729,12 @@ const Defect = () => {
                           className="flex items-center gap-2"
                         >
                           <input
-                            type="checkbox"
+                            type="radio"
                             name="issueType"
                             value={issueType}
-                            checked={modalData.issueType.includes(issueType)}
-                            // checked={modalData.issueType === issueType}
+                            checked={modalData.issueType === issueType}
                             onChange={(e) => {
-                              const value = e.target.value;
-                              const isChecked = e.target.checked;
-
-                              // Get the current issueType array or create an empty one
-                              const currentIssueTypes = Array.isArray(
-                                modalData.issueType
-                              )
-                                ? [...modalData.issueType]
-                                : [];
-
-                              // Add or remove the value based on checkbox state
-                              let newIssueTypes;
-                              if (isChecked) {
-                                newIssueTypes = [...currentIssueTypes, value];
-                              } else {
-                                newIssueTypes = currentIssueTypes.filter(
-                                  (type) => type !== value
-                                );
-                              }
-
-                              updateModalData("issueType", newIssueTypes);
+                              updateModalData("issueType", e.target.value);
 
                               if (!touchedFields.issueType) {
                                 setTouchedFields((prev) => ({
@@ -750,9 +751,9 @@ const Defect = () => {
                       )
                     )}
                   </div>
-                  {shouldShowError("checkbox") && (
+                  {shouldShowError("issueType") && (
                     <p className="text-red-500 text-xs mt-2">
-                      Issue type is required
+                      {errors.issueType}
                     </p>
                   )}
                 </div>
@@ -792,7 +793,7 @@ const Defect = () => {
                   </div>
                   {shouldShowError("severity") && (
                     <p className="text-red-500 text-xs mt-2">
-                      Severity is required
+                      {errors.severity}
                     </p>
                   )}
                 </div>
@@ -832,7 +833,7 @@ const Defect = () => {
                     </select>
                     {shouldShowError("rootCauseId") && (
                       <p className="text-red-500 text-xs mt-1">
-                        Root cause is required
+                        {errors.rootCauseId}{" "}
                       </p>
                     )}
                   </div>
@@ -901,7 +902,7 @@ const Defect = () => {
                     </select>
                     {shouldShowError("preventiveActionId") && (
                       <p className="text-red-500 text-xs mt-1">
-                        Preventive action is required
+                        {errors.preventiveActionId}
                       </p>
                     )}
                   </div>

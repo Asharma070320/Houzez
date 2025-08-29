@@ -606,7 +606,7 @@ const Materials = () => {
               <div className="space-y-4">
                 {/* Type selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Type *
                   </label>
                   <select
@@ -615,7 +615,7 @@ const Materials = () => {
                       handleChange("materialsAndType", e.target.value)
                     }
                     onBlur={() => handleBlur("materialsAndType")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.materialsAndType
                         ? "border-red-500"
                         : "border-gray-300"
@@ -634,14 +634,14 @@ const Materials = () => {
 
                 {/* Category Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Category *
                   </label>
                   <select
                     value={modalData.categoryId}
                     onChange={(e) => handleCategoryChange(e.target.value)}
                     onBlur={() => handleBlur("categoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.categoryId ? "border-red-500" : "border-gray-300"
                     }`}
                   >
@@ -661,7 +661,7 @@ const Materials = () => {
 
                 {/* Subcategory Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Subcategory *
                   </label>
                   <select
@@ -670,7 +670,7 @@ const Materials = () => {
                       handleChange("subcategoryId", e.target.value)
                     }
                     onBlur={() => handleBlur("subcategoryId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.subcategoryId
                         ? "border-red-500"
                         : "border-gray-300"
@@ -713,7 +713,7 @@ const Materials = () => {
 
                 {/* Checklist Selection */}
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className=" text-sm font-medium text-gray-700 mb-1">
                     Checklist *
                   </label>
                   <select
@@ -722,7 +722,7 @@ const Materials = () => {
                       handleChange("checklistId", e.target.value)
                     }
                     onBlur={() => handleBlur("checklistId")}
-                    className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                    className={`min-w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
                       errors.checklistId ? "border-red-500" : "border-gray-300"
                     }`}
                   >

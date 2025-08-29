@@ -85,15 +85,26 @@ const Activities = () => {
     activityName: Yup.string().trim().required("Activity name is required"),
     category: Yup.string().required("Category is required"),
     subcategory: Yup.string().required("SubCategory is required"),
-    // image: Yup.string().required("Image is required"),
-    // color is optional, so we skip validation here
   });
-  // Check if form is valid
+  useEffect(() => {
+    const validate = async () => {
+      try {
+        await activitySchema.validate(modalData, { abortEarly: false });
+        setErrors({});
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+        setErrors(newErrors);
+      }
+    };
 
+    if (isModalOpen) {
+      validate();
+    }
+  }, [modalData, isModalOpen]);
   // Handle field blur (mark as touched)
-  const handleBlur = (fieldName) => {
-    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
-  };
 
   const validateForm = async () => {
     try {
@@ -107,9 +118,23 @@ const Activities = () => {
       return { valid: false, errors };
     }
   };
+  const shouldShowError = (fieldName) => {
+    return showAllErrors || (touchedFields[fieldName] && errors[fieldName]);
+  };
+  const handleBlur = (fieldName) => {
+    setTouchedFields((prev) => ({ ...prev, [fieldName]: true }));
+  };
 
   // Handle save with validation
   const handleSaveWithValidation = async () => {
+    const allFieldsTouched = Object.keys(activitySchema.fields).reduce(
+      (acc, field) => {
+        acc[field] = true;
+        return acc;
+      },
+      {}
+    );
+    setTouchedFields(allFieldsTouched);
     const { valid, errors } = await validateForm();
     console.log({ valid });
     console.log({ errors });
@@ -146,9 +171,6 @@ const Activities = () => {
   };
 
   // Check if a field should show error
-  const shouldShowError = (fieldName) => {
-    return showAllErrors || touchedFields[fieldName];
-  };
 
   // Reset validation when modal closes
   useEffect(() => {
@@ -570,11 +592,11 @@ const Activities = () => {
                     initialImage={modalData.image}
                   />
                 </div>
-                {shouldShowError("image") && !file && (
+                {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs text-center -mt-4 mb-4">
                     Image is required
                   </p>
-                )}
+                )} */}
 
                 <div className="space-y-4">
                   {/* Activity Name Input */}
@@ -596,7 +618,7 @@ const Activities = () => {
                       }`}
                       placeholder="Activity Name"
                     />
-                    {errors.activityName && (
+                    {shouldShowError("activityName") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.activityName}
                       </p>
@@ -627,7 +649,7 @@ const Activities = () => {
                         </option>
                       ))}
                     </select>
-                    {errors.category && (
+                    {shouldShowError("category") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.category}
                       </p>
@@ -661,7 +683,7 @@ const Activities = () => {
                     </select>
 
                     {/* Error Message BELOW select */}
-                    {errors.subcategory && (
+                    {shouldShowError("subcategory") && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.subcategory}
                       </p>

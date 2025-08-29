@@ -240,11 +240,11 @@ const FloorLayoutModal = ({
                   className="flex justify-center"
                 />
               </div>
-              {shouldShowError("image") && !file && (
+              {/* {shouldShowError("image") && !file && (
                 <p className="text-red-500 text-xs mt-1">
                   Layout image is required
                 </p>
-              )}
+              )} */}
             </div>
             {/* {imageUploading && (
               <div className="text-center mb-4">

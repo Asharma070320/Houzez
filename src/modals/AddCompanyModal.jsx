@@ -444,11 +444,11 @@ const AddCompanyModal = ({
                       className="w-20 h-25"
                     />
 
-                    {shouldShowError("logo") && !file && (
+                    {/* {shouldShowError("logo") && !file && (
                       <p className="text-red-500 text-xs mt-1">
                         Company logo is required
                       </p>
-                    )}
+                    )} */}
                   </div>
 
                   <div className="flex-1 space-y-3 min-w-0">

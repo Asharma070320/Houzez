@@ -555,11 +555,11 @@ const SubCategories = () => {
                   initialImage={modalData.image}
                   className="mx-auto"
                 />
-                {shouldShowError("image") && !file && (
+                {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">
                     Image is required
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className="space-y-4">
