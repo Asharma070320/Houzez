@@ -20,14 +20,19 @@ const usePrevention = () => {
     setItemsPerPage,
     setTotalPages,
     checklists,
-    totalCount,
+    // totalCount,
     toggleStatus,
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   } = usePreventionContext();
 
   // const { checklists } = useChecklistContext();
 
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPrevention, setEditingPrevention] = useState(null);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
@@ -58,23 +63,31 @@ const usePrevention = () => {
     }));
   }, [preventionData]);
 
-  const filteredPreventions = useMemo(() => {
-    return preventions.filter((prevention) => {
-      const matchesTab =
-        activeTab === "Active"
-          ? prevention.status === "active"
-          : prevention.status !== "active";
-      const matchesSearch = prevention.title
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [preventions, activeTab, searchTerm]);
+  // const filteredPreventions = useMemo(() => {
+  //   return preventions.filter((prevention) => {
+  //     const matchesTab =
+  //       activeTab === "Active"
+  //         ? prevention.status === "active"
+  //         : prevention.status !== "active";
+  //     const matchesSearch = prevention.title
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [preventions, activeTab, searchTerm]);
+
+  const   filteredPreventions = preventions;
+  const totalCount = filteredPreventions.length
 
   const activeCount = preventions.filter(
     (prev) => prev.status === "active"
   ).length;
   const inactiveCount = preventions.length - activeCount;
+
+  //
+  useEffect(() => {
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
 
   const openAddModal = () => {
     setEditingPrevention(null);
@@ -271,6 +284,9 @@ const usePrevention = () => {
     handlePdfUpload,
     handleVideoUpload,
     openVideoPreview,
+    searchTerm,
+    searchLoading,
+    setSearchTerm
   };
 };
 

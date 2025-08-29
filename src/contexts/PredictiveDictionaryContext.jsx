@@ -67,6 +67,7 @@ const PredictiveDictionaryContext = ({ children }) => {
   useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
+  
   // Toggle status
   const toggleStatus = async (id) => {
     setLoading(true);

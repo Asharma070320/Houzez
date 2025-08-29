@@ -16,6 +16,13 @@ const PreventionContext = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
 
+  //
+      const [searchTerm, setSearchTerm] = useState("");
+      const [statusFilter, setStatusFilter] = useState("all");
+      const [searchLoading, setSearchLoading] = useState(false);
+    
+  
+
   // Get activities from ActivityContext
   // const { activities, loading: activitiesLoading } = GetActivityCtx();
 
@@ -23,11 +30,32 @@ const PreventionContext = ({ children }) => {
 
   // console.log({checklists});
 
-  const fetchPreventionData = async () => {
+  const fetchPreventionData = async (isSearch = false) => {
     try {
-      setLoading(true);
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
+      // setLoading(true);
       const response = await authApi.get(
-        `preventiveAction/index?page=${currentPage}&limit=${itemsPerPage}`
+        `preventiveAction/index`,{params}
       );
       setPreventionData(response?.data);
       setTotalPages(response?.pagination?.totalPages);
@@ -35,9 +63,28 @@ const PreventionContext = ({ children }) => {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+       if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
+
+  
+  //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
+    //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchPreventionData(true); // search loader
+    } else {
+      fetchPreventionData(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
 
   const fetchChecklists = async () => {
     try {
@@ -147,6 +194,11 @@ const PreventionContext = ({ children }) => {
     setTotalPages,
     totalCount,
     toggleStatus,
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

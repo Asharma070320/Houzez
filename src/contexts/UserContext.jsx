@@ -186,6 +186,8 @@
 // export const GetUserCtx = () => useContext(UserUserContext);
 
 // export default UserContext;
+
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
 
@@ -201,14 +203,42 @@ const UserContext = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
+//
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
 
   // Fetch users with enhanced error handling
-  const fetchUsers = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchUsers = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
+    //
     try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
+      //
       const res = await authApi.get(
-        `user/index?page=${currentPage}&limit=${itemsPerPage}`
+        `user/index`,{params}
       );
       const users = res.data || [];
 
@@ -232,13 +262,36 @@ const UserContext = ({ children }) => {
         err.response?.data?.message || err.message || "Failed to fetch users";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      //
+      if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, [currentPage, itemsPerPage]);
+
+  //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+  
+
+  // useEffect(() => {
+  //   fetchUsers();
+  // }, [currentPage, itemsPerPage]);
+
+  //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchUsers(true); // search loader
+    } else {
+      fetchUsers(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -383,6 +436,11 @@ const UserContext = ({ children }) => {
     setLoading,
     setError,
     clearError,
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

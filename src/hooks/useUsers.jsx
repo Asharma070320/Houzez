@@ -21,11 +21,16 @@ const useUsers = () => {
     setTotalPages,
     toggleStatus,
     total,
+    searchTerm, // Get searchTerm from context
+    setSearchTerm, // Get setSearchTerm from context
+    statusFilter, // Get statusFilter from context
+    setStatusFilter, // Get setStatusFilter from context
+    searchLoading, //
   } = GetUserCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  //const [searchTerm, setSearchTerm] = useState("");///
   const [selectedRole, setSelectedRole] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -68,36 +73,53 @@ const useUsers = () => {
     return uniqueRoles.sort();
   }, [users]);
 
+  ///
   // Enhanced filtering with proper status handling
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const matchesTab =
-        activeTab === "Active" ? user.isActive : !user.isActive;
-      const matchesSearch =
-        user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesRole = selectedRole ? user.role === selectedRole : true;
+  // const filteredUsers = useMemo(() => {
+  //   return users.filter((user) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? user.isActive : !user.isActive;
+  //     const matchesSearch =
+  //       user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       user.email.toLowerCase().includes(searchTerm.toLowerCase());
+  //     const matchesRole = selectedRole ? user.role === selectedRole : true;
 
-      return matchesTab && matchesSearch && matchesRole;
-    });
-  }, [users, activeTab, searchTerm, selectedRole]);
+  //     return matchesTab && matchesSearch && matchesRole;
+  //   });
+  // }, [users, activeTab, searchTerm, selectedRole]);
+
+  const filteredUsers = users; //
 
   // Pagination calculations
   const totalCount = filteredUsers.length;
+  //
   // const startIndex = (currentPage - 1) * itemsPerPage;
   // const endIndex = startIndex + itemsPerPage;
   // const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
+  //
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, selectedRole, itemsPerPage]);
+
+  //
   useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, selectedRole, itemsPerPage]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = users.filter((user) => user.isActive).length;
   const inactiveCount = users.length - activeCount;
 
+  //  const activeCount = useMemo(() => {
+  //   return users.filter((dict) => dict.status === "active").length;
+  // }, [users]);
+
+  // const inactiveCount = useMemo(() => {
+  //   return users.filter((dict) => dict.status !== "active").length;
+  // }, [users]);
   // Modal operations
   const openAddModal = () => {
     setEditingUser(null);
@@ -280,7 +302,8 @@ const useUsers = () => {
   return {
     // State
     activeTab,
-    searchTerm,
+    searchTerm, //
+    searchLoading, //
     selectedRole,
     isModalOpen,
     editingUser,
@@ -288,6 +311,7 @@ const useUsers = () => {
     error,
 
     // Computed values
+    filteredUsers,
     filteredUsers,
     totalCount,
     totalPages,
@@ -299,7 +323,7 @@ const useUsers = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
+    setSearchTerm, //
     setSelectedRole,
     currentPage,
     itemsPerPage,

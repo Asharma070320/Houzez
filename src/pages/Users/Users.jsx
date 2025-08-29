@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Search, Edit, Trash2, Eye, EyeOff, X, Plus } from "lucide-react";
 import useUsers from "../../hooks/useUsers";
 import { useAuth } from "../../contexts/AuthContext"; // Assuming you have an AuthContext
@@ -12,7 +12,7 @@ const Users = () => {
   const {
     // State
     activeTab,
-    searchTerm,
+    searchTerm, //
     isModalOpen,
     editingUser,
     selectedRole,
@@ -32,7 +32,7 @@ const Users = () => {
 
     // State setters
     setActiveTab,
-    setSearchTerm,
+    setSearchTerm, //
     setSelectedRole,
     setCurrentPage,
     setItemsPerPage,
@@ -47,11 +47,14 @@ const Users = () => {
     handleCreate,
     handleDelete,
     toggleActive,
+
+    searchLoading, //
   } = useUsers();
 
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
   // Delete modal handlers
   const openDeleteModal = (user) => {
@@ -71,6 +74,37 @@ const Users = () => {
     }
   };
 
+  //
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+  //
+
   // Check if current user is superadmin
   const isSuperAdmin = currentUser?.role === "superadmin";
 
@@ -83,6 +117,10 @@ const Users = () => {
         </div>
       </div>
     );
+  }
+  ///
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
   }
 
   if (error) {
@@ -132,8 +170,8 @@ const Users = () => {
                 type="text"
                 placeholder="Search by Name or Email..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm} //
+                onChange={handleSearchChange} //
               />
             </div>
 
@@ -183,7 +221,7 @@ const Users = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Role Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Role:
                 </span>
@@ -199,7 +237,7 @@ const Users = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">

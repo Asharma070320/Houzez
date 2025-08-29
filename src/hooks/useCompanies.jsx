@@ -21,11 +21,16 @@ const useCompanies = () => {
     permanentDeleteCompany,
     toggleStatus,
     total,
+     searchTerm, // Get searchTerm from context
+    setSearchTerm, // Get setSearchTerm from context
+    statusFilter, // Get statusFilter from context
+    setStatusFilter, // Get setStatusFilter from context
+    searchLoading,//
   } = ctx;
 
   const [companies, setCompanies] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("list");
   const [activeTab, setActiveTab] = useState("Active");
   const [editingCompany, setEditingCompany] = useState(null);
@@ -70,20 +75,30 @@ const useCompanies = () => {
     }
   }, [companiesData]);
 
-  const filteredCompanies = useMemo(() => {
-    return companies.filter((company) => {
-      const matchesTab =
-        activeTab === "Active"
-          ? company.status === "active"
-          : company.status !== "active";
-      const matchesSearch =
-        company.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.shortName?.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [companies, activeTab, searchTerm]);
+  // const filteredCompanies = useMemo(() => {
+  //   return companies.filter((company) => {
+  //     const matchesTab =
+  //       activeTab === "Active"
+  //         ? company.status === "active"
+  //         : company.status !== "active";
+  //     const matchesSearch =
+  //       company.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       company.shortName?.toLowerCase().includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [companies, activeTab, searchTerm]);
+
+  const filteredCompanies = companies;
+
 
   const totalCount = filteredCompanies.length;
+
+  
+  //
+  useEffect(() => {
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
+
   const activeCount = companies.filter((c) => c.status === "active").length;
   const inactiveCount = companies.length - activeCount;
 
@@ -295,6 +310,9 @@ const useCompanies = () => {
     getFullImageUrl,
     file,
     setFile,
+    searchTerm,
+    searchLoading,
+    setSearchTerm,
   };
 };
 

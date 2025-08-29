@@ -19,13 +19,19 @@ const useRootCause = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-    totalCount,
+    // totalCount,
     toggleStatus,
+
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   } = useRootCauseContext();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRootCause, setEditingRootCause] = useState(null);
   // const [currentPage, setCurrentPage] = useState(1);
@@ -60,25 +66,34 @@ const useRootCause = () => {
   }, [rootCauseData]);
 
   // Filtered RootCause data
-  const filteredRootCauses = useMemo(() => {
-    return rootCauses.filter((rootCause) => {
-      const matchesTab =
-        activeTab === "Active"
-          ? rootCause.status === "active"
-          : rootCause.status !== "active";
-      const matchesSearch = rootCause.title
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [rootCauses, activeTab, searchTerm]);
+  // const filteredRootCauses = useMemo(() => {
+  //   return rootCauses.filter((rootCause) => {
+  //     const matchesTab =
+  //       activeTab === "Active"
+  //         ? rootCause.status === "active"
+  //         : rootCause.status !== "active";
+  //     const matchesSearch = rootCause.title
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [rootCauses, activeTab, searchTerm]);
+  const filteredRootCauses = rootCauseData;
+  // const totalCount = filteredRootCauses.length;
 
   // Pagination calculations
-  // const totalCount = filteredRootCauses.length;
+  const totalCount = filteredRootCauses.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
   // const startIndex = (currentPage - 1) * itemsPerPage;
   // const endIndex = startIndex + itemsPerPage;
   // const paginatedRootCauses = filteredRootCauses.slice(startIndex, endIndex);
+
+
+   useEffect(() => {
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
+
+
 
   // Reset to first page when filters change
   // useEffect(() => {
@@ -342,6 +357,10 @@ const useRootCause = () => {
     handlePdfUpload,
     handleVideoUpload,
     openVideoPreview,
+
+    searchTerm,
+    searchLoading,
+    setSearchTerm
   };
 };
 

@@ -268,7 +268,7 @@ const Materials = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Category Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Category:
                 </span>
@@ -284,10 +284,10 @@ const Materials = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Subcategory Filter */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   SubCategory:
                 </span>
@@ -304,7 +304,7 @@ const Materials = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div> */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">

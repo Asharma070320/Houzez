@@ -13,17 +13,44 @@ const RootCauseContext = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [activities, setActivities] = useState(null);
+
+  //
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
+
   // Get activities from ActivityContext
   // const { activities, loading: activitiesLoading } = GetActivityCtx();
-  console.log({ activities }, "Aman");
+  console.log({ searchTerm }, "Aman");
 
   // const { checklists } = useChecklistContext();
 
-  const fetchRootCauseData = async () => {
+  const fetchRootCauseData = async (isSearch = false) => {
     try {
-      setLoading(true);
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
       const response = await authApi.get(
-        `rootCause/index?page=${currentPage}&limit=${itemsPerPage}`
+        `rootCause/index`,{params}
       );
       setRootCauseData(response?.data);
       setTotalPages(response?.pagination?.totalPages);
@@ -32,7 +59,11 @@ const RootCauseContext = ({ children }) => {
       setError(err.message);
       console.log(err);
     } finally {
-      setLoading(false);
+      if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
   console.log({ rootCauseData });
@@ -104,9 +135,25 @@ const RootCauseContext = ({ children }) => {
     }
   };
 
-  useEffect(() => {
-    fetchRootCauseData();
-  }, [itemsPerPage, currentPage]);
+   //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
+   //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchRootCauseData(true); // search loader
+    } else {
+      fetchRootCauseData(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+
+
+  // useEffect(() => {
+  //   fetchRootCauseData();
+  // }, [itemsPerPage, currentPage]);
 
   useEffect(() => {
     fetchActivites();
@@ -130,6 +177,12 @@ const RootCauseContext = ({ children }) => {
     setTotalPages,
     totalCount,
     toggleStatus,
+
+    searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

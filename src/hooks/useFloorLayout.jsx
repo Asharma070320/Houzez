@@ -23,11 +23,16 @@ const useFloorLayouts = () => {
     setCurrentPage,
     setItemsPerPage,
     total,
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   } = GetFloorLayoutCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
   const [editingLayout, setEditingLayout] = useState(null);
@@ -117,36 +122,45 @@ const useFloorLayouts = () => {
 
   // Filtering
 
-  const filteredLayouts = useMemo(() => {
-    return floorLayouts.filter((layout) => {
-      const matchesTab =
-        activeTab === "Active" ? layout.isActive : !layout.isActive;
-      const matchesSearch = layout.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesTab && matchesSearch;
-    });
-  }, [floorLayouts, activeTab, searchTerm]);
+  // const filteredLayouts = useMemo(() => {
+  //   return floorLayouts.filter((layout) => {
+  //     const matchesTab =
+  //       activeTab === "Active" ? layout.isActive : !layout.isActive;
+  //     const matchesSearch = layout.name
+  //       .toLowerCase()
+  //       .includes(searchTerm.toLowerCase());
+  //     return matchesTab && matchesSearch;
+  //   });
+  // }, [floorLayouts, activeTab, searchTerm]);
+
+  const filteredLayouts = floorLayouts;
+
 
   // Pagination calculations
   const totalCount = filteredLayouts.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedLayouts = filteredLayouts.slice(startIndex, endIndex);
   // const activeCount = filteredLayouts.filter(
   //   (layout) => layout.isActive
   // ).length;
   // console.log("active count", activeCount);
   // const inactiveCount = filteredLayouts.length - activeCount;
+
+    //
+  useEffect(() => {
+      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+    }, [activeTab, setStatusFilter]);
+
   const activeCount = floorLayouts.filter((layout) => layout.isActive).length;
   console.log("floorLayouts.length", floorLayouts.length);
 
   const inactiveCount = floorLayouts.length - activeCount;
   // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchTerm, itemsPerPage]);
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [activeTab, searchTerm, itemsPerPage]);
 
   // Modal operations
   const openAddModal = () => {
@@ -532,6 +546,9 @@ const useFloorLayouts = () => {
         return updated;
       });
     },
+    searchTerm,
+    searchLoading,
+    setSearchTerm,
   };
 };
 

@@ -12,16 +12,43 @@ const DefectContextProvider = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
 
+  // ----------------
+     const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false)
+  // ---------------
+
   // console.log({ data }, "data defect");
 
   // Fetch all defects with enhanced error handling
   // In fetchDefects function, update to handle pagination from backend
-  const fetchDefects = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchDefects = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
     try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
       const res = await authApi.get(
-        `defect/index?page=${currentPage}&limit=${itemsPerPage}`
+        `defect/index`,{params}
       );
       const defects = res.data || [];
 
@@ -43,13 +70,31 @@ const DefectContextProvider = ({ children }) => {
         err.response?.data?.message || err.message || "Failed to fetch defects";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    fetchDefects();
-  }, [currentPage, itemsPerPage]);
+  //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
+  //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchDefects(true); // search loader
+    } else {
+      fetchDefects(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+  // useEffect(() => {
+  //   fetchDefects();
+  // }, [currentPage, itemsPerPage]);
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -219,6 +264,12 @@ const DefectContextProvider = ({ children }) => {
     setLoading,
     setError,
     clearError,
+
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (
