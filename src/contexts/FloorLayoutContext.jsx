@@ -11,15 +11,42 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
   const [total,setTotal] = useState(0);
 
+  //
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
+
   // Pagination state
   const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch floor layouts
-  const fetchFloorLayouts = async () => {
+  const fetchFloorLayouts = async (isSearch = false) => {
     // setLoading(true);
-    setError(null);
-    try {
+    // setError(null);
+   try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      if (statusFilter !== "all") {
+        params.status = statusFilter;
+      }
       const res = await authApi.get(
-        `floor-layout-component/index?page=${currentPage}&limit=${itemsPerPage}`
+        `floor-layout-component/index`,{params}
       );
       // console.log("floor layouts are ", res.data);
       if (res?.success || res?.data?.success) {
@@ -115,13 +142,35 @@ const FloorLayoutContextProvider = ({ children }) => {
         ],
       });
     } finally {
-      setLoading(false);
+       if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    fetchFloorLayouts();
-  }, [currentPage, itemsPerPage]);
+  
+    //
+      useEffect(() => {
+      setCurrentPage(1);
+    }, [statusFilter]);
+
+    
+  //
+    useEffect(() => {
+    if (searchTerm !== "" || statusFilter !== "all") {
+      fetchFloorLayouts(true); // search loader
+    } else {
+      fetchFloorLayouts(false); // normal loader
+    }
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+
+
+
+  // useEffect(() => {
+  //   fetchFloorLayouts();
+  // }, [currentPage, itemsPerPage]);
 
   // Add floor layout
   const addFloorLayout = async (layoutData) => {
@@ -251,6 +300,11 @@ const FloorLayoutContextProvider = ({ children }) => {
     editFloorLayout,
     toggleStatus,
     total,
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

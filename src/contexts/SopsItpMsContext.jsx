@@ -17,13 +17,41 @@ const[wmsid,setWmsid] = useState(null);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
 
+  //
+    const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [searchLoading, setSearchLoading] = useState(false);
+  
+
   // Fetch WMS data with enhanced error handling
-  const fetchSopsData = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchSopsData = async (isSearch = false) => {
+    // setLoading(true);
+    // setError(null);
     try {
+    
+      if (isSearch) {
+        setSearchLoading(true);
+      } else {
+        setLoading(true);
+      }
+
+      const params = {
+        page: currentPage,
+        limit: itemsPerPage,
+      };
+
+      // Add search term if provided
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      // Add status filter if not "all"
+      // if (statusFilter !== "all") {
+      //   params.status = statusFilter;
+      // }
+
       const res = await authApi.get(
-        `wms/index?page=${currentPage}&limit=${itemsPerPage}`
+        `wms/index`,{params}
       );
       setTotalPages(res.pagination.totalPages);
       setTotal(res?.pagination?.total);
@@ -39,9 +67,26 @@ const[wmsid,setWmsid] = useState(null);
         "Failed to fetch WMS data";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+        if (isSearch) {
+        setSearchLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
+    //
+    useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
+  //
+      useEffect(() => {
+      if (searchTerm !== "" || statusFilter !== "all") {
+        fetchSopsData(true); // search loader
+      } else {
+        fetchSopsData(false); // normal loader
+      }
+    }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
 
   // Fetch categories for dropdown
   const fetchCategories = async () => {
@@ -99,14 +144,14 @@ const[wmsid,setWmsid] = useState(null);
     }
   };
 
-  useEffect(() => {
-    fetchSopsData();
-    fetchCategories();
-    fetchActivities();
-    fetchChecklists();
-    fetchWMSID();
-    // Remove fetchSubCategories from initial load
-  }, [currentPage, itemsPerPage]);
+  // useEffect(() => {
+  //   fetchSopsData();
+  //   fetchCategories();
+  //   fetchActivities();
+  //   fetchChecklists();
+  //   fetchWMSID();
+  //   // Remove fetchSubCategories from initial load
+  // }, [currentPage, itemsPerPage]);
 
   // Add WMS
   const fetchWMSID = async()=>{
@@ -384,6 +429,12 @@ const addWMS = async (wmsData) => {
     setLoading,
     setError,
     clearError,
+
+     searchTerm, // Export search term
+    setSearchTerm, // Export setSearchTerm
+    statusFilter, // Export status filter
+    setStatusFilter,//
+    searchLoading,//
   };
 
   return (

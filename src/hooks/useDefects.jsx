@@ -13,6 +13,14 @@ const useDefect = () => {
   const setCurrentPage = ctx.setCurrentPage;
   const setItemsPerPage = ctx.setItemsPerPage;
   const total = ctx.total;
+  const searchTerm = ctx.searchTerm;
+  const setSearchTerm = ctx.setSearchTerm;
+  const statusFilter = ctx.statusFilter;
+  const setStatusFilter = ctx.setStatusFilter;
+  const searchLoading = ctx.searchLoading;
+
+  console.log("AS----->>",{searchTerm,statusFilter,searchLoading});
+  
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -163,22 +171,31 @@ const useDefect = () => {
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDefect, setEditingDefect] = useState(null);
 
   // Computed values - Apply filtering first
-  const filteredDefects = defects.filter((defect) => {
-    const matchesTab =
-      activeTab === "Active" ? defect.isActive : !defect.isActive;
-    const matchesSearch = defect.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    return matchesTab && matchesSearch;
-  });
+  // const filteredDefects = defects.filter((defect) => {
+  //   const matchesTab =
+  //     activeTab === "Active" ? defect.isActive : !defect.isActive;
+  //   const matchesSearch = defect.name
+  //     .toLowerCase()
+  //     .includes(searchTerm.toLowerCase());
+  //   return matchesTab && matchesSearch;
+  // });
+
+  const filteredDefects = defects;
+
 
   // Calculate pagination based on filtered results
   const totalCount = filteredDefects.length;
+
+
+   //
+    useEffect(() => {
+        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+      }, [activeTab, setStatusFilter]);
 
   // Apply pagination to filtered results
 
@@ -597,6 +614,11 @@ const useDefect = () => {
     // Context functions
     retryFetch: ctx?.retryFetch,
     clearError: ctx?.clearError,
+
+    // 
+    searchTerm,
+    searchLoading,
+    setSearchTerm
   };
 };
 

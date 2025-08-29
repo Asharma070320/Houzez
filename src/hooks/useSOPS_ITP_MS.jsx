@@ -30,13 +30,19 @@ const useSOPS_ITP_MS = () => {
     total,
     wmsId,
     wmsid,
+
+    searchTerm, // Get searchTerm from context
+    setSearchTerm, // Get setSearchTerm from context
+    statusFilter, // Get statusFilter from context
+    setStatusFilter, // Get setStatusFilter from context
+    searchLoading,//
   } = useSopsItpMsContext();
 
   const { data } = GetActivityCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
   const [selectedActivity, setSelectedActivity] = useState("");
@@ -174,54 +180,60 @@ const useSOPS_ITP_MS = () => {
   }, [sopsData, checklists]);
 
   // Enhanced filtering
-  const filteredWMSData = useMemo(() => {
-    return wmsData.filter((wms) => {
-      const matchesTab = activeTab === "Active" ? wms.isActive : !wms.isActive;
-      const matchesSearch = 
-        wms.wmsId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        wms.activityTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        wms.description.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory ? wms.categoryId === selectedCategory : true;
-      const matchesSubCategory = selectedSubCategory ? wms.subcategoryId === selectedSubCategory : true;
-      const matchesActivity = selectedActivity ? wms.activityId === selectedActivity : true;
-      const matchesDocType = selectedDocType ? wms.docType === selectedDocType : true;
-      const matchesStatus = selectedStatus ? wms.status === selectedStatus : true;
+  // const filteredWMSData = useMemo(() => {
+  //   return wmsData.filter((wms) => {
+  //     const matchesTab = activeTab === "Active" ? wms.isActive : !wms.isActive;
+  //     const matchesSearch = 
+  //       wms.wmsId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       wms.activityTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       wms.description.toLowerCase().includes(searchTerm.toLowerCase());
+  //     const matchesCategory = selectedCategory ? wms.categoryId === selectedCategory : true;
+  //     const matchesSubCategory = selectedSubCategory ? wms.subcategoryId === selectedSubCategory : true;
+  //     const matchesActivity = selectedActivity ? wms.activityId === selectedActivity : true;
+  //     const matchesDocType = selectedDocType ? wms.docType === selectedDocType : true;
+  //     const matchesStatus = selectedStatus ? wms.status === selectedStatus : true;
 
-      return (
-        matchesTab && matchesSearch && matchesCategory && matchesSubCategory && 
-        matchesActivity && matchesDocType && matchesStatus
-      );
-    });
-  }, [
-    wmsData,
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-    selectedActivity,
-    selectedDocType,
-    selectedStatus
-  ]);
+  //     return (
+  //       matchesTab && matchesSearch && matchesCategory && matchesSubCategory && 
+  //       matchesActivity && matchesDocType && matchesStatus
+  //     );
+  //   });
+  // }, [
+  //   wmsData,
+  //   activeTab,
+  //   searchTerm,
+  //   selectedCategory,
+  //   selectedSubCategory,
+  //   selectedActivity,
+  //   selectedDocType,
+  //   selectedStatus
+  // ]);
+
+  const filteredWMSData = wmsData;
 
   // Pagination calculations
   const totalCount = filteredWMSData.length;
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedWMSData = filteredWMSData.slice(startIndex, endIndex);
+  // const startIndex = (currentPage - 1) * itemsPerPage;
+  // const endIndex = startIndex + itemsPerPage;
+  // const paginatedWMSData = filteredWMSData.slice(startIndex, endIndex);
 
   // Reset to first page when filters change
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [
+  //   activeTab,
+  //   searchTerm,
+  //   selectedCategory,
+  //   selectedSubCategory,
+  //   selectedActivity,
+  //   selectedDocType,
+  //   selectedStatus,
+  //   itemsPerPage,
+  // ]);
+
   useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    activeTab,
-    searchTerm,
-    selectedCategory,
-    selectedSubCategory,
-    selectedActivity,
-    selectedDocType,
-    selectedStatus,
-    itemsPerPage,
-  ]);
+        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+      }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = wmsData.filter((wms) => wms.isActive).length;
@@ -482,7 +494,7 @@ const useSOPS_ITP_MS = () => {
   return {
     // State
     activeTab,
-    searchTerm,
+    // searchTerm,
     selectedCategory,
     selectedSubCategory,
     selectedActivity,
@@ -499,7 +511,7 @@ const useSOPS_ITP_MS = () => {
 
     // Computed values
     filteredWMSData,
-    paginatedWMSData,
+    paginatedWMSData: filteredWMSData,
     total,
     totalCount,
     activeCount,
@@ -536,7 +548,12 @@ const useSOPS_ITP_MS = () => {
 
     // Modal data handlers
     updateModalData,
-    activitiess: data
+    activitiess: data,
+
+    searchTerm,
+    searchLoading,
+    setSearchTerm
+
   };
 };
 

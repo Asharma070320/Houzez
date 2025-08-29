@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Search,
   Plus,
@@ -74,11 +74,45 @@ const FloorLayouts = () => {
     // Modal data handlers
     updateModalData,
     checklists,
+    searchLoading,
   } = useFloorLayouts();
 
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [layoutToDelete, setLayoutToDelete] = useState(null);
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+
+  
+  //
+    const debounce = (func, delay) => {
+        let timer;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => func.apply(this, args), delay);
+        };
+      };
+    
+      // Debounced search handler
+      const debouncedSearch = useCallback(
+        debounce((value) => {
+          setSearchTerm(value);
+          setCurrentPage(1); // Reset to first page when searching
+        }, 500),
+        []
+      );
+    
+      // Update local search term and trigger debounced search
+      const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setLocalSearchTerm(value);
+        debouncedSearch(value);
+      };
+    
+      // Sync local search term with context search term when it changes externally
+      useEffect(() => {
+        setLocalSearchTerm(searchTerm);
+      }, [searchTerm]);
+  //
 
   // Delete modal handlers
   const openDeleteModal = (layout) => {
@@ -100,6 +134,11 @@ const FloorLayouts = () => {
 
   console.log({ filteredLayouts });
   console.log({ paginatedLayouts });
+
+  //
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -130,8 +169,8 @@ const FloorLayouts = () => {
                 type="text"
                 placeholder="Search by Layout Name..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={handleSearchChange}
               />
             </div>
 
