@@ -324,8 +324,14 @@ const MainCategories = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Description
+                  </th> */}
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Total Sub-Categories
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Total Activities
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Action
@@ -373,10 +379,16 @@ const MainCategories = () => {
                           {category.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         <div className="max-w-xs truncate">
                           {category.description || "NA"}
                         </div>
+                      </td> */}
+                      <td className="py-4 px-4 text-gray-900">
+                        {category.totalSubCategories || "0"}
+                      </td>
+                      <td className="py-4 px-4 text-gray-900">
+                        {category.totalActivities || "0"}
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-2">

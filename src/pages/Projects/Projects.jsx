@@ -20,6 +20,7 @@ import AddPropertyModal from "./components/AddPropertyModal";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
 import Dashboard from "../Dashboard/Dashboard";
+import Pagination from "../../Components/Pagination";
 
 const Properties = () => {
   const navigate = useNavigate();
@@ -60,6 +61,7 @@ const Properties = () => {
 
     // Context functions
     addProperty,
+    searchLoading,
   } = useProperties();
 
   // State for delete confirmation modal
@@ -140,7 +142,9 @@ const Properties = () => {
       </div>
     );
   }
-
+  {
+    searchLoading && <p className="text-sm text-gray-500">Searching...</p>;
+  }
   if (error) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -203,7 +207,7 @@ const Properties = () => {
                 placeholder="Search by Property Name..."
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 w-full text-sm transition-colors"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={setSearchTerm}
               />
             </div>
 
@@ -546,49 +550,18 @@ const Properties = () => {
         {totalPages > 1 && (
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Pagination Info */}
+              {/* Results info */}
               <div className="text-sm text-gray-600">
                 Showing{" "}
                 {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
                 {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} entries
+                {totalCount} results
               </div>
-
-              {/* Pagination Controls */}
-              <div className="flex items-center gap-2">
-                {/* Previous Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {/* Page Numbers */}
-                {getPageNumbers().map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                      currentPage === page
-                        ? "bg-red-500 text-white shadow-sm"
-                        : "text-gray-700 bg-white border border-gray-300 hover:bg-red-50 hover:border-red-300"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                {/* Next Button */}
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+              <Pagination
+                pageNo={currentPage}
+                setPageNo={setCurrentPage}
+                totalPages={totalPages}
+              />
             </div>
           </div>
         )}

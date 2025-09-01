@@ -311,8 +311,11 @@ const SubCategories = () => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Description
+                  </th> */}
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Total Activity
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Action
@@ -365,10 +368,13 @@ const SubCategories = () => {
                           {subCategory.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         <div className="max-w-xs truncate">
                           {subCategory.description || "No description"}
                         </div>
+                      </td> */}
+                      <td className="py-4 px-4 text-gray-600">
+                        {subCategory.totalActivities || "0"}
                       </td>
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-2">

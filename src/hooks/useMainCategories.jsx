@@ -102,6 +102,8 @@ const useMainCategories = () => {
         item.status === "active" ||
         item.isActive === true ||
         (item.status !== "inactive" && item.isActive !== false),
+      totalSubCategories: item.subCategoryCount,
+      totalActivities: item.activityCount,
       status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,

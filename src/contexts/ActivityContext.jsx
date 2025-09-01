@@ -12,18 +12,15 @@ const ActivityContext = ({ children }) => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [total,setTotal] = useState(0);
+  const [total, setTotal] = useState(0);
 
-  //
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [searchLoading, setSearchLoading] = useState(false);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // Fetch activities with enhanced error handling
   const fetchActivities = async (isSearch = false) => {
-     try {
-    
+    try {
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -45,13 +42,11 @@ const ActivityContext = ({ children }) => {
         params.status = statusFilter;
       }
       //
-      const res = await authApi.get(
-        `activity/index`,{params}
-      );
+      const res = await authApi.get(`activity/index`, { params });
       const activities = res.data || [];
       // console.log("activities is ", activities);
       setTotalPages(res.pagination.totalPages);
-      setTotal(res?.pagination?.total)
+      setTotal(res?.pagination?.total);
 
       // Normalize activity data to ensure consistent status handling
       const normalizedActivities = activities.map((activity) => ({
@@ -78,23 +73,19 @@ const ActivityContext = ({ children }) => {
     }
   };
 
-
   //
-    useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
-  
 
   //
-    useEffect(() => {
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchActivities(true); // search loader
     } else {
       fetchActivities(false); // normal loader
     }
   }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
-
-
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -271,11 +262,11 @@ const ActivityContext = ({ children }) => {
     setLoading,
     setError,
     clearError,
-     searchTerm, // Export search term
+    searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (
