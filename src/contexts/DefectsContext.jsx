@@ -13,9 +13,9 @@ const DefectContextProvider = ({ children }) => {
   const [total, setTotal] = useState(0);
 
   // ----------------
-     const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [searchLoading, setSearchLoading] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
   // ---------------
 
   // console.log({ data }, "data defect");
@@ -26,7 +26,6 @@ const DefectContextProvider = ({ children }) => {
     // setLoading(true);
     // setError(null);
     try {
-    
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -47,9 +46,7 @@ const DefectContextProvider = ({ children }) => {
       if (statusFilter !== "all") {
         params.status = statusFilter;
       }
-      const res = await authApi.get(
-        `defect/index`,{params}
-      );
+      const res = await authApi.get(`defect/index`, { params });
       const defects = res.data || [];
 
       // Make sure your API returns pagination info
@@ -79,12 +76,12 @@ const DefectContextProvider = ({ children }) => {
   };
 
   //
-    useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
 
   //
-    useEffect(() => {
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchDefects(true); // search loader
     } else {
@@ -265,11 +262,11 @@ const DefectContextProvider = ({ children }) => {
     setError,
     clearError,
 
-     searchTerm, // Export search term
+    searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (

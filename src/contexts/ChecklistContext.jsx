@@ -15,15 +15,14 @@ const ChecklistContextProvider = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   // Fetch checklists with enhanced error handling
   //
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [searchLoading, setSearchLoading] = useState(false);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
+
   const fetchChecklists = async (isSearch = false) => {
     // setLoading(true);
     // setError(null);
-     try {
-    
+    try {
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -45,9 +44,7 @@ const ChecklistContextProvider = ({ children }) => {
         params.status = statusFilter;
       }
       //
-      const res = await authApi.get(
-        `/checklist/index?`,{params}
-      );
+      const res = await authApi.get(`/checklist/index?`, { params });
       console.log({ res });
       const checklists = res.data?.data || res.data || [];
       setTotalPages(res.pagination.totalPages);
@@ -76,7 +73,7 @@ const ChecklistContextProvider = ({ children }) => {
         "Failed to fetch checklists";
       setError(errorMessage);
     } finally {
-       if (isSearch) {
+      if (isSearch) {
         setSearchLoading(false);
       } else {
         setLoading(false);
@@ -84,21 +81,19 @@ const ChecklistContextProvider = ({ children }) => {
     }
   };
 
-//
-    useEffect(() => {
+  //
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
-  
+
   //
-    useEffect(() => {
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchChecklists(true); // search loader
     } else {
       fetchChecklists(false); // normal loader
     }
   }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
-
-
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -285,8 +280,8 @@ const ChecklistContextProvider = ({ children }) => {
     searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (

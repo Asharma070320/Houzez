@@ -15,10 +15,9 @@ const RootCauseContext = ({ children }) => {
   const [activities, setActivities] = useState(null);
 
   //
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [searchLoading, setSearchLoading] = useState(false);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // Get activities from ActivityContext
   // const { activities, loading: activitiesLoading } = GetActivityCtx();
@@ -28,7 +27,6 @@ const RootCauseContext = ({ children }) => {
 
   const fetchRootCauseData = async (isSearch = false) => {
     try {
-    
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -49,9 +47,7 @@ const RootCauseContext = ({ children }) => {
       if (statusFilter !== "all") {
         params.status = statusFilter;
       }
-      const response = await authApi.get(
-        `rootCause/index`,{params}
-      );
+      const response = await authApi.get(`rootCause/index`, { params });
       setRootCauseData(response?.data);
       setTotalPages(response?.pagination?.totalPages);
       setTotalCount(response?.pagination?.total);
@@ -135,21 +131,19 @@ const RootCauseContext = ({ children }) => {
     }
   };
 
-   //
-    useEffect(() => {
+  //
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
 
-   //
-    useEffect(() => {
+  //
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchRootCauseData(true); // search loader
     } else {
       fetchRootCauseData(false); // normal loader
     }
   }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
-
-
 
   // useEffect(() => {
   //   fetchRootCauseData();
@@ -181,8 +175,8 @@ const RootCauseContext = ({ children }) => {
     searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (

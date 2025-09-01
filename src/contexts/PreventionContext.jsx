@@ -17,11 +17,9 @@ const PreventionContext = ({ children }) => {
   const [totalCount, setTotalCount] = useState(0);
 
   //
-      const [searchTerm, setSearchTerm] = useState("");
-      const [statusFilter, setStatusFilter] = useState("all");
-      const [searchLoading, setSearchLoading] = useState(false);
-    
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // Get activities from ActivityContext
   // const { activities, loading: activitiesLoading } = GetActivityCtx();
@@ -32,7 +30,6 @@ const PreventionContext = ({ children }) => {
 
   const fetchPreventionData = async (isSearch = false) => {
     try {
-    
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -54,16 +51,14 @@ const PreventionContext = ({ children }) => {
         params.status = statusFilter;
       }
       // setLoading(true);
-      const response = await authApi.get(
-        `preventiveAction/index`,{params}
-      );
+      const response = await authApi.get(`preventiveAction/index`, { params });
       setPreventionData(response?.data);
       setTotalPages(response?.pagination?.totalPages);
       setTotalCount(response?.pagination?.total);
     } catch (err) {
       setError(err.message);
     } finally {
-       if (isSearch) {
+      if (isSearch) {
         setSearchLoading(false);
       } else {
         setLoading(false);
@@ -71,14 +66,13 @@ const PreventionContext = ({ children }) => {
     }
   };
 
-  
   //
-    useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter]);
 
-    //
-    useEffect(() => {
+  //
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchPreventionData(true); // search loader
     } else {
@@ -197,8 +191,8 @@ const PreventionContext = ({ children }) => {
     searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (

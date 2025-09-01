@@ -19,11 +19,11 @@ const CategoryContext = ({ children }) => {
   const [subTotal, setSubTotal] = useState(0);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
 
   const [searchSubTerm, setSearchSubTerm] = useState("");
-  const [statusSubFilter, setStatusSubFilter] = useState("all");
+  const [statusSubFilter, setStatusSubFilter] = useState("active");
   const [searchSubLoading, setSearchSubLoading] = useState(false);
   const auth = useAuth();
   // Fetch main categories with enhanced error handling
