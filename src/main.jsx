@@ -8,7 +8,6 @@ import { BrowserRouter } from "react-router";
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
     <BrowserRouter>
-      
       <App />
     </BrowserRouter>
   </AuthProvider>

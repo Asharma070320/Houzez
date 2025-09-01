@@ -203,6 +203,13 @@ const useReport = () => {
       count: null,
       color: "bg-yellow-100 border-red-200",
     },
+    {
+      id: "qualityissue",
+      name: "QualityIssue",
+      icon: "💡",
+      count: null,
+      color: "bg-yellow-100 border-red-200",
+    },
   ];
 
   // Handle card click
@@ -235,6 +242,9 @@ const useReport = () => {
       }
       if (cardId === "goodpractice" && selectedProject) {
         navigate(`/qms/${selectedProject}/goodpractices`);
+      }
+      if (cardId === "qualityissue" && selectedProject) {
+        navigate(`/qms/${selectedProject}/qualityissue`);
       }
       // You can add more cases for other report cards here
     },

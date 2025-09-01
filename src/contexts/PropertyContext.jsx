@@ -332,8 +332,9 @@ const PropertyProvider = ({ children }) => {
 
   // Search and filter state
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("active");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [searchLoading, setSearchLoading] = useState(false);
+  console.log({ data });
 
   // Fetch properties with search, filter and pagination
   const fetchProperties = useCallback(
@@ -362,6 +363,7 @@ const PropertyProvider = ({ children }) => {
 
         const res = await authApi.get("client/project/index", { params });
         const properties = res.data || [];
+        console.log({ res });
 
         setTotalPages(res.pagination?.totalPages || 0);
         setTotal(res.pagination?.total || properties.length);

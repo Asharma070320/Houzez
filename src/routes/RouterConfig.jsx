@@ -68,6 +68,7 @@ import Concrete from "../Components/ReportPages/CONCRETE/Concrete";
 import ConcreteContextProvider from "../Components/ReportPages/CONCRETE/ConcreteContext";
 import GoodPracticeContextProvider from "../Components/ReportPages/GOODPRACTICES/GoodPracticeContext";
 import GoodPractice from "../Components/ReportPages/GOODPRACTICES/GoodPractice";
+import QualityIssue from "../Components/ReportPages/QUALITYISSUE/QualityIssue";
 const RouterConfig = () => {
   return (
     <Routes>
@@ -278,6 +279,17 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_QUALITYISSUE}
+          element={
+            <ProtectedRoute>
+              <GoodPracticeContextProvider>
+                <QualityIssue />
+              </GoodPracticeContextProvider>
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path={ROUTES.PRIVATE.SUB_CATEGORY}
           element={

@@ -69,8 +69,8 @@ const InspectorAssignmentModal = ({
           {currentInspector && (
             <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-medium text-blue-800">
+                <CheckCircle className="w-4 h-4 text-red-600" />
+                <span className="text-sm font-medium text-red-800">
                   Current Inspector
                 </span>
               </div>
@@ -140,7 +140,7 @@ const InspectorAssignmentModal = ({
               type="button"
               onClick={handleSubmit}
               disabled={!selectedInspectorId || loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Assigning..." : "Assign Inspector"}
             </button>

@@ -444,27 +444,27 @@ const useProperties = () => {
     let filteredData = data || [];
 
     // Filter based on user role
-    if (user?.role === "clientadmin" && user?.companyId) {
-      // For clientadmin, only show properties of their company
-      filteredData = filteredData.filter((item) => {
-        const itemCompanyId =
-          item.companyId?._id || item.companyId?.id || item.companyId;
-        const userCompanyId =
-          user.companyId._id || user.companyId.id || user.companyId;
-        return itemCompanyId === userCompanyId;
-      });
-    }
+    // if (user?.role === "clientadmin" && user?.companyId) {
+    //   // For clientadmin, only show properties of their company
+    //   filteredData = filteredData.filter((item) => {
+    //     const itemCompanyId =
+    //       item.companyId?._id || item.companyId?.id || item.companyId;
+    //     const userCompanyId =
+    //       user.companyId._id || user.companyId.id || user.companyId;
+    //     return itemCompanyId === userCompanyId;
+    //   });
+    // }
 
     return filteredData.map((item) => ({
       id: item._id || item.id,
       name: item.name,
-      company: item.companyId?.companyName || "Unknown",
-      companyId: item.companyId?._id || item.companyId?.id || item.companyId,
+      company: item.company?.companyName || "Unknown",
+      companyId: item.company?._id || item.company?.id || item.companyId,
       registeredOn: item.createdAt
         ? new Date(item.createdAt).toLocaleDateString()
         : "N/A",
       numberOfUsers:
-        item.contributorId?.length + item.inspectorId?.length ||
+        item.contributors?.length + item.inspectors?.length ||
         item.userCount ||
         0,
       city: item.location?.city || "N/A",
