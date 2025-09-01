@@ -26,6 +26,9 @@ const Activities = () => {
     selectedCategory,
     selectedSubCategory,
     subCategoriesdropdown,
+    setDefectDropdown,
+    defectDropdown,
+
     loading,
     error,
     currentPage,
@@ -76,40 +79,37 @@ const Activities = () => {
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
-    const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
+  //
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
 
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
 
-    //
-      const debounce = (func, delay) => {
-          let timer;
-          return (...args) => {
-            clearTimeout(timer);
-            timer = setTimeout(() => func.apply(this, args), delay);
-          };
-        };
-      
-        // Debounced search handler
-        const debouncedSearch = useCallback(
-          debounce((value) => {
-            setSearchTerm(value);
-            setCurrentPage(1); // Reset to first page when searching
-          }, 500),
-          []
-        );
-      
-        // Update local search term and trigger debounced search
-        const handleSearchChange = (e) => {
-          const value = e.target.value;
-          setLocalSearchTerm(value);
-          debouncedSearch(value);
-        };
-      
-        // Sync local search term with context search term when it changes externally
-        useEffect(() => {
-          setLocalSearchTerm(searchTerm);
-        }, [searchTerm]);
-    //
-    
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+  //
 
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -245,6 +245,7 @@ const Activities = () => {
       </div>
     );
   }
+  console.log({ filteredActivities });
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -399,6 +400,9 @@ const Activities = () => {
                     SubCategory
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Nos of Defects
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Color
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
@@ -437,6 +441,9 @@ const Activities = () => {
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {activity.subcategoryName || "N/A"}
+                      </td>
+                      <td className="py-4 px-4 text-gray-600">
+                        {activity.defects || "0"}
                       </td>
                       <td className="py-4 px-4">
                         <div

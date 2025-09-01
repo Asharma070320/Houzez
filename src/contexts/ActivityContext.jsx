@@ -14,8 +14,9 @@ const ActivityContext = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
 
+  //
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
 
   // Fetch activities with enhanced error handling

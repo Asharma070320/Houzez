@@ -14,6 +14,7 @@ import {
 import useCompanies from "../../hooks/useCompanies";
 import AddCompanyModal from "../../modals/AddCompanyModal";
 import Pagination from "../../Components/Pagination";
+import { Navigate, useNavigate } from "react-router";
 
 const Companies = () => {
   const {
@@ -60,7 +61,7 @@ const Companies = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState(null);
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
-
+  const navigate = useNavigate();
   //
   const debounce = (func, delay) => {
     let timer;
@@ -69,6 +70,7 @@ const Companies = () => {
       timer = setTimeout(() => func.apply(this, args), delay);
     };
   };
+  console.log({ filteredCompanies });
 
   // Debounced search handler
   const debouncedSearch = useCallback(
@@ -416,8 +418,11 @@ const Companies = () => {
                               }
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {company.numberOfProjects || 0}
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 cursor-pointer"
+                            onClick={() => navigate("/projects")}
+                          >
+                            {company.projectCount || 0}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div className="flex items-center gap-2">

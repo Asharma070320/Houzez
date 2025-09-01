@@ -9,13 +9,12 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [total,setTotal] = useState(0);
+  const [total, setTotal] = useState(0);
 
   //
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [searchLoading, setSearchLoading] = useState(false);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // Pagination state
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -23,8 +22,7 @@ const FloorLayoutContextProvider = ({ children }) => {
   const fetchFloorLayouts = async (isSearch = false) => {
     // setLoading(true);
     // setError(null);
-   try {
-    
+    try {
       if (isSearch) {
         setSearchLoading(true);
       } else {
@@ -45,16 +43,14 @@ const FloorLayoutContextProvider = ({ children }) => {
       if (statusFilter !== "all") {
         params.status = statusFilter;
       }
-      const res = await authApi.get(
-        `floor-layout-component/index`,{params}
-      );
+      const res = await authApi.get(`floor-layout-component/index`, { params });
       // console.log("floor layouts are ", res.data);
       if (res?.success || res?.data?.success) {
         // Handle both direct success and nested success response
         const layoutsData = res.data?.data || res.data || [];
         setData({ floorLayouts: layoutsData });
         setTotalPages(res.pagination.totalPages);
-        setTotal(res?.pagination?.total)
+        setTotal(res?.pagination?.total);
 
         // console.log("Floor layouts fetched:", layoutsData);
       }
@@ -142,7 +138,7 @@ const FloorLayoutContextProvider = ({ children }) => {
         ],
       });
     } finally {
-       if (isSearch) {
+      if (isSearch) {
         setSearchLoading(false);
       } else {
         setLoading(false);
@@ -150,23 +146,19 @@ const FloorLayoutContextProvider = ({ children }) => {
     }
   };
 
-  
-    //
-      useEffect(() => {
-      setCurrentPage(1);
-    }, [statusFilter]);
-
-    
   //
-    useEffect(() => {
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
+  //
+  useEffect(() => {
     if (searchTerm !== "" || statusFilter !== "all") {
       fetchFloorLayouts(true); // search loader
     } else {
       fetchFloorLayouts(false); // normal loader
     }
   }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
-
-
 
   // useEffect(() => {
   //   fetchFloorLayouts();
@@ -300,11 +292,11 @@ const FloorLayoutContextProvider = ({ children }) => {
     editFloorLayout,
     toggleStatus,
     total,
-     searchTerm, // Export search term
+    searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   };
 
   return (

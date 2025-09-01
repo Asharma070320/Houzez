@@ -26,11 +26,11 @@ const useActivities = () => {
     setTotalPages,
     toggleStatus,
     total,
-     searchTerm, // Export search term
+    searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading, //
   } = GetActivityCtx();
 
   // Get categories and subcategories from CategoryContext
@@ -260,6 +260,7 @@ const useActivities = () => {
         item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
   }, [categoryData?.subCategories, selectedCategory]);
+  console.log({ activityData });
 
   // Mapped Activities (UI shape) with proper status handling
   const activities = useMemo(() => {
@@ -271,6 +272,7 @@ const useActivities = () => {
       subcategoryId:
         item.subcategory?._id || item.subcategory?.id || item.subcategory,
       subcategoryName: item.subcategory?.name || "N/A",
+      defects: item.defects.length,
       image:
         item.image ||
         "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
@@ -313,7 +315,6 @@ const useActivities = () => {
   // ]);
 
   const filteredActivities = activities;
-  
 
   // Pagination calculations
   const totalCount = filteredActivities.length;
@@ -335,9 +336,9 @@ const useActivities = () => {
   //   itemsPerPage,
   // ]);
   //
-    useEffect(() => {
-        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-      }, [activeTab, setStatusFilter]);
+  useEffect(() => {
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = activities.filter((activity) => activity.isActive).length;
@@ -554,29 +555,29 @@ const useActivities = () => {
     //     `Are you sure you want to delete "${activity.activityName}"?`
     //   )
     // ) {
-      try {
-        setLoading(true);
-        const result = await deleteActivity(id);
+    try {
+      setLoading(true);
+      const result = await deleteActivity(id);
 
-        if (result.success) {
-          toast.success("Activity deleted successfully");
-          // Refresh activities
-          await fetchActivities();
-          // Adjust pagination if needed
-          const newTotalCount = activities.length - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete activity");
+      if (result.success) {
+        toast.success("Activity deleted successfully");
+        // Refresh activities
+        await fetchActivities();
+        // Adjust pagination if needed
+        const newTotalCount = activities.length - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
         }
-      } catch (err) {
-        console.error("Error deleting activity:", err);
-        toast.error("Failed to delete activity");
-      } finally {
-        setLoading(false);
+      } else {
+        toast.error(result.error || "Failed to delete activity");
       }
+    } catch (err) {
+      console.error("Error deleting activity:", err);
+      toast.error("Failed to delete activity");
+    } finally {
+      setLoading(false);
+    }
     // }
   };
 
