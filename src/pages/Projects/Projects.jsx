@@ -21,6 +21,7 @@ import { toast } from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
 import Dashboard from "../Dashboard/Dashboard";
 import Pagination from "../../Components/Pagination";
+import UserListModal from "./components/UserListModal";
 
 const Properties = () => {
   const navigate = useNavigate();
@@ -68,6 +69,9 @@ const Properties = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [propertyToDelete, setPropertyToDelete] = useState(null);
 
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+
   console.log("filtered", filteredProperties);
 
   // Delete modal handlers
@@ -86,6 +90,17 @@ const Properties = () => {
       handleDelete(propertyToDelete.id);
       closeDeleteModal();
     }
+  };
+
+  // User modal handlers (new)
+  const openUserModal = (property) => {
+    setSelectedProperty(property);
+    setIsUserModalOpen(true);
+  };
+
+  const closeUserModal = () => {
+    setIsUserModalOpen(false);
+    setSelectedProperty(null);
   };
 
   // Handle property save
@@ -356,10 +371,21 @@ const Properties = () => {
                           {property.registeredOn}
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4 text-red-400" />
                           {property.numberOfUsers}
+                        </div>
+                      </td> */}
+                      <td className="py-4 px-4 text-gray-600">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer hover:text-red-500 transition-colors"
+                          onClick={() => openUserModal(property)}
+                        >
+                          <Users className="w-4 h-4 text-red-400" />
+                          <span className="font-medium underline decoration-dotted">
+                            {property.numberOfUsers}
+                          </span>
                         </div>
                       </td>
                       <td className="py-4 px-4 text-gray-600">
@@ -529,11 +555,22 @@ const Properties = () => {
                   </div>
 
                   {/* Users Count */}
-                  <div className="text-center p-2 bg-white rounded border mb-3">
+                  {/* <div className="text-center p-2 bg-white rounded border mb-3">
                     <div className="text-lg font-semibold text-red-600">
                       {property.numberOfUsers}
                     </div>
                     <div className="text-xs text-gray-500">Users</div>
+                  </div> */}
+                  <div
+                    className="text-center p-2 bg-white rounded border mb-3 cursor-pointer hover:bg-red-50 transition-colors"
+                    onClick={() => openUserModal(property)}
+                  >
+                    <div className="text-lg font-semibold text-red-600 underline decoration-dotted">
+                      {property.numberOfUsers}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      Users (Click to view)
+                    </div>
                   </div>
 
                   {/* Address */}
@@ -576,7 +613,12 @@ const Properties = () => {
         userInfo={user}
         loading={loading}
       />
-
+      {/* User List Modal (new) */}
+      <UserListModal
+        isOpen={isUserModalOpen}
+        onClose={closeUserModal}
+        property={selectedProperty}
+      />
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">

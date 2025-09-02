@@ -463,10 +463,13 @@ const useProperties = () => {
       registeredOn: item.createdAt
         ? new Date(item.createdAt).toLocaleDateString()
         : "N/A",
+
+      // Fixed numberOfUsers calculation to include all user types
       numberOfUsers:
-        item.contributors?.length + item.inspectors?.length ||
-        item.userCount ||
-        0,
+        (item.contributors?.length || 0) +
+        (item.inspectors?.length || 0) +
+        (item.contractors?.length || 0),
+
       city: item.location?.city || "N/A",
       address: item.location?.address || "N/A",
       locationCode: item.locationCode || "",
@@ -482,6 +485,11 @@ const useProperties = () => {
       status: item.status || (item.isActive ? "active" : "inactive"),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
+
+      // Include the raw user data for the modal
+      contributors: item.contributors || [],
+      inspectors: item.inspectors || [],
+      contractors: item.contractors || [],
     }));
   }, [data, user]);
 

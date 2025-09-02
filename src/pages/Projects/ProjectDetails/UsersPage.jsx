@@ -7,6 +7,7 @@ import InspectorForm from "./ProjectDetailsComponents/InspectorForm";
 import UsersList from "./ProjectDetailsComponents/UsersList";
 
 import InspectorList from "./ProjectDetailsComponents/InspectorList";
+import ContractorList from "./ProjectDetailsComponents/ContractorList";
 
 // Contractor List Component (Commented out for now)
 // const ContractorList = ({ property }) => {
@@ -182,6 +183,10 @@ export const UsersPage = ({ projectId, property }) => {
       // Disable if contractor already exists
     },
     {
+      id: "list-contractors",
+      label: "View Contractors",
+    },
+    {
       id: "user",
       label: "Enroll User",
       disabled: !hasContractor, // Disable if no contractor
@@ -262,6 +267,9 @@ export const UsersPage = ({ projectId, property }) => {
           {/* Commented out for now */}
           {activeTab === "list-inspectors" && (
             <InspectorList companyId={companyId} />
+          )}
+          {activeTab === "list-contractors" && (
+            <ContractorList projectId={projectId} />
           )}
 
           {activeTab === "list-users" && <UsersList companyId={companyId} />}
