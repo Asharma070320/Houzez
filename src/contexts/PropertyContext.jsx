@@ -332,7 +332,7 @@ const PropertyProvider = ({ children }) => {
 
   // Search and filter state
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
   console.log({ data });
 

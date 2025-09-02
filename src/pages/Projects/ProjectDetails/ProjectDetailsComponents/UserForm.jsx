@@ -621,10 +621,10 @@ export const UserForm = ({ projectId, property, hasContractor }) => {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Contractor Dropdown */}
-        <div>
+        <div className="">
           <label
             htmlFor="contractorId"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="text-sm font-medium text-gray-700 mb-2"
           >
             Select Contractor *
           </label>
@@ -635,7 +635,7 @@ export const UserForm = ({ projectId, property, hasContractor }) => {
             onChange={handleChange}
             required
             disabled={isLoadingContractors}
-            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full px-4 py-3 ml-40 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="">
               {isLoadingContractors
