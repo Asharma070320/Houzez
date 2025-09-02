@@ -286,28 +286,28 @@ const WirDetail = () => {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Location ID
+                    Tower Name
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.locationId || "Not specified"}
+                    {wirData?.locationName || "Not specified"}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Sub Location ID
+                    Floor Name
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.subLocationId || "Not specified"}
+                    {wirData?.subLocationName || "Not specified"}
                   </p>
                 </div>
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-gray-600">
                     Floor Layout Component
                   </label>
                   <p className="text-gray-900 mt-1">
                     {wirData?.floorLayoutComponent || "Not specified"}
                   </p>
-                </div>
+                </div> */}
               </div>
             </div>
 
@@ -320,26 +320,26 @@ const WirDetail = () => {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Category ID
+                    Category
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.categoryId || "Not specified"}
+                    {wirData?.categoryName || "Not specified"}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Sub Category ID
+                    Sub Category
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.subCategoryId || "Not specified"}
+                    {wirData?.subCategoryName || "Not specified"}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Activity ID
+                    Activity
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.activityId || "Not specified"}
+                    {wirData?.activityName || "Not specified"}
                   </p>
                 </div>
               </div>
@@ -354,10 +354,20 @@ const WirDetail = () => {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Inspector ID
+                    Inspector Name
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.inspectorId || "Not Assigned"}
+                    {wirData?.inspectorName
+                      ? `${wirData.inspectorName}`.trim()
+                      : "Not Assigned"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Inspector Email
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {wirData?.inspectorEmail || "Not specified"}
                   </p>
                 </div>
                 <div>
@@ -376,10 +386,20 @@ const WirDetail = () => {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Contributor ID
+                    Contributor Name
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {wirData?.contributorId || "Not specified"}
+                    {wirData?.contributorName
+                      ? `${wirData.contributorName} `.trim()
+                      : "Not specified"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contributor Email
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {wirData?.contributorEmail || "Not specified"}
                   </p>
                 </div>
               </div>

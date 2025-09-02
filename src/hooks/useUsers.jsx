@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { GetUserCtx } from "../contexts/UserContext";
 import { toast } from "react-hot-toast";
+import { authApi } from "../api/axiosConfig";
 
 const useUsers = () => {
   const {
@@ -21,6 +22,10 @@ const useUsers = () => {
     setTotalPages,
     toggleStatus,
     total,
+    companyData,
+    setCompanyData,
+    setCompanyFilter,
+    companyFilter,
     searchTerm, // Get searchTerm from context
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
@@ -34,7 +39,6 @@ const useUsers = () => {
   const [selectedRole, setSelectedRole] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-
   // Mapped Users (UI shape) with proper status handling
   const users = useMemo(() => {
     return (userData?.users || []).map((item) => ({
@@ -73,6 +77,16 @@ const useUsers = () => {
     return uniqueRoles.sort();
   }, [users]);
 
+  // const company = () => {
+  //   companyData.map((item, index) => {
+  //     console.log("companyName:", item.companyName);
+
+  //     setCompanyFilter(item.companyName);
+  //   });
+  // };
+  // useEffect(() => {
+  //   company();
+  // }, []);
   ///
   // Enhanced filtering with proper status handling
   // const filteredUsers = useMemo(() => {
@@ -331,7 +345,10 @@ const useUsers = () => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
-
+    companyFilter,
+    setCompanyFilter,
+    companyData,
+    setCompanyData,
     // Modal operations
     openAddModal,
     openEditModal,

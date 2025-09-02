@@ -243,22 +243,48 @@ const useWir = (projectId, navigate, companyId) => {
       wirDate: item.wirDate,
       drawingNo: item.drawingNo || "N/A",
       drawingRevisionNo: item.drawingRevisionNo || "N/A",
-      locationId: item.locationId || "",
-      subLocationId: item.subLocationId || "",
+
+      // Location data - now using populated objects
+      locationId: item.location?._id || "",
+      locationName: item.location?.towerName || "",
+      subLocationId: item.subLocation?._id || "",
+      subLocationName: item.subLocation?.floorName || "",
       floorLayoutComponent: item.floorLayoutComponent || "",
-      categoryId: item.categoryId || "",
-      subCategoryId: item.subCategoryId || "",
-      activityId: item.activityId || "",
-      projectId: item.projectId || "",
+
+      // Category data - now using populated objects
+      categoryId: item.category?._id || "",
+      categoryName: item.category?.name || "",
+      subCategoryId: item.subCategory?._id || "",
+      subCategoryName: item.subCategory?.name || "",
+      activityId: item.activity?._id || "",
+      activityName: item.activity?.activityName || "",
+
+      // Project data
+      projectId: item.project?._id || "",
+      projectName: item.project?.name || "",
+
       description: item.description || "",
       inspectionImages: item.inspectionImages || [],
       inspectionImageCount: (item.inspectionImages || []).length,
       visitingDate: item.visitingDate,
       signatureImage: item.signatureImage || "",
-      contributorId: item.contributorId || null,
-      inspectorId: item.inspectorId || null,
+
+      // Contributor data - now using populated object
+      contributorId: item.contributor?._id || null,
+      contributorName: item.contributor
+        ? `${item.contributor.firstName} ${item.contributor.lastName}`.trim()
+        : "",
+      contributorEmail: item.contributor?.email || "",
+
+      // Inspector data - now using populated object
+      inspectorId: item.inspector?._id || null,
+      inspectorName: item.inspector
+        ? `${item.inspector.firstName} ${item.inspector.lastName}`.trim()
+        : "",
+      inspectorEmail: item.inspector?.email || "",
       inspectorStatus: item.inspectorStatus || "pending",
       inspectorData: item.inspectorData || [],
+
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
@@ -277,6 +303,8 @@ const useWir = (projectId, navigate, companyId) => {
 
   // Navigation functions
   const handleViewWir = (wirId, wir) => {
+    console.log({ wir });
+
     navigate(`/qms/${projectId}/wir/${wirId}`, { state: { wir } });
   };
 
