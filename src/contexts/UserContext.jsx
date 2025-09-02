@@ -15,7 +15,7 @@ const UserContext = ({ children }) => {
   const [total, setTotal] = useState(0);
   //
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
   const [companyData, setCompanyData] = useState([]);
   const [companyFilter, setCompanyFilter] = useState([]);
