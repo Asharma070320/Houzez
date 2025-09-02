@@ -167,9 +167,11 @@ const AddAssignModal = ({
   editingAssignee,
 }) => {
   const { addCompanyAdmin } = GetCtx();
+  console.log({ editingAssignee });
 
   const [formData, setFormData] = useState({
-    fullName: "",
+    firstName: "",
+    lastName: "",
     email: "",
     phone: "",
   });
@@ -180,14 +182,16 @@ const AddAssignModal = ({
   useEffect(() => {
     if (editingAssignee) {
       setFormData({
-        fullName: editingAssignee.firstName || "",
+        firstName: editingAssignee.firstName || "",
+        lastName: editingAssignee.lastName || "",
         email: editingAssignee.email || "",
         phone: editingAssignee.phone || "",
       });
     } else {
       // Reset form for new assignee
       setFormData({
-        fullName: "",
+        firstName: "",
+        lastName: "",
         email: "",
         phone: "",
       });
@@ -206,8 +210,8 @@ const AddAssignModal = ({
 
   const handleSave = async () => {
     // Basic validation
-    if (!formData.fullName.trim() || !formData.email.trim()) {
-      toast.error("Please fill in required fields (Full Name and Email)");
+    if (!formData.firstName || !formData.email) {
+      toast.error("Please fill in required fields ( Name and Email)");
       return;
     }
 
@@ -246,7 +250,8 @@ const AddAssignModal = ({
 
       // Reset form
       setFormData({
-        fullName: "",
+        firstName: "",
+        lastName: "",
         email: "",
         phone: "",
       });
@@ -266,7 +271,8 @@ const AddAssignModal = ({
   const handleCancel = () => {
     // Reset form when canceling
     setFormData({
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       phone: "",
     });
@@ -283,13 +289,22 @@ const AddAssignModal = ({
 
         {/* Body */}
         <div className="p-4">
-          <div className="flex justify-between items-center">
+          <div className="flex gap-2 justify-between items-center">
             <input
               type="text"
-              name="fullName"
-              value={formData.fullName}
+              name="firstName"
+              value={formData.firstName}
               onChange={handleInputChange}
-              placeholder="Full Name*"
+              placeholder="First Name*"
+              className="border border-gray-300 rounded-md px-3 py-1.5 w-[100%] focus:outline-none focus:border-green-500 text-sm"
+              disabled={loading}
+            />
+            <input
+              type="text"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleInputChange}
+              placeholder="Last Name*"
               className="border border-gray-300 rounded-md px-3 py-1.5 w-[100%] focus:outline-none focus:border-green-500 text-sm"
               disabled={loading}
             />
