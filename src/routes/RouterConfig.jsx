@@ -70,6 +70,9 @@ import GoodPracticeContextProvider from "../Components/ReportPages/GOODPRACTICES
 import GoodPractice from "../Components/ReportPages/GOODPRACTICES/GoodPractice";
 import QualityIssue from "../Components/ReportPages/QUALITYISSUE/QualityIssue";
 import QualityIssueContextProvider from "../Components/ReportPages/QUALITYISSUE/QualityIssueContext";
+import Settings from "../pages/Settings/Settings";
+import Setting from "../pages/Settings/Settings";
+import SettingContext from "../contexts/SettingContext";
 const RouterConfig = () => {
   return (
     <Routes>
@@ -99,7 +102,16 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.SETTINGS}
+          element={
+            <ProtectedRoute>
+              <SettingContext>
+              <Setting />
+              </SettingContext>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.PRIVATE.MAIN_CATEGORY}
           element={

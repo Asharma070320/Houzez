@@ -163,7 +163,7 @@ const Users = () => {
               )}
             </div>
 
-            {/* Search Bar */}
+            {/* Search Bar */} 
             <div className="relative w-full sm:w-1/2 md:w-1/3">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
