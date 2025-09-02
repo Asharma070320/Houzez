@@ -20,7 +20,10 @@ const Users = () => {
     error,
     currentPage,
     itemsPerPage,
-
+    setCompanyFilter,
+    companyFilter,
+    companyData,
+    setCompanyData,
     // Computed values
     filteredUsers,
     totalCount,
@@ -61,6 +64,7 @@ const Users = () => {
     setUserToDelete(user);
     setIsDeleteModalOpen(true);
   };
+  console.log({ companyFilter });
 
   const closeDeleteModal = () => {
     setIsDeleteModalOpen(false);
@@ -221,7 +225,7 @@ const Users = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Role Filter */}
-              {/* <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600 whitespace-nowrap">
                   Role:
                 </span>
@@ -237,8 +241,25 @@ const Users = () => {
                     </option>
                   ))}
                 </select>
-              </div> */}
-
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600 whitespace-nowrap">
+                  Company:
+                </span>
+                <select
+                  value={companyFilter}
+                  onChange={(e) => setCompanyFilter(e.target.value)}
+                  className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                >
+                  <option value="">All Company</option>
+                  {console.log({ companyData })}
+                  {companyData.map((company) => (
+                    <option key={company._id} value={company._id}>
+                      {company.companyName}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {/* Items per page selector */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Show:</span>
