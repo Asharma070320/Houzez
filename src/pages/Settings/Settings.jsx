@@ -809,7 +809,6 @@ const Setting = () => {
                     <li>• Format: PNG or JPG</li>
                     <li>• Max size: 2MB</li>
                     <li>• Dimensions: 200x200px</li>
-                    <li>• Will be stored securely in cloud storage</li>
                   </ul>
                 </div>
               </div>
