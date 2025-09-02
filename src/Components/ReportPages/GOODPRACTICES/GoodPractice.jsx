@@ -24,7 +24,7 @@ const GoodPractice = () => {
   const location = useLocation();
   const { projectId } = useParams();
   const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
-  const completeUrl = `${imageUrl}/goodpractices/`;
+  const completeUrl = `${imageUrl}/gp/`;
 
   const {
     // State

@@ -674,7 +674,7 @@ const LearningDetail = ({ learningData, onBack }) => {
                     {learningData?.activityId?.activityName || "Not specified"}
                   </p>
                 </div>
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-gray-600">
                     Category
                   </label>
@@ -689,7 +689,7 @@ const LearningDetail = ({ learningData, onBack }) => {
                   <p className="text-gray-900 mt-1">
                     {learningData?.activityId?.subcategory || "Not specified"}
                   </p>
-                </div>
+                </div> */}
                 <div>
                   <label className="text-sm font-medium text-gray-600">
                     Status

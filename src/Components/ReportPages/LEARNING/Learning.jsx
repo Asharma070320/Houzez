@@ -245,9 +245,9 @@ const Learning = () => {
                         <div className="text-gray-900 font-medium">
                           {learning.activity?.activityName || "N/A"}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        {/* <div className="text-sm text-gray-500">
                           {learning.activity?.category || ""}
-                        </div>
+                        </div> */}
                       </td>
                       <td className="py-4 px-4">
                         <div className="text-gray-900 text-sm">

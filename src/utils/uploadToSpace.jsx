@@ -237,6 +237,7 @@ const UploadToSpace = ({
     },
     forcePathStyle: true,
   });
+  console.log({ previewUrl });
 
   // Update preview when initialImage changes
   useEffect(() => {

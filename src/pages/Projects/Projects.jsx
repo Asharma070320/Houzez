@@ -271,7 +271,7 @@ const Properties = () => {
             {/* Right side controls */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* Company Filter - Only show for superadmin */}
-              {user?.role === "superadmin" && (
+              {/* {user?.role === "superadmin" && (
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-gray-600 whitespace-nowrap">
                     Filter:
@@ -289,7 +289,7 @@ const Properties = () => {
                     ))}
                   </select>
                 </div>
-              )}
+              )} */}
 
               {/* Items per page selector */}
               <div className="flex items-center gap-2">

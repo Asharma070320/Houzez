@@ -13,7 +13,7 @@ const CategoryContext = ({ children }) => {
 
   const { isAuthenticated } = useAuth();
   const [totalPages, setTotalPages] = useState(0);
-
+  const [totalSubPages, setTotalSubPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
@@ -152,7 +152,7 @@ const CategoryContext = ({ children }) => {
       const res = await authApi.get(`sub-category/index`, { params });
 
       const subCategories = res.data || [];
-      setTotalPages(res.pagination.totalPages);
+      setTotalSubPages(res.pagination.totalPages);
       setSubTotal(res?.pagination?.total);
 
       // Normalize subcategory data
@@ -525,6 +525,8 @@ const CategoryContext = ({ children }) => {
     setCurrentPage,
     setItemsPerPage,
     setTotalPages,
+    setTotalSubPages,
+    totalSubPages,
 
     // Fetch functions
     fetchCategories,
