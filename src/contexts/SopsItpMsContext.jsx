@@ -92,12 +92,14 @@ const[wmsid,setWmsid] = useState(null);
   const fetchCategories = async () => {
     try {
       const res = await authApi.get("common/category");
-      const categoriesData = res.data || [];
+      const categoriesData = res?.data || [];
       setCategories(categoriesData);
     } catch (err) {
       console.error("Error fetching categories:", err);
     }
   };
+
+  
 
   // Fetch subcategories for dropdown - now takes categoryId parameter
   const fetchSubCategories = useCallback(async (categoryId) => {
@@ -144,14 +146,17 @@ const[wmsid,setWmsid] = useState(null);
     }
   };
 
-  // useEffect(() => {
-  //   fetchSopsData();
-  //   fetchCategories();
-  //   fetchActivities();
-  //   fetchChecklists();
-  //   fetchWMSID();
-  //   // Remove fetchSubCategories from initial load
-  // }, [currentPage, itemsPerPage]);
+  console.log({categories,subCategories,activities,checklists});
+  
+
+  useEffect(() => {
+    fetchSopsData();
+    fetchCategories();
+    fetchActivities();
+    fetchChecklists();
+    fetchWMSID();
+    // Remove fetchSubCategories from initial load
+  }, [currentPage, itemsPerPage]);
 
   // Add WMS
   const fetchWMSID = async()=>{
