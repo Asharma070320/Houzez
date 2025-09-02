@@ -196,7 +196,7 @@ const CategoryContext = ({ children }) => {
 
   useEffect(() => {
     if (searchSubTerm !== "" || statusSubFilter !== "all") {
-      console.log("inside");
+      // console.log("inside");
 
       fetchSubCategories(true); // search loader
     } else {
