@@ -145,7 +145,7 @@ const Report = () => {
                 {/* Card Content */}
                 <div className="text-center">
                   <div className="text-2xl mb-2">{card.icon}</div>
-                  <div className="text-sm font-medium text-gray-700 leading-tight">
+                  <div className="text-sm font-medium text-gray-700 leading-tight break-words whitespace-normal text-center">
                     {card.name}
                   </div>
                 </div>

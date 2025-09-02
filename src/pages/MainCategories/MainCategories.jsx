@@ -84,6 +84,8 @@ const MainCategories = () => {
     description: Yup.string().trim().required("Description is required"),
     isActive: Yup.boolean(),
   });
+  console.log({ modalData });
+
   useEffect(() => {
     const validate = async () => {
       try {
@@ -451,16 +453,16 @@ const MainCategories = () => {
                   {/* Card Header */}
                   <div className="flex items-start  w-full  mb-3">
                     <div className="flex items-center justify-between w-full gap-3">
-                      {category.name}
                       <img
                         src={category.image}
                         alt={category.name}
                         className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover"
                       />
+                      {category.name}
                       <div>
-                        <h3 className="font-medium text-gray-900 text-sm sm:text-base">
+                        {/* <h3 className="font-medium text-gray-900 text-sm sm:text-base">
                           {category.description}
-                        </h3>
+                        </h3> */}
                         <div className="flex items-center gap-2 mt-1">
                           <div
                             className="w-4 h-4 rounded-full"
@@ -532,9 +534,9 @@ const MainCategories = () => {
                   </div>
 
                   {/* Description */}
-                  <div className="text-sm text-gray-600">
+                  {/* <div className="text-sm text-gray-600">
                     {category.description || "No description available"}
-                  </div>
+                  </div> */}
                 </div>
               ))
             )}
@@ -593,7 +595,7 @@ const MainCategories = () => {
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
-                  className="flex justify-center"
+                  className="mx-auto"
                 />
                 {/* {shouldShowError("image") && !file && (
                   <p className="text-red-500 text-xs mt-1 text-center w-full">

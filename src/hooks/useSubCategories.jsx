@@ -592,12 +592,12 @@ const useSubCategories = () => {
     deleteSubCategory,
     fetchSubCategories,
     toggleSubStatus,
-    totalPages,
+    totalSubPages,
     currentPage,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
-    setTotalPages,
+    setTotalSubPages,
     subTotal,
     searchSubTerm,
     searchSubLoading,
@@ -1006,16 +1006,16 @@ const useSubCategories = () => {
 
   // Pagination helpers
   const goToPage = (page) => {
-    if (page >= 1 && page <= totalPages) {
+    if (page >= 1 && page <= totalSubPages) {
       setCurrentPage(page);
     }
   };
 
   const goToFirstPage = () => setCurrentPage(1);
-  const goToLastPage = () => setCurrentPage(totalPages);
+  const goToLastPage = () => setCurrentPage(totalSubPages);
   const goToPreviousPage = () => setCurrentPage(Math.max(1, currentPage - 1));
   const goToNextPage = () =>
-    setCurrentPage(Math.min(totalPages, currentPage + 1));
+    setCurrentPage(Math.min(totalSubPages, currentPage + 1));
 
   // Search and filter helpers
   const clearSearch = () => {
@@ -1046,12 +1046,12 @@ const useSubCategories = () => {
     modalData,
     loading,
     error,
-    totalPages,
+    totalSubPages,
     currentPage,
     itemsPerPage,
     setCurrentPage,
     setItemsPerPage,
-    setTotalPages,
+    setTotalSubPages,
     subTotal,
     // Computed values
     filteredSubCategories,

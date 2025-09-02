@@ -32,6 +32,7 @@ const useMainCategories = () => {
     setStatusFilter, // Get from context
     searchLoading, // Get from context
   } = GetCtx();
+  console.log({ totalPages });
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
@@ -123,10 +124,14 @@ const useMainCategories = () => {
   //   });
   // }, [categories, activeTab, searchTerm]);
   const handleUploadSuccess = (imageUrl, file) => {
+    console.log({ imageUrl });
+    const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageUrl}`;
     setUploadedImageUrl(imageUrl);
     setImageFile(file);
     setImageUploading(false);
-    setModalData((prev) => ({ ...prev, image: imageUrl }));
+    setModalData((prev) => ({ ...prev, image: fullUrl }));
   };
 
   const handleUploadError = (errorMessage) => {

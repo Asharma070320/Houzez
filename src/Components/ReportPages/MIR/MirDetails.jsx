@@ -366,7 +366,7 @@ const MirDetail = () => {
               </div>
             </div>
 
-            {/* Inspector Information */}
+            {/* Contributer Information */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <User className="w-5 h-5" />
@@ -375,10 +375,18 @@ const MirDetail = () => {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Inspector ID
+                    Inspector Name
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {mirData?.inspectorId || "Not Assigned"}
+                    {mirData?.inspectorName || "Not Assigned"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Inspector Email
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {mirData?.inspectorEmail || "Not Assigned"}
                   </p>
                 </div>
                 <div>
@@ -413,6 +421,46 @@ const MirDetail = () => {
                     <img
                       src={`${completeUrl}${mirData?.inspectorSign}`}
                       alt="Inspector Signature"
+                      className="mt-2 w-full max-w-32 h-16 object-contain border border-gray-200 rounded"
+                      onError={(e) => {
+                        e.target.src = "/api/placeholder/128/64";
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <User className="w-5 h-5" />
+                Contributor Details
+              </h2>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contributer Name
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {mirData?.contributorName || "Not Assigned"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contributor Email
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {mirData?.contributorEmail || "Not Assigned"}
+                  </p>
+                </div>
+
+                {mirData?.contributorSign && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Contributor Signature
+                    </label>
+                    <img
+                      src={`${completeUrl}${mirData?.contributorSign}`}
+                      alt="Contributor Signature"
                       className="mt-2 w-full max-w-32 h-16 object-contain border border-gray-200 rounded"
                       onError={(e) => {
                         e.target.src = "/api/placeholder/128/64";

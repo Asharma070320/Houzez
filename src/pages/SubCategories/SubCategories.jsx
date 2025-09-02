@@ -788,7 +788,7 @@ const SubCategories = () => {
     // Computed values
     filteredSubCategories,
     totalCount,
-    totalPages,
+    totalSubPages,
     activeCount,
     inactiveCount,
     categories,
@@ -825,6 +825,7 @@ const SubCategories = () => {
     handleSearchChange,
   } = useSubCategories();
   console.log({ searchSubLoading });
+  console.log({ modalData });
 
   // State for form validation
   const [touchedFields, setTouchedFields] = useState({});
@@ -1276,7 +1277,7 @@ const SubCategories = () => {
             <Pagination
               pageNo={currentPage}
               setPageNo={setCurrentPage}
-              totalPages={totalPages}
+              totalPages={totalSubPages}
             />
           </div>
         </div>

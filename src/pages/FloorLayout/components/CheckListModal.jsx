@@ -8,7 +8,6 @@ const ChecklistModal = ({ isOpen, onClose, layout }) => {
   const checklists = layout?.checklist_ids || [];
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-
   console.log({ layout }, "layout");
 
   if (!isOpen || !layout) return null;
@@ -96,12 +95,12 @@ const ChecklistModal = ({ isOpen, onClose, layout }) => {
                         <th className="text-left py-3 px-4 font-medium text-gray-900 border-b border-gray-200">
                           Status
                         </th>
-                        <th className="text-left py-3 px-4 font-medium text-gray-900 border-b border-gray-200">
+                        {/* <th className="text-left py-3 px-4 font-medium text-gray-900 border-b border-gray-200">
                           Date Assigned
                         </th>
                         <th className="text-left py-3 px-4 font-medium text-gray-900 border-b border-gray-200">
                           Date Completed
-                        </th>
+                        </th> */}
                       </tr>
                     </thead>
                     <tbody>
@@ -130,12 +129,12 @@ const ChecklistModal = ({ isOpen, onClose, layout }) => {
                               {checklist.status || "Pending"}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-gray-600">
+                          {/* <td className="py-3 px-4 text-gray-600">
                             {formatDate(checklist.dateAssigned)}
                           </td>
                           <td className="py-3 px-4 text-gray-600">
                             {formatDate(checklist.dateCompleted)}
-                          </td>
+                          </td> */}
                         </tr>
                       ))}
                     </tbody>

@@ -135,9 +135,9 @@ const ContractorList = ({ projectId }) => {
                       <div className="text-sm font-medium text-gray-900">
                         {contractor.name || "Unknown Contractor"}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      {/* <div className="text-sm text-gray-500">
                         ID: {contractor._id}
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </td>
