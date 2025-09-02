@@ -173,12 +173,12 @@ export const getNavItems = (userRole) => {
     //   icon: "Megaphone",
     //   path: ROUTES.PRIVATE.BROADCAST,
     // },
-    // {
-    //   id: "settings",
-    //   label: "Settings",
-    //   icon: "Settings",
-    //   path: ROUTES.PRIVATE.SETTINGS,
-    // },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: "Settings",
+      path: ROUTES.PRIVATE.SETTINGS,
+    },
     // {
     //   id: "learnings",
     //   label: "Learnings",
