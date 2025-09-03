@@ -74,6 +74,7 @@ import SettingContext from "../contexts/SettingContext";
 import ProjectDashboardContext from "../contexts/ProjectDashboardContext";
 import ProjectConfigProvider from "../contexts/ProjectConfigContext";
 import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
+import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingRecords";
 
 const RouterConfig = () => {
   return (
@@ -302,6 +303,16 @@ const RouterConfig = () => {
             <ProtectedRoute>
               <QualityIssueContextProvider>
                 <QualityIssue />
+              </QualityIssueContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_TRAININGRECORDS}
+          element={
+            <ProtectedRoute>
+              <QualityIssueContextProvider>
+                <TrainingRecords />
               </QualityIssueContextProvider>
             </ProtectedRoute>
           }
