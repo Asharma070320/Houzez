@@ -22,75 +22,82 @@ const useChecklists = () => {
     setCurrentPage,
     setItemsPerPage,
     toggleStatus,
-    searchTerm, // Export search term
-    setSearchTerm, // Export setSearchTerm
-    statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    searchTerm,
+    setSearchTerm,
+    statusFilter,
+    setStatusFilter,
+    searchLoading,
   } = useChecklistContext();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
-  // const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingChecklist, setEditingChecklist] = useState(null);
+
+  // Centralized category/subcategory state
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
-  // const [totalPages, setTotalPages] = useState();
-
-  // // Pagination state
-  // const [currentPage, setCurrentPage] = useState(1);
-  // const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   const [modalData, setModalData] = useState({
     name: "",
-    category: null,
-    subcategory: null,
+    category: "",
+    subcategory: "",
     qmsType: "socm",
     status: "active",
     isActive: true,
     items: [],
   });
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        setLoadingCategories(true);
-        const response = await authApi.get("/category/index");
-        setCategories(response.data?.data || response.data || []);
-      } catch (err) {
-        console.error("Error fetching categories:", err);
-        toast.error("Failed to load categories");
-      } finally {
-        setLoadingCategories(false);
-      }
-    };
+  // Centralized category fetching
+  const fetchCategories = async () => {
+    try {
+      setLoadingCategories(true);
+      const response = await authApi.get("/common/category");
+      console.log({ response });
+      setCategories(response.data || []);
+    } catch (err) {
+      console.error("Error fetching categories:", err);
+      toast.error("Failed to load categories");
+      setCategories([]);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
 
+  // Centralized subcategory fetching
+  const fetchSubCategories = async (categoryId) => {
+    if (!categoryId) {
+      setSubCategories([]);
+      return;
+    }
+
+    try {
+      setLoadingCategories(true);
+      const response = await authApi.get(`/common/subCategory/${categoryId}`);
+      setSubCategories(response.data || []);
+    } catch (err) {
+      console.error("Error fetching subcategories:", err);
+      toast.error("Failed to load subcategories");
+      setSubCategories([]);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
+
+  // Fetch categories when component mounts
+  useEffect(() => {
     fetchCategories();
   }, []);
 
-  // Fetch subcategories when component mounts
+  // Fetch subcategories when selectedCategory changes
   useEffect(() => {
-    const fetchSubCategories = async () => {
-      try {
-        setLoadingCategories(true);
-        const response = await authApi.get("/sub-category/index");
-        setSubCategories(response.data?.data || response.data || []);
-      } catch (err) {
-        console.error("Error fetching subcategories:", err);
-        toast.error("Failed to load subcategories");
-      } finally {
-        setLoadingCategories(false);
-      }
-    };
-
-    fetchSubCategories();
-  }, []);
+    fetchSubCategories(selectedCategory);
+  }, [selectedCategory]);
 
   // Mapped Checklists (UI shape) with proper status handling
   const checklists = useMemo(() => {
-    // Handle both array and object responses
     const checklistsArray = Array.isArray(data) ? data : data?.checklists || [];
     console.log("checklistsArraychecklistsArray", checklistsArray);
 
@@ -114,40 +121,14 @@ const useChecklists = () => {
       updatedAt: item.updatedAt || new Date().toISOString(),
     }));
   }, [data]);
-  console.log("Raw data from context:", checklists);
 
-  // Enhanced filtering with proper status handling
-  // const filteredChecklists = useMemo(() => {
-  //   return checklists.filter((checklist) => {
-  //     const matchesTab =
-  //       activeTab === "Active" ? checklist.isActive : !checklist.isActive;
-  //     const matchesSearch = checklist.name
-  //       .toLowerCase()
-  //       .includes(searchTerm.toLowerCase());
-  //     return matchesTab && matchesSearch;
-  //   });
-  // }, [checklists, activeTab, searchTerm]);
   const filteredChecklists = checklists;
   console.log("filteredChecklistsfilteredChecklists", { filteredChecklists });
 
-  // Pagination calculations
-  const totalCount = filteredChecklists.length;
-  // const totalPages = Math.ceil(totalCount / itemsPerPage);
-  // const startIndex = (currentPage - 1) * itemsPerPage;
-  // const endIndex = startIndex + itemsPerPage;
-  // const paginatedChecklists = filteredChecklists.slice(startIndex, endIndex);
-
-  // console.log({ paginatedChecklists });
-
-  // Reset to first page when filters change
-  // useEffect(() => {
-  //   setCurrentPage(1);
-  // }, [activeTab, searchTerm, itemsPerPage]);
-
-  //
+  // Reset to first page when filters change and set status filter based on active tab
   useEffect(() => {
-      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-    }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = checklists.filter(
@@ -155,71 +136,48 @@ const useChecklists = () => {
   ).length;
   const inactiveCount = checklists.length - activeCount;
 
-  // Modal operations
-  const openAddModal = async () => {
-    try {
-      // Fetch fresh data when modal opens
-      const [categoriesRes, subCategoriesRes] = await Promise.all([
-        authApi.get("/category/index"),
-        authApi.get("/sub-category/index"),
-      ]);
-      console.log({ categoriesRes });
-
-      setCategories(categoriesRes.data?.data || categoriesRes.data || []);
-      setSubCategories(
-        subCategoriesRes.data?.data || subCategoriesRes.data || []
-      );
-      // setTotalPages(categoriesRes.data)
-      setEditingChecklist(null);
-      setModalData({
-        name: "",
-        category: null,
-        subcategory: null,
-        qmsType: "socm",
-        status: "active",
-        isActive: true,
-        items: [],
-      });
-      setIsModalOpen(true);
-    } catch (err) {
-      console.error("Error fetching dropdown data:", err);
-      toast.error("Failed to load dropdown options");
-    }
+  // Modal operations - REMOVED category/subcategory fetching
+  const openAddModal = () => {
+    setEditingChecklist(null);
+    setSelectedCategory(""); // Reset selected category
+    setModalData({
+      name: "",
+      category: "",
+      subcategory: "",
+      qmsType: "socm",
+      status: "active",
+      isActive: true,
+      items: [],
+    });
+    setIsModalOpen(true);
   };
 
   const openEditModal = async (checklist, editCategoriesOnly = false) => {
     try {
       setLoading(true);
-      // Fetch fresh data when modal opens
 
-      const [categoriesRes, subCategoriesRes, checklistRes] = await Promise.all(
-        [
-          authApi.get("/category/index"),
-          authApi.get("/sub-category/index"),
-          getChecklist(checklist.id),
-        ]
-      );
+      // Only fetch checklist data, not categories/subcategories
+      const checklistRes = await getChecklist(checklist.id);
       console.log("checklistRes", checklistRes);
 
-      setCategories(categoriesRes.data?.data || categoriesRes.data || []);
-      setSubCategories(
-        subCategoriesRes.data?.data || subCategoriesRes.data || []
-      );
-
       if (checklistRes.success) {
+        const categoryId =
+          checklistRes.data.category?._id ||
+          checklistRes.data.category ||
+          checklist.category?._id;
+
+        // Set selected category to trigger subcategory fetch
+        setSelectedCategory(categoryId || "");
+
         setEditingChecklist(checklist);
         setModalData({
           name: editCategoriesOnly ? checklist.name : checklistRes.data.name,
-          category:
-            checklistRes.data.category?._id ||
-            checklistRes.data.category ||
-            checklist.category?._id ||
-            null,
+          category: categoryId || "",
           subcategory:
             checklistRes.data.subcategory?._id ||
             checklistRes.data.subcategory ||
             checklist.subcategory?._id ||
-            null,
+            "",
           qmsType: checklistRes.data.qmsType || "socm",
           status: checklistRes.data.status || "active",
           isActive:
@@ -244,10 +202,12 @@ const useChecklists = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingChecklist(null);
+    setSelectedCategory(""); // Reset selected category
+    setSubCategories([]); // Clear subcategories
     setModalData({
       name: "",
-      category: null,
-      subcategory: null,
+      category: "",
+      subcategory: "",
       qmsType: "socm",
       status: "active",
       isActive: true,
@@ -293,7 +253,6 @@ const useChecklists = () => {
         items: cleanedItems,
       };
 
-      // UNCOMMENT AND FIX: This is the actual save logic
       const result = editingChecklist
         ? await updateChecklist(editingChecklist.id, checklistData)
         : await addChecklist(checklistData);
@@ -317,6 +276,7 @@ const useChecklists = () => {
       setLoading(false);
     }
   };
+
   const handleDelete = async (id) => {
     const checklist = checklists.find((item) => item.id === id);
     if (!checklist) {
@@ -324,35 +284,29 @@ const useChecklists = () => {
       return;
     }
 
-    // if (
-    //   window.confirm(`Are you sure you want to delete "${checklist.name}"?`)
-    // ) {
-      try {
-        setLoading(true);
-        const result = await deleteChecklist(id);
+    try {
+      setLoading(true);
+      const result = await deleteChecklist(id);
 
-        if (result.success) {
-          toast.success("Checklist deleted successfully");
-          // Refresh data
-          if (fetchChecklists) {
-            await fetchChecklists();
-          }
-          // Adjust pagination if needed
-          const newTotalCount = checklists.length - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete checklist");
+      if (result.success) {
+        toast.success("Checklist deleted successfully");
+        if (fetchChecklists) {
+          await fetchChecklists();
         }
-      } catch (err) {
-        console.error("Error deleting checklist:", err);
-        toast.error("Failed to delete checklist");
-      } finally {
-        setLoading(false);
+        const newTotalCount = checklists.length - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
+        }
+      } else {
+        toast.error(result.error || "Failed to delete checklist");
       }
-    // }
+    } catch (err) {
+      console.error("Error deleting checklist:", err);
+      toast.error("Failed to delete checklist");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const toggleActive = async (id) => {
@@ -382,7 +336,6 @@ const useChecklists = () => {
           `Checklist ${newStatus ? "activated" : "deactivated"} successfully`
         );
 
-        // Refresh data
         if (fetchChecklists) {
           await fetchChecklists();
         }
@@ -399,18 +352,23 @@ const useChecklists = () => {
 
   // Enhanced modal data update with validation
   const updateModalData = (field, value) => {
+    if (field === "category") {
+      setSelectedCategory(value);
+    }
+
     setModalData((prev) => {
       // Special handling for category changes
       if (field === "category") {
         return {
           ...prev,
           category: value,
-          subcategory: null, // Reset subcategory when category changes
+          subcategory: "", // Reset subcategory when category changes
         };
       }
       return { ...prev, [field]: value };
     });
   };
+
   // Pagination helpers
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -441,7 +399,7 @@ const useChecklists = () => {
     // State
     activeTab,
     searchTerm,
-    searchLoading,//
+    searchLoading,
     isModalOpen,
     editingChecklist,
     modalData,
@@ -452,10 +410,12 @@ const useChecklists = () => {
     categories,
     subCategories,
     loadingCategories,
+    selectedCategory,
+    setSelectedCategory, // Updated to use consistent naming
 
     // Computed values
     filteredChecklists,
-    totalCount,
+    totalCount: filteredChecklists.length,
     totalPages,
     activeCount,
     inactiveCount,
@@ -479,6 +439,10 @@ const useChecklists = () => {
 
     // Modal data handlers
     updateModalData,
+
+    // Category/Subcategory operations
+    fetchCategories,
+    fetchSubCategories,
 
     // Pagination helpers
     goToPage,

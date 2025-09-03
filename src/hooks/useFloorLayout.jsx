@@ -71,9 +71,12 @@ const useFloorLayouts = () => {
   };
   const handleUploadSuccess = (imageKey, file) => {
     setUploadedImageUrl(imageKey);
+    const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
     setImageFile(file);
     setImageUploading(false);
-    setModalData((prev) => ({ ...prev, image: imageKey }));
+    setModalData((prev) => ({ ...prev, image: fullUrl }));
     // toast.success("Image uploaded successfully to S3");
   };
 

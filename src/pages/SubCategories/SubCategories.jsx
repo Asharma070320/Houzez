@@ -754,7 +754,6 @@
 
 // export default SubCategories;
 
-
 import React, { useState, useEffect } from "react";
 import {
   Search,
@@ -1307,6 +1306,7 @@ const SubCategories = () => {
               {/* Upload Image */}
               <div className="flex flex-col justify-center mb-6">
                 <UploadToSpace
+                  fileTypeRestriction="image"
                   file={file}
                   setFile={setFile}
                   previewUrl={previewUrl}

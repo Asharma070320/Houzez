@@ -229,6 +229,7 @@ const FloorLayoutModal = ({
               </label>
               <div className={`border-2 border-dashed rounded-lg p-6`}>
                 <UploadToSpace
+                  fileTypeRestriction="image"
                   file={file}
                   setFile={setFile}
                   previewUrl={previewUrl}
@@ -237,7 +238,7 @@ const FloorLayoutModal = ({
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
-                  className="flex justify-center"
+                  className="flex justify-center "
                 />
               </div>
               {/* {shouldShowError("image") && !file && (

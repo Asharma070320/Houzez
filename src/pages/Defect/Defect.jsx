@@ -676,6 +676,7 @@ const Defect = () => {
               {/* Upload Image */}
               <div className="flex justify-center mb-6">
                 <UploadToSpace
+                  fileTypeRestriction="image"
                   file={file}
                   setFile={setFile}
                   previewUrl={previewUrl}
