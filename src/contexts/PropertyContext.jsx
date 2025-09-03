@@ -324,7 +324,7 @@ const PropertyProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [totalPages, setTotalPages] = useState(0);
-
+  const [companiesData, setCompaniesData] = useState(null);
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -394,6 +394,26 @@ const PropertyProvider = ({ children }) => {
     },
     [currentPage, itemsPerPage, searchTerm, statusFilter]
   );
+
+  const getAllCompanies = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    console.log("inside");
+
+    try {
+      const res = await authApi.get("client/report/companies");
+      if (res?.success || res?.data) {
+        // 👈 typo fix too (see below)
+        console.log({ res });
+        setCompaniesData(res.data);
+      }
+    } catch (err) {
+      console.log(err);
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Reset to first page when status filter changes
   useEffect(() => {
@@ -662,6 +682,8 @@ const PropertyProvider = ({ children }) => {
     // Also provide direct access for backward compatibility
     data,
     properties: data,
+    companiesData,
+    getAllCompanies,
 
     // State
     loading,

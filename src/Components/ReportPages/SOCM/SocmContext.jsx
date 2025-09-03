@@ -81,35 +81,6 @@ const SocmContextProvider = ({ children }) => {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, itemsPerPage, statusFilter]);
-  // Get single SOCM for viewing details
-  // const getSocm = async (socmId) => {
-  //   try {
-  //     setError(null);
-  //     setLoading(true);
-  //     const response = await authApi.get(`client/report/socm/detail/${socmId}`);
-
-  //     if (response.success) {
-  //       setSocmData(response.data[0]);
-  //       return { success: true, data: response.data };
-  //     } else {
-  //       return {
-  //         success: false,
-  //         error: response.message || "Failed to fetch SOCM details",
-  //       };
-  //     }
-  //   } catch (err) {
-  //     console.error("Error fetching SOCM:", err);
-  //     const errorMessage =
-  //       err.response?.data?.message ||
-  //       err.message ||
-  //       "Failed to fetch SOCM details";
-  //     setError(errorMessage);
-  //     return { success: false, error: errorMessage };
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const getSocm = async (socmId) => {
     try {
       setError(null);

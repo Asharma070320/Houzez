@@ -1,12 +1,20 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { X, MapPin, Search } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { GetCtx } from "../../../contexts/CompaniesContext"; // Import the companies context
+import { usePropertyContext } from "../../../contexts/PropertyContext";
+//import { GetCtx } from "../../../contexts/CompaniesContext"; // Import the companies context
 
 const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
   // Use the companies context to fetch companies for superadmin
-  const { companiesData, getAllCompanies } = GetCtx();
+  const { companiesData, getAllCompanies } = usePropertyContext();
+  console.log({ companiesData });
 
+  const companies = useMemo(() => {
+    return (companiesData || []).map((item) => ({
+      id: item._id || item.id,
+      name: item.companyName,
+    }));
+  }, [companiesData]);
   const [formData, setFormData] = useState({
     name: "",
     companyId: userInfo?.companyId || "", // Initialize with user's companyId if available
@@ -62,9 +70,11 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
   // Fetch companies when modal opens and user is superadmin
   useEffect(() => {
     if (isOpen && userInfo?.role === "superadmin") {
+      console.log("inside useeffect");
+
       getAllCompanies();
     }
-  }, [userInfo?.role, getAllCompanies]);
+  }, [userInfo?.role, getAllCompanies, isOpen]);
 
   // Set company for different user roles
   useEffect(() => {
@@ -516,9 +526,9 @@ const AddPropertyModal = ({ isOpen, onClose, onSave, userInfo, loading }) => {
                     >
                       <option value="">{getCompanyDisplayName()}</option>
                       {userInfo?.role === "superadmin" &&
-                        companiesData.map((company) => (
-                          <option key={company._id} value={company._id}>
-                            {company.companyName}
+                        companies.map((company) => (
+                          <option key={company.id} value={company.id}>
+                            {company.name}
                           </option>
                         ))}
                     </select>
