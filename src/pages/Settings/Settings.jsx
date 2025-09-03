@@ -538,6 +538,7 @@ import {
 } from "lucide-react";
 import { useSettingContext } from "../../contexts/SettingContext";
 import UploadToSpace from "../../utils/UploadToSpace"; // Adjust path as needed
+import toast from "react-hot-toast";
 
 const Setting = () => {
   const {
@@ -562,7 +563,7 @@ const Setting = () => {
   // Function to construct full S3 URL from key
   const getFullUrlFromKey = (key) => {
     if (!key) return null;
-    if (key.startsWith("http")) return key; // Already a full URL
+    if (key.startsWith("http")) return key; 
     return `${import.meta.env.VITE_ENDPOINT}/${
       import.meta.env.VITE_BUCKET_NAME
     }/${key}`;
@@ -580,7 +581,7 @@ const Setting = () => {
 
   const handleInputChange = (field, value) => {
     updateLocalSetting(field, value);
-    console.log(field, value);
+    // console.log(field, value);
   };
 
   // Handle successful S3 upload
@@ -595,7 +596,8 @@ const Setting = () => {
   // Handle upload error
   const handleUploadError = (error) => {
     console.error("Upload error:", error);
-    alert(`Upload failed: ${error}`);
+    // alert(`Upload failed: ${error}`);
+    toast.error(`Upload error: ${error}`)
     setUploadLoading(false);
   };
 
@@ -623,14 +625,16 @@ const Setting = () => {
         const message = hasExistingData
           ? "Settings updated successfully!"
           : "Settings configured successfully!";
-        alert(message);
+        // alert(message);
+        toast.success(message)
       }
     } catch (err) {
       console.error("Error saving settings:", err);
       const errorMessage = hasExistingData
         ? `Error updating settings: ${err.message}`
         : `Error configuring settings: ${err.message}`;
-      alert(errorMessage);
+      // alert(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setSaveLoading(false);
     }
