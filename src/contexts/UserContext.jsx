@@ -14,6 +14,7 @@ const UserContext = ({ children }) => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
   //
+  const [selectedRole, setSelectedRole] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
   const [searchLoading, setSearchLoading] = useState(false);
@@ -40,6 +41,9 @@ const UserContext = ({ children }) => {
       // Add search term if provided
       if (searchTerm) {
         params.search = searchTerm;
+      }
+      if (selectedRole) {
+        params.role = selectedRole;
       }
 
       // Add status filter if not "all"
@@ -105,12 +109,24 @@ const UserContext = ({ children }) => {
 
   //
   useEffect(() => {
-    if (searchTerm !== "" || statusFilter !== "all") {
+    if (
+      searchTerm !== "" ||
+      statusFilter !== "all" ||
+      companyFilter ||
+      selectedRole !== ""
+    ) {
       fetchUsers(true); // search loader
     } else {
       fetchUsers(false); // normal loader
     }
-  }, [itemsPerPage, currentPage, searchTerm, statusFilter, companyFilter]);
+  }, [
+    itemsPerPage,
+    currentPage,
+    searchTerm,
+    statusFilter,
+    companyFilter,
+    selectedRole,
+  ]);
 
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -262,7 +278,9 @@ const UserContext = ({ children }) => {
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
     setStatusFilter, //
-    searchLoading, //
+    searchLoading,
+    setSelectedRole,
+    selectedRole, //
   };
 
   return (

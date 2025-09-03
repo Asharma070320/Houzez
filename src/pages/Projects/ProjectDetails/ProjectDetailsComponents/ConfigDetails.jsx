@@ -813,16 +813,16 @@ const ConfigDetails = ({ projectId, property }) => {
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Nos of Floor
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  {/* <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Nos of Element
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Nos of Layout
-                  </th>
+                  </th> */}
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                  <th className="text-left py-3 px-4  font-medium text-gray-900">
                     Action
                   </th>
                 </tr>
@@ -849,12 +849,12 @@ const ConfigDetails = ({ projectId, property }) => {
                       <td className="py-4 px-4 text-gray-600">
                         {component.floors}
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
+                      {/* <td className="py-4 px-4 text-gray-600">
                         {component.elements}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {component.layouts}
-                      </td>
+                      </td> */}
                       <td className="py-4 px-4">
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
