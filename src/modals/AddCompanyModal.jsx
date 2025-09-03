@@ -1188,6 +1188,7 @@ const AddCompanyModal = ({
                     </label>
 
                     <UploadToSpace
+                      fileTypeRestriction="image"
                       file={file}
                       setFile={setFile}
                       previewUrl={previewUrl}

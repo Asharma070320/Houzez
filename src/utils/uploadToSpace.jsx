@@ -219,8 +219,9 @@ const UploadToSpace = ({
   setFile,
   previewUrl,
   setPreviewUrl,
-  acceptFileTypes = "image/*,application/pdf", // New prop to accept both images and PDFs
+  acceptFileTypes = "image/*,application/pdf", // Default accepts both
   maxFileSize = 5 * 1024 * 1024, // 5MB default
+  fileTypeRestriction = "both", // New prop: "image", "pdf", or "both"
 }) => {
   const [uploadedKey, setUploadedKey] = useState("");
   const [loading, setLoading] = useState(false);
@@ -237,7 +238,19 @@ const UploadToSpace = ({
     },
     forcePathStyle: true,
   });
-  console.log({ previewUrl });
+
+  // Determine accepted file types based on restriction
+  const getAcceptedFileTypes = () => {
+    switch (fileTypeRestriction) {
+      case "image":
+        return "image/*";
+      case "pdf":
+        return "application/pdf";
+      case "both":
+      default:
+        return acceptFileTypes;
+    }
+  };
 
   // Update preview when initialImage changes
   useEffect(() => {
@@ -273,21 +286,43 @@ const UploadToSpace = ({
   const handleFileSelect = (selectedFile) => {
     if (!selectedFile) return;
 
-    // Validate file type
-    const validTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/gif",
-      "image/webp",
-      "application/pdf",
-    ];
+    // Validate file type based on restriction
+    let validTypes = [];
+    let errorMessage = "";
+
+    switch (fileTypeRestriction) {
+      case "image":
+        validTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+        ];
+        errorMessage =
+          "Please select a valid image file (JPEG, PNG, GIF, WebP)";
+        break;
+      case "pdf":
+        validTypes = ["application/pdf"];
+        errorMessage = "Please select a PDF file";
+        break;
+      case "both":
+      default:
+        validTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+          "application/pdf",
+        ];
+        errorMessage =
+          "Please select a valid image file (JPEG, PNG, GIF, WebP) or PDF";
+        break;
+    }
 
     if (!validTypes.includes(selectedFile.type)) {
-      if (onUploadError)
-        onUploadError(
-          "Please select a valid image file (JPEG, PNG, GIF, WebP) or PDF"
-        );
+      if (onUploadError) onUploadError(errorMessage);
       return;
     }
 
@@ -433,7 +468,11 @@ const UploadToSpace = ({
           </svg>
         </div>
         <span className="text-xs text-gray-600 font-medium">
-          {loading ? "Uploading..." : "Upload File"}
+          {loading
+            ? "Uploading..."
+            : fileTypeRestriction === "image"
+            ? "Upload Image"
+            : "Upload File"}
         </span>
       </div>
     );
@@ -449,7 +488,7 @@ const UploadToSpace = ({
           type="file"
           onChange={(e) => handleFileSelect(e.target.files[0])}
           className="hidden"
-          accept={acceptFileTypes}
+          accept={getAcceptedFileTypes()}
           disabled={loading}
         />
       </label>
