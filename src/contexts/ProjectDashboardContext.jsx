@@ -9,6 +9,7 @@ const ProjectDashboardProvider = ({ children }) => {
   const [socmData, setSocmData] = useState({});
   const [ncrData, setNcrData] = useState({});
   const [loading, setLoading] = useState(true); // Changed to boolean true
+  const [concreteData, setConcreteData] = useState([]);
   const { projectId } = useParams();
 
   console.log({ projectId });
@@ -17,9 +18,10 @@ const ProjectDashboardProvider = ({ children }) => {
     setLoading(true);
     try {
       // Fetch both SOCM and NCR data in parallel
-      const [socmResponse, ncrResponse] = await Promise.all([
+      const [socmResponse, ncrResponse, concreteResponse] = await Promise.all([
         authApi.get(`client/report/socm/analytics/${projectId}`),
         authApi.get(`client/report/ncr/analytics/${projectId}`),
+        authApi.get(`client/report/concrete/qty/${projectId}`),
       ]);
 
       console.log({ socmResponse, ncrResponse });
@@ -29,6 +31,9 @@ const ProjectDashboardProvider = ({ children }) => {
       }
       if (ncrResponse?.success) {
         setNcrData(ncrResponse.data);
+      }
+      if (concreteResponse?.success) {
+        setConcreteData(concreteResponse?.data);
       }
     } catch (error) {
       console.log(error);
@@ -48,6 +53,8 @@ const ProjectDashboardProvider = ({ children }) => {
     ncrData,
     setNcrData,
     loading,
+    concreteData,
+    setConcreteData,
   };
 
   return (

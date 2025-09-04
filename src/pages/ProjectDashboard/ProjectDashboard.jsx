@@ -5,8 +5,15 @@ import { useProjectDashboardContext } from "../../contexts/ProjectDashboardConte
 const ProjectDashboard = () => {
   const { projectId } = useParams();
 
-  const { socmData, setSocmData, ncrData, setNcrData, loading } =
-    useProjectDashboardContext(projectId);
+  const {
+    socmData,
+    setSocmData,
+    ncrData,
+    setNcrData,
+    loading,
+    concreteData,
+    setConcreteData,
+  } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
   console.log(loading, "loading");
@@ -413,7 +420,7 @@ const ProjectDashboard = () => {
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8 mb-6">
             <div className="bg-yellow-400 text-black p-3 rounded-lg text-center text-sm shadow-md">
               CUMULATIVE QUANTITY TILL REPORT DATE
             </div>
@@ -422,27 +429,31 @@ const ProjectDashboard = () => {
             </div>
           </div>
 
-          <div className="space-y-4 text-sm mb-6">
+          <div className="space-y-4 text-sm mb-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
                 <span>Cumulative Qty</span>
               </div>
-              <span className="font-bold">2,450 m³</span>
+              <span className="font-bold">{concreteData.allConcretes} </span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <span className="w-3 h-3 bg-gray-500 rounded-full mr-3"></span>
                 <span>Current Month</span>
               </div>
-              <span className="font-bold">180 m³</span>
+              <span className="font-bold">
+                {concreteData.currentMonthConcretes}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <span className="w-3 h-3 bg-gray-500 rounded-full mr-3"></span>
                 <span>Report Date</span>
               </div>
-              <span className="font-bold">25 m³</span>
+              <span className="font-bold">
+                {concreteData.reportDateConcretes}
+              </span>
             </div>
           </div>
 
@@ -452,12 +463,14 @@ const ProjectDashboard = () => {
             </h5>
           </div>
 
-          <div className="text-center">
+          <div className="text-center ">
             <div className="text-sm mb-2 text-blue-300">
               CURRENT MONTH AVERAGE
             </div>
-            <div className="text-4xl font-bold text-white mb-1">59</div>
-            <div className="text-sm text-gray-400">m³/day</div>
+            <div className="text-4xl font-bold text-white mb-1">
+              {concreteData.avg}
+            </div>
+            {/* <div className="text-sm text-gray-400">m³/day</div> */}
           </div>
         </div>
 
