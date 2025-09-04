@@ -27,7 +27,7 @@ const useMaterials = () => {
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
     setStatusFilter, // Get setStatusFilter from context
-    searchLoading,//
+    searchLoading, //
   } = useMaterialContext();
 
   // UI State
@@ -277,8 +277,8 @@ const useMaterials = () => {
   // Reset to first page when filters change
   //
   useEffect(() => {
-      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-    }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = materialsData.filter(
@@ -413,29 +413,29 @@ const useMaterials = () => {
     }
 
     // if (window.confirm(`Are you sure you want to delete "${material.name}"?`)) {
-      try {
-        setLoading(true);
-        const result = await deleteMaterial(id);
+    try {
+      setLoading(true);
+      const result = await deleteMaterial(id);
 
-        if (result.success) {
-          toast.success("Material deleted successfully");
-          // Refresh materials
-          await fetchMaterials();
-          // Adjust pagination if needed
-          const newTotalCount = materialsData.length - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete material");
+      if (result.success) {
+        toast.success("Material deleted successfully");
+        // Refresh materials
+        await fetchMaterials();
+        // Adjust pagination if needed
+        const newTotalCount = materialsData.length - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
         }
-      } catch (err) {
-        console.error("Error deleting material:", err);
-        toast.error("Failed to delete material");
-      } finally {
-        setLoading(false);
+      } else {
+        toast.error(result.error || "Failed to delete material");
       }
+    } catch (err) {
+      console.error("Error deleting material:", err);
+      toast.error("Failed to delete material");
+    } finally {
+      setLoading(false);
+    }
     // }
   };
 

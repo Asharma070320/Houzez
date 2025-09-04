@@ -901,32 +901,31 @@ const useProjectConfigs = (projectId) => {
       return;
     }
 
-    if (
-      window.confirm(
-        `Are you sure you want to delete "${component.towerName}"?`
-      )
-    ) {
-      try {
-        setLoading(true);
-        const result = await deleteProjectConfig(id);
+    // if (
+    //   window.confirm(
+    //     `Are you sure you want to delete "${component.towerName}"?`
+    //   )
+    // ) {
+    try {
+      setLoading(true);
+      const result = await deleteProjectConfig(id);
 
-        if (result.success) {
-          toast.success("Component deleted successfully");
-          // Adjust pagination if needed
-          const newTotalCount = total - 1;
-          const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
-          if (currentPage > newTotalPages && newTotalPages > 0) {
-            setCurrentPage(newTotalPages);
-          }
-        } else {
-          toast.error(result.error || "Failed to delete component");
+      if (result.success) {
+        toast.success("Component deleted successfully");
+        // Adjust pagination if needed
+        const newTotalCount = total - 1;
+        const newTotalPages = Math.ceil(newTotalCount / itemsPerPage);
+        if (currentPage > newTotalPages && newTotalPages > 0) {
+          setCurrentPage(newTotalPages);
         }
-      } catch (err) {
-        console.error("Error deleting component:", err);
-        toast.error("Failed to delete component");
-      } finally {
-        setLoading(false);
+      } else {
+        toast.error(result.error || "Failed to delete component");
       }
+    } catch (err) {
+      console.error("Error deleting component:", err);
+      toast.error("Failed to delete component");
+    } finally {
+      setLoading(false);
     }
   };
 
