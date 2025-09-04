@@ -7,6 +7,7 @@ export const ProjectDashboardContext = createContext({});
 const ProjectDashboardProvider = ({ children }) => {
   const [socmData, setSocmData] = useState([]);
   const [ncrData, setNcrData] = useState([]);
+  const [concreteData, setConcreteData] = useState([]);
   const { projectId } = useParams();
   console.log({ projectId });
 
@@ -36,10 +37,24 @@ const ProjectDashboardProvider = ({ children }) => {
       toast.error(error.message);
     }
   };
+  const fetchConcrete = async () => {
+    try {
+      const response = await authApi.get(
+        `client/report/concrete/qty/${projectId}`
+      );
+      console.log("concreteData", response);
+      setConcreteData(response.data);
+    } catch (error) {
+      console.log(error);
+
+      toast.error(error.message);
+    }
+  };
 
   useEffect(() => {
     fetchSocm();
     fetchNcr();
+    fetchConcrete();
   }, []);
 
   const values = {
@@ -47,6 +62,8 @@ const ProjectDashboardProvider = ({ children }) => {
     setSocmData,
     ncrData,
     setNcrData,
+    concreteData,
+    setConcreteData,
   };
   return (
     <ProjectDashboardContext.Provider value={values}>
