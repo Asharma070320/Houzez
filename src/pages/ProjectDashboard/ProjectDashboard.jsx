@@ -9,12 +9,24 @@ const ProjectDashboard = () => {
     socmData,
     setSocmData,
     ncrData,
-    setNcrData,
+    setNcrData, loading,
     concreteData,
     setConcreteData,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
+  console.log(loading, "loading");
+
+  if (loading) {
+    return (
+      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-2 md:p-4 lg:p-6">
