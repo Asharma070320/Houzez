@@ -16,15 +16,15 @@ const ClientDashboard = () => {
   return (
     <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div>
+      {/* <div>
         <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
         <p className="text-gray-600">
           Welcome back, {user?.name || user?.email}
         </p>
-      </div>
+      </div> */}
 
       {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center ">
         {/* Project Selector */}
         <div className="relative">
           <select
@@ -44,20 +44,20 @@ const ClientDashboard = () => {
         </div>
 
         {/* Date Range */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ">
           <input
-            type="text"
+            type="date"
             placeholder="Date Range"
             className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
           />
-          <div className="w-4 h-4 border border-gray-400 rounded"></div>
+          {/* <div className="w-4 h-4 border border-gray-400 rounded"></div> */}
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 ">
         {/* Total Projects */}
         <div className="bg-blue-100 p-4 rounded-lg text-center">
           <div className="text-3xl font-bold text-gray-900">

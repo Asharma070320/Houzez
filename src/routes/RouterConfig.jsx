@@ -94,6 +94,7 @@ const RouterConfig = () => {
 
       <Route element={<Layout />}>
         {user?.role === "clientadmin" || !user?.role ? (
+          
           <Route
             path={ROUTES.PRIVATE.DASHBOARD}
             element={
@@ -104,6 +105,7 @@ const RouterConfig = () => {
               </ProtectedRoute>
             }
           />
+          
         ) : (
           <Route
             path={ROUTES.PRIVATE.DASHBOARD}
