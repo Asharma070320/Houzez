@@ -94,12 +94,14 @@ const SopsItpMsContextProvider = ({ children }) => {
   const fetchCategories = async () => {
     try {
       const res = await authApi.get("common/category");
-      const categoriesData = res.data || [];
+      const categoriesData = res?.data || [];
       setCategories(categoriesData);
     } catch (err) {
       console.error("Error fetching categories:", err);
     }
   };
+
+  
 
   // Fetch subcategories for dropdown - now takes categoryId parameter
   const fetchSubCategories = useCallback(async (categoryId) => {

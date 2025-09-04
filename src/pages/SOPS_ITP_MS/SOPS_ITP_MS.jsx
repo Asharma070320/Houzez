@@ -239,7 +239,7 @@ const SOPS_ITP_MS = () => {
         <div className="px-4 sm:px-6 pt-4 pb-2">
           <div className="flex flex-col gap-4">
             {/* Tab Buttons */}
-            <div className="flex">
+            {/* <div className="flex">
               <button
                 onClick={() => setActiveTab("Active")}
                 className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-l-md border ${
@@ -248,9 +248,9 @@ const SOPS_ITP_MS = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Active
-                {/* ({activeCount}) */}
-              </button>
+                Active */}
+            {/* ({activeCount}) */}
+            {/* </button>
               <button
                 onClick={() => setActiveTab("Inactive")}
                 className={`px-4 sm:px-6 py-2 text-sm font-medium rounded-r-md border-t border-r border-b ${
@@ -259,10 +259,10 @@ const SOPS_ITP_MS = () => {
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                 }`}
               >
-                Inactive
-                {/* ({inactiveCount}) */}
-              </button>
-            </div>
+                Inactive */}
+            {/* ({inactiveCount}) */}
+            {/* </button>
+            </div> */}
 
             {/* Filter Controls */}
             <div className="flex flex-wrap items-center gap-4">
@@ -370,22 +370,22 @@ const SOPS_ITP_MS = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Document
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Activity
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Category
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Created
                 </th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left py-3 px-4 font-medium text-gray-900">
                   Actions
                 </th>
               </tr>

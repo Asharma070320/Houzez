@@ -132,15 +132,15 @@ const SettingContext = ({ children }) => {
   };
 
   // Reset settings to default
-  const resetToDefaults = () => {
-    setSettingData({
-      targetDate: 3,
-      socmToNcr: 7,
-      ncrTrigger: 30,
-      logo: null,
-      allowBackDate: true,
-    });
-  };
+//   const resetToDefaults = () => {
+//     setSettingData({
+//       targetDate: 3,
+//       socmToNcr: 7,
+//       ncrTrigger: 30,
+//       logo: null,
+//       allowBackDate: true,
+//     });
+//   };
 
   // Load settings on component mount
   useEffect(() => {
@@ -162,7 +162,7 @@ const SettingContext = ({ children }) => {
     updateSetting,
     saveSetting,
     updateLocalSetting,
-    resetToDefaults,
+    // resetToDefaults,
     
     // Direct state setters for advanced use cases
     setSettingData,

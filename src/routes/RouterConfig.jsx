@@ -483,6 +483,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+        
         <Route
           path={ROUTES.PRIVATE.DICTIONARY}
           element={

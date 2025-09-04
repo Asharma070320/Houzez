@@ -238,7 +238,7 @@ const FloorLayoutModal = ({
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
-                  className="flex justify-center "
+                  className="flex flex-col items-center "
                 />
               </div>
               {/* {shouldShowError("image") && !file && (
