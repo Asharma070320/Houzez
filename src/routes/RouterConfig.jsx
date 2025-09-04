@@ -27,9 +27,7 @@ import PreventionContext from "../contexts/PreventionContext";
 import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
 import PropertyProvider from "../contexts/PropertyContext";
 import CategoryContext from "../contexts/CategoryContext";
-import ProjectConfigProvider, {
-  ProjectConfigContext,
-} from "../contexts/ProjectConfigContext";
+
 import DefectContextProvider from "../contexts/DefectsContext";
 import RootCauseContext from "../contexts/RootCauseContext";
 import RootCause from "../pages/RootCause/RootCause";
@@ -73,6 +71,10 @@ import QualityIssueContextProvider from "../Components/ReportPages/QUALITYISSUE/
 import Settings from "../pages/Settings/Settings";
 import Setting from "../pages/Settings/Settings";
 import SettingContext from "../contexts/SettingContext";
+import ProjectDashboardContext from "../contexts/ProjectDashboardContext";
+import ProjectConfigProvider from "../contexts/ProjectConfigContext";
+import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
+
 const RouterConfig = () => {
   return (
     <Routes>
@@ -98,7 +100,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_DASHBOARD}
           element={
             <ProtectedRoute>
-              <ProjectDashboard />
+              <ProjectDashboardProvider>
+                <ProjectDashboard />
+              </ProjectDashboardProvider>
             </ProtectedRoute>
           }
         />
@@ -107,7 +111,7 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <SettingContext>
-              <Setting />
+                <Setting />
               </SettingContext>
             </ProtectedRoute>
           }
