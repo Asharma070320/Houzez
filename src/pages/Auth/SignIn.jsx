@@ -311,8 +311,8 @@ const SignIn = () => {
                       <Shield className="w-3 h-3 mr-1" />
                       SSL Encrypted
                     </span>
-                    <span>•</span>
-                    <span>GDPR Compliant</span>
+                    {/* <span>•</span> */}
+                    {/* <span>GDPR Compliant</span> */}
                   </div>
                 </div>
               </div>
