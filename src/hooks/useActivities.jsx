@@ -483,26 +483,6 @@ const useActivities = () => {
       if (imageFile && typeof imageFile === "object" && !uploadedImageKey) {
         // try {
         setImageUploading(true);
-
-        // Create a FormData object for the upload
-        //   const formData = new FormData();
-        //   formData.append("image", imageFile);
-
-        //   // Upload the image to your server endpoint that handles S3 uploads
-        //   // const uploadResponse = await authApi.post(
-        //   //   "activity/store",
-        //   //   activityData
-        //   // );
-
-        // } catch (uploadError) {
-        //   console.error("Error uploading image:", uploadError);
-        //   toast.error("Failed to upload image");
-        //   setLoading(false);
-        //   setImageUploading(false);
-        //   return;
-        // } finally {
-        //   setImageUploading(false);
-        // }
       }
       if (uploadedImageKey) {
         // If we already have an uploaded image key, use it to construct the URL

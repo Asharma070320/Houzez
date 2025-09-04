@@ -19,7 +19,7 @@ import useProperties from "../../hooks/useProperties";
 import AddPropertyModal from "./components/AddPropertyModal";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
-import Dashboard from "../Dashboard/Dashboard";
+
 import Pagination from "../../Components/Pagination";
 import UserListModal from "./components/UserListModal";
 
