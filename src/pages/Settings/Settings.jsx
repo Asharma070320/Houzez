@@ -537,8 +537,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useSettingContext } from "../../contexts/SettingContext";
-import UploadToSpace from "../../utils/UploadToSpace"; // Adjust path as needed
-import toast from "react-hot-toast";
+import UploadToSpace from "../../utils/uploadToSpace";
 
 const Setting = () => {
   const {

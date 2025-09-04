@@ -23,11 +23,12 @@ const useFloorLayouts = () => {
     setCurrentPage,
     setItemsPerPage,
     total,
-     searchTerm, // Export search term
+    searchTerm, // Export search term
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
-    setStatusFilter,//
-    searchLoading,//
+    setStatusFilter, //
+    searchLoading,
+    checklists, //
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -59,7 +60,6 @@ const useFloorLayouts = () => {
     fetchFloorLayouts();
   }, []);
 
-  const { checklists } = useChecklistContext();
   console.log(checklists, "AsCheck");
 
   // Helper function to normalize checklist IDs
@@ -71,9 +71,12 @@ const useFloorLayouts = () => {
   };
   const handleUploadSuccess = (imageKey, file) => {
     setUploadedImageUrl(imageKey);
+    const fullUrl = `${import.meta.env.VITE_ENDPOINT}/${
+      import.meta.env.VITE_BUCKET_NAME
+    }/${imageKey}`;
     setImageFile(file);
     setImageUploading(false);
-    setModalData((prev) => ({ ...prev, image: imageKey }));
+    setModalData((prev) => ({ ...prev, image: fullUrl }));
     // toast.success("Image uploaded successfully to S3");
   };
 
@@ -135,7 +138,6 @@ const useFloorLayouts = () => {
 
   const filteredLayouts = floorLayouts;
 
-
   // Pagination calculations
   const totalCount = filteredLayouts.length;
   // const totalPages = Math.ceil(totalCount / itemsPerPage);
@@ -148,10 +150,10 @@ const useFloorLayouts = () => {
   // console.log("active count", activeCount);
   // const inactiveCount = filteredLayouts.length - activeCount;
 
-    //
+  //
   useEffect(() => {
-      setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-    }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   const activeCount = floorLayouts.filter((layout) => layout.isActive).length;
   console.log("floorLayouts.length", floorLayouts.length);
@@ -371,12 +373,12 @@ const useFloorLayouts = () => {
 
   const handleDelete = async (id) => {
     // if (window.confirm("Are you sure you want to delete this floor layout?")) {
-      const res = await deleteFloorLayout(id);
-      if (!res.success) {
-        alert(res.error || "Failed to delete floor layout");
-      } else {
-        toast.success("Deleted Successfully");
-      }
+    const res = await deleteFloorLayout(id);
+    if (!res.success) {
+      alert(res.error || "Failed to delete floor layout");
+    } else {
+      toast.success("Deleted Successfully");
+    }
     // }
   };
 

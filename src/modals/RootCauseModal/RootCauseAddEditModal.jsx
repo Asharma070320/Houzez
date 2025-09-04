@@ -220,6 +220,7 @@ const RootCauseAddEditModal = ({
                 PDF File *
               </label>
               <UploadToSpace
+                fileTypeRestriction="pdf"
                 file={pdfFile}
                 setFile={setPdfFile}
                 previewUrl={pdfPreviewUrl}

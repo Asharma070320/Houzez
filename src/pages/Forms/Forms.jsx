@@ -40,6 +40,9 @@ const Checklists = () => {
     inactiveCount,
     categories,
     subCategories,
+
+    selectedCategory,
+    SetSelectedCategory,
     // State setters
     setActiveTab,
     setSearchTerm,
@@ -65,38 +68,37 @@ const Checklists = () => {
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [checklistToDelete, setChecklistToDelete] = useState(null);
-  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
-  
   //
-    const debounce = (func, delay) => {
-        let timer;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => func.apply(this, args), delay);
-        };
-      };
-    
-      // Debounced search handler
-      const debouncedSearch = useCallback(
-        debounce((value) => {
-          setSearchTerm(value);
-          setCurrentPage(1); // Reset to first page when searching
-        }, 500),
-        []
-      );
-    
-      // Update local search term and trigger debounced search
-      const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setLocalSearchTerm(value);
-        debouncedSearch(value);
-      };
-    
-      // Sync local search term with context search term when it changes externally
-      useEffect(() => {
-        setLocalSearchTerm(searchTerm);
-      }, [searchTerm]);
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
   //
 
   // Delete modal handlers
