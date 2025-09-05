@@ -6,9 +6,9 @@ import { useParams } from "react-router";
 export const ProjectDashboardContext = createContext({});
 
 const ProjectDashboardProvider = ({ children }) => {
-  const [concreteData, setConcreteData] = useState([]);
   const [socmData, setSocmData] = useState({});
   const [ncrData, setNcrData] = useState({});
+  const [concreteData, setConcreteData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reportData, setReportData] = useState([]);
   const [materialData, setMaterialData] = useState([]);

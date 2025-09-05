@@ -2,6 +2,13 @@ import React from "react";
 import { useParams } from "react-router";
 import { useProjectDashboardContext } from "../../contexts/ProjectDashboardContext";
 
+import BarChart, {
+  CategoryBarChart,
+  InspectorStatusBarChart,
+  InspectorStatusPieChart,
+  SubCategoryBarChart,
+} from "./BarChart";
+
 const ProjectDashboard = () => {
   const { projectId } = useParams();
 
@@ -26,6 +33,20 @@ const ProjectDashboard = () => {
   console.log(loading, "loading");
   console.log("reportDashboard", { reportData });
   console.log({ learningData }, "Asssss");
+
+  const salesData = {
+    labels: ["Q1", "Q2", "Q3", "Q4"],
+    datasets: [
+      {
+        label: "Revenue ($)",
+        data: [125000, 150000, 175000, 200000],
+        backgroundColor: "rgba(75, 192, 192, 0.8)",
+        borderColor: "rgba(75, 192, 192, 1)",
+        borderWidth: 2,
+        borderRadius: 6,
+      },
+    ],
+  };
 
   if (loading) {
     return (
@@ -129,7 +150,7 @@ const ProjectDashboard = () => {
             </div>
             <div className="bg-yellow-600 p-3 rounded-lg text-center shadow-md">
               <div className="text-xs mb-1 leading-tight">
-                Based on report data
+                Issued on report date
               </div>
               <div className="text-2xl font-bold">{socmData.countOnDate}</div>
             </div>
@@ -153,7 +174,9 @@ const ProjectDashboard = () => {
                 <div className="font-bold">{socmData.lessThan7Days}</div>
               </div>
               <div className="bg-yellow-600 p-2 text-center rounded">
-                <div className="text-xs mb-1">7-30 days</div>
+                <div className="text-xs mb-1">
+                  Greater than 7 days less Than 30 Days
+                </div>
                 <div className="font-bold">{socmData.between7And30}</div>
               </div>
               <div className="bg-red-600 p-2 text-center rounded">
@@ -163,23 +186,23 @@ const ProjectDashboard = () => {
             </div>
             <div className="grid grid-cols-2 gap-1">
               <div className="bg-gray-600 p-2 text-center rounded">
-                <div className="text-xs mb-1">7-30 range</div>
-                <div className="font-bold">0</div>
+                <div className="text-xs mb-1">SOCM % converted to NCR</div>
+                <div className="font-bold">{socmData.percentageConverted}</div>
               </div>
               <div className="bg-red-700 p-2 text-center rounded">
-                <div className="text-xs mb-1">SOCM to NCRs</div>
+                <div className="text-xs mb-1">Converted to NCR</div>
                 <div className="font-bold">{socmData.convertedToNcr}</div>
               </div>
             </div>
           </div>
 
-          <div className="flex justify-center">
+          {/* <div className="flex justify-center">
             <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
               <span className="text-sm font-bold">
                 {socmData.percentageConverted}
               </span>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* NCRs Dashboard */}
@@ -194,7 +217,7 @@ const ProjectDashboard = () => {
                 <span className="text-xs">✓</span>
               </div>
               <div className="text-xs mb-1 leading-tight">
-                Cumulative till previous
+                Cumulative till previous day
               </div>
               <div className="font-bold text-green-400">
                 {ncrData.totalTillPrev}
@@ -204,7 +227,9 @@ const ProjectDashboard = () => {
               <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                 <span className="text-xs">✓</span>
               </div>
-              <div className="text-xs mb-1 leading-tight">Closed today</div>
+              <div className="text-xs mb-1 leading-tight">
+                Closed till previous day
+              </div>
               <div className="font-bold text-green-400">
                 {ncrData.completedTillPrev}
               </div>
@@ -213,7 +238,9 @@ const ProjectDashboard = () => {
               <div className="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                 <span className="text-xs">!</span>
               </div>
-              <div className="text-xs mb-1 leading-tight">In progress</div>
+              <div className="text-xs mb-1 leading-tight">
+                Issued on report date
+              </div>
               <div className="font-bold text-yellow-400">
                 {ncrData.countOnDate}
               </div>
@@ -222,7 +249,9 @@ const ProjectDashboard = () => {
               <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                 <span className="text-xs">✕</span>
               </div>
-              <div className="text-xs mb-1 leading-tight">Open NCRs</div>
+              <div className="text-xs mb-1 leading-tight">
+                Open on report date
+              </div>
               <div className="font-bold text-red-400">
                 {ncrData.pendingSubmittedReassigned}
               </div>
@@ -235,15 +264,17 @@ const ProjectDashboard = () => {
             </h4>
             <div className="grid grid-cols-3 gap-1 mb-3">
               <div className="bg-green-600 p-2 text-center rounded">
-                <div className="text-xs mb-1">Less than 30</div>
+                <div className="text-xs mb-1">Less than 7 days</div>
                 <div className="font-bold">{ncrData.lessThan30Days}</div>
               </div>
               <div className="bg-yellow-600 p-2 text-center rounded">
-                <div className="text-xs mb-1">7-30 days</div>
+                <div className="text-xs mb-1">
+                  Greater than 7 days less than 30 days
+                </div>
                 <div className="font-bold">{ncrData.between7And30}</div>
               </div>
               <div className="bg-red-600 p-2 text-center rounded">
-                <div className="text-xs mb-1">30+ days</div>
+                <div className="text-xs mb-1">Greater than 30 days</div>
                 <div className="font-bold">{ncrData.lessThan30Days}</div>
               </div>
             </div>
@@ -499,68 +530,59 @@ const ProjectDashboard = () => {
                 No. of inspections done per discipline
               </div>
 
-              <div className="flex justify-between mb-8 ">
-                <div className="text-center">
-                  {reportData.reportCountAccorCats.map((item, index) => {
-                    return (
-                      <div className="w-1/2">
-                        <h2 className=" font-bold">{item.totalCount}</h2>
-                        <div className="bg-green-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
-                          <div className="bg-green-600 w-8 h-12 rounded-t"></div>
-                        </div>
-                        <div className="text-sm font-medium mb-1">
-                          {console.log("item.categoryName", { item })}
-                          {item.categoryName}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              {/* Grid of 4 charts */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                {/* Category-wise Inspections */}
+                <CategoryBarChart
+                  reportData={reportData}
+                  title="Inspections by Category"
+                />
 
-                <div className="text-center">
-                  <div className="relative w-20 h-20 rounded-full border-4 border-slate-600 mx-auto mb-3 shadow-lg">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      {reportData.inspectorStatusPercentage.map(
-                        (item, index) => {
-                          return (
-                            <span className="text-lg font-bold text-gray-800">
-                              {(item.approved + item.failed) / 2}%
-                            </span>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-sm font-medium">Passed vs Failed</div>
-                </div>
+                {/* Sub-category-wise Inspections */}
+                <SubCategoryBarChart
+                  reportData={reportData}
+                  title="Inspections by Sub-Category"
+                />
+
+                {/* Inspector Status Count */}
+                <InspectorStatusBarChart
+                  reportData={reportData}
+                  title="Inspector Status Count"
+                />
+
+                {/* Inspector Status Percentage Pie Chart */}
+                <InspectorStatusPieChart
+                  reportData={reportData}
+                  title="Approval vs Failed %"
+                />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
-                <div className="text-sm font-bold">1 DEC 20</div>
-                <div className="text-xs">Start Date</div>
-              </div>
-              <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
-                <div className="text-sm font-bold">26 DEC 20</div>
-                <div className="text-xs">End Date</div>
-              </div>
-              <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
-                <div className="text-sm font-bold">23 Days</div>
-                <div className="text-xs">Duration</div>
-              </div>
-            </div>
+            {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
+        <div className="text-sm font-bold">1 DEC 20</div>
+        <div className="text-xs">Start Date</div>
+      </div>
+      <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
+        <div className="text-sm font-bold">26 DEC 20</div>
+        <div className="text-xs">End Date</div>
+      </div>
+      <div className="bg-gray-800 text-white p-3 text-center rounded-lg shadow-md">
+        <div className="text-sm font-bold">23 Days</div>
+        <div className="text-xs">Duration</div>
+      </div>
+    </div> */}
 
             {/* Bar Chart */}
-            <div className="flex justify-between items-end gap-2 h-24">
-              {[70, 60, 65, 55, 50, 45, 40, 35, 30, 45].map((height, index) => (
-                <div
-                  key={index}
-                  className="bg-green-500 flex-1 rounded-t shadow-sm min-w-0"
-                  style={{ height: `${(height / 70) * 80}px` }}
-                ></div>
-              ))}
-            </div>
+            {/* <div className="flex justify-between items-end gap-2 h-24">
+      {[70, 60, 65, 55, 50, 45, 40, 35, 30, 45].map((height, index) => (
+        <div
+          key={index}
+          className="bg-green-500 flex-1 rounded-t shadow-sm min-w-0"
+          style={{ height: `${(height / 70) * 80}px` }}
+        ></div>
+      ))}
+    </div> */}
           </div>
         </div>
 
