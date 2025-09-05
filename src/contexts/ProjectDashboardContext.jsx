@@ -10,6 +10,7 @@ const ProjectDashboardProvider = ({ children }) => {
   const [ncrData, setNcrData] = useState({});
   const [loading, setLoading] = useState(true); // Changed to boolean true
   const [concreteData, setConcreteData] = useState([]);
+  const [wirData, setWirData] = useState(null);
   const { projectId } = useParams();
 
   console.log({ projectId });
@@ -18,11 +19,13 @@ const ProjectDashboardProvider = ({ children }) => {
     setLoading(true);
     try {
       // Fetch both SOCM and NCR data in parallel
-      const [socmResponse, ncrResponse, concreteResponse] = await Promise.all([
-        authApi.get(`client/report/socm/analytics/${projectId}`),
-        authApi.get(`client/report/ncr/analytics/${projectId}`),
-        authApi.get(`client/report/concrete/qty/${projectId}`),
-      ]);
+      const [socmResponse, ncrResponse, concreteResponse, wirResponse] =
+        await Promise.all([
+          authApi.get(`client/report/socm/analytics/${projectId}`),
+          authApi.get(`client/report/ncr/analytics/${projectId}`),
+          authApi.get(`client/report/concrete/qty/${projectId}`),
+          authApi.get(`client/report/wir/analytics/${projectId}`),
+        ]);
 
       console.log({ socmResponse, ncrResponse });
 
@@ -34,6 +37,9 @@ const ProjectDashboardProvider = ({ children }) => {
       }
       if (concreteResponse?.success) {
         setConcreteData(concreteResponse?.data);
+      }
+      if (wirResponse?.success) {
+        setWirData(wirResponse?.data);
       }
     } catch (error) {
       console.log(error);

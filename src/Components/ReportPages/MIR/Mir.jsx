@@ -160,21 +160,21 @@ const Mir = () => {
     searchLoading && <p className="text-sm text-gray-500 mt-1">Searching...</p>;
   }
 
-  if (error) {
-    return (
-      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-500">Error: {error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
+  // if (error) {
+  //   return (
+  //     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+  //       <div className="text-center">
+  //         <p className="text-red-500">Error: {error}</p>
+  //         <button
+  //           onClick={() => window.location.reload()}
+  //           className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
+  //         >
+  //           Retry
+  //         </button>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">

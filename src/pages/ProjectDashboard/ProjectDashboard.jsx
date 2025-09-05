@@ -1,7 +1,24 @@
 import React from "react";
 import { useParams } from "react-router";
 import { useProjectDashboardContext } from "../../contexts/ProjectDashboardContext";
-
+import { Bar, Doughnut } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
 const ProjectDashboard = () => {
   const { projectId } = useParams();
 
@@ -13,10 +30,13 @@ const ProjectDashboard = () => {
     loading,
     concreteData,
     setConcreteData,
+    wirData,
+    setWirData,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
   console.log(loading, "loading");
+  console.log({ wirData });
 
   if (loading) {
     return (
@@ -491,7 +511,25 @@ const ProjectDashboard = () => {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="text-center">
+                <div className="border">
+                  {wirData}
+                  <Bar
+                    data={{
+                      labels: ["A", "B", "C"],
+                      datasets: [
+                        {
+                          label: "Revenue",
+                          data: [200, 300, 400],
+                          backgroundColor: "rgba(75, 192, 192, 0.6)",
+                        },
+                      ],
+                    }}
+                  />
+                </div>
+                <div className="border-2 bg-red-400">
+                  <Doughnut />
+                </div>
+                {/* <div className="text-center">
                   <div className="bg-blue-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
                     <div className="bg-blue-600 w-8 h-16 rounded-t"></div>
                   </div>
@@ -511,8 +549,8 @@ const ProjectDashboard = () => {
                   </div>
                   <div className="text-sm font-medium mb-1">Finishing</div>
                   <div className="font-bold text-xl">86</div>
-                </div>
-                <div className="text-center">
+                </div> */}
+                {/* <div className="text-center">
                   <div className="relative w-20 h-20 rounded-full border-4 border-slate-600 mx-auto mb-3 shadow-lg">
                     <div className="absolute inset-0 flex items-center justify-center">
                       <span className="text-lg font-bold text-gray-800">
@@ -521,7 +559,7 @@ const ProjectDashboard = () => {
                     </div>
                   </div>
                   <div className="text-sm font-medium">Pass Rate</div>
-                </div>
+                </div> */}
               </div>
             </div>
 

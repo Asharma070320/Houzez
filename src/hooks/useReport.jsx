@@ -282,13 +282,13 @@ const useReport = () => {
       count: null,
       color: "bg-pink-100 border-pink-300 text-pink-700",
     },
-    {
-      id: "training",
-      name: "Training Records",
-      icon: "🎓",
-      count: null,
-      color: "bg-teal-100 border-teal-300 text-teal-700",
-    },
+    // {
+    //   id: "training",
+    //   name: "Training Records",
+    //   icon: "🎓",
+    //   count: null,
+    //   color: "bg-teal-100 border-teal-300 text-teal-700",
+    // },
   ];
 
   // Handle card click

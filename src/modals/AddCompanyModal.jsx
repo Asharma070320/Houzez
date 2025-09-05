@@ -808,6 +808,7 @@ const AddCompanyModal = ({
       } else {
         setAssignees([]);
       }
+      console.log({ assignees });
 
       // Set preview URL
       if (editingCompany.image) {
