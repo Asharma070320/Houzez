@@ -139,80 +139,158 @@ const useReport = () => {
   }, [setSelectedCompany, setSelectedProject, setProjects]);
 
   // Card data for different report types
+  // const reportCards = [
+  //   {
+  //     id: "socm",
+  //     name: "SOCM",
+  //     icon: "📊",
+  //     count: 78,
+  //     color: "bg-purple-100 border-purple-200",
+  //   },
+  //   {
+  //     id: "ncr",
+  //     name: "NCR",
+  //     icon: "📋",
+  //     count: 5,
+  //     color: "bg-blue-100 border-blue-200",
+  //   },
+  //   {
+  //     id: "wir",
+  //     name: "WIR",
+  //     icon: "📅",
+  //     count: 9,
+  //     color: "bg-red-100 border-red-200",
+  //   },
+  //   {
+  //     id: "mir",
+  //     name: "MIR",
+  //     icon: "☁️",
+  //     count: 11,
+  //     color: "bg-cyan-100 border-cyan-200",
+  //   },
+  //   {
+  //     id: "mar",
+  //     name: "MAR",
+  //     icon: "💡",
+  //     count: null,
+  //     color: "bg-gray-100 border-gray-200",
+  //   },
+  //   // {
+  //   //   id: "wms",
+  //   //   name: "WMS",
+  //   //   icon: "📦",
+  //   //   count: null,
+  //   //   color: "bg-yellow-100 border-yellow-200",
+  //   // },
+  //   {
+  //     id: "learning",
+  //     name: "Learnings",
+  //     icon: "💡",
+  //     count: null,
+  //     color: "bg-yellow-100 border-yellow-200",
+  //   },
+  //   {
+  //     id: "concrete",
+  //     name: "Concrete",
+  //     icon: "💡",
+  //     count: null,
+  //     color: "bg-yellow-100 border-red-200",
+  //   },
+  //   {
+  //     id: "goodpractice",
+  //     name: "GoodPractices",
+  //     icon: "💡",
+  //     count: null,
+  //     color: "bg-yellow-100 border-red-200",
+  //   },
+  //   {
+  //     id: "qualityissue",
+  //     name: "QualityIssue",
+  //     icon: "💡",
+  //     count: null,
+  //     color: "bg-yellow-100 border-red-200",
+  //   },
+  //   {
+  //     id: "training",
+  //     name: "Training Records",
+  //     icon: "☁️",
+  //     count: null,
+  //     color: "bg-yellow-100 border-red-200",
+  //   },
+  // ];
   const reportCards = [
     {
       id: "socm",
       name: "SOCM",
       icon: "📊",
-      count: 78,
-      color: "bg-purple-100 border-purple-200",
+      count: null,
+      color: "bg-purple-100 border-purple-200 text-purple-700",
     },
     {
       id: "ncr",
       name: "NCR",
       icon: "📋",
-      count: 5,
-      color: "bg-blue-100 border-blue-200",
+      count: null,
+      color: "bg-blue-100 border-blue-200 text-blue-700",
     },
     {
       id: "wir",
       name: "WIR",
       icon: "📅",
-      count: 9,
-      color: "bg-red-100 border-red-200",
+      count: null,
+      color: "bg-red-100 border-red-200 text-red-700",
     },
     {
       id: "mir",
       name: "MIR",
       icon: "☁️",
-      count: 11,
-      color: "bg-cyan-100 border-cyan-200",
+      count: null,
+      color: "bg-cyan-100 border-cyan-200 text-cyan-700",
     },
     {
       id: "mar",
       name: "MAR",
       icon: "💡",
       count: null,
-      color: "bg-gray-100 border-gray-200",
+      color: "bg-gray-100 border-gray-200 text-gray-700",
     },
-    // {
-    //   id: "wms",
-    //   name: "WMS",
-    //   icon: "📦",
-    //   count: null,
-    //   color: "bg-yellow-100 border-yellow-200",
-    // },
     {
       id: "learning",
       name: "Learnings",
-      icon: "💡",
+      icon: "📘",
       count: null,
-      color: "bg-yellow-100 border-yellow-200",
+      color: "bg-yellow-100 border-yellow-300 text-yellow-700",
     },
     {
       id: "concrete",
       name: "Concrete",
-      icon: "💡",
+      icon: "🧱",
       count: null,
-      color: "bg-yellow-100 border-red-200",
+      color: "bg-green-100 border-green-300 text-green-700",
     },
     {
       id: "goodpractice",
-      name: "GoodPractices",
-      icon: "💡",
+      name: "Good Practices",
+      icon: "✅",
       count: null,
-      color: "bg-yellow-100 border-red-200",
+      color: "bg-indigo-100 border-indigo-300 text-indigo-700",
     },
     {
       id: "qualityissue",
-      name: "QualityIssue",
-      icon: "💡",
+      name: "Quality Issue",
+      icon: "⚠️",
       count: null,
-      color: "bg-yellow-100 border-red-200",
+      color: "bg-pink-100 border-pink-300 text-pink-700",
+    },
+    {
+      id: "training",
+      name: "Training Records",
+      icon: "🎓",
+      count: null,
+      color: "bg-teal-100 border-teal-300 text-teal-700",
     },
   ];
 
-  // Handle card click
   // Handle card click
   const handleCardClick = useCallback(
     (cardId) => {
@@ -245,6 +323,9 @@ const useReport = () => {
       }
       if (cardId === "qualityissue" && selectedProject) {
         navigate(`/qms/${selectedProject}/qualityissue`);
+      }
+      if (cardId === "training" && selectedProject) {
+        navigate(`/qms/${selectedProject}/trainingrecords`);
       }
       // You can add more cases for other report cards here
     },

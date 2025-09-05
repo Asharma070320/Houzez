@@ -227,7 +227,7 @@ const FloorLayoutModal = ({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Layout Image <span className="text-red-500">*</span>
               </label>
-              <div className={`border-2 border-dashed rounded-lg p-6`}>
+              <div>
                 <UploadToSpace
                   fileTypeRestriction="image"
                   file={file}
@@ -238,7 +238,7 @@ const FloorLayoutModal = ({
                   onUploadError={handleUploadError}
                   onUploadStart={handleUploadStart}
                   initialImage={modalData.image}
-                  className="flex justify-center "
+                  className="flex flex-col items-center "
                 />
               </div>
               {/* {shouldShowError("image") && !file && (

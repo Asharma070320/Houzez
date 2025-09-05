@@ -3,7 +3,7 @@ import Layout from "../layout/Layout";
 import ProtectedRoute from "./ProtectedRoute";
 import AuthRoute from "./AuthRoute";
 import SignIn from "../pages/Auth/SignIn";
-import Dashboard from "../pages/Dashboard/Dashboard";
+import Dashboard from "../pages/Dashboard/AdminDashboard/Dashboard";
 import MainCategories from "../pages/MainCategories/MainCategories";
 import SubCategories from "../pages/SubCategories/SubCategories";
 import Companies from "../pages/Companies/Companies";
@@ -74,8 +74,13 @@ import SettingContext from "../contexts/SettingContext";
 import ProjectDashboardContext from "../contexts/ProjectDashboardContext";
 import ProjectConfigProvider from "../contexts/ProjectConfigContext";
 import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
+import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingRecords";
+import { useAuth } from "../contexts/AuthContext";
+import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
+import { DashboardProvider } from "../contexts/DashboardContext";
 
 const RouterConfig = () => {
+  const { user } = useAuth();
   return (
     <Routes>
       <Route
@@ -88,6 +93,27 @@ const RouterConfig = () => {
       />
 
       <Route element={<Layout />}>
+        {user?.role === "clientadmin" || !user?.role ? (
+          <Route
+            path={ROUTES.PRIVATE.DASHBOARD}
+            element={
+              <ProtectedRoute>
+                <DashboardProvider>
+                  <ClientDashboard />
+                </DashboardProvider>
+              </ProtectedRoute>
+            }
+          />
+        ) : (
+          <Route
+            path={ROUTES.PRIVATE.DASHBOARD}
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+        )}
         <Route
           path={ROUTES.PRIVATE.DASHBOARD}
           element={
@@ -307,6 +333,16 @@ const RouterConfig = () => {
           }
         />
         <Route
+          path={ROUTES.PRIVATE.REPORT_TRAININGRECORDS}
+          element={
+            <ProtectedRoute>
+              <QualityIssueContextProvider>
+                <TrainingRecords />
+              </QualityIssueContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={ROUTES.PRIVATE.SUB_CATEGORY}
           element={
             <ProtectedRoute>
@@ -472,6 +508,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.DICTIONARY}
           element={

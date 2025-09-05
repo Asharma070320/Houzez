@@ -30,13 +30,16 @@ const useUsers = () => {
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
     setStatusFilter, // Get setStatusFilter from context
-    searchLoading, //
+    searchLoading,
+    setSelectedRole,
+    selectedRole,
+    //
   } = GetUserCtx();
 
   // UI State
   const [activeTab, setActiveTab] = useState("Active");
   //const [searchTerm, setSearchTerm] = useState("");///
-  const [selectedRole, setSelectedRole] = useState("");
+  //const [selectedRole, setSelectedRole] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   // Mapped Users (UI shape) with proper status handling
@@ -70,12 +73,6 @@ const useUsers = () => {
   }, [userData?.users]);
 
   // Get unique roles for filter dropdown
-  const roles = useMemo(() => {
-    const uniqueRoles = [
-      ...new Set(users.map((user) => user.role).filter(Boolean)),
-    ];
-    return uniqueRoles.sort();
-  }, [users]);
 
   // const company = () => {
   //   companyData.map((item, index) => {
@@ -332,7 +329,6 @@ const useUsers = () => {
     total,
     activeCount,
     inactiveCount,
-    roles,
     allUsers: users,
 
     // State setters

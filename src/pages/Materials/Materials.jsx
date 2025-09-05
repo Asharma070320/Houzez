@@ -81,39 +81,38 @@ const Materials = () => {
   // State for delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState(null);
-    const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);//
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
-    
-    //
-      const debounce = (func, delay) => {
-          let timer;
-          return (...args) => {
-            clearTimeout(timer);
-            timer = setTimeout(() => func.apply(this, args), delay);
-          };
-        };
-      
-        // Debounced search handler
-        const debouncedSearch = useCallback(
-          debounce((value) => {
-            setSearchTerm(value);
-            setCurrentPage(1); // Reset to first page when searching
-          }, 500),
-          []
-        );
-      
-        // Update local search term and trigger debounced search
-        const handleSearchChange = (e) => {
-          const value = e.target.value;
-          setLocalSearchTerm(value);
-          debouncedSearch(value);
-        };
-      
-        // Sync local search term with context search term when it changes externally
-        useEffect(() => {
-          setLocalSearchTerm(searchTerm);
-        }, [searchTerm]);
-    //
+  //
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
+
+  // Debounced search handler
+  const debouncedSearch = useCallback(
+    debounce((value) => {
+      setSearchTerm(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500),
+    []
+  );
+
+  // Update local search term and trigger debounced search
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setLocalSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Sync local search term with context search term when it changes externally
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+  //
 
   // Delete modal handlers
   const openDeleteModal = (material) => {
@@ -805,7 +804,7 @@ const Materials = () => {
                 </div>
 
                 {/* Status Toggle */}
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                   <label className="text-sm font-medium text-gray-700">
                     Status
                   </label>
@@ -824,7 +823,7 @@ const Materials = () => {
                       }`}
                     />
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
 

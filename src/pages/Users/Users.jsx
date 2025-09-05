@@ -31,7 +31,6 @@ const Users = () => {
     total,
     activeCount,
     inactiveCount,
-    roles,
 
     // State setters
     setActiveTab,
@@ -59,6 +58,7 @@ const Users = () => {
   const [userToDelete, setUserToDelete] = useState(null);
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm); //
 
+  const roles = ["clientadmin", "contributor", "inspector"];
   // Delete modal handlers
   const openDeleteModal = (user) => {
     setUserToDelete(user);
@@ -167,7 +167,7 @@ const Users = () => {
               )}
             </div>
 
-            {/* Search Bar */} 
+            {/* Search Bar */}
             <div className="relative w-full sm:w-1/2 md:w-1/3">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input

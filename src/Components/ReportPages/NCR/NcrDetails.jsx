@@ -887,7 +887,12 @@ const EnhancedNcrDetail = () => {
                                     Assigned To
                                   </label>
                                   <p className="text-gray-900 mt-1 font-mono text-sm">
-                                    {update.assignedTo}
+                                    {update?.assignedTo?.firstName +
+                                      " " +
+                                      update?.assignedTo?.lastName}
+                                  </p>
+                                  <p className="text-gray-900 mt-1 font-mono text-sm">
+                                    {update?.assignedTo?.email}
                                   </p>
                                 </div>
                               )}

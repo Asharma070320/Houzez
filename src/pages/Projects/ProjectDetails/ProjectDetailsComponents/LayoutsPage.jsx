@@ -25,7 +25,26 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
     fetchProjectConfigs,
   } = useProjectConfigContext();
 
-  console.log({ components }, "datais");
+  console.log({ components }, "data is");
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [floorToDelete, setFloorToDelete] = useState(null);
+  const openDeleteModal = (floor) => {
+    setFloorToDelete(floor);
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setFloorToDelete(null);
+  };
+
+  const confirmDelete = () => {
+    if (floorToDelete) {
+      handleDelete(floorToDelete.id);
+      closeDeleteModal();
+    }
+  };
 
   // State
   const [selectedComponent, setSelectedComponent] =
@@ -67,7 +86,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
       console.log("Fetching project configs for projectId:", projectId);
       fetchProjectConfigs(projectId);
     }
-  }, [projectId, components, fetchProjectConfigs]);
+  }, [projectId, fetchProjectConfigs]);
 
   // Fetch floors for selected component
   const fetchFloors = async (componentId) => {
@@ -255,28 +274,27 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
     const floor = floors.find((f) => f.id === floorId);
     if (!floor) return;
 
-    if (
-      window.confirm(`Are you sure you want to delete "${floor.floorName}"?`)
-    ) {
-      try {
-        setLoading(true);
-        const res = await authApi.delete(
-          `client/projectConfig/floor/delete/${floorId}/${selectedComponent}`
-        );
+    // if (
+    //   window.confirm(`Are you sure you want to delete "${floor.floorName}"?`)
+    // ) {
+    try {
+      setLoading(true);
+      const res = await authApi.delete(
+        `client/projectConfig/floor/delete/${floorId}/${selectedComponent}`
+      );
 
-        if (res?.success) {
-          toast.success("Floor deleted successfully");
-          await fetchFloors(selectedComponent);
-          await fetchProjectConfigs(projectId);
-        } else {
-          toast.error("Failed to delete floor");
-        }
-      } catch (err) {
-        console.error("Error deleting floor:", err);
+      if (res?.success) {
+        toast.success("Floor deleted successfully");
+        await fetchFloors(selectedComponent);
+        await fetchProjectConfigs(projectId);
+      } else {
         toast.error("Failed to delete floor");
-      } finally {
-        setLoading(false);
       }
+    } catch (err) {
+      console.error("Error deleting floor:", err);
+      toast.error("Failed to delete floor");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -389,11 +407,11 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Select Component
                   </label>
-                  <div className="relative">
+                  <div className="relative flex items-center">
                     <select
                       value={selectedComponent || ""}
                       onChange={(e) => handleComponentChange(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent appearance-none bg-white"
+                      className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent appearance-none bg-white"
                       disabled={availableComponents.length === 0}
                     >
                       <option value="">
@@ -408,7 +426,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none z-10" />
                   </div>
                   {availableComponents.length === 0 && (
                     <p className="text-xs text-red-500 mt-1">
@@ -584,7 +602,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                                     <Edit className="w-4 h-4" />
                                   </button>
                                   <button
-                                    onClick={() => handleDelete(floor.id)}
+                                    onClick={() => openDeleteModal(floor)}
                                     className="text-red-500 hover:text-red-700"
                                     title="Delete"
                                   >
@@ -663,7 +681,7 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
                                 <Edit className="w-4 h-4" />
                               </button>
                               <button
-                                onClick={() => handleDelete(floor.id)}
+                                onClick={() => openDeleteModal(floor)}
                                 className="text-red-500 hover:text-red-700 p-1"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -887,6 +905,53 @@ const LayoutsPage = ({ projectId, property, selectedComponentId = null }) => {
           />
         )}
       </div>
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 backdrop-blur-[2px] bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-lg w-full max-w-md shadow-2xl">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Confirm Delete
+              </h3>
+            </div>
+
+            {/* Content */}
+            <div className="px-6 py-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm text-gray-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-medium text-gray-900">
+                      "{floorToDelete?.floorName}"
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={closeDeleteModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                No, Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

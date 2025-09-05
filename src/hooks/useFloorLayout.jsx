@@ -27,7 +27,8 @@ const useFloorLayouts = () => {
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
     setStatusFilter, //
-    searchLoading, //
+    searchLoading,
+    checklists, //
   } = GetFloorLayoutCtx();
 
   // UI State
@@ -59,7 +60,6 @@ const useFloorLayouts = () => {
     fetchFloorLayouts();
   }, []);
 
-  const { checklists } = useChecklistContext();
   console.log(checklists, "AsCheck");
 
   // Helper function to normalize checklist IDs

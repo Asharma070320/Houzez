@@ -342,22 +342,22 @@ const Companies = () => {
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Company
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Short Name
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Status
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Created At
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Projects
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 tracking-wider">
+                        <th className="text-left py-3 px-4 font-medium text-gray-900">
                           Actions
                         </th>
                       </tr>

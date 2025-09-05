@@ -481,37 +481,10 @@ const useActivities = () => {
       };
       // Check if we have a new image file to upload (not a base64 string or existing URL)
       if (imageFile && typeof imageFile === "object" && !uploadedImageKey) {
-        try {
-          setImageUploading(true);
-
-          // Create a FormData object for the upload
-          const formData = new FormData();
-          formData.append("image", imageFile);
-
-          // Upload the image to your server endpoint that handles S3 uploads
-          const uploadResponse = await authApi.post(
-            "upload/image",
-            activityData
-          );
-
-          if (uploadResponse.success) {
-            imageUrl = uploadResponse.data.imageUrl; // Or the key if you prefer to store just the key
-          } else {
-            toast.error("Failed to upload image");
-            setLoading(false);
-            setImageUploading(false);
-            return;
-          }
-        } catch (uploadError) {
-          console.error("Error uploading image:", uploadError);
-          toast.error("Failed to upload image");
-          setLoading(false);
-          setImageUploading(false);
-          return;
-        } finally {
-          setImageUploading(false);
-        }
-      } else if (uploadedImageKey) {
+        // try {
+        setImageUploading(true);
+      }
+      if (uploadedImageKey) {
         // If we already have an uploaded image key, use it to construct the URL
         imageUrl = `${import.meta.env.VITE_ENDPOINT}/${
           import.meta.env.VITE_BUCKET_NAME

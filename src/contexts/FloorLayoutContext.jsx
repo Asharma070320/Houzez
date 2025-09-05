@@ -10,7 +10,7 @@ const FloorLayoutContextProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [total, setTotal] = useState(0);
-
+  const [checklists, setChecklists] = useState(null);
   //
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
@@ -58,85 +58,85 @@ const FloorLayoutContextProvider = ({ children }) => {
       console.error("Error fetching floor layouts:", err);
       setError(err.message);
       // Set mock data for development
-      setData({
-        floorLayouts: [
-          {
-            _id: "1",
-            name: "Ground Floor",
-            type: "residential",
-            description: "Main entrance and reception area",
-            status: true,
-            checklist_ids: [
-              {
-                _id: "checklist1",
-                name: "Safety Checklist",
-                category: "Safety",
-                subcategory: "Fire Safety",
-                status: "active",
-                qmsType: "ncr",
-                items: [
-                  {
-                    type: "text",
-                    label: "Check smoke detectors",
-                    required: true,
-                  },
-                  {
-                    type: "checkbox",
-                    label: "Fire extinguisher present",
-                    required: true,
-                  },
-                ],
-                createdAt: "2024-01-15T10:00:00Z",
-                updatedAt: "2024-01-15T10:00:00Z",
-              },
-            ],
-            image: null,
-            createdAt: "2024-01-15T10:00:00Z",
-            updatedAt: "2024-01-15T10:00:00Z",
-          },
-          {
-            _id: "2",
-            name: "First Floor",
-            type: "commercial",
-            description: "Office spaces and meeting rooms",
-            status: true,
-            checklist_ids: [
-              {
-                _id: "checklist2",
-                name: "Maintenance Checklist",
-                category: "Maintenance",
-                subcategory: "Regular Maintenance",
-                status: "inactive",
-                qmsType: "audit",
-                items: [
-                  {
-                    type: "textarea",
-                    label: "Maintenance notes",
-                    required: false,
-                  },
-                  { type: "date", label: "Next service date", required: true },
-                ],
-                createdAt: "2024-01-16T10:00:00Z",
-                updatedAt: "2024-01-16T10:00:00Z",
-              },
-            ],
-            image: null,
-            createdAt: "2024-01-15T11:00:00Z",
-            updatedAt: "2024-01-15T11:00:00Z",
-          },
-          {
-            _id: "3",
-            name: "Basement",
-            type: "industrial",
-            description: "Storage and maintenance area",
-            status: false,
-            checklist_ids: [],
-            image: null,
-            createdAt: "2024-01-15T09:00:00Z",
-            updatedAt: "2024-01-15T09:00:00Z",
-          },
-        ],
-      });
+      // setData({
+      //   floorLayouts: [
+      //     {
+      //       _id: "1",
+      //       name: "Ground Floor",
+      //       type: "residential",
+      //       description: "Main entrance and reception area",
+      //       status: true,
+      //       checklist_ids: [
+      //         {
+      //           _id: "checklist1",
+      //           name: "Safety Checklist",
+      //           category: "Safety",
+      //           subcategory: "Fire Safety",
+      //           status: "active",
+      //           qmsType: "ncr",
+      //           items: [
+      //             {
+      //               type: "text",
+      //               label: "Check smoke detectors",
+      //               required: true,
+      //             },
+      //             {
+      //               type: "checkbox",
+      //               label: "Fire extinguisher present",
+      //               required: true,
+      //             },
+      //           ],
+      //           createdAt: "2024-01-15T10:00:00Z",
+      //           updatedAt: "2024-01-15T10:00:00Z",
+      //         },
+      //       ],
+      //       image: null,
+      //       createdAt: "2024-01-15T10:00:00Z",
+      //       updatedAt: "2024-01-15T10:00:00Z",
+      //     },
+      //     {
+      //       _id: "2",
+      //       name: "First Floor",
+      //       type: "commercial",
+      //       description: "Office spaces and meeting rooms",
+      //       status: true,
+      //       checklist_ids: [
+      //         {
+      //           _id: "checklist2",
+      //           name: "Maintenance Checklist",
+      //           category: "Maintenance",
+      //           subcategory: "Regular Maintenance",
+      //           status: "inactive",
+      //           qmsType: "audit",
+      //           items: [
+      //             {
+      //               type: "textarea",
+      //               label: "Maintenance notes",
+      //               required: false,
+      //             },
+      //             { type: "date", label: "Next service date", required: true },
+      //           ],
+      //           createdAt: "2024-01-16T10:00:00Z",
+      //           updatedAt: "2024-01-16T10:00:00Z",
+      //         },
+      //       ],
+      //       image: null,
+      //       createdAt: "2024-01-15T11:00:00Z",
+      //       updatedAt: "2024-01-15T11:00:00Z",
+      //     },
+      //     {
+      //       _id: "3",
+      //       name: "Basement",
+      //       type: "industrial",
+      //       description: "Storage and maintenance area",
+      //       status: false,
+      //       checklist_ids: [],
+      //       image: null,
+      //       createdAt: "2024-01-15T09:00:00Z",
+      //       updatedAt: "2024-01-15T09:00:00Z",
+      //     },
+      //   ],
+      // });
     } finally {
       if (isSearch) {
         setSearchLoading(false);
@@ -194,6 +194,25 @@ const FloorLayoutContextProvider = ({ children }) => {
     }
   };
 
+  const fetchChecklists = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authApi.get("common/checklist");
+
+      if (res?.success || res?.data) {
+        setChecklists(res?.data);
+      }
+    } catch (error) {
+      console.log(error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchChecklists();
+  }, []);
   //toggle Active
   const toggleStatus = async (id) => {
     setLoading(true);
@@ -296,7 +315,8 @@ const FloorLayoutContextProvider = ({ children }) => {
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
     setStatusFilter, //
-    searchLoading, //
+    searchLoading,
+    checklists, //
   };
 
   return (
