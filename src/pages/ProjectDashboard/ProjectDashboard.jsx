@@ -14,11 +14,18 @@ const ProjectDashboard = () => {
     concreteData,
     reportData,
     setReportData,
+    materialData,
+    setMaterialData,
+    materialDataArray,
+    setmaterialDataArray,
+    learningData,
+    setlearningDataArray,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
   console.log(loading, "loading");
   console.log("reportDashboard", { reportData });
+  console.log({ learningData }, "Asssss");
 
   if (loading) {
     return (
@@ -492,17 +499,19 @@ const ProjectDashboard = () => {
                 No. of inspections done per discipline
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="text-center"></div>
+              <div className="flex justify-between mb-8 ">
                 <div className="text-center">
-                  <div className="bg-green-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
-                    <div className="bg-green-600 w-8 h-12 rounded-t"></div>
-                  </div>
                   {reportData.reportCountAccorCats.map((item, index) => {
                     return (
-                      <div className="text-sm font-medium mb-1">
-                        {console.log("item.categoryName", item.categoryName)}
-                        {item.categoryName}
+                      <div className="w-1/2">
+                        <h2 className=" font-bold">{item.totalCount}</h2>
+                        <div className="bg-green-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
+                          <div className="bg-green-600 w-8 h-12 rounded-t"></div>
+                        </div>
+                        <div className="text-sm font-medium mb-1">
+                          {console.log("item.categoryName", { item })}
+                          {item.categoryName}
+                        </div>
                       </div>
                     );
                   })}
@@ -626,10 +635,19 @@ const ProjectDashboard = () => {
               </thead>
               <tbody>
                 <tr>
-                  <td className="border p-4 text-center font-bold">25</td>
-                  <td className="border p-4 text-center font-bold">3</td>
+                  <td className="border p-4 text-center font-bold">
+                    {console.log({ materialData })}
+                    {materialData.materialCountOnReportDate}
+                  </td>
+                  <td className="border p-4 text-center font-bold">
+                    {materialData.materialCountOnReportDate}
+                  </td>
                   <td className="border p-4">
-                    Steel bars, Concrete cubes, Cement
+                    {" "}
+                    {materialData.materials.map((item, index) => {
+                      console.log({ item });
+                      return <div key={item._id || index}>{item.name}</div>;
+                    })}
                   </td>
                 </tr>
               </tbody>
@@ -718,15 +736,15 @@ const ProjectDashboard = () => {
           </div>
           <div className="p-6">
             <div className="text-sm text-gray-600 space-y-2">
-              <p>
-                • Implementation of digital quality checkpoints improved
-                efficiency by 15%
-              </p>
-              <p>• Regular training sessions reduced rework incidents</p>
-              <p>
-                • Better coordination between teams enhanced overall project
-                quality
-              </p>
+              {learningData.learnings.map((item, index) => {
+                console.log({ item });
+                return (
+                  <>
+                    <h4>{item.projectName}</h4>
+                    <p className="ml-4">• {item.description}</p>
+                  </>
+                );
+              })}
             </div>
           </div>
         </div>

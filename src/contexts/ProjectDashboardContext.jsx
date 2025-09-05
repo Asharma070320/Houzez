@@ -11,6 +11,10 @@ const ProjectDashboardProvider = ({ children }) => {
   const [ncrData, setNcrData] = useState({});
   const [loading, setLoading] = useState(true);
   const [reportData, setReportData] = useState([]);
+  const [materialData, setMaterialData] = useState([]);
+  const [materialDataArray, setmaterialDataArray] = useState([]);
+  const [learningData, setlearningDataArray] = useState([]);
+
   const { projectId } = useParams();
 
   console.log({ projectId });
@@ -19,15 +23,29 @@ const ProjectDashboardProvider = ({ children }) => {
     setLoading(true);
     try {
       // Fetch both SOCM and NCR data in parallel
-      const [socmResponse, ncrResponse, concreteResponse, reportResponse] =
-        await Promise.all([
-          authApi.get(`client/report/socm/analytics/${projectId}`),
-          authApi.get(`client/report/ncr/analytics/${projectId}`),
-          authApi.get(`client/report/concrete/qty/${projectId}`),
-          authApi.get(`client/report/wir/analytics/${projectId}`),
-        ]);
+      const [
+        socmResponse,
+        ncrResponse,
+        concreteResponse,
+        reportResponse,
+        materialResponse,
+        learningResponse,
+      ] = await Promise.all([
+        authApi.get(`client/report/socm/analytics/${projectId}`),
+        authApi.get(`client/report/ncr/analytics/${projectId}`),
+        authApi.get(`client/report/concrete/qty/${projectId}`),
+        authApi.get(`client/report/wir/analytics/${projectId}`),
+        authApi.get(`client/report/material/analytics/${projectId}`),
+        authApi.get(`client/report/learning/analytics/${projectId}`),
+      ]);
 
-      console.log({ socmResponse, ncrResponse, reportResponse });
+      console.log({
+        socmResponse,
+        ncrResponse,
+        reportResponse,
+        materialResponse,
+        learningResponse,
+      });
 
       if (socmResponse?.success) {
         setSocmData(socmResponse.data);
@@ -40,6 +58,13 @@ const ProjectDashboardProvider = ({ children }) => {
       }
       if (reportResponse?.success) {
         setReportData(reportResponse?.data.reportCounts);
+      }
+      if (materialResponse?.success) {
+        setMaterialData(materialResponse?.data);
+        setmaterialDataArray(materialResponse?.data.materials);
+      }
+      if (learningResponse?.success) {
+        setlearningDataArray(learningResponse.data);
       }
     } catch (error) {
       console.log(error);
@@ -63,6 +88,12 @@ const ProjectDashboardProvider = ({ children }) => {
     setConcreteData,
     reportData,
     setReportData,
+    materialData,
+    setMaterialData,
+    materialDataArray,
+    setmaterialDataArray,
+    learningData,
+    setlearningDataArray,
   };
 
   return (

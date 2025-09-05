@@ -4,7 +4,6 @@ import { toast } from "react-hot-toast";
 import { GetActivityCtx } from "../contexts/ActivityContext";
 import { authApi } from "../api/axiosConfig";
 
-
 const useSOPS_ITP_MS = () => {
   const {
     sopsData,
@@ -35,7 +34,7 @@ const useSOPS_ITP_MS = () => {
     setSearchTerm, // Get setSearchTerm from context
     statusFilter, // Get statusFilter from context
     setStatusFilter, // Get setStatusFilter from context
-    searchLoading,//
+    searchLoading, //
   } = useSopsItpMsContext();
 
   const { data } = GetActivityCtx();
@@ -48,7 +47,7 @@ const useSOPS_ITP_MS = () => {
   const [selectedActivity, setSelectedActivity] = useState("");
   const [selectedDocType, setSelectedDocType] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
-  
+
   // Navigation state - Add this
   const [currentView, setCurrentView] = useState("list"); // "list", "add", "edit"
   const [editingWMS, setEditingWMS] = useState(null);
@@ -72,7 +71,7 @@ const useSOPS_ITP_MS = () => {
     checklistIds: [],
     videoLink: "",
     emergencyProcedure: "",
-    status: "under_review"
+    status: "under_review",
   });
 
   // Fetch data on component mount
@@ -109,7 +108,8 @@ const useSOPS_ITP_MS = () => {
     return (subCategories || []).map((item) => ({
       id: item._id || item.id,
       name: item.name,
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId,
+      categoryId:
+        item.categoryId?._id || item.categoryId?.id || item.categoryId,
     }));
   }, [subCategories]);
 
@@ -126,15 +126,15 @@ const useSOPS_ITP_MS = () => {
     { value: "SOP", label: "SOP" },
     { value: "ITP", label: "ITP" },
     { value: "MS", label: "Method Statement" },
-    { value: "OTHER", label: "Other"}
+    { value: "OTHER", label: "Other" },
   ];
 
   // Status options
   const statusOptions = [
     { value: "approved", label: "Approved" },
     { value: "under_review", label: "Under Review" },
-    { value: "draft", label: "Draft" },
-    { value: "rejected", label: "Rejected" }
+    // { value: "draft", label: "Draft" },
+    // { value: "rejected", label: "Rejected" }
   ];
 
   // Mapped WMS data
@@ -145,15 +145,33 @@ const useSOPS_ITP_MS = () => {
       wmsId: item.wmsId || "",
       creationDate: item.creationDate,
       revisionNo: item.revisionNo || "Rev-0",
-      
-      categoryId: item.categoryId?._id || item.categoryId?.id || item.categoryId || item.category?._id || item.category?.id,
-      categoryName: item.categoryId?.name || item.category?.name || "Unknown Category",
-      
-      subcategoryId: item.subcategoryId?._id || item.subcategoryId?.id || item.subcategoryId || item.subcategory?._id || item.subcategory?.id,
-      subcategoryName: item.subcategoryId?.name || item.subcategory?.name || "Unknown Subcategory",
-      
-      activityId: item.activityId?._id || item.activityId?.id || item.activityId,
-      activityName: item.activityId?.name || item.activityId?.activityName || "Unknown Activity",
+
+      categoryId:
+        item.categoryId?._id ||
+        item.categoryId?.id ||
+        item.categoryId ||
+        item.category?._id ||
+        item.category?.id,
+      categoryName:
+        item.categoryId?.name || item.category?.name || "Unknown Category",
+
+      subcategoryId:
+        item.subcategoryId?._id ||
+        item.subcategoryId?.id ||
+        item.subcategoryId ||
+        item.subcategory?._id ||
+        item.subcategory?.id,
+      subcategoryName:
+        item.subcategoryId?.name ||
+        item.subcategory?.name ||
+        "Unknown Subcategory",
+
+      activityId:
+        item.activityId?._id || item.activityId?.id || item.activityId,
+      activityName:
+        item.activityId?.name ||
+        item.activityId?.activityName ||
+        "Unknown Activity",
       activityTitle: item.activityTitle || "",
       description: item.description || "",
       sequence: item.sequence || "",
@@ -165,10 +183,12 @@ const useSOPS_ITP_MS = () => {
       reference: item.reference || "",
       referenceDocs: item.referenceDocs || [],
       checklistIds: item.checklistIds || [],
-      checklistNames: (item.checklistIds || []).map(id => {
-        const checklist = checklists.find(c => (c._id || c.id) === id);
-        return checklist ? checklist.name : "";
-      }).filter(name => name),
+      checklistNames: (item.checklistIds || [])
+        .map((id) => {
+          const checklist = checklists.find((c) => (c._id || c.id) === id);
+          return checklist ? checklist.name : "";
+        })
+        .filter((name) => name),
       otherDocs: item.otherDocs || [],
       videoLink: item.videoLink || "",
       emergencyProcedure: item.emergencyProcedure || "",
@@ -183,7 +203,7 @@ const useSOPS_ITP_MS = () => {
   // const filteredWMSData = useMemo(() => {
   //   return wmsData.filter((wms) => {
   //     const matchesTab = activeTab === "Active" ? wms.isActive : !wms.isActive;
-  //     const matchesSearch = 
+  //     const matchesSearch =
   //       wms.wmsId.toLowerCase().includes(searchTerm.toLowerCase()) ||
   //       wms.activityTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
   //       wms.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -194,7 +214,7 @@ const useSOPS_ITP_MS = () => {
   //     const matchesStatus = selectedStatus ? wms.status === selectedStatus : true;
 
   //     return (
-  //       matchesTab && matchesSearch && matchesCategory && matchesSubCategory && 
+  //       matchesTab && matchesSearch && matchesCategory && matchesSubCategory &&
   //       matchesActivity && matchesDocType && matchesStatus
   //     );
   //   });
@@ -232,8 +252,8 @@ const useSOPS_ITP_MS = () => {
   // ]);
 
   useEffect(() => {
-        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-      }, [activeTab, setStatusFilter]);
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Calculate active/inactive counts
   const activeCount = wmsData.filter((wms) => wms.isActive).length;
@@ -247,12 +267,12 @@ const useSOPS_ITP_MS = () => {
   // Navigation operations - Replace modal operations
   const navigateToAdd = async () => {
     setEditingWMS(null);
-    
+
     // Fetch new WMS ID when opening add modal
     try {
       const response = await authApi.get("wms/id");
       const newWmsId = response.data || "";
-      
+
       setModalData({
         docType: "SOP",
         wmsId: newWmsId,
@@ -272,7 +292,7 @@ const useSOPS_ITP_MS = () => {
         checklistIds: [],
         videoLink: "",
         emergencyProcedure: "",
-        status: "under_review"
+        status: "under_review",
       });
     } catch (error) {
       console.error("Error fetching WMS ID:", error);
@@ -295,21 +315,21 @@ const useSOPS_ITP_MS = () => {
         checklistIds: [],
         videoLink: "",
         emergencyProcedure: "",
-        status: "under_review"
+        status: "under_review",
       });
     }
-    
+
     setCurrentView("add");
   };
 
   const navigateToEdit = async (wms) => {
     setEditingWMS(wms);
-    
+
     // Fetch subcategories for the selected category first
     if (wms.categoryId) {
       await fetchSubCategories(wms.categoryId);
     }
-    
+
     setModalData({
       docType: wms.docType,
       wmsId: wms.wmsId,
@@ -329,7 +349,7 @@ const useSOPS_ITP_MS = () => {
       checklistIds: wms.checklistIds,
       videoLink: wms.videoLink,
       emergencyProcedure: wms.emergencyProcedure,
-      status: wms.status
+      status: wms.status,
     });
     setCurrentView("edit");
   };
@@ -356,7 +376,7 @@ const useSOPS_ITP_MS = () => {
       checklistIds: [],
       videoLink: "",
       emergencyProcedure: "",
-      status: "under_review"
+      status: "under_review",
     });
   };
 
@@ -393,9 +413,7 @@ const useSOPS_ITP_MS = () => {
       if (result.success) {
         navigateToList();
         toast.success(
-          editingWMS
-            ? "WMS updated successfully"
-            : "WMS added successfully"
+          editingWMS ? "WMS updated successfully" : "WMS added successfully"
         );
         await fetchSopsData();
       } else {
@@ -552,8 +570,7 @@ const useSOPS_ITP_MS = () => {
 
     searchTerm,
     searchLoading,
-    setSearchTerm
-
+    setSearchTerm,
   };
 };
 
