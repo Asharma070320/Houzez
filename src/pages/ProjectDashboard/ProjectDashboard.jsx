@@ -5,11 +5,20 @@ import { useProjectDashboardContext } from "../../contexts/ProjectDashboardConte
 const ProjectDashboard = () => {
   const { projectId } = useParams();
 
-  const { socmData, setSocmData, ncrData, setNcrData, loading } =
-    useProjectDashboardContext(projectId);
+  const {
+    socmData,
+    setSocmData,
+    ncrData,
+    setNcrData,
+    loading,
+    concreteData,
+    reportData,
+    setReportData,
+  } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
   console.log(loading, "loading");
+  console.log("reportDashboard", { reportData });
 
   if (loading) {
     return (
@@ -484,36 +493,36 @@ const ProjectDashboard = () => {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="text-center">
-                  <div className="bg-blue-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
-                    <div className="bg-blue-600 w-8 h-16 rounded-t"></div>
-                  </div>
-                  <div className="text-sm font-medium mb-1">Civil</div>
-                  <div className="font-bold text-xl">64</div>
-                </div>
+                <div className="text-center"></div>
                 <div className="text-center">
                   <div className="bg-green-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
                     <div className="bg-green-600 w-8 h-12 rounded-t"></div>
                   </div>
-                  <div className="text-sm font-medium mb-1">MEP</div>
-                  <div className="font-bold text-xl">43</div>
+                  {reportData.reportCountAccorCats.map((item, index) => {
+                    return (
+                      <div className="text-sm font-medium mb-1">
+                        {console.log("item.categoryName", item.categoryName)}
+                        {item.categoryName}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="text-center">
-                  <div className="bg-purple-500 w-full h-20 mb-3 rounded shadow-md flex items-end justify-center">
-                    <div className="bg-purple-600 w-8 h-18 rounded-t"></div>
-                  </div>
-                  <div className="text-sm font-medium mb-1">Finishing</div>
-                  <div className="font-bold text-xl">86</div>
-                </div>
+
                 <div className="text-center">
                   <div className="relative w-20 h-20 rounded-full border-4 border-slate-600 mx-auto mb-3 shadow-lg">
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-lg font-bold text-gray-800">
-                        75%
-                      </span>
+                      {reportData.inspectorStatusPercentage.map(
+                        (item, index) => {
+                          return (
+                            <span className="text-lg font-bold text-gray-800">
+                              {(item.approved + item.failed) / 2}%
+                            </span>
+                          );
+                        }
+                      )}
                     </div>
                   </div>
-                  <div className="text-sm font-medium">Pass Rate</div>
+                  <div className="text-sm font-medium">Passed vs Failed</div>
                 </div>
               </div>
             </div>
