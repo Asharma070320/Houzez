@@ -14,6 +14,8 @@ const ProjectDashboardProvider = ({ children }) => {
   const [materialData, setMaterialData] = useState([]);
   const [materialDataArray, setmaterialDataArray] = useState([]);
   const [learningData, setlearningDataArray] = useState([]);
+  const [sopData, setSopData] = useState([]);
+  const [msData, setMsData] = useState([]);
 
   const { projectId } = useParams();
 
@@ -30,6 +32,8 @@ const ProjectDashboardProvider = ({ children }) => {
         reportResponse,
         materialResponse,
         learningResponse,
+        sopResponse,
+        msResponse,
       ] = await Promise.all([
         authApi.get(`client/report/socm/analytics/${projectId}`),
         authApi.get(`client/report/ncr/analytics/${projectId}`),
@@ -37,6 +41,8 @@ const ProjectDashboardProvider = ({ children }) => {
         authApi.get(`client/report/wir/analytics/${projectId}`),
         authApi.get(`client/report/material/analytics/${projectId}`),
         authApi.get(`client/report/learning/analytics/${projectId}`),
+        authApi.get(`client/report/sop/itp/analytics`),
+        authApi.get(`client/report/ms/analytics`),
       ]);
 
       console.log({
@@ -66,6 +72,12 @@ const ProjectDashboardProvider = ({ children }) => {
       if (learningResponse?.success) {
         setlearningDataArray(learningResponse.data);
       }
+      if (sopResponse?.success) {
+        setSopData(sopResponse.data);
+      }
+      if (msResponse?.success) {
+        setMsData(msResponse.data);
+      }
     } catch (error) {
       console.log(error);
       toast.error(error.message);
@@ -94,6 +106,10 @@ const ProjectDashboardProvider = ({ children }) => {
     setmaterialDataArray,
     learningData,
     setlearningDataArray,
+    sopData,
+    setSopData,
+    msData,
+    setMsData,
   };
 
   return (

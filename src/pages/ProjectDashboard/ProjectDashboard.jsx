@@ -27,6 +27,10 @@ const ProjectDashboard = () => {
     setmaterialDataArray,
     learningData,
     setlearningDataArray,
+    sopData,
+    setSopData,
+    msData,
+    setMsData,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
@@ -547,13 +551,13 @@ const ProjectDashboard = () => {
                 {/* Inspector Status Count */}
                 <InspectorStatusBarChart
                   reportData={reportData}
-                  title="Inspector Status Count"
+                  title="Wir Status "
                 />
 
                 {/* Inspector Status Percentage Pie Chart */}
                 <InspectorStatusPieChart
                   reportData={reportData}
-                  title="Approval vs Failed %"
+                  title="Passed vs Failed %"
                 />
               </div>
             </div>
@@ -588,7 +592,7 @@ const ProjectDashboard = () => {
 
         {/* WIR Status */}
         <div className="xl:col-span-3 space-y-6">
-          <div className="bg-white p-6 rounded-xl shadow-lg">
+          {/* <div className="bg-white p-6 rounded-xl shadow-lg">
             <h4 className="font-bold mb-6 text-gray-800 text-lg">WIR STATUS</h4>
             <div className="space-y-4">
               <div className="flex justify-between items-center">
@@ -610,7 +614,7 @@ const ProjectDashboard = () => {
                 <span className="font-bold text-gray-600 text-lg">2</span>
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* Photo Gallery */}
           <div className="bg-blue-50 p-6 rounded-xl shadow-lg">
@@ -700,14 +704,17 @@ const ProjectDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td className="border p-4 text-center font-bold">7</td>
-                  <td className="border p-4 text-center font-bold">7</td>
-                  <td className="border p-4">
-                    Form work WMS approval delayed due to shuttering scheme
-                    pending
-                  </td>
-                </tr>
+                {msData.MsCountAndTitle.map((item, index) => {
+                  return (
+                    <tr>
+                      <td className="border p-4 text-center font-bold">
+                        {item.totalCount}
+                      </td>
+                      <td className="border p-4 text-center font-bold">0</td>
+                      <td className="border p-4">{item.activityTitle}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -738,13 +745,18 @@ const ProjectDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td className="border p-4 text-center font-bold">34</td>
-                  <td className="border p-4 text-center font-bold">5</td>
-                  <td className="border p-4">
-                    Concrete pouring SOP, Steel fixing ITP, Quality MS
-                  </td>
-                </tr>
+                {sopData.SopAndITPCountAndTitle.map((item, index) => {
+                  return (
+                    <tr>
+                      <td className="border p-4 text-center font-bold">
+                        {console.log({ sopData })}
+                        {item.totalCount}{" "}
+                      </td>
+                      <td className="border p-4 text-center font-bold">0</td>
+                      <td className="border p-4">{item.activityTitle}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
