@@ -42,7 +42,7 @@ const ProjectDashboardProvider = ({ children }) => {
         authApi.get(`client/report/material/analytics/${projectId}`),
         authApi.get(`client/report/learning/analytics/${projectId}`),
         authApi.get(`client/report/sop/itp/analytics/${reportData}`),
-        authApi.get(`client/report/ms/analytics`),
+        authApi.get(`client/report/ms/analytics/${reportData}`),
       ]);
 
       console.log({

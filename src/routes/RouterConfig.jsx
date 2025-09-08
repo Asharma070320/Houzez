@@ -78,8 +78,8 @@ import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingR
 import { useAuth } from "../contexts/AuthContext";
 import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
 import { DashboardProvider } from "../contexts/DashboardContext";
-import GetInTouch from "../pages/GetInTouch/getInTouch";
-
+import GetInTouch from "../pages/Get-In-Touch/GetInTouch";
+import GetInTouchContext from "../contexts/GetInTouchContext";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -524,7 +524,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.GET_IN_TOUCH}
           element={
             <ProtectedRoute>
-              <GetInTouch />
+              <GetInTouchContext>
+                <GetInTouch />
+              </GetInTouchContext>
             </ProtectedRoute>
           }
         />
