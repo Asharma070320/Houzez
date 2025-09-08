@@ -49,6 +49,7 @@ export const ROUTES = {
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
     MANAGE_CHECKLIST: "/manage-checklist",
+    GET_IN_TOUCH: "/get-in-touch",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -179,6 +180,12 @@ export const getNavItems = (userRole) => {
       label: "Settings",
       icon: "Settings",
       path: ROUTES.PRIVATE.SETTINGS,
+    },
+    {
+      id: "getInTouch",
+      label: "GetInTouch",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.GET_IN_TOUCH,
     },
     // {
     //   id: "learnings",

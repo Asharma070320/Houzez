@@ -16,7 +16,7 @@ const ProjectDashboardProvider = ({ children }) => {
   const [learningData, setlearningDataArray] = useState([]);
   const [sopData, setSopData] = useState([]);
   const [msData, setMsData] = useState([]);
-
+  const [reportDate, setReportDate] = useState(null);
   const { projectId } = useParams();
 
   console.log({ projectId });
@@ -41,7 +41,7 @@ const ProjectDashboardProvider = ({ children }) => {
         authApi.get(`client/report/wir/analytics/${projectId}`),
         authApi.get(`client/report/material/analytics/${projectId}`),
         authApi.get(`client/report/learning/analytics/${projectId}`),
-        authApi.get(`client/report/sop/itp/analytics`),
+        authApi.get(`client/report/sop/itp/analytics/${reportData}`),
         authApi.get(`client/report/ms/analytics`),
       ]);
 
@@ -110,6 +110,8 @@ const ProjectDashboardProvider = ({ children }) => {
     setSopData,
     msData,
     setMsData,
+    reportDate,
+    setReportDate,
   };
 
   return (

@@ -78,6 +78,7 @@ import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingR
 import { useAuth } from "../contexts/AuthContext";
 import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
 import { DashboardProvider } from "../contexts/DashboardContext";
+import GetInTouch from "../pages/GetInTouch/getInTouch";
 
 const RouterConfig = () => {
   const { user } = useAuth();
@@ -94,7 +95,6 @@ const RouterConfig = () => {
 
       <Route element={<Layout />}>
         {user?.role === "clientadmin" || !user?.role ? (
-          
           <Route
             path={ROUTES.PRIVATE.DASHBOARD}
             element={
@@ -105,7 +105,6 @@ const RouterConfig = () => {
               </ProtectedRoute>
             }
           />
-          
         ) : (
           <Route
             path={ROUTES.PRIVATE.DASHBOARD}
@@ -521,7 +520,14 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path={ROUTES.PRIVATE.GET_IN_TOUCH}
+          element={
+            <ProtectedRoute>
+              <GetInTouch />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={ROUTES.HOME}
           element={<Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />}

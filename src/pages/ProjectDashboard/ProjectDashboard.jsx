@@ -31,6 +31,8 @@ const ProjectDashboard = () => {
     setSopData,
     msData,
     setMsData,
+    reportDate,
+    setReportDate,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
@@ -51,7 +53,10 @@ const ProjectDashboard = () => {
       },
     ],
   };
-
+  const handleDate = (e) => {
+    setReportDate(e.target.value);
+    console.log("date", e.target.value);
+  };
   if (loading) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -113,7 +118,9 @@ const ProjectDashboard = () => {
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200 w-1/4">
                 Report Date:
               </td>
-              <td className="px-4 py-3 text-blue-600 w-1/4">26-Jul-25</td>
+              <td className="px-4 py-3 text-blue-600 w-1/4">
+                <input type="date" onChange={handleDate} />
+              </td>
             </tr>
             <tr className="bg-gray-50">
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200">
@@ -704,17 +711,37 @@ const ProjectDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                {msData.MsCountAndTitle.map((item, index) => {
-                  return (
-                    <tr>
-                      <td className="border p-4 text-center font-bold">
-                        {item.totalCount}
-                      </td>
-                      <td className="border p-4 text-center font-bold">0</td>
-                      <td className="border p-4">{item.activityTitle}</td>
-                    </tr>
-                  );
-                })}
+                <tr>
+                  <td className="border p-4 text-center font-bold">
+                    {msData.previousDay.map((item, index) => {
+                      return item.totalCount;
+                    })}
+                  </td>
+
+                  <td className="border p-4 text-center font-bold">
+                    {msData.reportDay.map((item, index) => {
+                      return item.totalCount;
+                    })}
+                  </td>
+
+                  <td className="border p-4">
+                    {msData.reportDay.map((item, index) => {
+                      if (!item.activityTitle) {
+                        return null;
+                      } else {
+                        return item.activityTitle;
+                      }
+                    })
+                      ? msData.previousDay.map((item, index) => {
+                          if (!item.activityTitle) {
+                            return null;
+                          } else {
+                            return item.activityTitle;
+                          }
+                        })
+                      : ""}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -745,18 +772,37 @@ const ProjectDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                {sopData.SopAndITPCountAndTitle.map((item, index) => {
-                  return (
-                    <tr>
-                      <td className="border p-4 text-center font-bold">
-                        {console.log({ sopData })}
-                        {item.totalCount}{" "}
-                      </td>
-                      <td className="border p-4 text-center font-bold">0</td>
-                      <td className="border p-4">{item.activityTitle}</td>
-                    </tr>
-                  );
-                })}
+                <tr>
+                  <td className="border p-4 text-center font-bold">
+                    {sopData.previousDay.map((item, index) => {
+                      return item.totalCount;
+                    })}
+                  </td>
+
+                  <td className="border p-4 text-center font-bold">
+                    {sopData.reportDay.map((item, index) => {
+                      return item.totalCount;
+                    })}
+                  </td>
+
+                  <td className="border p-4">
+                    {sopData.reportDay.map((item, index) => {
+                      if (!item.activityTitle) {
+                        return null;
+                      } else {
+                        return item.activityTitle;
+                      }
+                    })
+                      ? sopData.previousDay.map((item, index) => {
+                          if (!item.activityTitle) {
+                            return null;
+                          } else {
+                            return item.activityTitle;
+                          }
+                        })
+                      : ""}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
