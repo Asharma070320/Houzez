@@ -313,6 +313,7 @@ const useWir = (projectId, navigate, companyId) => {
     if (result.success) {
       toast.success("Inspector Assigned");
       console.log("Inspector assigned successfully");
+      fetchWirs(projectId);
       return true;
     } else {
       console.error(result.error || "Failed to assign inspector");

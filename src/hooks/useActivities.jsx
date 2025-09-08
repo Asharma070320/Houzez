@@ -273,9 +273,7 @@ const useActivities = () => {
         item.subcategory?._id || item.subcategory?.id || item.subcategory,
       subcategoryName: item.subcategory?.name || "N/A",
       defects: item.defects.length,
-      image:
-        item.image ||
-        "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
+      image: item.image || null,
       color: item.color || "#6B7280",
       // Proper status mapping - handle both status field and isActive boolean
       isActive:

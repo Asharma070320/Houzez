@@ -19,8 +19,7 @@ const useDefect = () => {
   const setStatusFilter = ctx.setStatusFilter;
   const searchLoading = ctx.searchLoading;
 
-  console.log("AS----->>",{searchTerm,statusFilter,searchLoading});
-  
+  console.log("AS----->>", { searchTerm, statusFilter, searchLoading });
 
   const [modalData, setModalData] = useState({
     name: "",
@@ -141,9 +140,7 @@ const useDefect = () => {
       const mappedDefects = ctx.data.map((item) => ({
         id: item._id || item.id,
         _id: item._id,
-        image:
-          item.image ||
-          "https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg",
+        image: item.image || null,
         name: item.name,
         videoLink: item.videoLink || "",
         issueType: item.issueType || "",
@@ -187,15 +184,13 @@ const useDefect = () => {
 
   const filteredDefects = defects;
 
-
   // Calculate pagination based on filtered results
   const totalCount = filteredDefects.length;
 
-
-   //
-    useEffect(() => {
-        setStatusFilter(activeTab === "Active" ? "active" : "inactive");
-      }, [activeTab, setStatusFilter]);
+  //
+  useEffect(() => {
+    setStatusFilter(activeTab === "Active" ? "active" : "inactive");
+  }, [activeTab, setStatusFilter]);
 
   // Apply pagination to filtered results
 
@@ -615,10 +610,10 @@ const useDefect = () => {
     retryFetch: ctx?.retryFetch,
     clearError: ctx?.clearError,
 
-    // 
+    //
     searchTerm,
     searchLoading,
-    setSearchTerm
+    setSearchTerm,
   };
 };
 

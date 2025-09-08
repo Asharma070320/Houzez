@@ -912,16 +912,9 @@ const SubCategories = () => {
       </div>
     );
   }
-
-  if (searchSubLoading) {
-    return (
-      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
-        <div className="bg-white rounded-lg shadow-sm max-w-7xl mx-auto">
-          <div className="p-4 sm:p-6 border-b border-gray-200">
-            <p className="text-sm text-gray-500">Searching...</p>
-          </div>
-        </div>
-      </div>
+  {
+    searchSubLoading && (
+      <p className="text-sm text-gray-500 mt-1">Searching...</p>
     );
   }
 

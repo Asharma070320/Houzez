@@ -563,7 +563,6 @@
 
 // export default CategoryContext;
 
-
 import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/axiosConfig";
 import { useAuth } from "./AuthContext";
@@ -591,12 +590,12 @@ const CategoryContext = ({ children }) => {
   const [searchSubTerm, setSearchSubTerm] = useState("");
   const [statusSubFilter, setStatusSubFilter] = useState("active");
   const [searchSubLoading, setSearchSubLoading] = useState(false);
-  
+
   // Add category filter state
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("");
-  
+
   const auth = useAuth();
-  
+
   // Fetch main categories with enhanced error handling
   const fetchCategories = async (isSearch = false) => {
     try {
@@ -754,12 +753,22 @@ const CategoryContext = ({ children }) => {
   }, [itemsPerPage, categoryCurrentPage, searchTerm, statusFilter]);
 
   useEffect(() => {
-    if (searchSubTerm !== "" || statusSubFilter !== "all" || selectedCategoryFilter !== "") {
+    if (
+      searchSubTerm !== "" ||
+      statusSubFilter !== "all" ||
+      selectedCategoryFilter !== ""
+    ) {
       fetchSubCategories(true); // search loader
     } else {
       fetchSubCategories(false); // normal loader
     }
-  }, [itemsPerPage, currentPage, searchSubTerm, statusSubFilter, selectedCategoryFilter]);
+  }, [
+    itemsPerPage,
+    currentPage,
+    searchSubTerm,
+    statusSubFilter,
+    selectedCategoryFilter,
+  ]);
 
   // ---------- MAIN CATEGORY CRUD ----------
   const addCategory = async (categoryData) => {
@@ -1061,11 +1070,11 @@ const CategoryContext = ({ children }) => {
     setSearchSubTerm,
     statusSubFilter,
     setStatusSubFilter,
-    
+
     // Add category filter values
     selectedCategoryFilter,
     setSelectedCategoryFilter,
-    
+
     categoryCurrentPage,
     setCategoryCurrentPage,
     CategoryContext,

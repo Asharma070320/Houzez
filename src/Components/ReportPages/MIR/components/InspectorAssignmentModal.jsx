@@ -13,6 +13,9 @@ const InspectorAssignmentModal = ({
   const [selectedInspectorId, setSelectedInspectorId] = useState(
     currentInspectorId || ""
   );
+  console.log({ inspectors }, "inspectors");
+  console.log({ currentInspectorId }, "currentId");
+
   const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;

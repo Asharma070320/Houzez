@@ -271,6 +271,9 @@ const Wir = () => {
                     Visiting Date
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Inspector Assigned
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
@@ -328,6 +331,11 @@ const Wir = () => {
                       </td>
                       <td className="py-4 px-4 text-gray-900">
                         {formatDate(wir.visitingDate)}
+                      </td>
+                      <td className="py-4 px-4 text-gray-900">
+                        {wir?.inspectorName
+                          ? wir.inspectorName
+                          : "Not Assigned"}
                       </td>
                       <td className="py-4 px-4">
                         <span

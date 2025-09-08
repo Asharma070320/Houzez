@@ -296,6 +296,7 @@ const useMir = (projectId, navigate, companyId) => {
       mtcImage: item.mtcImage || "",
       tpcCertificate: item.tpcCertificate || "N/A",
       tpcImage: item.tpcImage || "",
+      inspectorId: item.inspector?._id || null,
       inspectorName: item.inspector?.firstName || null,
       inspectorEmail: item.inspector?.email || null,
       inspectorRemark: item.inspectorRemark || null,
@@ -338,6 +339,7 @@ const useMir = (projectId, navigate, companyId) => {
     if (result.success) {
       toast.success("Inspector Assigned");
       console.log("Inspector assigned successfully");
+      fetchMirs(projectId);
       return true;
     } else {
       console.error(result.error || "Failed to assign inspector");
