@@ -462,12 +462,12 @@ const Users = () => {
                       >
                         <Edit className="w-4 h-4" />
                       </button>
-                      <button
+                      {/* <button
                         onClick={() => openDeleteModal(user)}
                         className="text-red-500 hover:text-red-700 p-1"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </button> */}
                       <div className="flex items-center justify-between">
                         <button
                           type="button"

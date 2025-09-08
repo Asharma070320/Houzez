@@ -15,7 +15,7 @@ const Layout = () => {
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {isAuthenticated && !location.pathname?.includes(`/dashboard/${projectId}`) && (
+      {isAuthenticated && (
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       )}
 

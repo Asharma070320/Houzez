@@ -8,26 +8,50 @@ export const ProjectDashboardContext = createContext({});
 const ProjectDashboardProvider = ({ children }) => {
   const [socmData, setSocmData] = useState({});
   const [ncrData, setNcrData] = useState({});
-  const [loading, setLoading] = useState(true); // Changed to boolean true
   const [concreteData, setConcreteData] = useState([]);
-  const [wirData, setWirData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [reportData, setReportData] = useState([]);
+  const [materialData, setMaterialData] = useState([]);
+  const [materialDataArray, setmaterialDataArray] = useState([]);
+  const [learningData, setlearningDataArray] = useState([]);
+  const [sopData, setSopData] = useState([]);
+  const [msData, setMsData] = useState([]);
+  const [reportDate, setReportDate] = useState(null);
   const { projectId } = useParams();
 
-  console.log({ projectId });
+  console.log({ reportDate });
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
       // Fetch both SOCM and NCR data in parallel
-      const [socmResponse, ncrResponse, concreteResponse, wirResponse] =
-        await Promise.all([
-          authApi.get(`client/report/socm/analytics/${projectId}`),
-          authApi.get(`client/report/ncr/analytics/${projectId}`),
-          authApi.get(`client/report/concrete/qty/${projectId}`),
-          authApi.get(`client/report/wir/analytics/${projectId}`),
-        ]);
+      const [
+        socmResponse,
+        ncrResponse,
+        concreteResponse,
+        reportResponse,
+        materialResponse,
+        learningResponse,
+        sopResponse,
+        msResponse,
+      ] = await Promise.all([
+        authApi.get(`client/report/socm/analytics/${projectId}`),
+        authApi.get(`client/report/ncr/analytics/${projectId}`),
+        authApi.get(`client/report/concrete/qty/${projectId}`),
+        authApi.get(`client/report/wir/analytics/${projectId}`),
+        authApi.get(`client/report/material/analytics/${projectId}`),
+        authApi.get(`client/report/learning/analytics/${projectId}`),
+        authApi.get(`client/report/sop/itp/analytics/${reportData}`),
+        authApi.get(`client/report/ms/analytics`),
+      ]);
 
-      console.log({ socmResponse, ncrResponse });
+      console.log({
+        socmResponse,
+        ncrResponse,
+        reportResponse,
+        materialResponse,
+        learningResponse,
+      });
 
       if (socmResponse?.success) {
         setSocmData(socmResponse.data);
@@ -38,8 +62,21 @@ const ProjectDashboardProvider = ({ children }) => {
       if (concreteResponse?.success) {
         setConcreteData(concreteResponse?.data);
       }
-      if (wirResponse?.success) {
-        setWirData(wirResponse?.data);
+      if (reportResponse?.success) {
+        setReportData(reportResponse?.data.reportCounts);
+      }
+      if (materialResponse?.success) {
+        setMaterialData(materialResponse?.data);
+        setmaterialDataArray(materialResponse?.data.materials);
+      }
+      if (learningResponse?.success) {
+        setlearningDataArray(learningResponse.data);
+      }
+      if (sopResponse?.success) {
+        setSopData(sopResponse.data);
+      }
+      if (msResponse?.success) {
+        setMsData(msResponse.data);
       }
     } catch (error) {
       console.log(error);
@@ -61,6 +98,20 @@ const ProjectDashboardProvider = ({ children }) => {
     loading,
     concreteData,
     setConcreteData,
+    reportData,
+    setReportData,
+    materialData,
+    setMaterialData,
+    materialDataArray,
+    setmaterialDataArray,
+    learningData,
+    setlearningDataArray,
+    sopData,
+    setSopData,
+    msData,
+    setMsData,
+    reportDate,
+    setReportDate,
   };
 
   return (
