@@ -19,7 +19,7 @@ const ProjectDashboardProvider = ({ children }) => {
   const [reportDate, setReportDate] = useState(null);
   const { projectId } = useParams();
 
-  console.log({ projectId });
+  console.log({ reportDate });
 
   const fetchDashboardData = async () => {
     setLoading(true);
