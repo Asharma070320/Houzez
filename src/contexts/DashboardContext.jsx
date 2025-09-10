@@ -387,7 +387,7 @@ export const DashboardProvider = ({ children }) => {
       if (response.success) {
         const data = response.data;
         const summary = response.summary; // ✅ Directly from API
-        const training = response.trainingResults;
+        const quality = response.qualityCount;
         // Transform projects data
         const transformedProjects = projects.map((project) => {
           const projectId = project._id;
@@ -436,11 +436,9 @@ export const DashboardProvider = ({ children }) => {
               "On Hold": 0,
             },
 
-            trainings: {
-              sessions: project.trainings?.sessions || 0,
-              hours: project.trainings?.hours || 0,
-            },
-            qualityAlerts: project.qualityAlerts || 0,
+            trainings:
+              data.training.find((t) => t.projectId === projectId)
+                ?.trainingCount || 0,
           };
         });
 
@@ -451,10 +449,11 @@ export const DashboardProvider = ({ children }) => {
             totalWIRsPending: summary.totalProjects?.wir || 0,
             totalOpenSOCM: summary.totalProjects?.socm || 0,
             totalMars: summary.totalProjects?.mar || 0,
-            totalMirs: summary.totalProjects?.mir || 0, // Adjust if backend supports
+            totalMirs: summary.totalProjects?.mir || 0,
+            totalTrainings: summary.totalProjects?.training || 0, // Adjust if backend supports
           },
           projects: transformedProjects,
-          trainingCount: training,
+          qualityCount: quality,
         });
       }
     } catch (error) {
@@ -487,7 +486,7 @@ export const DashboardProvider = ({ children }) => {
         const data = response.data;
         const summary = response.summary; // ✅ use summary from API
         const project = projects.find((p) => p._id === projectId);
-        const training = response.trainingResult;
+        const quality = response.qualityCount;
         if (project) {
           const projectData = {
             id: projectId,
@@ -528,11 +527,9 @@ export const DashboardProvider = ({ children }) => {
               "On Hold": 0,
             },
 
-            trainings: {
-              sessions: project.trainings?.sessions || 0,
-              hours: project.trainings?.hours || 0,
-            },
-            qualityAlerts: project.qualityAlerts || 0,
+            trainings:
+              data.training.find((t) => t.projectId === projectId)
+                ?.trainingCount || 0,
           };
 
           setSelectedProjectData(projectData);
@@ -545,9 +542,10 @@ export const DashboardProvider = ({ children }) => {
               totalWIRsPending: summary.totalProjects?.wir || 0,
               totalOpenSOCM: summary.totalProjects?.socm || 0,
               totalMars: summary.totalProjects?.mar || 0,
-              totalMirs: summary.totalProjects?.mir || 0, // Or adjust if API gives specific alerts
+              totalMirs: summary.totalProjects?.mir || 0,
+              totalTrainings: summary.totalProjects?.training || 0, // Or adjust if API gives specific alerts
             },
-            trainingCount: training,
+            qualityCount: quality,
           }));
         }
       }

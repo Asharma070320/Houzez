@@ -18,15 +18,18 @@ const Report = () => {
     handleCardClick,
     canShowReports,
     hasIncompleteSelection,
+    clearSelections,
   } = useReport();
 
   const { user } = useAuth();
 
   useEffect(() => {
     if (user?.role === "clientadmin" && user?.companyId) {
-      handleCompanyChange(user.companyId._id);
+      if (!selectedCompany) {
+        handleCompanyChange(user.companyId._id);
+      }
     }
-  }, [user, handleCompanyChange]);
+  }, [user, handleCompanyChange, selectedCompany]);
 
   // Separate cards into regular and Project Analytics
   const getFilteredCards = () => {
@@ -119,6 +122,17 @@ const Report = () => {
             <p className="mt-1 text-sm text-red-600">{projectsError}</p>
           )}
         </div>
+        {/* Add a clear button when selections exist */}
+        {(selectedCompany || selectedProject) && (
+          <div className="flex items-end ml-auto mt-7">
+            <button
+              onClick={clearSelections}
+              className="px-4 py-2 bg-red-400 text-white rounded-md text-sm shadow-sm hover:bg-red-600 transition-colors hover:cursor-pointer"
+            >
+              Clear Selections
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Cards Section - Only show when both company and project are selected */}

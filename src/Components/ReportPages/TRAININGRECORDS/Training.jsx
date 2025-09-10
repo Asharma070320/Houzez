@@ -225,10 +225,13 @@ const Training = () => {
               <thead>
                 <tr className="border-b border-gray-200">
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Training No.
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Title
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
-                    Trainer
+                    Contributors
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Participants
@@ -261,6 +264,9 @@ const Training = () => {
                       className="border-b border-gray-100 hover:bg-gray-50"
                     >
                       <td className="py-4 px-4">
+                        {training.trainingNumber || "Not specified"}
+                      </td>
+                      <td className="py-4 px-4">
                         <div className="text-gray-900 font-medium">
                           {training.title}
                         </div>
@@ -271,7 +277,7 @@ const Training = () => {
                       <td className="py-4 px-4">
                         <div className="text-gray-900 text-sm flex items-center gap-1">
                           <User className="w-4 h-4" />
-                          {training.trainerName || "Not specified"}
+                          {training.totalContributor || "Not specified"}
                         </div>
                       </td>
                       <td className="py-4 px-4">

@@ -490,6 +490,34 @@ const TrainingDetail = ({ trainingData, onBack }) => {
               </div>
             </div>
 
+            {/* Contractor Information */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5" />
+                Contractor Details
+              </h2>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contractor Name
+                  </label>
+                  <p className="text-gray-900 mt-1">
+                    {trainingData?.contractor[0]?.contractorId?.name ||
+                      "Not specified"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Contributor Count
+                  </label>
+                  <p className="text-gray-900 mt-1 font-mono text-sm">
+                    {trainingData?.contractor[0]?.contributorCount ||
+                      "Not specified"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Training Information */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -507,10 +535,10 @@ const TrainingDetail = ({ trainingData, onBack }) => {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">
-                    Number of Trainees
+                    Number of Participants
                   </label>
                   <p className="text-gray-900 mt-1">
-                    {trainingData?.traineeCount || 0}
+                    {trainingData?.totalParticipants || 0}
                   </p>
                 </div>
               </div>

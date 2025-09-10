@@ -116,12 +116,12 @@ const ClientDashboard = () => {
 
       {/* Summary Cards */}
       <div className="flex flex-wrap gap-4">
-        <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+        {/* <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalProjects}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total Projects</div>
-        </div>
+        </div> */}
 
         <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
@@ -160,9 +160,15 @@ const ClientDashboard = () => {
 
         <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
-            {dashboardData.trainingCount || 0}
+            {dashboardData.summary.totalTrainings || 0}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total Trainings</div>
+        </div>
+        <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+          <div className="text-3xl font-bold text-gray-900">
+            {dashboardData?.qualityCount || 0}
+          </div>
+          <div className="text-sm text-gray-600 mt-1">Quality</div>
         </div>
       </div>
 

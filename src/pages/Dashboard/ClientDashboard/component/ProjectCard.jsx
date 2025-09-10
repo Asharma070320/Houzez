@@ -649,6 +649,8 @@
 import React from "react";
 
 const ProjectCard = ({ project }) => {
+  console.log({ project });
+
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
       case "open":
@@ -743,7 +745,9 @@ const ProjectCard = ({ project }) => {
         <h3 className="text-base font-bold text-gray-900 mb-1">
           {project.name}
         </h3>
-        <p className="text-xs text-gray-600 mb-2">{project.location}</p>
+        <p className="text-xs text-gray-600 mb-2 whitespace-nowrap overflow-hidden text-ellipsis">
+          {project.location}
+        </p>
         {project.inspector && (
           <p className="text-xs text-gray-600 mb-2">{project.inspector}</p>
         )}
@@ -803,24 +807,23 @@ const ProjectCard = ({ project }) => {
 
       {/* Bottom Metrics */}
       <div className="border-t border-gray-200 pt-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex">
           {/* Trainings */}
-          {project.trainings && (
-            <div className="bg-blue-50 rounded-lg p-2 text-center border border-blue-200">
-              <div className="text-xs font-semibold text-blue-700 mb-1">
-                Trainings
-              </div>
-              <div className="text-sm font-bold text-blue-900">
-                {project.trainings.sessions || 0}
-              </div>
-              <div className="text-xs text-blue-600">
-                {project.trainings.hours || 0}h
-              </div>
+
+          <div className="bg-blue-50 rounded-lg p-2 w-xl text-center border border-blue-200">
+            <div className="text-xs font-semibold text-blue-700 mb-1">
+              Trainings
             </div>
-          )}
+            <div className="text-sm font-bold text-blue-900 p-2">
+              {project.trainings || 0}
+            </div>
+            {/* <div className="text-xs text-blue-600">
+                {project.trainings.hours || 0}h
+              </div> */}
+          </div>
 
           {/* Quality Alerts */}
-          <div className="bg-red-50 rounded-lg p-2 text-center border border-red-200">
+          {/* <div className="bg-red-50 rounded-lg p-2 text-center border border-red-200">
             <div className="text-xs font-semibold text-red-700 mb-1">
               Quality Alerts
             </div>
@@ -828,7 +831,7 @@ const ProjectCard = ({ project }) => {
               {project.qualityAlerts || 0}
             </div>
             <div className="text-xs text-red-600">Total</div>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
