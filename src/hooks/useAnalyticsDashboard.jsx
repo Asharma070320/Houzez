@@ -4,7 +4,6 @@ import { toast } from "react-hot-toast";
 import { useParams } from "react-router";
 
 const useAnalytics = () => {
-  // const { projectId } = useParams();
   const analyticsCtx = useAnalyticsDashboard();
 
   const {
@@ -19,6 +18,7 @@ const useAnalytics = () => {
     updateFilter,
     resetFilters,
     clearError,
+    searchWithFilters, // New function from context
   } = analyticsCtx;
 
   // UI State
@@ -32,21 +32,21 @@ const useAnalytics = () => {
 
   // Extract unique values for dropdown options
   const getUniqueCompanies = () => {
-    const companies = allProjects
+    const companies = projects
       .map((p) => p.company?.companyName)
       .filter(Boolean);
     return [...new Set(companies)];
   };
 
   const getUniqueLocations = () => {
-    const locations = allProjects
-      .map((p) => p.location?.address)
-      .filter(Boolean);
+    const locations = projects.flatMap(
+      (project) => project.configs?.map((config) => config.towerName) || []
+    );
     return [...new Set(locations)];
   };
 
   const getUniqueSubLocations = () => {
-    const subLocations = allProjects.flatMap(
+    const subLocations = projects.flatMap(
       (project) =>
         project.configs?.flatMap(
           (config) =>
@@ -59,7 +59,7 @@ const useAnalytics = () => {
   };
 
   const getUniqueContributors = () => {
-    const contributors = allProjects.flatMap(
+    const contributors = projects.flatMap(
       (project) =>
         project.contributors?.map(
           (contributor) => `${contributor.firstName} ${contributor.lastName}`
@@ -69,7 +69,7 @@ const useAnalytics = () => {
   };
 
   const getUniqueInspectors = () => {
-    const inspectors = allProjects.flatMap(
+    const inspectors = projects.flatMap(
       (project) =>
         project.inspectors?.map(
           (inspector) => `${inspector.firstName} ${inspector.lastName}`
@@ -79,22 +79,15 @@ const useAnalytics = () => {
   };
 
   const getUniqueContractors = () => {
-    const contractors = allProjects.flatMap(
+    const contractors = projects.flatMap(
       (project) =>
         project.contractors?.map((contractor) => contractor.name) || []
     );
     return [...new Set(contractors)];
   };
 
-  const getUniqueTowerNames = () => {
-    const towerNames = allProjects.flatMap(
-      (project) => project.configs?.map((config) => config.towerName) || []
-    );
-    return [...new Set(towerNames)];
-  };
-
   const getUniqueFloorNames = () => {
-    const floorNames = allProjects.flatMap(
+    const floorNames = projects.flatMap(
       (project) =>
         project.configs?.flatMap(
           (config) =>
@@ -106,17 +99,17 @@ const useAnalytics = () => {
   };
 
   const getUniqueProjectTypes = () => {
-    const projectTypes = allProjects.map((p) => p.projectType).filter(Boolean);
+    const projectTypes = projects.map((p) => p.projectType).filter(Boolean);
     return [...new Set(projectTypes)];
   };
 
   const getUniqueStatuses = () => {
-    const statuses = allProjects.map((p) => p.status).filter(Boolean);
+    const statuses = projects.map((p) => p.status).filter(Boolean);
     return [...new Set(statuses)];
   };
 
   const getUniqueZipcodes = () => {
-    const zipcodes = allProjects.map((p) => p.zipcode).filter(Boolean);
+    const zipcodes = projects.map((p) => p.zipcode).filter(Boolean);
     return [...new Set(zipcodes)];
   };
 
@@ -125,8 +118,6 @@ const useAnalytics = () => {
     if (projects && projects.length > 0) {
       // Transform project data into table rows
       const processedData = projects.flatMap((project) => {
-        // For each project, create table rows based on its structure
-        // This is a simplified example - you might need to adjust based on your actual data structure
         return (
           project.configs?.flatMap((config) =>
             config.projectStructures?.map((structure) => ({
@@ -156,7 +147,7 @@ const useAnalytics = () => {
 
       setTableData(processedData);
 
-      // Calculate status counts (placeholder - you'll need real data for this)
+      // Calculate status counts
       const counts = {
         open: projects.filter((p) => p.status === "active").length,
         completed: projects.filter((p) => p.status === "completed").length,
@@ -170,20 +161,21 @@ const useAnalytics = () => {
     }
   }, [projects]);
 
-  // Handle filter changes
+  // Handle filter changes (doesn't trigger API call automatically)
   const handleFilterChange = (filterName, value) => {
     updateFilter(filterName, value);
   };
 
-  // Handle search with current filters
+  // Handle search with current filters (triggers API call)
   const handleSearch = async () => {
+    console.log("handleSearch called with filters:", filters);
+
     try {
       setLoading(true);
       clearError();
 
-      // You might want to implement actual filtering logic here
-      // For now, we'll just refetch the data
-      await fetchDashboardData();
+      // Use the new searchWithFilters function that sends all filters as API params
+      await searchWithFilters();
 
       toast.success("Filters applied successfully");
     } catch (error) {
@@ -195,9 +187,17 @@ const useAnalytics = () => {
   };
 
   // Handle reset filters
-  const handleReset = () => {
+  const handleReset = async () => {
     resetFilters();
-    toast.success("Filters reset successfully");
+
+    // After resetting filters, fetch data without filters
+    try {
+      await fetchDashboardData();
+      toast.success("Filters reset successfully");
+    } catch (error) {
+      console.error("Error resetting filters:", error);
+      toast.error("Failed to reset filters");
+    }
   };
 
   // Refresh data
@@ -228,7 +228,7 @@ const useAnalytics = () => {
     refreshData,
     clearError,
 
-    // Utility functions
+    // Utility functions for dropdown options
     getCompanyOptions: () => [
       { value: "All", label: "All Companies" },
       ...getUniqueCompanies().map((company) => ({
@@ -274,14 +274,6 @@ const useAnalytics = () => {
       ...getUniqueContractors().map((contractor) => ({
         value: contractor,
         label: contractor,
-      })),
-    ],
-
-    getTowerOptions: () => [
-      { value: "All", label: "All Towers" },
-      ...getUniqueTowerNames().map((tower) => ({
-        value: tower,
-        label: tower,
       })),
     ],
 

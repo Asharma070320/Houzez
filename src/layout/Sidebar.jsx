@@ -132,10 +132,10 @@ const Sidebar = ({ isOpen, onClose }) => {
         </nav>
 
         {/* Logout Button - Fixed at bottom */}
-        <div className="p-2 border-t">
+        <div className="p-2 border-t border-red-500 ">
           <button
             onClick={logout}
-            className="w-full flex items-center space-x-3 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="w-full flex items-center space-x-3 px-3  text-red-600 hover:bg-red-50 rounded-lg transition-colors"
           >
             <LogOut className="w-5 h-5" />
             <span className="font-medium">Logout</span>
