@@ -2,6 +2,7 @@ import { useEffect, useCallback } from "react";
 import { ReportCtx } from "../contexts/ReportContext";
 import { authApi } from "../api/axiosConfig";
 import { useNavigate } from "react-router";
+import { useAuth } from "../contexts/AuthContext";
 
 const useReport = () => {
   const ctx = ReportCtx();
@@ -23,6 +24,9 @@ const useReport = () => {
     setErrors,
   } = ctx;
   const navigate = useNavigate();
+  const { user } = useAuth();
+  console.log("user.role", user.role);
+
   // Fetch companies
   const fetchCompanies = useCallback(async () => {
     setLoading((prev) => ({ ...prev, companies: true }));
@@ -291,6 +295,16 @@ const useReport = () => {
     },
   ];
 
+  if (user.role === "clientadmin") {
+    reportCards.push({
+      id: "projectanalytics",
+      name: "Project Analytics",
+      icon: "📋",
+      count: null,
+      color: "bg-red-200 border-red-400 text-red-700",
+    });
+  }
+
   // Handle card click
   const handleCardClick = useCallback(
     (cardId) => {
@@ -326,6 +340,9 @@ const useReport = () => {
       }
       if (cardId === "training" && selectedProject) {
         navigate(`/qms/${selectedProject}/trainingrecords`);
+      }
+      if (cardId === "projectanalytics" && selectedProject) {
+        navigate(`/qms/analyticsdashboard/${selectedProject}`);
       }
       // You can add more cases for other report cards here
     },

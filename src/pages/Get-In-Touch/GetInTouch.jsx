@@ -176,11 +176,12 @@ const GetInTouch = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                Get In Touch ({totalCount})
+                Get In Touch
+                {/* ({totalCount}) */}
               </h1>
             </div>
 
-            <div className="relative w-full sm:w-1/2 md:w-1/3">
+            {/* <div className="relative w-full sm:w-1/2 md:w-1/3">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
@@ -194,7 +195,7 @@ const GetInTouch = () => {
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-500"></div>
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
         </div>
 

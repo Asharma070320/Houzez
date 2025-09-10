@@ -387,7 +387,7 @@ export const DashboardProvider = ({ children }) => {
       if (response.success) {
         const data = response.data;
         const summary = response.summary; // ✅ Directly from API
-        const training = response.trainingResult;
+        const training = response.trainingResults;
         // Transform projects data
         const transformedProjects = projects.map((project) => {
           const projectId = project._id;
@@ -454,7 +454,7 @@ export const DashboardProvider = ({ children }) => {
             totalMirs: summary.totalProjects?.mir || 0, // Adjust if backend supports
           },
           projects: transformedProjects,
-          trainingsCount: training,
+          trainingCount: training,
         });
       }
     } catch (error) {

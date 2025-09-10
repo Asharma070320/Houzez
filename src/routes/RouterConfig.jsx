@@ -83,6 +83,12 @@ import GetInTouchContext from "../contexts/GetInTouchContext";
 import TrainingContextProvider from "../Components/ReportPages/TRAININGRECORDS/TrainingContext";
 import Faq from "../pages/FAQ/Faq";
 import FaqContext from "../contexts/FaqContext";
+import AboutUs from "../pages/AboutUs/AboutUs";
+import AnalyticsDashboard from "../pages/Report/AnalyticsDashboard";
+import AboutUsContext from "../contexts/AboutUsContext";
+import AnalyticsDashboardContextProvider, {
+  AnalyticsDashboardContext,
+} from "../contexts/AnalyticsDashboardContext";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -540,6 +546,26 @@ const RouterConfig = () => {
               <FaqContext>
                 <Faq />
               </FaqContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ABOUT_US}
+          element={
+            <ProtectedRoute>
+              <AboutUsContext>
+                <AboutUs />
+              </AboutUsContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.ANALYTICS_DASHBOARD}
+          element={
+            <ProtectedRoute>
+              <AnalyticsDashboardContextProvider>
+                <AnalyticsDashboard />
+              </AnalyticsDashboardContextProvider>
             </ProtectedRoute>
           }
         />

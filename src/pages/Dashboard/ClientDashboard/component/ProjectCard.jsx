@@ -743,6 +743,7 @@ const ProjectCard = ({ project }) => {
         <h3 className="text-base font-bold text-gray-900 mb-1">
           {project.name}
         </h3>
+        <p className="text-xs text-gray-600 mb-2">{project.location}</p>
         {project.inspector && (
           <p className="text-xs text-gray-600 mb-2">{project.inspector}</p>
         )}

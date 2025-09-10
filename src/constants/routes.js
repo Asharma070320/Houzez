@@ -48,9 +48,12 @@ export const ROUTES = {
     ACTIVITY: "/activity",
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
+    ANALYTICS_DASHBOARD: "/qms/analyticsdashboard/:projectId",
+
     MANAGE_CHECKLIST: "/manage-checklist",
     GET_IN_TOUCH: "/get-in-touch",
     FAQ: "/faq",
+    ABOUT_US: "/about-us",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -353,6 +356,20 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.FAQ,
       roles: ["superadmin"],
     },
+    {
+      id: "aboutUs",
+      label: "AboutUs",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.ABOUT_US,
+      roles: ["superadmin"],
+    },
+    // {
+    //   id: "analyticsdashboard",
+    //   label: "AnalyticsDashboard",
+    //   icon: "Users2",
+    //   path: ROUTES.PRIVATE.ANALYTICS_DASHBOARD,
+    //   roles: ["clientadmin"],
+    // },
     // {
     //   id: "payments",
     //   label: "Payments & Plans",
