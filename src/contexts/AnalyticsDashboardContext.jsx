@@ -12,7 +12,7 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
 
   const [projects, setProjects] = useState([]);
   const [filteredProjects, setFilteredProjects] = useState([]);
-
+  const [subLocation, setSubLocation] = useState();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
@@ -31,27 +31,180 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
     customFields: "All",
   });
 
-  // Fetch dashboard data
+  // Helper function to build API parameters
+  const buildApiParams = (currentFilters) => {
+    const params = {};
+
+    // Status filter
+    if (currentFilters.status !== "All Statuses") {
+      params.status = currentFilters.status;
+    }
+
+    // Severity filter
+    if (currentFilters.severity !== "All Severities") {
+      params.severity = currentFilters.severity;
+    }
+
+    // Date filters
+    if (currentFilters.dateFrom) {
+      params.from = currentFilters.dateFrom;
+    }
+
+    if (currentFilters.dateTo) {
+      params.to = currentFilters.dateTo;
+    }
+
+    // Company filter - you'll need to map company name to companyId
+    if (currentFilters.company !== "All") {
+      const companyId = findCompanyId(currentFilters.company, filteredProjects);
+      if (companyId) {
+        params.companyId = companyId;
+      }
+    }
+
+    // Location filter - you'll need to map location to locationId
+    if (currentFilters.location !== "All") {
+      const locationId = findLocationId(
+        currentFilters.location,
+        filteredProjects
+      );
+      if (locationId) {
+        params.locationId = locationId;
+      }
+    }
+
+    // Sub Location filter - you'll need to map to subLocationId
+    if (currentFilters.subLocation !== "All") {
+      // Find the sub-location ID from the projects data
+      const subLocationId = findSubLocationId(
+        currentFilters.subLocation,
+        filteredProjects
+      );
+      if (subLocationId) {
+        params.subLocationId = subLocationId;
+      }
+    }
+    // Contributor/Inspector filter - you'll need to map to contributorId/inspectorId
+    if (currentFilters.contributorInspector !== "All") {
+      params.contributorId = currentFilters.contributorInspector; // Assuming you have contributor ID
+    }
+
+    // Person seen (contractor) filter - you'll need to map to contractorId
+    if (currentFilters.personSeen !== "All") {
+      const contractorId = findContractorIdByName(
+        currentFilters.personSeen,
+        filteredProjects
+      );
+      if (contractorId) {
+        params.contractorId = contractorId;
+      }
+    }
+
+    // You can add more filters as needed based on your backend API
+    // For example:
+    // if (currentFilters.autoFail !== "All") {
+    //   params.autoFail = currentFilters.autoFail === "Yes";
+    // }
+
+    // if (currentFilters.activity !== "All") {
+    //   params.activity = currentFilters.activity;
+    // }
+
+    return params;
+  };
+  const findCompanyId = (companyName, projects) => {
+    if (companyName === "All" || !companyName) return null;
+
+    // Search through all projects and their contractors
+    for (const project of projects) {
+      if (project.company && project.company.length > 0) {
+        const company = project.company.find(
+          (c) => c.companyName === companyName
+        );
+        if (company) {
+          return company._id;
+        }
+      }
+    }
+    return null;
+  };
+  const findContractorIdByName = (contractorName, projects) => {
+    if (contractorName === "All" || !contractorName) return null;
+
+    // Search through all projects and their contractors
+    for (const project of projects) {
+      if (project.contractors && project.contractors.length > 0) {
+        const contractor = project.contractors.find(
+          (c) => c.name === contractorName
+        );
+        if (contractor) {
+          return contractor._id;
+        }
+      }
+    }
+    return null;
+  };
+
+  // Helper function to find sublocation ID
+  const findLocationId = (locationName, projects) => {
+    if (!projects || !locationName) return null;
+
+    for (const project of projects) {
+      if (project.configs) {
+        for (const config of project.configs) {
+          // config is an object, not an array
+          if (config && config.towerName === locationName) {
+            return config._id;
+          }
+        }
+      }
+    }
+    return null;
+  };
+  const findSubLocationId = (subLocationName, projects) => {
+    if (!projects || !subLocationName) return null;
+
+    for (const project of projects) {
+      if (project.configs) {
+        for (const config of project.configs) {
+          if (config.projectStructures) {
+            const foundStructure = config.projectStructures.find(
+              (structure) =>
+                `${config.towerName} - ${structure.floorName}` ===
+                subLocationName
+            );
+            if (foundStructure) {
+              return foundStructure._id;
+            }
+          }
+        }
+      }
+    }
+    return null;
+  };
+
+  // Fetch dashboard data with all filters as API parameters
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
       setError(null);
-      const params = {};
-      if (filters.status !== "All Statuses") {
-        params.status = filters.status;
-      }
-      if (filters.severity !== "All Severities") {
-        params.severity = filters.severity;
-      }
+
+      // Build API parameters from current filters
+      const params = buildApiParams(filters);
+
+      console.log("API Params:", params);
+
       const res = await authApi.get(
         `client/project/dashboard?projectId=${projectId}`,
         { params }
       );
-      console.log({ res });
+
+      console.log("API Response:", res.data); // Add this line
 
       if (res.success) {
         setProjects(res.data?.projects);
-        setFilteredProjects(res.data?.projects || []);
+        setFilteredProjects(res.data?.projects);
+        console.log({ filteredProjects });
       }
     } catch (err) {
       console.error("Error fetching analytics dashboard data:", err);
@@ -64,69 +217,24 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
       setLoading(false);
     }
   };
+
+  // Since we're now doing server-side filtering, we can simplify client-side filtering
+  // or remove it entirely and rely on the API
   const applyFilters = (projectsData, currentFilters) => {
-    let filtered = [...projectsData];
+    // If you want to keep some client-side filtering as backup or for additional filters
+    // that aren't handled by the API, you can keep this function
 
-    // Status filter
-    if (currentFilters.status !== "All Statuses") {
-      filtered = filtered.filter(
-        (project) =>
-          project.status?.toLowerCase() === currentFilters.status.toLowerCase()
-      );
-    }
-
-    // Company filter
-    if (currentFilters.company !== "All") {
-      filtered = filtered.filter(
-        (project) => project.company?.companyName === currentFilters.company
-      );
-    }
-
-    // Location filter
-    if (currentFilters.location !== "All") {
-      filtered = filtered.filter((project) =>
-        project.location?.address?.includes(currentFilters.location)
-      );
-    }
-
-    // Date range filter
-    if (currentFilters.dateFrom && currentFilters.dateTo) {
-      const fromDate = new Date(currentFilters.dateFrom);
-      const toDate = new Date(currentFilters.dateTo);
-
-      filtered = filtered.filter((project) => {
-        const projectDate = new Date(project.createdAt);
-        return projectDate >= fromDate && projectDate <= toDate;
-      });
-    }
-
-    // Sub-location filter (configs and projectStructures)
-    if (currentFilters.subLocation !== "All") {
-      filtered = filtered.filter((project) =>
-        project.configs?.some((config) =>
-          config.projectStructures?.some(
-            (structure) =>
-              structure.floorName === currentFilters.subLocation ||
-              config.towerName === currentFilters.subLocation
-          )
-        )
-      );
-    }
-
-    return filtered;
+    // For now, since we're doing server-side filtering, just return the data as-is
+    return projectsData;
   };
 
-  // Update filters
+  // Update filters and trigger API call
   const updateFilter = (filterName, value) => {
     setFilters((prev) => {
       const newFilters = {
         ...prev,
         [filterName]: value,
       };
-
-      // Apply filters immediately when they change
-      const filtered = applyFilters(projects, newFilters);
-      setFilteredProjects(filtered);
 
       return newFilters;
     });
@@ -159,10 +267,16 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
     await fetchDashboardData();
   };
 
-  // Load data on mount
+  // Manual search function to trigger API call with current filters
+  const searchWithFilters = async () => {
+    await fetchDashboardData();
+  };
+
+  // Load data on mount (initial load without filters)
   useEffect(() => {
     fetchDashboardData();
-  }, [filters]);
+  }, []); // Remove filters dependency to avoid automatic API calls on every filter change
+
   console.log({ projects });
 
   const values = {
@@ -182,6 +296,7 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
     retryFetch,
     clearError,
     filteredProjects,
+    searchWithFilters, // New function for manual search
 
     // State setters
     setProjects,
