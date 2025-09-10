@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Calendar, Filter, Search, ChevronDown } from "lucide-react";
 import useAnalytics from "../../hooks/useAnalyticsDashboard";
+import { useNavigate } from "react-router";
 
 const AnalyticsDashboard = () => {
   const {
@@ -28,6 +29,7 @@ const AnalyticsDashboard = () => {
     getActivityOptions,
     getCustomFieldsOptions,
   } = useAnalytics();
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen w-full">
       {/* Header */}
@@ -465,13 +467,16 @@ const AnalyticsDashboard = () => {
                             {row.delayedBy}
                           </td>
                           <td className="px-4 py-3 text-sm text-blue-600 hover:text-blue-800">
-                            <a
-                              href={row.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              className="hover:cursor-pointer"
+                              onClick={() => {
+                                navigate(
+                                  `/qms/analyticsdashboard/projectassessment/${row.projectId}`
+                                );
+                              }}
                             >
                               View
-                            </a>
+                            </button>
                           </td>
                         </tr>
                       ))

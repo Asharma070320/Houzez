@@ -2,8 +2,12 @@
 import { useState, useEffect } from "react";
 import { usePropertyContext } from "../../../../contexts/PropertyContext";
 import { toast } from "react-hot-toast";
+import { useParams } from "react-router";
 
 const UsersList = (companyId) => {
+  const { projectId } = useParams();
+  console.log({ projectId });
+
   const { getAllUsers, loading, setLoading } = usePropertyContext();
   const [users, setUsers] = useState([]);
   const [fetchLoading, setFetchLoading] = useState(false);

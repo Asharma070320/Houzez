@@ -89,6 +89,7 @@ import AboutUsContext from "../contexts/AboutUsContext";
 import AnalyticsDashboardContextProvider, {
   AnalyticsDashboardContext,
 } from "../contexts/AnalyticsDashboardContext";
+import ProjectAssessmentDashboard from "../pages/Report/ProjectAssessmentDashboard";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -566,6 +567,14 @@ const RouterConfig = () => {
               <AnalyticsDashboardContextProvider>
                 <AnalyticsDashboard />
               </AnalyticsDashboardContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_ASSESSMENT_DASHBOARD}
+          element={
+            <ProtectedRoute>
+              <ProjectAssessmentDashboard />
             </ProtectedRoute>
           }
         />

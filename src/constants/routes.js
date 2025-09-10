@@ -49,7 +49,8 @@ export const ROUTES = {
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
     ANALYTICS_DASHBOARD: "/qms/analyticsdashboard/:projectId",
-
+    PROJECT_ASSESSMENT_DASHBOARD:
+      "/qms/analyticsdashboard/projectassessment/:projectId",
     MANAGE_CHECKLIST: "/manage-checklist",
     GET_IN_TOUCH: "/get-in-touch",
     FAQ: "/faq",
@@ -340,7 +341,7 @@ export const getNavItems = (userRole) => {
       label: "Settings",
       icon: "Settings",
       path: ROUTES.PRIVATE.SETTINGS,
-      roles: ["superadmin"],
+      roles: ["clientadmin"],
     },
     {
       id: "getInTouch",
