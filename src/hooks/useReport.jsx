@@ -133,8 +133,13 @@ const useReport = () => {
   const handleCompanyChange = useCallback(
     (companyId) => {
       setSelectedCompany(companyId);
-      setSelectedProject(""); // Reset project selection
-      localStorage.removeItem(STORAGE_KEYS.SELECTED_PROJECT);
+
+      if (!user?.role === "clientadmin") {
+        setSelectedProject(""); // Reset project selection
+        console.log("inside company change");
+
+        localStorage.removeItem(STORAGE_KEYS.SELECTED_PROJECT);
+      }
       fetchProjects(companyId);
     },
     [setSelectedCompany, setSelectedProject, fetchProjects]
