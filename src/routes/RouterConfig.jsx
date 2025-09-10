@@ -91,6 +91,7 @@ import AnalyticsDashboardContextProvider, {
 } from "../contexts/AnalyticsDashboardContext";
 import ProjectAssessmentDashboard from "../pages/Report/ProjectAssessmentDashboard";
 import EmailCenter from "../pages/EmailCenter/EmailCenter";
+import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -583,7 +584,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.PROJECT_ASSESSMENT_DASHBOARD}
           element={
             <ProtectedRoute>
-              <ProjectAssessmentDashboard />
+              <ProjectAssessmentProvider>
+                <ProjectAssessmentDashboard />
+              </ProjectAssessmentProvider>
             </ProtectedRoute>
           }
         />
