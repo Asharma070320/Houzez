@@ -17,7 +17,7 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
     status: "All Statuses",
-    severity: "All Severities",
+    // severity: "All Severities",
     dateFrom: "",
     dateTo: "",
     company: "All",
@@ -41,9 +41,9 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
     }
 
     // Severity filter
-    if (currentFilters.severity !== "All Severities") {
-      params.severity = currentFilters.severity;
-    }
+    // if (currentFilters.severity !== "All Severities") {
+    //   params.severity = currentFilters.severity;
+    // }
 
     // Date filters
     if (currentFilters.dateFrom) {
@@ -184,7 +184,8 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
   };
 
   // Fetch dashboard data with all filters as API parameters
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (reset) => {
+    console.log({ reset });
     try {
       setLoading(true);
       setError(null);
@@ -194,18 +195,28 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
 
       console.log("API Params:", params);
 
-      const res = await authApi.get(
-        `client/project/dashboard?projectId=${projectId}`,
-        { params }
-      );
+      let url = `client/project/dashboard?projectId=${projectId}`;
 
-      console.log("API Response:", res.data); // Add this line
-
-      if (res.success) {
-        setProjects(res.data?.projects);
-        setFilteredProjects(res.data?.projects);
-        console.log({ filteredProjects });
+      if (reset) {
+        const res = await authApi.get(url);
+        if (res.success) {
+          setProjects(res.data?.projects);
+          setFilteredProjects(res.data?.projects);
+          console.log({ filteredProjects });
+        }
+      } else {
+        const res = await authApi.get(url, { params });
+        if (res.success) {
+          setProjects(res.data?.projects);
+          setFilteredProjects(res.data?.projects);
+          console.log({ filteredProjects });
+        }
       }
+
+      //   const res = await authApi.get(
+      //     `client/project/dashboard?projectId=${projectId}`,
+      //     { params }
+      //   );
     } catch (err) {
       console.error("Error fetching analytics dashboard data:", err);
       const errorMessage =
@@ -244,7 +255,7 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
   const resetFilters = () => {
     setFilters({
       status: "All Statuses",
-      severity: "All Severities",
+      //   severity: "All Severities",
       dateFrom: "",
       dateTo: "",
       company: "All",
