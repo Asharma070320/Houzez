@@ -50,6 +50,7 @@ export const ROUTES = {
     // QMS: "/qms",
     MANAGE_CHECKLIST: "/manage-checklist",
     GET_IN_TOUCH: "/get-in-touch",
+    FAQ: "/faq",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -344,6 +345,13 @@ export const getNavItems = (userRole) => {
       icon: "Users2",
       path: ROUTES.PRIVATE.GET_IN_TOUCH,
       roles: ["clientadmin", "superadmin"],
+    },
+    {
+      id: "faq",
+      label: "FAQ",
+      icon: "CircleQuestionMark",
+      path: ROUTES.PRIVATE.FAQ,
+      roles: ["superadmin"],
     },
     // {
     //   id: "payments",

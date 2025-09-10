@@ -74,12 +74,15 @@ import SettingContext from "../contexts/SettingContext";
 import ProjectDashboardContext from "../contexts/ProjectDashboardContext";
 import ProjectConfigProvider from "../contexts/ProjectConfigContext";
 import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
-import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingRecords";
+import Training from "../Components/ReportPages/TRAININGRECORDS/Training";
 import { useAuth } from "../contexts/AuthContext";
 import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
 import { DashboardProvider } from "../contexts/DashboardContext";
 import GetInTouch from "../pages/Get-In-Touch/GetInTouch";
 import GetInTouchContext from "../contexts/GetInTouchContext";
+import TrainingContextProvider from "../Components/ReportPages/TRAININGRECORDS/TrainingContext";
+import Faq from "../pages/FAQ/Faq";
+import FaqContext from "../contexts/FaqContext";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -337,9 +340,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_TRAININGRECORDS}
           element={
             <ProtectedRoute>
-              <QualityIssueContextProvider>
-                <TrainingRecords />
-              </QualityIssueContextProvider>
+              <TrainingContextProvider>
+                <Training />
+              </TrainingContextProvider>
             </ProtectedRoute>
           }
         />
@@ -527,6 +530,16 @@ const RouterConfig = () => {
               <GetInTouchContext>
                 <GetInTouch />
               </GetInTouchContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.FAQ}
+          element={
+            <ProtectedRoute>
+              <FaqContext>
+                <Faq />
+              </FaqContext>
             </ProtectedRoute>
           }
         />
