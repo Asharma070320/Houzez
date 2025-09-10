@@ -90,6 +90,7 @@ import AnalyticsDashboardContextProvider, {
   AnalyticsDashboardContext,
 } from "../contexts/AnalyticsDashboardContext";
 import ProjectAssessmentDashboard from "../pages/Report/ProjectAssessmentDashboard";
+import EmailCenter from "../pages/EmailCenter/EmailCenter";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -547,6 +548,14 @@ const RouterConfig = () => {
               <FaqContext>
                 <Faq />
               </FaqContext>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.EMAIL_CENTER}
+          element={
+            <ProtectedRoute>
+              <EmailCenter />
             </ProtectedRoute>
           }
         />

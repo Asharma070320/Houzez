@@ -16,8 +16,8 @@ const useAnalytics = () => {
     setError,
     fetchDashboardData,
     updateFilter,
-    resetFilters,
     clearError,
+    resetFilters,
     searchWithFilters, // New function from context
   } = analyticsCtx;
 
@@ -190,14 +190,14 @@ const useAnalytics = () => {
   const handleReset = async () => {
     resetFilters();
 
-    // After resetting filters, fetch data without filters
     try {
-      await fetchDashboardData();
+      await fetchDashboardData(true);
       toast.success("Filters reset successfully");
     } catch (error) {
       console.error("Error resetting filters:", error);
       toast.error("Failed to reset filters");
     }
+    // After resetting filters, fetch data without filters
   };
 
   // Refresh data

@@ -95,7 +95,7 @@ const AnalyticsDashboard = () => {
                 <div className="relative">
                   <input
                     type="date"
-                    value={filters.dateFrom}
+                    value={filters?.dateFrom}
                     onChange={(e) =>
                       handleFilterChange("dateFrom", e.target.value)
                     }
@@ -334,7 +334,7 @@ const AnalyticsDashboard = () => {
                       <option>inactive</option>
                     </select>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  {/* <div className="flex items-center space-x-2">
                     <span className="text-sm text-gray-700">Severity:</span>
                     <select
                       value={filters.severity}
@@ -348,7 +348,7 @@ const AnalyticsDashboard = () => {
                       <option>Medium</option>
                       <option>Low</option>
                     </select>
-                  </div>
+                  </div> */}
                 </div>
                 <div className="flex items-center space-x-2">
                   <button

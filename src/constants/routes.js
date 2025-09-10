@@ -55,6 +55,7 @@ export const ROUTES = {
     GET_IN_TOUCH: "/get-in-touch",
     FAQ: "/faq",
     ABOUT_US: "/about-us",
+    EMAIL_CENTER: "/emailCenter",
   },
   HOME: "/",
   NOT_FOUND: "*",

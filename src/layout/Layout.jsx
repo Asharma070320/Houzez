@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useLocation, useParams } from "react-router";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -10,7 +10,7 @@ const Layout = () => {
   const [isFooterExpanded, setIsFooterExpanded] = useState(false);
   const location = useLocation();
   const { projectId } = useParams();
-
+  const navigate = useNavigate();
   // Extract current section from pathname
   const currentSection = location.pathname.split("/")[1] || "dashboard";
 
@@ -49,6 +49,9 @@ const Layout = () => {
   const handleSettingsCardClick = (cardId) => {
     // You'll need to implement navigation logic here
     // This might require passing the selectedProject from context or props
+    if (cardId === "emailsection") {
+      navigate(`/emailCenter`);
+    }
     console.log(`Navigate to ${cardId}`);
   };
 
