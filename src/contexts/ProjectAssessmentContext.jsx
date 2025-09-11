@@ -9,22 +9,42 @@ const ProjectAssessmentProvider = ({ children }) => {
   const [contractors, setContractors] = useState([]);
   const [selectedContractor, setSelectedContractor] = useState(null);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const getMonthNames = () => {
+    return [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+  };
+  const [selectedMonth, setSelectedMonth] = useState(
+    getMonthNames()[new Date().getMonth()]
+  );
+
   const [monthlyScoreData, setMonthlyScoreData] = useState([]);
-  const [dashboardData, setDashboardData] = useState({
-    projectInfo: {
-      name: "The Residence Estates 63A, Gurugram",
-      location: "Sector 63A, Gurugram (HR)",
-      progress: "35%",
-      assessmentDate: "07-Mar-25",
-    },
-    overallRating: "0.0 / 10",
-    completionStats: {
-      overall: "0%",
-      onTrack: "0%",
-      delayed: "0%",
-    },
-    assessmentItems: [],
-  });
+  // const [dashboardData, setDashboardData] = useState({
+  //   projectInfo: {
+  //     name: "The Residence Estates 63A, Gurugram",
+  //     location: "Sector 63A, Gurugram (HR)",
+  //     progress: "35%",
+  //     assessmentDate: "07-Mar-25",
+  //   },
+  //   overallRating: "0.0 / 10",
+  //   completionStats: {
+  //     overall: "0%",
+  //     onTrack: "0%",
+  //     delayed: "0%",
+  //   },
+  //   assessmentItems: [],
+  // });
   const [loading, setLoading] = useState(false);
   const [contractorLoading, setContractorLoading] = useState(false);
   const { projectId } = useParams();
@@ -84,8 +104,10 @@ const ProjectAssessmentProvider = ({ children }) => {
   const handleYearChange = (year) => {
     setSelectedYear(year);
   };
+  const handleMonthChange = (month) => {
+    setSelectedMonth(month);
+  };
 
-  // Generate years for dropdown (current year and 4 years back)
   const getAvailableYears = () => {
     const currentYear = new Date().getFullYear();
     const years = [];
@@ -96,22 +118,6 @@ const ProjectAssessmentProvider = ({ children }) => {
   };
 
   // Get month names for chart labels
-  const getMonthNames = () => {
-    return [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-  };
 
   // Process monthly data for chart
   const getProcessedMonthlyData = () => {
@@ -124,29 +130,29 @@ const ProjectAssessmentProvider = ({ children }) => {
   };
 
   // Calculate overall metrics from monthly data
-  const calculateOverallMetrics = () => {
-    if (!monthlyScoreData.length) return;
+  // const calculateOverallMetrics = () => {
+  //   if (!monthlyScoreData.length) return;
 
-    const totalScore = monthlyScoreData.reduce(
-      (sum, item) => sum + (item.finalScore || 0),
-      0
-    );
-    const averageScore = totalScore / monthlyScoreData.length;
-    const completedMonths = monthlyScoreData.filter(
-      (item) => item.finalScore > 0
-    ).length;
-    const completionRate = (completedMonths / monthlyScoreData.length) * 100;
+  //   const totalScore = monthlyScoreData.reduce(
+  //     (sum, item) => sum + (item.finalScore || 0),
+  //     0
+  //   );
+  //   const averageScore = totalScore / monthlyScoreData.length;
+  //   const completedMonths = monthlyScoreData.filter(
+  //     (item) => item.finalScore > 0
+  //   ).length;
+  //   const completionRate = (completedMonths / monthlyScoreData.length) * 100;
 
-    setDashboardData((prev) => ({
-      ...prev,
-      overallRating: `${averageScore.toFixed(1)} / 10`,
-      completionStats: {
-        overall: `${completionRate.toFixed(0)}%`,
-        onTrack: `${Math.max(0, completionRate - 20).toFixed(0)}%`,
-        delayed: `${Math.min(20, 100 - completionRate).toFixed(0)}%`,
-      },
-    }));
-  };
+  //   setDashboardData((prev) => ({
+  //     ...prev,
+  //     overallRating: `${averageScore.toFixed(1)} / 10`,
+  //     completionStats: {
+  //       overall: `${completionRate.toFixed(0)}%`,
+  //       onTrack: `${Math.max(0, completionRate - 20).toFixed(0)}%`,
+  //       delayed: `${Math.min(20, 100 - completionRate).toFixed(0)}%`,
+  //     },
+  //   }));
+  // };
 
   // Fetch contractors on component mount
   useEffect(() => {
@@ -158,26 +164,29 @@ const ProjectAssessmentProvider = ({ children }) => {
     if (selectedContractor) {
       fetchMonthlyScoreData();
     }
-  }, [selectedContractor, selectedYear, projectId]);
+  }, [selectedContractor, selectedYear, projectId, selectedMonth]);
 
   // Calculate metrics when monthly data changes
-  useEffect(() => {
-    calculateOverallMetrics();
-  }, [monthlyScoreData]);
+  // useEffect(() => {
+  //   calculateOverallMetrics();
+  // }, [monthlyScoreData]);
 
   const values = {
     contractors,
     selectedContractor,
     selectedYear,
+    selectedMonth,
     monthlyScoreData,
-    dashboardData,
+    // dashboardData,
     loading,
     contractorLoading,
     handleContractorChange,
     handleYearChange,
+    handleMonthChange,
     getAvailableYears,
     getProcessedMonthlyData,
-    setDashboardData,
+    //setDashboardData,
+    getMonthNames,
   };
 
   return (

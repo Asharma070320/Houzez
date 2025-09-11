@@ -138,21 +138,21 @@
 //     10;
 
 //   // Bar chart data for rating by criteria
-//   const ratingChartData = {
-//     labels: dashboardData.assessmentItems.map((item) =>
-//       item.item.split(" ").slice(0, 2).join(" ")
-//     ),
-//     datasets: [
-//       {
-//         label: "Rating",
-//         data: dashboardData.assessmentItems.map((item) => item.rating),
-//         backgroundColor: "rgba(71, 85, 105, 0.8)",
-//         borderColor: "rgba(71, 85, 105, 1)",
-//         borderWidth: 1,
-//         borderRadius: 4,
-//       },
-//     ],
-//   };
+// const ratingChartData = {
+//   labels: dashboardData.assessmentItems.map((item) =>
+//     item.item.split(" ").slice(0, 2).join(" ")
+//   ),
+//   datasets: [
+//     {
+//       label: "Rating",
+//       data: dashboardData.assessmentItems.map((item) => item.rating),
+//       backgroundColor: "rgba(71, 85, 105, 0.8)",
+//       borderColor: "rgba(71, 85, 105, 1)",
+//       borderWidth: 1,
+//       borderRadius: 4,
+//     },
+//   ],
+// };
 
 //   const ratingChartOptions = {
 //     responsive: true,
@@ -606,18 +606,22 @@ const ProjectAssessmentDashboard = () => {
     contractors,
     selectedContractor,
     selectedYear,
+    selectedMonth,
     monthlyScoreData,
-    dashboardData,
+    // dashboardData,
     loading,
     contractorLoading,
     handleContractorChange,
     handleYearChange,
+    handleMonthChange,
+    getMonthNames,
     getAvailableYears,
     getProcessedMonthlyData,
   } = useProjectAssessmentContext();
 
   const [contractorDropdownOpen, setContractorDropdownOpen] = useState(false);
   const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
+  const [monthDropdownOpen, setMonthDropdownOpen] = useState(false);
 
   // Mock assessment items data (you can replace this with API data later)
   const assessmentItems = [
@@ -701,10 +705,10 @@ const ProjectAssessmentDashboard = () => {
   ];
 
   // Calculate cumulative rating
-  const cumulativeRating =
-    (assessmentItems.reduce((sum, item) => sum + item.totalScore, 0) /
-      assessmentItems.reduce((sum, item) => sum + item.weightage * 10, 0)) *
-    10;
+  // const cumulativeRating =
+  //   (assessmentItems.reduce((sum, item) => sum + item.totalScore, 0) /
+  //     assessmentItems.reduce((sum, item) => sum + item.weightage * 10, 0)) *
+  //   10;
 
   // Bar chart data for rating by criteria
   const ratingChartData = {
@@ -794,10 +798,10 @@ const ProjectAssessmentDashboard = () => {
     ],
   };
 
-  const handleDownloadPDF = () => {
-    console.log("Downloading PDF report...");
-    // Implement PDF download functionality
-  };
+  // const handleDownloadPDF = () => {
+  //   console.log("Downloading PDF report...");
+  //   // Implement PDF download functionality
+  // };
 
   if (contractorLoading) {
     return (
@@ -911,31 +915,57 @@ const ProjectAssessmentDashboard = () => {
               )}
             </div>
           </div>
+          {/* Month Dropdown */}
+          <div className="relative">
+            <label className="block text-sm text-gray-600 mb-1">
+              Select Month
+            </label>
+            <div className="relative">
+              <button
+                onClick={() => setMonthDropdownOpen(!monthDropdownOpen)}
+                className="w-full bg-white border border-gray-300 rounded-md px-3 py-2 text-left text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <span className="block truncate">{selectedMonth}</span>
+                <ChevronDown className="absolute right-2 top-2.5 h-4 w-4 text-gray-400" />
+              </button>
+
+              {monthDropdownOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-white shadow-lg border border-gray-300 rounded-md py-1 max-h-60 overflow-y-auto">
+                  {getMonthNames().map((month) => (
+                    <button
+                      key={month}
+                      onClick={() => {
+                        handleMonthChange(month);
+                        setMonthDropdownOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                    >
+                      {month}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Project Info */}
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Name
             </label>
-            <p className="text-sm font-medium text-gray-800">
-              {dashboardData.projectInfo.name}
-            </p>
+            <p className="text-sm font-medium text-gray-800">Name Here</p>
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Location
             </label>
-            <p className="text-sm font-medium text-gray-800">
-              {dashboardData.projectInfo.location}
-            </p>
+            <p className="text-sm font-medium text-gray-800">Location Here</p>
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Progress %
             </label>
-            <p className="text-sm font-medium text-gray-800">
-              {dashboardData.projectInfo.progress}
-            </p>
+            <p className="text-sm font-medium text-gray-800">0%</p>
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">
@@ -943,9 +973,7 @@ const ProjectAssessmentDashboard = () => {
             </label>
             <div className="flex items-center space-x-2">
               <Calendar className="w-4 h-4 text-gray-500" />
-              <p className="text-sm font-medium text-gray-800">
-                {dashboardData.projectInfo.assessmentDate}
-              </p>
+              <p className="text-sm font-medium text-gray-800">Date</p>
             </div>
           </div>
         </div>
@@ -980,7 +1008,7 @@ const ProjectAssessmentDashboard = () => {
                 Overall Rating
               </h3>
               <div className="text-4xl font-bold text-blue-600 mb-2">
-                {dashboardData.overallRating}
+                0.0/10
               </div>
               <div className="flex items-center justify-center space-x-1">
                 <TrendingUp className="w-4 h-4 text-green-500" />
@@ -995,9 +1023,7 @@ const ProjectAssessmentDashboard = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-4">
                 Completion
               </h3>
-              <div className="text-4xl font-bold text-green-600 mb-2">
-                {dashboardData.completionStats.overall}
-              </div>
+              <div className="text-4xl font-bold text-green-600 mb-2">10%</div>
               <div className="text-sm text-gray-600">Overall Tasks</div>
             </div>
 
@@ -1005,9 +1031,7 @@ const ProjectAssessmentDashboard = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-4">
                 On Track
               </h3>
-              <div className="text-4xl font-bold text-yellow-600 mb-2">
-                {dashboardData.completionStats.onTrack}
-              </div>
+              <div className="text-4xl font-bold text-yellow-600 mb-2">0%</div>
               <div className="text-sm text-gray-600">Tasks on Schedule</div>
             </div>
 
@@ -1015,9 +1039,7 @@ const ProjectAssessmentDashboard = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-4">
                 Delayed
               </h3>
-              <div className="text-4xl font-bold text-red-600 mb-2">
-                {dashboardData.completionStats.delayed}
-              </div>
+              <div className="text-4xl font-bold text-red-600 mb-2">10%</div>
               <div className="text-sm text-gray-600">Overdue Tasks</div>
             </div>
           </div>
@@ -1121,50 +1143,50 @@ const ProjectAssessmentDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {assessmentItems.map((item, index) => (
-                    <tr
-                      key={item.id}
-                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.id}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">
-                        {item.item}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.threshold}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.planned}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.achieved}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                            parseFloat(item.performance) >= 90
-                              ? "bg-green-100 text-green-800"
-                              : parseFloat(item.performance) >= 70
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {item.performance}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
-                        {item.rating}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {item.weightage}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
-                        {item.totalScore}
-                      </td>
-                    </tr>
-                  ))}
+                  {/* {assessmentItems.map((item, index) => ( */}
+                  <tr
+                    // key={item.id}
+                    className={2 % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {/* {item.id} */}1
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {/* {item.item} */}itme name
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {/* {item.threshold} */}100%
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {/* {item.planned} */} 12
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {/* {item.achieved} */}6
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                          parseFloat(100) >= 90
+                            ? "bg-green-100 text-green-800"
+                            : parseFloat(100) >= 70
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {/* {item.performance} */}100%
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                      {/* {item.rating} */}12
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {/* {item.weightage} */}20
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                      {/* {item.totalScore} */}59
+                    </td>
+                  </tr>
+                  {/* ))} */}
                   <tr className="bg-blue-50 border-t-2 border-blue-200">
                     <td
                       colSpan="8"
@@ -1173,7 +1195,7 @@ const ProjectAssessmentDashboard = () => {
                       Cumulative Rating
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-blue-600">
-                      {cumulativeRating.toFixed(1)}
+                      {/* {cumulativeRating.toFixed(1)} */}5.6
                     </td>
                   </tr>
                 </tbody>
