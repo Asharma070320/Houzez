@@ -107,7 +107,7 @@ const ClientDashboard = () => {
           />
           <button
             onClick={handleDateRangeChange}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="border border-red-500 text-black hover:bg-red-600 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             Apply
           </button>
@@ -144,21 +144,21 @@ const ClientDashboard = () => {
           <div className="text-sm text-gray-600 mt-1">Total SOCM</div>
         </div>
 
-        <div className="bg-green-100 p-4 rounded-lg text-center border flex-1 min-w-[150px]">
+        <div className="bg-green-100 p-4 rounded-lg text-center  flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalMars}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total MARs</div>
         </div>
 
-        <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+        <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalMirs}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total MIRs</div>
         </div>
 
-        <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+        <div className="bg-red-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalTrainings || 0}
           </div>
