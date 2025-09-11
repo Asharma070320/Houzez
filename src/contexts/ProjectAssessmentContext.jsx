@@ -164,7 +164,7 @@ const ProjectAssessmentProvider = ({ children }) => {
     if (selectedContractor) {
       fetchMonthlyScoreData();
     }
-  }, [selectedContractor, selectedYear, projectId, selectedMonth]);
+  }, [selectedContractor, selectedYear, projectId]);
 
   // Calculate metrics when monthly data changes
   // useEffect(() => {
