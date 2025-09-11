@@ -388,9 +388,9 @@ const AnalyticsDashboard = () => {
                       <th className="px-3 py-3 text-left text-sm font-medium text-gray-700">
                         Project
                       </th>
-                      <th className="px-3 py-3 text-left text-sm font-medium text-gray-700">
+                      {/* <th className="px-3 py-3 text-left text-sm font-medium text-gray-700">
                         #
-                      </th>
+                      </th> */}
                       <th className="px-3 py-3 text-left text-sm font-medium text-gray-700">
                         QMS/Checklist
                       </th>
@@ -434,9 +434,9 @@ const AnalyticsDashboard = () => {
                           <td className="px-4 py-3 text-sm text-gray-900">
                             {row.project}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900">
+                          {/* <td className="px-4 py-3 text-sm text-gray-900">
                             {index + 1}
-                          </td>
+                          </td> */}
                           <td className="px-4 py-3 text-sm text-gray-900">
                             N/A
                           </td>
