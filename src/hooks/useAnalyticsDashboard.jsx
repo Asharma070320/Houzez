@@ -29,6 +29,7 @@ const useAnalytics = () => {
     overDue: 0,
     closed: 0,
   });
+  const [isLocationSelected, setIsLocationSelected] = useState(false);
 
   // Extract unique values for dropdown options
   const getUniqueCompanies = () => {
@@ -189,6 +190,7 @@ const useAnalytics = () => {
   // Handle reset filters
   const handleReset = async () => {
     resetFilters();
+    setIsLocationSelected(false);
 
     try {
       await fetchDashboardData(true);
@@ -220,6 +222,8 @@ const useAnalytics = () => {
     // State
     loading,
     error,
+    isLocationSelected,
+    setIsLocationSelected,
 
     // Actions
     handleFilterChange,
