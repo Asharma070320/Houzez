@@ -52,6 +52,9 @@ const Layout = () => {
     if (cardId === "emailsection") {
       navigate(`/emailCenter`);
     }
+    if (cardId === "settings") {
+      navigate(`/settings`);
+    }
     console.log(`Navigate to ${cardId}`);
   };
 
