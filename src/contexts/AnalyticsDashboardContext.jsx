@@ -86,7 +86,13 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
     }
     // Contributor/Inspector filter - you'll need to map to contributorId/inspectorId
     if (currentFilters.contributorInspector !== "All") {
-      params.contributorId = currentFilters.contributorInspector; // Assuming you have contributor ID
+      const contributorId = findContributorId(
+        currentFilters.contributorInspector,
+        filteredProjects
+      );
+      if (contributorId) {
+        params.userId = contributorId;
+      }
     }
 
     // Person seen (contractor) filter - you'll need to map to contractorId
@@ -155,6 +161,27 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
           // config is an object, not an array
           if (config && config.towerName === locationName) {
             return config._id;
+          }
+        }
+      }
+    }
+    return null;
+  };
+  const findContributorId = (contributorName, projects) => {
+    if (!projects || !contributorName) return null;
+
+    for (const project of projects) {
+      if (project.contributors) {
+        for (const contributors of project.contributors) {
+          // config is an object, not an array
+          const contributor = project.contributors.find(
+            (c) =>
+              `${c.firstName} ${c.lastName}` === contributorName ||
+              c.firstName === contributorName
+          );
+          if (contributor) {
+            console.log("contributors._id", contributors._id);
+            return contributors._id;
           }
         }
       }

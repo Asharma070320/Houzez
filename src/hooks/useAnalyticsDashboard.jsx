@@ -115,40 +115,116 @@ const useAnalytics = () => {
   };
 
   // Process projects data for table display
+  // Modified section of useAnalytics hook - replace the existing useEffect that processes projects data
+
+  // useEffect(() => {
+  //   if (projects && projects.length > 0) {
+  //     // Transform project data into table rows with Cartesian product for assignedTo
+  //     const processedData = projects.flatMap((project) => {
+  //       // Get all contributors for this project
+  //       const contributors =
+  //         project.contributors && project.contributors.length > 0
+  //           ? project.contributors
+  //           : [null]; // Use null for projects with no contributors
+  //       const contractors =
+  //         project.contractors && project.contractors.length > 0
+  //           ? project.contractors
+  //           : [null];
+  //       // Create Cartesian product: each config × each structure × each contributor
+  //       return (
+  //         project.configs?.flatMap(
+  //           (config) =>
+  //             config.projectStructures?.flatMap((structure) =>
+  //               contributors.map((contributor) => ({
+  //                 project: project.name,
+  //                 projectId: project._id,
+  //                 config: config.towerName,
+  //                 structure: structure.floorName,
+  //                 location: project.location?.address,
+  //                 subLocation: `${config.towerName} - ${structure.floorName}`,
+  //                 date: project.createdAt,
+  //                 creator: `${project.user?.firstName} ${project.user?.lastName}`,
+  //                 assignedTo: contributor
+  //                   ? `${contributor.firstName} ${contributor.lastName}`
+  //                   : "Not assigned",
+  //                 assignedToId: contributor?._id || null,
+  //                 contractor: contractor ? contractor.name : "No contractor",
+  //                 status: project.status,
+  //                 dueDate: "N/A", // You might need to calculate this
+  //                 delayedBy: "N/A", // You might need to calculate this
+  //                 link: `/projects/${project._id}`,
+  //               }))
+  //             ) || []
+  //         ) || []
+  //       );
+  //     });
+
+  //     setTableData(processedData);
+
+  //     // Calculate status counts (this remains the same as it's based on projects, not the expanded rows)
+  //     const counts = {
+  //       open: projects.filter((p) => p.status === "active").length,
+  //       completed: projects.filter((p) => p.status === "completed").length,
+  //       overDue: projects.filter((p) => p.status === "overdue").length,
+  //       closed: projects.filter((p) => p.status === "closed").length,
+  //     };
+  //     setStatusCounts(counts);
+  //   } else {
+  //     setTableData([]);
+  //     setStatusCounts({ open: 0, completed: 0, overDue: 0, closed: 0 });
+  //   }
+  // }, [projects]);
   useEffect(() => {
     if (projects && projects.length > 0) {
-      // Transform project data into table rows
+      // Transform project data into table rows with Cartesian product for assignedTo
       const processedData = projects.flatMap((project) => {
+        // Get all contributors for this project
+        const contributors =
+          project.contributors && project.contributors.length > 0
+            ? project.contributors
+            : [null]; // Use null for projects with no contributors
+
+        // Get all contractors for this project
+        const contractors =
+          project.contractors && project.contractors.length > 0
+            ? project.contractors
+            : [null]; // Use null for projects with no contractors
+
+        // Create Cartesian product: each config × each structure × each contributor × each contractor
         return (
-          project.configs?.flatMap((config) =>
-            config.projectStructures?.map((structure) => ({
-              project: project.name,
-              projectId: project._id,
-              config: config.towerName,
-              structure: structure.floorName,
-              location: project.location?.address,
-              subLocation: `${config.towerName} - ${structure.floorName}`,
-              date: project.createdAt,
-              creator: `${project.user?.firstName} ${project.user?.lastName}`,
-              assignedTo:
-                project.contributors?.length > 0
-                  ? project.contributors
-                      .map((c) => `${c.firstName} ${c.lastName}`)
-                      .join(", ")
-                  : "Not assigned",
-              contractor: project.contractors?.[0]?.name || "No contractor",
-              status: project.status,
-              dueDate: "N/A", // You might need to calculate this
-              delayedBy: "N/A", // You might need to calculate this
-              link: `/projects/${project._id}`,
-            }))
+          project.configs?.flatMap(
+            (config) =>
+              config.projectStructures?.flatMap((structure) =>
+                contributors.flatMap((contributor) =>
+                  contractors.map((contractor) => ({
+                    project: project.name,
+                    projectId: project._id,
+                    config: config.towerName,
+                    structure: structure.floorName,
+                    location: project.location?.address,
+                    subLocation: `${config.towerName} - ${structure.floorName}`,
+                    date: project.createdAt,
+                    creator: `${project.user?.firstName} ${project.user?.lastName}`,
+                    assignedTo: contributor
+                      ? `${contributor.firstName} ${contributor.lastName}`
+                      : "Not assigned",
+                    assignedToId: contributor?._id || null,
+                    contractor: contractor ? contractor.name : "No contractor",
+                    contractorId: contractor?._id || null, // Add contractor ID for filtering
+                    status: project.status,
+                    dueDate: "N/A", // You might need to calculate this
+                    delayedBy: "N/A", // You might need to calculate this
+                    link: `/projects/${project._id}`,
+                  }))
+                )
+              ) || []
           ) || []
         );
       });
 
       setTableData(processedData);
 
-      // Calculate status counts
+      // Calculate status counts (this remains the same as it's based on projects, not the expanded rows)
       const counts = {
         open: projects.filter((p) => p.status === "active").length,
         completed: projects.filter((p) => p.status === "completed").length,
@@ -161,7 +237,6 @@ const useAnalytics = () => {
       setStatusCounts({ open: 0, completed: 0, overDue: 0, closed: 0 });
     }
   }, [projects]);
-
   // Handle filter changes (doesn't trigger API call automatically)
   const handleFilterChange = (filterName, value) => {
     updateFilter(filterName, value);
