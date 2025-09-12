@@ -176,6 +176,7 @@ import EmailCenter from "../pages/EmailCenter/EmailCenter";
 
 import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
 import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
+import ClientChecklistsContext from "../contexts/ClientChecklistsContext";
 const RouterConfig = () => {
   const { user } = useAuth();
 
@@ -471,9 +472,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_CHECKLISTS}
           element={
             <ProtectedRoute>
-              <TrainingContextProvider>
+              <ClientChecklistsContext>
                 <Checklists />
-              </TrainingContextProvider>
+              </ClientChecklistsContext>
             </ProtectedRoute>
           }
         />
