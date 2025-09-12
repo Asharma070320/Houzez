@@ -22,6 +22,7 @@ export const ROUTES = {
     REPORT_CONCRETE: "/qms/:projectId/concrete",
     REPORT_QUALITYISSUE: "/qms/:projectId/qualityissue",
     REPORT_TRAININGRECORDS: "/qms/:projectId/trainingrecords",
+    REPORT_CHECKLISTS: "/qms/:projectId/checklists",
     MAIN_CATEGORY: "/main-category",
     SUB_CATEGORY: "/sub-category",
     COMPANY: "/company",

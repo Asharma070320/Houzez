@@ -92,6 +92,7 @@ import AnalyticsDashboardContextProvider, {
 import ProjectAssessmentDashboard from "../pages/Report/ProjectAssessmentDashboard";
 import EmailCenter from "../pages/EmailCenter/EmailCenter";
 import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
+import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
 const RouterConfig = () => {
   const { user } = useAuth();
   return (
@@ -351,6 +352,16 @@ const RouterConfig = () => {
             <ProtectedRoute>
               <TrainingContextProvider>
                 <Training />
+              </TrainingContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.REPORT_CHECKLISTS}
+          element={
+            <ProtectedRoute>
+              <TrainingContextProvider>
+                <Checklists />
               </TrainingContextProvider>
             </ProtectedRoute>
           }

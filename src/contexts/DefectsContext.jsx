@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { authApi } from "../api/axiosConfig";
 
 export const DefectContext = createContext({});
@@ -11,7 +17,8 @@ const DefectContextProvider = ({ children }) => {
   const [totalPages, setTotalPages] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
-
+  const [activitiesData, setActivitiesData] = useState("");
+  const [selectedActivity, setSelectedActivity] = useState("");
   // ----------------
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
@@ -36,7 +43,9 @@ const DefectContextProvider = ({ children }) => {
         page: currentPage,
         limit: itemsPerPage,
       };
-
+      if (selectedActivity) {
+        params.activityId = selectedActivity;
+      }
       // Add search term if provided
       if (searchTerm) {
         params.search = searchTerm;
@@ -75,6 +84,29 @@ const DefectContextProvider = ({ children }) => {
     }
   };
 
+  const getAllActivities = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    console.log("inside");
+
+    try {
+      const res = await authApi.get("common/activity");
+      if (res?.success || res?.data) {
+        // 👈 typo fix too (see below)
+        console.log({ res });
+        setActivitiesData(res.data);
+      }
+    } catch (err) {
+      console.log(err);
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    getAllActivities();
+  }, []);
   //
   useEffect(() => {
     setCurrentPage(1);
@@ -82,12 +114,16 @@ const DefectContextProvider = ({ children }) => {
 
   //
   useEffect(() => {
-    if (searchTerm !== "" || statusFilter !== "all") {
+    if (
+      searchTerm !== "" ||
+      statusFilter !== "all" ||
+      selectedActivity !== ""
+    ) {
       fetchDefects(true); // search loader
     } else {
       fetchDefects(false); // normal loader
     }
-  }, [itemsPerPage, currentPage, searchTerm, statusFilter]);
+  }, [itemsPerPage, currentPage, searchTerm, statusFilter, selectedActivity]);
 
   // useEffect(() => {
   //   fetchDefects();
@@ -266,7 +302,9 @@ const DefectContextProvider = ({ children }) => {
     setSearchTerm, // Export setSearchTerm
     statusFilter, // Export status filter
     setStatusFilter, //
-    searchLoading, //
+    searchLoading,
+    activitiesData,
+    setSelectedActivity, //
   };
 
   return (
