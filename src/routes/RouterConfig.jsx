@@ -178,6 +178,7 @@ import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
 import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
 import ProjectMilestone from "../pages/ProjectMilestone/ProjectMilestone";
 import MilestoneContextProvider from "../contexts/ProjectMilestoneContext";
+import ClientChecklistsContext from "../contexts/ClientChecklistsContext";
 const RouterConfig = () => {
   const { user } = useAuth();
 
@@ -473,7 +474,9 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_CHECKLISTS}
           element={
             <ProtectedRoute>
-              <Checklists />
+              <ClientChecklistsContext>
+                <Checklists />
+              </ClientChecklistsContext>
             </ProtectedRoute>
           }
         />
