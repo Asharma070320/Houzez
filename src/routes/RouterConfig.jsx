@@ -77,7 +77,7 @@ import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
 import TrainingRecords from "../Components/ReportPages/TRAININGRECORDS/TrainingRecords";
 import { useAuth } from "../contexts/AuthContext";
 import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
-import { DashboardProvider } from "../contexts/DashboardContext";
+import DashboardContext, { DashboardProvider } from "../contexts/DashboardContext";
 
 const RouterConfig = () => {
   const { user } = useAuth();
@@ -99,9 +99,11 @@ const RouterConfig = () => {
             path={ROUTES.PRIVATE.DASHBOARD}
             element={
               <ProtectedRoute>
+                <DashboardContext>
                 <DashboardProvider>
                   <ClientDashboard />
                 </DashboardProvider>
+                </DashboardContext>
               </ProtectedRoute>
             }
           />
