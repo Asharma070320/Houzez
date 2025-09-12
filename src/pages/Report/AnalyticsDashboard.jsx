@@ -334,14 +334,14 @@ const AnalyticsDashboard = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Date Range
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <input
                     type="date"
                     value={filters.dateFrom}
                     onChange={(e) =>
                       handleFilterChange("dateFrom", e.target.value)
                     }
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                    className="flex-1 px-2 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
                   />
                   <span className="text-gray-500 font-medium">–</span>
                   <input
@@ -350,7 +350,7 @@ const AnalyticsDashboard = () => {
                     onChange={(e) =>
                       handleFilterChange("dateTo", e.target.value)
                     }
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                    className="flex-1 px-2 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
                   />
                 </div>
               </div>
@@ -493,13 +493,13 @@ const AnalyticsDashboard = () => {
                       </td>
                       <td className="py-4 px-4 text-sm text-gray-600">
                         <div className="flex items-center gap-2">
-                          <CalendarIcon className="w-4 h-4 text-red-400" />
+                          <CalendarIcon className="w-2 h-4 text-red-400" />
                           {new Date(row.date).toLocaleDateString()}
                         </div>
                       </td>
                       <td className="py-4 px-4 text-sm text-gray-600">
                         <div className="flex items-center gap-2">
-                          <User className="w-4 h-4 text-red-400" />
+                          <User className="w-2 h-4 text-red-400" />
                           {row.creator}
                         </div>
                       </td>
