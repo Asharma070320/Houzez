@@ -9,12 +9,14 @@ import {
   FileText,
   User,
   Activity,
+  ArrowLeft,
 } from "lucide-react";
 import useWir from "./useWir";
 import InspectionImagesModal from "./components/InspectionImagesModal";
 import InspectorAssignmentModal from "../MIR/components/InspectorAssignmentModal";
 import Pagination from "../../Pagination"; // Same pagination component as MIR
 import { useLocation, useNavigate, useParams } from "react-router";
+
 
 const Wir = () => {
   const navigate = useNavigate();
@@ -176,9 +178,19 @@ const Wir = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+
+<div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/qms')}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
                 WIR Reports ({totalCount})
               </h1>
+              </div>
+             
             </div>
 
             {/* Search Bar - Updated with debounced functionality */}
@@ -271,6 +283,9 @@ const Wir = () => {
                     Visiting Date
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Inspector Assigned
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
@@ -328,6 +343,11 @@ const Wir = () => {
                       </td>
                       <td className="py-4 px-4 text-gray-900">
                         {formatDate(wir.visitingDate)}
+                      </td>
+                      <td className="py-4 px-4 text-gray-900">
+                        {wir?.inspectorName
+                          ? wir.inspectorName
+                          : "Not Assigned"}
                       </td>
                       <td className="py-4 px-4">
                         <span

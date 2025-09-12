@@ -2,6 +2,12 @@ import { useEffect, useCallback } from "react";
 import { ReportCtx } from "../contexts/ReportContext";
 import { authApi } from "../api/axiosConfig";
 import { useNavigate } from "react-router";
+import { useAuth } from "../contexts/AuthContext";
+
+const STORAGE_KEYS = {
+  SELECTED_COMPANY: "selectedCompany",
+  SELECTED_PROJECT: "selectedProject",
+};
 
 const useReport = () => {
   const ctx = ReportCtx();
@@ -23,6 +29,9 @@ const useReport = () => {
     setErrors,
   } = ctx;
   const navigate = useNavigate();
+  const { user } = useAuth();
+  console.log("user.role", user.role);
+
   // Fetch companies
   const fetchCompanies = useCallback(async () => {
     setLoading((prev) => ({ ...prev, companies: true }));
@@ -94,16 +103,54 @@ const useReport = () => {
     [setLoading, setErrors, setProjects, setSelectedProject]
   );
 
+  useEffect(() => {
+    const savedCompany = localStorage.getItem(STORAGE_KEYS.SELECTED_COMPANY);
+    const savedProject = localStorage.getItem(STORAGE_KEYS.SELECTED_PROJECT);
+
+    if (savedCompany) {
+      setSelectedCompany(savedCompany);
+      fetchProjects(savedCompany);
+    }
+
+    if (savedProject && savedCompany) {
+      setSelectedProject(savedProject);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedCompany) {
+      localStorage.setItem(STORAGE_KEYS.SELECTED_COMPANY, selectedCompany);
+    }
+  }, [selectedCompany]);
+
+  useEffect(() => {
+    if (selectedProject) {
+      localStorage.setItem(STORAGE_KEYS.SELECTED_PROJECT, selectedProject);
+    }
+  }, [selectedProject]);
+
   // Handle company selection
   const handleCompanyChange = useCallback(
     (companyId) => {
       setSelectedCompany(companyId);
-      setSelectedProject(""); // Reset project selection
+
+      if (!user?.role === "clientadmin") {
+        setSelectedProject(""); // Reset project selection
+        console.log("inside company change");
+
+        localStorage.removeItem(STORAGE_KEYS.SELECTED_PROJECT);
+      }
       fetchProjects(companyId);
     },
     [setSelectedCompany, setSelectedProject, fetchProjects]
   );
-
+  const clearSelections = useCallback(() => {
+    setSelectedCompany("");
+    setSelectedProject("");
+    localStorage.removeItem(STORAGE_KEYS.SELECTED_COMPANY);
+    localStorage.removeItem(STORAGE_KEYS.SELECTED_PROJECT);
+    setProjects([]);
+  }, [setSelectedCompany, setSelectedProject, setProjects]);
   // Handle project selection
   const handleProjectChange = useCallback(
     (projectId) => {
@@ -291,6 +338,16 @@ const useReport = () => {
     },
   ];
 
+  if (user.role === "clientadmin") {
+    reportCards.push({
+      id: "projectanalytics",
+      name: "Project Analytics",
+      icon: "📋",
+      count: null,
+      color: "bg-red-200 border-red-400 text-red-700",
+    });
+  }
+
   // Handle card click
   const handleCardClick = useCallback(
     (cardId) => {
@@ -326,6 +383,9 @@ const useReport = () => {
       }
       if (cardId === "training" && selectedProject) {
         navigate(`/qms/${selectedProject}/trainingrecords`);
+      }
+      if (cardId === "projectanalytics" && selectedProject) {
+        navigate(`/qms/analyticsdashboard/${selectedProject}`);
       }
       // You can add more cases for other report cards here
     },
@@ -365,6 +425,7 @@ const useReport = () => {
     // Computed values
     canShowReports: selectedCompany && selectedProject,
     hasIncompleteSelection: !selectedCompany || !selectedProject,
+    clearSelections,
   };
 };
 

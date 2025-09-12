@@ -8,6 +8,7 @@ import {
   Building,
   FileText,
   User,
+  ArrowLeft,
 } from "lucide-react";
 import useMir from "./useMir";
 import MaterialDetailsModal from "./components/MaterialDetailsModal";
@@ -160,21 +161,21 @@ const Mir = () => {
     searchLoading && <p className="text-sm text-gray-500 mt-1">Searching...</p>;
   }
 
-  if (error) {
-    return (
-      <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-500">Error: {error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
+  // if (error) {
+  //   return (
+  //     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+  //       <div className="text-center">
+  //         <p className="text-red-500">Error: {error}</p>
+  //         <button
+  //           onClick={() => window.location.reload()}
+  //           className="mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
+  //         >
+  //           Retry
+  //         </button>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
@@ -183,9 +184,17 @@ const Mir = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                MIR Reports ({totalCount})
-              </h1>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate("/qms")}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                  MIR Reports ({totalCount})
+                </h1>
+              </div>
             </div>
 
             {/* Search Bar - Updated with debounced functionality */}
@@ -256,6 +265,9 @@ const Mir = () => {
                     Invoice Number
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Inspector Assigned
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
                     Status
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-900">
@@ -309,6 +321,11 @@ const Mir = () => {
                       <td className="py-4 px-4 text-gray-900">{mir.source}</td>
                       <td className="py-4 px-4 text-gray-900">
                         {mir.invoiceNo}
+                      </td>
+                      <td className="py-4 px-4 text-gray-900">
+                        {mir?.inspectorName
+                          ? mir.inspectorName
+                          : "Not Assigned"}
                       </td>
                       <td className="py-4 px-4">
                         <span
@@ -497,3 +514,9 @@ const Mir = () => {
 };
 
 export default Mir;
+
+
+
+
+
+

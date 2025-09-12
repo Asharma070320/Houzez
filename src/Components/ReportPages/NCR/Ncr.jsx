@@ -439,9 +439,11 @@ import {
   User,
   AlertTriangle,
   FileText,
+  ArrowLeft,
 } from "lucide-react";
 import useNcr from "./useNcr";
 import Pagination from "../../Pagination";
+import { useNavigate } from "react-router";
 
 const Ncr = () => {
   const {
@@ -488,6 +490,8 @@ const Ncr = () => {
     getStatusColor,
   } = useNcr();
 
+  const navigate = useNavigate();
+
   if (loading) {
     return (
       <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center">
@@ -522,9 +526,21 @@ const Ncr = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+
+               <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/qms')}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
                 NCR Reports ({totalCount})
               </h1>
+              </div>
+
+             
+
             </div>
 
             {/* Search Bar */}

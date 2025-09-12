@@ -76,7 +76,9 @@ const ImageModal = ({
 
   const currentImage = images[selectedImageIndex];
   const hasMultipleImages = images.length > 1;
-
+  {
+    console.log(`${baseUrl}${currentImage}`);
+  }
   // Full screen image viewer
   if (viewMode === "viewer") {
     return (

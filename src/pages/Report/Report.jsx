@@ -18,48 +18,45 @@ const Report = () => {
     handleCardClick,
     canShowReports,
     hasIncompleteSelection,
+    clearSelections,
   } = useReport();
 
   const { user } = useAuth();
 
   useEffect(() => {
     if (user?.role === "clientadmin" && user?.companyId) {
-      handleCompanyChange(user.companyId._id);
+      if (!selectedCompany) {
+        handleCompanyChange(user.companyId._id);
+      }
     }
-  }, [user, handleCompanyChange]);
+  }, [user, handleCompanyChange, selectedCompany]);
+
+  // Separate cards into regular and Project Analytics
+  const getFilteredCards = () => {
+    if (user.role === "clientadmin") {
+      // For clientadmin: show all cards except settings-related ones and projectanalytics
+      return reportCards.filter(
+        (card) => !["projectanalytics"].includes(card.id)
+      );
+    } else {
+      // For superadmin: show all cards except projectanalytics
+      // The settings cards will be shown in a separate section
+      return reportCards.filter(
+        (card) => !["projectanalytics"].includes(card.id)
+      );
+    }
+  };
+
+  const regularCards = getFilteredCards();
+
+  const projectAnalyticsCard = reportCards.find(
+    (card) => card.id === "projectanalytics"
+  );
   return (
     <div className="p-2 w-full mx-auto">
       {/* Dropdown Section */}
       <div className="flex justify-around mb-6">
         {/* Company Dropdown */}
-        {/* <div style={{ width: "40%" }}>
-          <label
-            htmlFor="company"
-            className="block text-sm font-medium text-gray-700 mb-2"
-          >
-            Company
-          </label>
-          (user?.role === "superadmin" &&
-          <select
-            id="company"
-            value={selectedCompany}
-            onChange={(e) => handleCompanyChange(e.target.value)}
-            disabled={isLoadingCompanies}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
-          >
-            <option value="">
-              {isLoadingCompanies ? "Loading companies..." : "Select a company"}
-            </option>
-            {companies.map((company) => (
-              <option key={company._id} value={company._id}>
-                {company.companyName} ({company.shortName})
-              </option>
-            ))}
-          </select>
-          {companiesError && (
-            <p className="mt-1 text-sm text-red-600">{companiesError}</p>
-          )}
-        </div> */}
         {user?.role === "superadmin" && (
           <div style={{ width: "40%" }}>
             <label
@@ -125,13 +122,25 @@ const Report = () => {
             <p className="mt-1 text-sm text-red-600">{projectsError}</p>
           )}
         </div>
+        {/* Add a clear button when selections exist */}
+        {(selectedCompany || selectedProject) && (
+          <div className="flex items-end ml-auto mt-7">
+            <button
+              onClick={clearSelections}
+              className="px-4 py-2 bg-red-400 text-white rounded-md text-sm shadow-sm hover:bg-red-600 transition-colors hover:cursor-pointer"
+            >
+              Clear Selections
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Cards Section - Only show when both company and project are selected */}
       {canShowReports && (
         <div className="mt-8">
+          {/* Regular Cards Grid */}
           <div className="grid grid-cols-4 gap-4">
-            {reportCards.map((card) => (
+            {regularCards.map((card) => (
               <div
                 key={card.id}
                 onClick={() => handleCardClick(card.id)}
@@ -147,11 +156,40 @@ const Report = () => {
                   <div className="text-2xl mb-2">{card.icon}</div>
                   <div className="text-sm font-medium text-gray-700 leading-tight break-words whitespace-normal text-center">
                     {card.name}
+                    {console.log("card.name", card.name)}
                   </div>
                 </div>
               </div>
             ))}
           </div>
+
+          {/* Project Analytics Card - Centered below all other cards */}
+          {user.role === "clientadmin" && projectAnalyticsCard && (
+            <div className="mt-10">
+              {/* Project Analytics Main Card */}
+              <div className="flex w-full justify-center mb-6">
+                <div
+                  onClick={() => handleCardClick(projectAnalyticsCard.id)}
+                  className={`
+                    relative p-6 rounded-lg border-2 cursor-pointer 
+                    transition-all duration-200 hover:shadow-lg hover:scale-105
+                    ${projectAnalyticsCard.color}
+                    hover:border-blue-400
+                    w-1/3
+                  `}
+                >
+                  <div className="text-center">
+                    <div className="text-3xl mb-3">
+                      {projectAnalyticsCard.icon}
+                    </div>
+                    <div className="text-base font-medium text-gray-700">
+                      {projectAnalyticsCard.name}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

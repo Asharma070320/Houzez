@@ -9,10 +9,11 @@ import {
   Building,
   CheckCircle,
   Clock,
+  ArrowLeft,
 } from "lucide-react";
 import useMar from "./useMar";
 import MarDetail from "./MarDetail";
-import { useLocation, useParams } from "react-router";
+import { useLocation, useParams, useNavigate } from "react-router";
 import Pagination from "../../Pagination";
 const Mar = () => {
   const location = useLocation();
@@ -53,6 +54,8 @@ const Mar = () => {
     formatDate,
     getStatusColor,
   } = useMar(projectId);
+
+   const navigate = useNavigate();
 
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   // Modal states
@@ -144,6 +147,18 @@ const Mar = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/qms')}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                MAR Reports ({totalCount})
+              </h1>
+              </div>
+
               <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
                 MAR Reports ({totalCount})
               </h1>

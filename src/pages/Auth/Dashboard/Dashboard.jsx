@@ -1,13 +1,15 @@
+import { useNavigate } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { Building2, ClipboardList, Package } from "lucide-react";
 
 const Dashboard = () => {
   const { user } = useAuth();
-
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <h1 className="text-3xl font-bold text-gray-900 cursor-pointer">
+          Dashboard
+        </h1>
         <p className="text-gray-600">
           Welcome back, {user?.name || user?.email}
         </p>
