@@ -3,7 +3,7 @@ import { useDashboard } from "../../../contexts/DashboardContext";
 import { useAuth } from "../../../contexts/AuthContext";
 import ProjectCard from "./component/ProjectCard";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
- 
+
 const ClientDashboard = () => {
   const { user } = useAuth();
   const {
@@ -21,19 +21,19 @@ const ClientDashboard = () => {
     loading,
     selectedProjectData,
   } = useDashboard();
- 
+
   console.log({ dashboardData });
- 
+
   const scrollRef = useRef(null);
- 
+
   const scrollLeft = () => {
     scrollRef.current.scrollBy({ left: -300, behavior: "smooth" });
   };
- 
+
   const scrollRight = () => {
     scrollRef.current.scrollBy({ left: 300, behavior: "smooth" });
   };
- 
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 gap-4">
@@ -41,7 +41,7 @@ const ClientDashboard = () => {
           <Loader2 className="w-6 h-6 animate-spin text-green-500" />
           <span className="text-lg text-gray-600">Loading dashboard...</span>
         </div>
- 
+
         {/* Show date controls even during loading */}
         {/* <div className="flex items-center gap-2">
           <input
@@ -69,7 +69,7 @@ const ClientDashboard = () => {
       </div>
     );
   }
- 
+
   return (
     <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
       {/* Controls */}
@@ -88,7 +88,7 @@ const ClientDashboard = () => {
             ))}
           </select>
         </div>
- 
+
         <div className="flex items-center gap-2">
           <input
             type="date"
@@ -107,13 +107,13 @@ const ClientDashboard = () => {
           />
           <button
             onClick={handleDateRangeChange}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="border border-red-500 text-black hover:bg-red-600 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             Apply
           </button>
         </div>
       </div>
- 
+
       {/* Summary Cards */}
       <div className="flex flex-wrap gap-4">
         {/* <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
@@ -122,43 +122,43 @@ const ClientDashboard = () => {
           </div>
           <div className="text-sm text-gray-600 mt-1">Total Projects</div>
         </div> */}
- 
+
         <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalOpenNCRs}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total NCRs</div>
         </div>
- 
+
         <div className="bg-red-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalWIRsPending}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total WIRs</div>
         </div>
- 
+
         <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalOpenSOCM}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total SOCM</div>
         </div>
- 
-        <div className="bg-green-100 p-4 rounded-lg text-center border flex-1 min-w-[150px]">
+
+        <div className="bg-green-100 p-4 rounded-lg text-center  flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalMars}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total MARs</div>
         </div>
- 
-        <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+
+        <div className="bg-blue-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalMirs}
           </div>
           <div className="text-sm text-gray-600 mt-1">Total MIRs</div>
         </div>
- 
-        <div className="bg-yellow-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
+
+        <div className="bg-red-100 p-4 rounded-lg text-center flex-1 min-w-[150px]">
           <div className="text-3xl font-bold text-gray-900">
             {dashboardData.summary.totalTrainings || 0}
           </div>
@@ -171,7 +171,7 @@ const ClientDashboard = () => {
           <div className="text-sm text-gray-600 mt-1">Quality</div>
         </div>
       </div>
- 
+
       {/* Project Cards Section */}
       {selectedProject === "All selected" ? (
         // Show carousel when all projects are selected
@@ -185,7 +185,7 @@ const ClientDashboard = () => {
               <ChevronLeft className="w-5 h-5 text-white" />
             </button>
           )}
- 
+
           {/* Scrollable Container */}
           <div
             ref={scrollRef}
@@ -198,7 +198,7 @@ const ClientDashboard = () => {
               </div>
             ))}
           </div>
- 
+
           {/* Right Button */}
           {dashboardData.projects.length > 1 && (
             <button
@@ -219,7 +219,7 @@ const ClientDashboard = () => {
           </div>
         )
       )}
- 
+
       {/* Empty state */}
       {selectedProject === "All selected" &&
         dashboardData.projects.length === 0 && (
@@ -233,5 +233,5 @@ const ClientDashboard = () => {
     </div>
   );
 };
- 
+
 export default ClientDashboard;

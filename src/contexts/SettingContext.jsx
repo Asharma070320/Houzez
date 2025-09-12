@@ -1,4 +1,3 @@
-
 import { createContext, useState, useEffect, useContext } from "react";
 import { authApi } from "../api/axiosConfig";
 
@@ -12,26 +11,55 @@ const SettingContext = ({ children }) => {
   const [settingId, setSettingId] = useState(null);
   const [hasExistingData, setHasExistingData] = useState(false);
 
+  // Default values for new fields
+  const defaultWirSettings = {
+    wir: 0,
+    training: 0,
+    goodPractice: 0,
+    learning: 0,
+    socmToNcrwirWeightage: 0,
+    wirWeightage: 0,
+    trainingWeightage: 0,
+    goodPracticeWeightage: 0,
+    learningWeightage: 0,
+  };
+
   // Fetch settings data
   const fetchSettingData = async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await authApi.get("setting/index");
       console.log("Settings response:", response);
 
       // Check if we have existing data
       if (response?.data && response?.data.length > 0) {
         const settingItem = response.data[0];
-        setSettingData(settingItem);
+
+        // Merge with default values to ensure all fields exist
+        const mergedData = {
+          ...defaultWirSettings,
+          ...settingItem,
+        };
+
+        setSettingData(mergedData);
         setSettingId(settingItem._id || settingItem.id);
         setHasExistingData(true);
       } else {
+        // Set default values if no data exists
+        setSettingData({
+          targetDate: 3,
+          socmToNcr: 7,
+          ncrTrigger: 30,
+          logo: null,
+          allowBackDate: true,
+          ...defaultWirSettings,
+        });
         setSettingId(null);
         setHasExistingData(false);
       }
-      
+
       setIsInitialized(true);
     } catch (err) {
       console.error("Error fetching settings:", err);
@@ -43,30 +71,40 @@ const SettingContext = ({ children }) => {
     }
   };
 
-  console.log({settingData, hasExistingData, settingId});
-  
+  console.log({ settingData, hasExistingData, settingId });
+
   // Create new settings
   const createSetting = async (data) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const payload = {
         targetDate: data.targetDate,
         socmToNcr: data.socmToNcr,
         ncrTrigger: data.ncrTrigger,
         logo: data.logo,
         allowBackDate: data.allowBackDate,
+        // New WIR fields
+        wir: data.wir || 0,
+        training: data.training || 0,
+        goodPractice: data.goodPractice || 0,
+        learning: data.learning || 0,
+        socmToNcrwirWeightage: data.socmToNcrwirWeightage || 0,
+        wirWeightage: data.wirWeightage || 0,
+        trainingWeightage: data.trainingWeightage || 0,
+        goodPracticeWeightage: data.goodPracticeWeightage || 0,
+        learningWeightage: data.learningWeightage || 0,
       };
 
       const response = await authApi.post("setting/store", payload);
       console.log("Create setting response:", response);
-      
+
       // Update local state with new data
       setSettingData(payload);
       setSettingId(response.data._id || response.data.id);
       setHasExistingData(true);
-      
+
       return { success: true, data: response.data };
     } catch (err) {
       console.error("Error creating settings:", err);
@@ -82,21 +120,31 @@ const SettingContext = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const payload = {
         targetDate: data.targetDate,
         socmToNcr: data.socmToNcr,
         ncrTrigger: data.ncrTrigger,
         logo: data.logo,
         allowBackDate: data.allowBackDate,
+        // New WIR fields
+        wir: data.wir || 0,
+        training: data.training || 0,
+        goodPractice: data.goodPractice || 0,
+        learning: data.learning || 0,
+        socmToNcrwirWeightage: data.socmToNcrwirWeightage || 0,
+        wirWeightage: data.wirWeightage || 0,
+        trainingWeightage: data.trainingWeightage || 0,
+        goodPracticeWeightage: data.goodPracticeWeightage || 0,
+        learningWeightage: data.learningWeightage || 0,
       };
 
       const response = await authApi.put(`setting/update/${id}`, payload);
       console.log("Update setting response:", response);
-      
+
       // Update local state with new data
       setSettingData(payload);
-      
+
       return { success: true, data: response.data };
     } catch (err) {
       console.error("Error updating settings:", err);
@@ -125,22 +173,23 @@ const SettingContext = ({ children }) => {
 
   // Update local setting data without API call (for immediate UI updates)
   const updateLocalSetting = (field, value) => {
-    setSettingData(prev => ({
+    setSettingData((prev) => ({
       ...prev,
       [field]: value,
     }));
   };
 
   // Reset settings to default
-//   const resetToDefaults = () => {
-//     setSettingData({
-//       targetDate: 3,
-//       socmToNcr: 7,
-//       ncrTrigger: 30,
-//       logo: null,
-//       allowBackDate: true,
-//     });
-//   };
+  const resetToDefaults = () => {
+    setSettingData({
+      targetDate: 3,
+      socmToNcr: 7,
+      ncrTrigger: 30,
+      logo: null,
+      allowBackDate: true,
+      ...defaultWirSettings,
+    });
+  };
 
   // Load settings on component mount
   useEffect(() => {
@@ -155,15 +204,15 @@ const SettingContext = ({ children }) => {
     isInitialized,
     settingId,
     hasExistingData,
-    
+
     // Methods
     fetchSettingData,
     createSetting,
     updateSetting,
     saveSetting,
     updateLocalSetting,
-    // resetToDefaults,
-    
+    resetToDefaults,
+
     // Direct state setters for advanced use cases
     setSettingData,
     setLoading,

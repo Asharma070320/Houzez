@@ -21,6 +21,8 @@ const AnalyticsDashboard = () => {
     tableData,
     statusCounts,
     filters,
+    project,
+    setProject,
     loading,
     searchLoading,
     error,
@@ -30,6 +32,7 @@ const AnalyticsDashboard = () => {
     totalCount,
     searchTerm,
     handleFilterChange,
+    handleProjectChange,
     handleSearch,
     handleReset,
     refreshData,
@@ -38,7 +41,7 @@ const AnalyticsDashboard = () => {
     setCurrentPage,
     setItemsPerPage,
     setSearchTerm,
-    getCompanyOptions,
+    getProjectOptions,
     getLocationOptions,
     getSubLocationOptions,
     getContributorOptions,
@@ -58,6 +61,7 @@ const AnalyticsDashboard = () => {
 
   // Local search term for debouncing
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
+  const [autoSearchEnabled, setAutoSearchEnabled] = useState(true);
 
   // Debounce function
   const debounce = (func, delay) => {
@@ -88,6 +92,39 @@ const AnalyticsDashboard = () => {
   useEffect(() => {
     setLocalSearchTerm(searchTerm);
   }, [searchTerm]);
+  useEffect(() => {
+    if (autoSearchEnabled && filters.project && filters.project !== "All") {
+      // Use a small timeout to ensure the filter state is updated
+      const timer = setTimeout(() => {
+        handleSearch();
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [filters.project, autoSearchEnabled]);
+
+  // Handle project filter change with auto-search
+  const handleProjectFilterChange = (value) => {
+    // Enable auto-search
+    setAutoSearchEnabled(true);
+    // Update the filter
+    handleFilterChange("project", value);
+  };
+
+  // Handle manual search button click
+  const handleManualSearch = () => {
+    // Disable auto-search temporarily to prevent double calls
+    setAutoSearchEnabled(false);
+    handleSearch();
+    // Re-enable auto-search after a short delay
+    setTimeout(() => setAutoSearchEnabled(true), 1000);
+  };
+
+  // Handle reset - ensure auto-search is re-enabled
+  const handleResetWithAutoSearch = () => {
+    setAutoSearchEnabled(true);
+    handleReset();
+  };
 
   // Calculate pagination for current page data (now handled by API)
   const currentData = tableData;
@@ -152,7 +189,6 @@ const AnalyticsDashboard = () => {
             </div>
           </div>
         </div>
-
         {/* Status Cards Row */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -182,107 +218,12 @@ const AnalyticsDashboard = () => {
             </div>
           </div>
         </div>
-
         {/* Filters and Controls */}
-        <div className="px-4 sm:px-6 pt-4 pb-2">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Left side filters */}
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Date filters */}
-              <div className="flex items-center gap-1">
-                <Calendar className="w-4 h-4 text-gray-500" />
-                <input
-                  type="date"
-                  value={filters?.dateFrom}
-                  onChange={(e) =>
-                    handleFilterChange("dateFrom", e.target.value)
-                  }
-                  className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
-                />
-                <span className="text-lg font-bold text-gray-500">-</span>
-                <input
-                  type="date"
-                  value={filters.dateTo}
-                  onChange={(e) => handleFilterChange("dateTo", e.target.value)}
-                  className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
-                />
-              </div>
-
-              {/* Status Filter */}
-              <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-600">Status:</span>
-                <select
-                  value={filters.status}
-                  onChange={(e) => handleFilterChange("status", e.target.value)}
-                  className="px-3 py-1 border border-gray-300 rounded text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
-                >
-                  <option>All Statuses</option>
-                  <option>active</option>
-                  <option>inactive</option>
-                </select>
-              </div>
-
-              {/* Company Filter */}
-              <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-600">Company:</span>
-                <select
-                  value={filters.company}
-                  onChange={(e) =>
-                    handleFilterChange("company", e.target.value)
-                  }
-                  className="px-3 py-1 border border-gray-300 rounded text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
-                >
-                  {getCompanyOptions().map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Right side controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              {/* Items per page */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600">Show:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                  className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-                <span className="text-sm text-gray-600">per page</span>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleReset}
-                  className="px-4 py-2 bg-gray-500 text-white text-sm rounded hover:bg-gray-600 transition-colors"
-                >
-                  Reset
-                </button>
-                <button
-                  onClick={handleSearch}
-                  className="px-4 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Collapsible Filters Panel */}
-        <div className="px-4 sm:px-6 pb-4">
-          <div className="bg-gray-50 rounded-lg p-4">
+        <div className="px-4 sm:px-6 pt-4 pb-2 space-y-4">
+          {/* Filter Card */}
+          <div className="bg-white shadow-sm shadow-gray-300  rounded-xl p-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Location Filter */}
+              {/* Location */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Location
@@ -293,7 +234,7 @@ const AnalyticsDashboard = () => {
                     handleFilterChange("location", e.target.value);
                     setIsLocationSelected(!!e.target.value);
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
                   {getLocationOptions().map((option) => (
                     <option key={option.value} value={option.value}>
@@ -303,7 +244,7 @@ const AnalyticsDashboard = () => {
                 </select>
               </div>
 
-              {/* Sub Location Filter */}
+              {/* Sub Location */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Sub Location
@@ -314,10 +255,10 @@ const AnalyticsDashboard = () => {
                     handleFilterChange("subLocation", e.target.value)
                   }
                   disabled={!isLocationSelected}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-md text-sm transition-colors focus:ring-2 focus:ring-red-500 focus:border-red-500 ${
+                  className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors ${
                     !isLocationSelected
-                      ? "bg-gray-100 cursor-not-allowed"
-                      : "bg-white"
+                      ? "bg-gray-100 border-gray-200 cursor-not-allowed text-gray-400"
+                      : "bg-white border-gray-300"
                   }`}
                 >
                   {getSubLocationOptions().map((option) => (
@@ -328,17 +269,17 @@ const AnalyticsDashboard = () => {
                 </select>
               </div>
 
-              {/* Contributor/Inspector Filter */}
+              {/* Contributor */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Contributor/Inspector
+                  Contributor
                 </label>
                 <select
-                  value={filters.contributorInspector}
+                  value={filters.contributor}
                   onChange={(e) =>
-                    handleFilterChange("contributorInspector", e.target.value)
+                    handleFilterChange("contributor", e.target.value)
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
                   {getContributorOptions().map((option) => (
                     <option key={option.value} value={option.value}>
@@ -348,7 +289,27 @@ const AnalyticsDashboard = () => {
                 </select>
               </div>
 
-              {/* Person Seen Filter */}
+              {/* Inspector */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Inspector
+                </label>
+                <select
+                  value={filters.inspector}
+                  onChange={(e) =>
+                    handleFilterChange("inspector", e.target.value)
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                >
+                  {getInspectorOptions().map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Person Seen */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Person Seen
@@ -358,7 +319,7 @@ const AnalyticsDashboard = () => {
                   onChange={(e) =>
                     handleFilterChange("personSeen", e.target.value)
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
                   {getContractorOptions().map((option) => (
                     <option key={option.value} value={option.value}>
@@ -367,10 +328,106 @@ const AnalyticsDashboard = () => {
                   ))}
                 </select>
               </div>
+
+              {/* Date Range */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Date Range
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="date"
+                    value={filters.dateFrom}
+                    onChange={(e) =>
+                      handleFilterChange("dateFrom", e.target.value)
+                    }
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                  />
+                  <span className="text-gray-500 font-medium">–</span>
+                  <input
+                    type="date"
+                    value={filters.dateTo}
+                    onChange={(e) =>
+                      handleFilterChange("dateTo", e.target.value)
+                    }
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                  />
+                </div>
+              </div>
+
+              {/* Status */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Status
+                </label>
+                <select
+                  value={filters.status}
+                  onChange={(e) => handleFilterChange("status", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+
+              {/* Company */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Project
+                </label>
+                <select
+                  value={filters.project}
+                  onChange={(e) => handleProjectFilterChange(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                >
+                  {getProjectOptions().map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Controls */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            {/* Items per page */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-600">Show</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+              <span className="text-sm text-gray-600">per page</span>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleReset}
+                className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg border border-red-300 hover:bg-red-700 transition"
+              >
+                Reset
+              </button>
+              {/* <button
+                onClick={handleManualSearch}
+                className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg shadow hover:bg-red-700 transition"
+              >
+                Search
+              </button> */}
             </div>
           </div>
         </div>
-
+        {/* Collapsible Filters Panel */}
+        <div className="px-4 sm:px-6 pb-4"></div>
         {/* Desktop Table View */}
         <div className="hidden lg:block px-4 sm:px-6 pb-6">
           <div className="overflow-x-auto">
@@ -411,13 +468,11 @@ const AnalyticsDashboard = () => {
                 {currentData.length > 0 ? (
                   currentData.map((row, index) => (
                     <tr
-                      key={`${row.projectId}-${
-                        row.assignedToId || "unassigned"
-                      }-${index}`}
+                      key={row._id}
                       className="border-b border-gray-100 hover:bg-red-50 transition-colors"
                     >
                       <td className="py-4 px-4 text-sm text-gray-900">
-                        {(currentPage - 1) * itemsPerPage + index + 1}
+                        {(currentPage - 1) * itemsPerPage + (index + 1)}
                       </td>
                       <td className="py-4 px-4 text-sm text-gray-900 font-medium">
                         {row.project}
@@ -485,7 +540,7 @@ const AnalyticsDashboard = () => {
                           className="flex items-center gap-1 text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors"
                           onClick={() => {
                             navigate(
-                              `/qms/analyticsdashboard/projectassessment/${row.projectId}`
+                              `/analyticsdashboard/projectassessment/${row.projectId}`
                             );
                           }}
                         >
@@ -509,7 +564,6 @@ const AnalyticsDashboard = () => {
             </table>
           </div>
         </div>
-
         {/* Mobile/Tablet Card View */}
         <div className="lg:hidden px-4 sm:px-6 pb-6">
           <div className="space-y-4">
@@ -613,28 +667,25 @@ const AnalyticsDashboard = () => {
             )}
           </div>
         </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Results info */}
-              <div className="text-sm text-gray-600">
-                Showing{" "}
-                {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
-                {Math.min(currentPage * itemsPerPage, totalCount)} of{" "}
-                {totalCount} results
-              </div>
-
-              {/* Pagination Component */}
-              <Pagination
-                pageNo={currentPage}
-                setPageNo={setCurrentPage}
-                totalPages={totalPages}
-              />
+        {/* Pagination */}\{" "}
+        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Results info */}
+            <div className="text-sm text-gray-600">
+              Showing{" "}
+              {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
+              results
             </div>
+
+            {/* Pagination Component */}
+            <Pagination
+              pageNo={currentPage}
+              setPageNo={setCurrentPage}
+              totalPages={totalPages}
+            />
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

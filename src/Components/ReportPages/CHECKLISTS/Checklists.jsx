@@ -1,7 +1,7 @@
 // import React, { useState, useMemo } from "react";
-// import { 
-//   Search, 
-//   Plus, 
+// import {
+//   Search,
+//   Plus,
 //   Calendar,
 //   MapPin,
 //   User,
@@ -121,7 +121,6 @@
 //             </h1>
 //               </div>
 
-            
 //           </div>
 
 //           {/* Filters Section */}
@@ -362,13 +361,13 @@
 //                       </td>
 //                       <td className="px-4 py-4 border-r border-gray-200">
 //                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-//                           checklist.status === 'Closed' 
-//                             ? 'bg-green-100 text-green-800' 
+//                           checklist.status === 'Closed'
+//                             ? 'bg-green-100 text-green-800'
 //                             : checklist.status === 'Submitted'
 //                             ? 'bg-yellow-100 text-yellow-800'
 //                             : 'bg-red-100 text-red-800'
 //                         }`}>
-//                           {checklist.status === 'Closed' ? 'Completed' : 
+//                           {checklist.status === 'Closed' ? 'Completed' :
 //                            checklist.status === 'Submitted' ? 'Pending' : 'Pending'}
 //                         </span>
 //                       </td>
@@ -398,11 +397,10 @@
 
 // export default ChecklistDashboard;
 
-
 import React, { useState, useMemo, useCallback } from "react";
-import { 
-  Search, 
-  Plus, 
+import {
+  Search,
+  Plus,
   Calendar,
   MapPin,
   User,
@@ -414,10 +412,10 @@ import {
   ArrowLeft,
   Eye,
   Edit,
-  Trash2
+  Trash2,
 } from "lucide-react";
 import useClientChecklists from "../../../hooks/useClientChecklists";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import Pagination from "../../../Components/Pagination";
 
 const ChecklistDashboard = () => {
@@ -438,7 +436,7 @@ const ChecklistDashboard = () => {
     itemsPerPage,
     setItemsPerPage,
   } = useClientChecklists();
-  
+
   const navigate = useNavigate();
 
   // Local filter states to match your original design
@@ -456,9 +454,12 @@ const ChecklistDashboard = () => {
   const statusCounts = useMemo(() => {
     const counts = {
       assigned: checklists.length,
-      completed: checklists.filter(c => c.status?.toLowerCase() === "closed").length,
-      pending: checklists.filter(c => c.status?.toLowerCase() === "open").length,
-      overdue: checklists.filter(c => c.status?.toLowerCase() === "submitted").length
+      completed: checklists.filter((c) => c.status?.toLowerCase() === "closed")
+        .length,
+      pending: checklists.filter((c) => c.status?.toLowerCase() === "open")
+        .length,
+      overdue: checklists.filter((c) => c.status?.toLowerCase() === "submitted")
+        .length,
     };
     return counts;
   }, [checklists]);
@@ -466,11 +467,25 @@ const ChecklistDashboard = () => {
   // Get unique filter options from actual data (keeping your original logic)
   const filterOptions = useMemo(() => {
     return {
-      locations: [...new Set(checklists.map(item => item.locationName).filter(Boolean))],
-      subLocations: [...new Set(checklists.map(item => item.sublocationName).filter(Boolean))],
-      activities: [...new Set(checklists.map(item => item.activityName).filter(Boolean))],
-      inspectors: [...new Set(checklists.map(item => item.assignToName).filter(Boolean))],
-      contractors: [...new Set(checklists.map(item => item.createdByName).filter(Boolean))]
+      locations: [
+        ...new Set(checklists.map((item) => item.locationName).filter(Boolean)),
+      ],
+      subLocations: [
+        ...new Set(
+          checklists.map((item) => item.sublocationName).filter(Boolean)
+        ),
+      ],
+      activities: [
+        ...new Set(checklists.map((item) => item.activityName).filter(Boolean)),
+      ],
+      inspectors: [
+        ...new Set(checklists.map((item) => item.assignToName).filter(Boolean)),
+      ],
+      contractors: [
+        ...new Set(
+          checklists.map((item) => item.createdByName).filter(Boolean)
+        ),
+      ],
     };
   }, [checklists]);
 
@@ -547,7 +562,7 @@ const ChecklistDashboard = () => {
             <div className="flex items-center justify-between w-full sm:w-auto">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => navigate('/qms')}
+                  onClick={() => navigate("/qms")}
                   className="p-1 hover:bg-gray-100 rounded-md transition-colors"
                 >
                   <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -587,9 +602,9 @@ const ChecklistDashboard = () => {
               {/* <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`p-2 rounded-md transition-colors ${
-                  showFilters 
-                    ? 'bg-red-100 text-red-700' 
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                  showFilters
+                    ? "bg-red-100 text-red-700"
+                    : "bg-gray-100 hover:bg-gray-200 text-gray-700"
                 }`}
               >
                 <Filter className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -612,7 +627,9 @@ const ChecklistDashboard = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
                 {/* Location */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Location
+                  </label>
                   <select
                     value={selectedLocation}
                     onChange={(e) => setSelectedLocation(e.target.value)}
@@ -620,14 +637,18 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.locations.map((location) => (
-                      <option key={location} value={location}>{location}</option>
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* Sub-Location */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Sub-Location</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Sub-Location
+                  </label>
                   <select
                     value={selectedSubLocation}
                     onChange={(e) => setSelectedSubLocation(e.target.value)}
@@ -635,14 +656,18 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.subLocations.map((subLocation) => (
-                      <option key={subLocation} value={subLocation}>{subLocation}</option>
+                      <option key={subLocation} value={subLocation}>
+                        {subLocation}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* Floor Layout */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Floor Layout</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Floor Layout
+                  </label>
                   <select
                     value={selectedFloorLayout}
                     onChange={(e) => setSelectedFloorLayout(e.target.value)}
@@ -654,7 +679,9 @@ const ChecklistDashboard = () => {
 
                 {/* Activity */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Activity</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Activity
+                  </label>
                   <select
                     value={selectedActivity}
                     onChange={(e) => setSelectedActivity(e.target.value)}
@@ -662,14 +689,18 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.activities.map((activity) => (
-                      <option key={activity} value={activity}>{activity}</option>
+                      <option key={activity} value={activity}>
+                        {activity}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* Material */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Material</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Material
+                  </label>
                   <select
                     value={selectedMaterial}
                     onChange={(e) => setSelectedMaterial(e.target.value)}
@@ -681,7 +712,9 @@ const ChecklistDashboard = () => {
 
                 {/* Inspector */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Inspector</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Inspector
+                  </label>
                   <select
                     value={selectedInspector}
                     onChange={(e) => setSelectedInspector(e.target.value)}
@@ -689,14 +722,18 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.inspectors.map((inspector) => (
-                      <option key={inspector} value={inspector}>{inspector}</option>
+                      <option key={inspector} value={inspector}>
+                        {inspector}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* Contractor */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Contractor</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Contractor
+                  </label>
                   <select
                     value={selectedContractor}
                     onChange={(e) => setSelectedContractor(e.target.value)}
@@ -704,14 +741,18 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.contractors.map((contractor) => (
-                      <option key={contractor} value={contractor}>{contractor}</option>
+                      <option key={contractor} value={contractor}>
+                        {contractor}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* From Date */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    From
+                  </label>
                   <select
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
@@ -748,19 +789,27 @@ const ChecklistDashboard = () => {
         <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-blue-50 rounded-lg p-4 text-center border border-blue-200">
-              <div className="text-2xl font-bold text-blue-900">{statusCounts.assigned}</div>
+              <div className="text-2xl font-bold text-blue-900">
+                {statusCounts.assigned}
+              </div>
               <div className="text-sm text-blue-700 mt-1">Assigned</div>
             </div>
             <div className="bg-green-50 rounded-lg p-4 text-center border border-green-200">
-              <div className="text-2xl font-bold text-green-900">{statusCounts.completed}</div>
+              <div className="text-2xl font-bold text-green-900">
+                {statusCounts.completed}
+              </div>
               <div className="text-sm text-green-700 mt-1">Completed</div>
             </div>
             <div className="bg-yellow-50 rounded-lg p-4 text-center border border-yellow-200">
-              <div className="text-2xl font-bold text-yellow-900">{statusCounts.pending}</div>
+              <div className="text-2xl font-bold text-yellow-900">
+                {statusCounts.pending}
+              </div>
               <div className="text-sm text-yellow-700 mt-1">Pending</div>
             </div>
             <div className="bg-red-50 rounded-lg p-4 text-center border border-red-200">
-              <div className="text-2xl font-bold text-red-900">{statusCounts.overdue}</div>
+              <div className="text-2xl font-bold text-red-900">
+                {statusCounts.overdue}
+              </div>
               <div className="text-sm text-red-700 mt-1">Overdue</div>
             </div>
           </div>
@@ -793,17 +842,39 @@ const ChecklistDashboard = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Checklist ID</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Location</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Sub Location</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Floor Layout</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Type</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Item</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Activity</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Assigned To</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Status</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Assigned Date</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-900">Assigned By</th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Checklist ID
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Location
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Sub Location
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Floor Layout
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Type
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Item
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Activity
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Assigned To
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Status
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Assigned Date
+                  </th>
+                  <th className="text-left py-3 px-4 font-medium text-gray-900">
+                    Assigned By
+                  </th>
                   {/* <th className="text-left py-3 px-4 font-medium text-gray-900">Actions</th> */}
                 </tr>
               </thead>
@@ -816,9 +887,12 @@ const ChecklistDashboard = () => {
                   </tr>
                 ) : (
                   checklists.map((checklist, index) => (
-                    <tr key={checklist._id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <tr
+                      key={checklist._id}
+                      className="border-b border-gray-100 hover:bg-red-50"
+                    >
                       <td className="py-4 px-4 text-gray-900 font-medium">
-                        CHK-{String(index + 1).padStart(3, '0')}
+                        CHK-{String(index + 1).padStart(3, "0")}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {checklist.locationName}
@@ -829,32 +903,37 @@ const ChecklistDashboard = () => {
                       <td className="py-4 px-4 text-gray-600">
                         {checklist.sublocationName}
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
-                        Activity
-                      </td>
+                      <td className="py-4 px-4 text-gray-600">Activity</td>
                       <td className="py-4 px-4 text-gray-600">
                         {checklist.activityName}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
-                        {checklist.material ? 'Material' : 'Electrical'}
+                        {checklist.material ? "Material" : "Electrical"}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {checklist.assignToName}
                       </td>
                       <td className="py-4 px-4">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          checklist.status === 'Closed' 
-                            ? 'bg-green-100 text-green-800' 
-                            : checklist.status === 'Submitted'
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}>
-                          {checklist.status === 'Closed' ? 'Completed' : 
-                           checklist.status === 'Submitted' ? 'Pending' : 'Pending'}
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            checklist.status === "Closed"
+                              ? "bg-green-100 text-green-800"
+                              : checklist.status === "Submitted"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {checklist.status === "Closed"
+                            ? "Completed"
+                            : checklist.status === "Submitted"
+                            ? "Pending"
+                            : "Pending"}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-600">
-                        {new Date(checklist.createdAt).toLocaleDateString('en-GB')}
+                      <td className="px-4 py-4 text-sm text-gray-900 border-r border-gray-200">
+                        {new Date(checklist.createdAt).toLocaleDateString(
+                          "en-GB"
+                        )}
                       </td>
                       <td className="py-4 px-4 text-gray-600">
                         {checklist.createdByName}
@@ -900,26 +979,34 @@ const ChecklistDashboard = () => {
               checklists.map((checklist, index) => (
                 <div
                   key={checklist._id}
-                  className="bg-gray-50 rounded-lg p-4 border border-gray-200"
+                  className="bg-red-50 rounded-lg p-4 border border-gray-200"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="font-medium text-gray-900 text-sm sm:text-base">
-                        CHK-{String(index + 1).padStart(3, '0')}
+                        CHK-{String(index + 1).padStart(3, "0")}
                       </h3>
                       <p className="text-xs text-gray-500 mt-1">
-                        Assigned: {new Date(checklist.createdAt).toLocaleDateString('en-GB')}
+                        Assigned:{" "}
+                        {new Date(checklist.createdAt).toLocaleDateString(
+                          "en-GB"
+                        )}
                       </p>
                       <div className="mt-2">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          checklist.status === 'Closed' 
-                            ? 'bg-green-100 text-green-800' 
-                            : checklist.status === 'Submitted'
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}>
-                          {checklist.status === 'Closed' ? 'Completed' : 
-                           checklist.status === 'Submitted' ? 'Pending' : 'Pending'}
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            checklist.status === "Closed"
+                              ? "bg-green-100 text-green-800"
+                              : checklist.status === "Submitted"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {checklist.status === "Closed"
+                            ? "Completed"
+                            : checklist.status === "Submitted"
+                            ? "Pending"
+                            : "Pending"}
                         </span>
                       </div>
                     </div>
@@ -939,25 +1026,36 @@ const ChecklistDashboard = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-500">Location:</span>
-                      <span className="text-gray-900 font-medium">{checklist.locationName}</span>
+                      <span className="text-gray-900 font-medium">
+                        {checklist.locationName}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Sub Location:</span>
-                      <span className="text-gray-900">{checklist.sublocationName}</span>
+                      <span className="text-gray-900">
+                        {checklist.sublocationName}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Activity:</span>
-                      <span className="text-gray-900 truncate ml-2" title={checklist.activityName}>
+                      <span
+                        className="text-gray-900 truncate ml-2"
+                        title={checklist.activityName}
+                      >
                         {checklist.activityName}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Assigned To:</span>
-                      <span className="text-gray-900">{checklist.assignToName}</span>
+                      <span className="text-gray-900">
+                        {checklist.assignToName}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Assigned By:</span>
-                      <span className="text-gray-900">{checklist.createdByName}</span>
+                      <span className="text-gray-900">
+                        {checklist.createdByName}
+                      </span>
                     </div>
                   </div>
                 </div>
