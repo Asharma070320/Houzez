@@ -1149,19 +1149,19 @@ const ProjectAssessmentDashboard = () => {
                     className={2 % 2 === 0 ? "bg-white" : "bg-gray-50"}
                   >
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {/* {item.id} */}1
+                      {/* {item.id} */} 1
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">
-                      {/* {item.item} */}itme name
+                      {/* {item.item} */} item name
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {/* {item.threshold} */}100%
+                      {/* {item.threshold} */} 100%
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {/* {item.planned} */} 12
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {/* {item.achieved} */}6
+                      {/* {item.achieved} */} 6
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       <span

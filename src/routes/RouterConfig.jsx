@@ -176,6 +176,8 @@ import EmailCenter from "../pages/EmailCenter/EmailCenter";
 
 import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
 import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
+import ProjectMilestone from "../pages/ProjectMilestone/ProjectMilestone";
+import MilestoneContextProvider from "../contexts/ProjectMilestoneContext";
 const RouterConfig = () => {
   const { user } = useAuth();
 
@@ -471,9 +473,7 @@ const RouterConfig = () => {
           path={ROUTES.PRIVATE.REPORT_CHECKLISTS}
           element={
             <ProtectedRoute>
-              <TrainingContextProvider>
-                <Checklists />
-              </TrainingContextProvider>
+              <Checklists />
             </ProtectedRoute>
           }
         />
@@ -589,6 +589,16 @@ const RouterConfig = () => {
               <ChecklistContextProvider>
                 <Forms />
               </ChecklistContextProvider>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.PRIVATE.PROJECT_MILESTONE}
+          element={
+            <ProtectedRoute>
+              <MilestoneContextProvider>
+                <ProjectMilestone />
+              </MilestoneContextProvider>
             </ProtectedRoute>
           }
         />

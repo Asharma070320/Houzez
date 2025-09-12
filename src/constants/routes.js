@@ -57,6 +57,7 @@ export const ROUTES = {
     FAQ: "/faq",
     ABOUT_US: "/about-us",
     EMAIL_CENTER: "/emailCenter",
+    PROJECT_MILESTONE: "/projectmilestone",
   },
   HOME: "/",
   NOT_FOUND: "*",
@@ -339,6 +340,13 @@ export const getNavItems = (userRole) => {
       roles: ["superadmin"],
     },
     {
+      id: "projectmilestone",
+      label: "Project Milestone",
+      icon: "Milestone",
+      path: ROUTES.PRIVATE.PROJECT_MILESTONE,
+      roles: ["superadmin"],
+    },
+    {
       id: "settings",
       label: "Settings",
       icon: "Settings",
@@ -366,6 +374,7 @@ export const getNavItems = (userRole) => {
       path: ROUTES.PRIVATE.ABOUT_US,
       roles: ["superadmin"],
     },
+
     // {
     //   id: "analyticsdashboard",
     //   label: "AnalyticsDashboard",

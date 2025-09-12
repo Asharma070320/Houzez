@@ -121,19 +121,19 @@ const TrainingDetail = ({ trainingData, onBack }) => {
                     {trainingData?.title}
                   </p>
                 </div>
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-gray-600">
                     Description
                   </label>
                   <p className="text-gray-900 mt-1 leading-relaxed">
                     {trainingData?.description || "N/A"}
                   </p>
-                </div>
+                </div> */}
                 <div>
                   <label className="text-sm font-medium text-gray-600">
                     Related Activity
                   </label>
-                  <p className="text-gray-900 mt-1">
+                  <p className="text-gray-900 mt-1 text-lg font-medium">
                     {trainingData?.activityName}
                   </p>
                 </div>
@@ -143,6 +143,19 @@ const TrainingDetail = ({ trainingData, onBack }) => {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            {/* Description */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5" />
+                Description
+              </h2>
+              <div className="space-y-4">
+                <p className="text-gray-900 mt-1">
+                  {trainingData?.description || "N/A"}
+                </p>
+              </div>
+            </div>
+
             {/* Timeline */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -235,14 +248,14 @@ const TrainingDetail = ({ trainingData, onBack }) => {
                 Training Details
               </h2>
               <div className="space-y-3">
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-gray-600">
                     Trainer Name
                   </label>
                   <p className="text-gray-900 mt-1">
                     {trainingData?.trainerName || "Not specified"}
                   </p>
-                </div>
+                </div> */}
                 <div>
                   <label className="text-sm font-medium text-gray-600">
                     Number of Participants
@@ -269,14 +282,14 @@ const TrainingDetail = ({ trainingData, onBack }) => {
                     {trainingData?.activityName || "Not specified"}
                   </p>
                 </div>
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-gray-600">
                     Activity ID
                   </label>
                   <p className="text-gray-900 mt-1 font-mono text-sm">
                     {trainingData?.activityId || "Not specified"}
                   </p>
-                </div>
+                </div> */}
               </div>
             </div>
 

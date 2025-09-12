@@ -28,6 +28,7 @@ import {
   LayoutTemplate,
   SquareActivity,
   CircleQuestionMark,
+  Milestone,
 } from "lucide-react";
 import logo from "../assets/QMSHomeLogo.png";
 // Icon mapping
@@ -56,6 +57,7 @@ const iconMap = {
   FileBarChart,
   ClipboardCheck,
   CircleQuestionMark,
+  Milestone,
 };
 
 const Sidebar = ({ isOpen, onClose }) => {
