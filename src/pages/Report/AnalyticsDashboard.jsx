@@ -413,16 +413,16 @@ const AnalyticsDashboard = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleReset}
-                className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg border border-gray-300 hover:bg-gray-300 transition"
+                className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg border border-red-300 hover:bg-red-700 transition"
               >
                 Reset
               </button>
-              <button
+              {/* <button
                 onClick={handleManualSearch}
                 className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg shadow hover:bg-red-700 transition"
               >
                 Search
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
