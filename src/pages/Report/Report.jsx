@@ -164,10 +164,10 @@ const Report = () => {
           </div>
 
           {/* Project Analytics Card - Centered below all other cards */}
-          {user.role === "clientadmin" && projectAnalyticsCard && (
-            <div className="mt-10">
-              {/* Project Analytics Main Card */}
-              <div className="flex w-full justify-center mb-6">
+          {/* {user.role === "clientadmin" && projectAnalyticsCard && ( */}
+          {/* //      <div className="mt-10"> */}
+          {/* Project Analytics Main Card */}
+          {/* <div className="flex w-full justify-center mb-6">
                 <div
                   onClick={() => handleCardClick(projectAnalyticsCard.id)}
                   className={`
@@ -189,7 +189,7 @@ const Report = () => {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
         </div>
       )}
 

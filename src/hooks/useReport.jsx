@@ -271,70 +271,74 @@ const useReport = () => {
       name: "SOCM",
       icon: "📊",
       count: null,
-      color: "bg-purple-100 border-purple-200 text-purple-700",
+      color:
+        "bg-purple-100 border-purple-200 text-purple-700 hover:border-purple-600",
     },
     {
       id: "ncr",
       name: "NCR",
       icon: "📋",
       count: null,
-      color: "bg-blue-100 border-blue-200 text-blue-700",
+      color: "bg-blue-100 border-blue-200 text-blue-700 hover:border-blue-600",
     },
     {
       id: "wir",
       name: "WIR",
       icon: "📅",
       count: null,
-      color: "bg-red-100 border-red-200 text-red-700",
+      color: "bg-red-100 border-red-200 text-red-700 hover:border-red-600",
     },
     {
       id: "mir",
       name: "MIR",
       icon: "☁️",
       count: null,
-      color: "bg-cyan-100 border-cyan-200 text-cyan-700",
+      color: "bg-cyan-100 border-cyan-200 text-cyan-700 hover:border-cyan-600",
     },
     {
       id: "mar",
       name: "MAR",
       icon: "💡",
       count: null,
-      color: "bg-gray-100 border-gray-200 text-gray-700",
+      color: "bg-gray-100 border-gray-200 text-gray-700 hover:border-gray-600",
     },
     {
       id: "learning",
       name: "Learnings",
       icon: "📘",
       count: null,
-      color: "bg-yellow-100 border-yellow-300 text-yellow-700",
+      color:
+        "bg-yellow-100 border-yellow-300 text-yellow-700 hover:border-yellow-600",
     },
     {
       id: "concrete",
       name: "Concrete",
       icon: "🧱",
       count: null,
-      color: "bg-green-100 border-green-300 text-green-700",
+      color:
+        "bg-green-100 border-green-300 text-green-700 hover:border-green-600",
     },
     {
       id: "goodpractice",
       name: "Good Practices",
       icon: "✅",
       count: null,
-      color: "bg-indigo-100 border-indigo-300 text-indigo-700",
+      color:
+        "bg-indigo-100 border-indigo-300 text-indigo-700 hover:border-indigo-600",
     },
     {
       id: "qualityissue",
       name: "Quality Issue",
       icon: "⚠️",
       count: null,
-      color: "bg-pink-100 border-pink-300 text-pink-700",
+      color: "bg-pink-100 border-pink-300 text-pink-700 hover:border-pink-600",
     },
     {
       id: "training",
       name: "Training Records",
       icon: "🎓",
       count: null,
-      color: "bg-teal-100 border-teal-300 text-teal-700",
+      color: "bg-teal-100 border-teal-300 text-teal-700 hover:border-teal-600",
     },
   ];
 
@@ -344,7 +348,7 @@ const useReport = () => {
       name: "Project Analytics",
       icon: "📋",
       count: null,
-      color: "bg-red-200 border-red-400 text-red-700",
+      color: "bg-red-200 border-red-400 text-red-700 hover:border-red-600",
     });
   }
 

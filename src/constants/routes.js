@@ -48,9 +48,9 @@ export const ROUTES = {
     ACTIVITY: "/activity",
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
-    ANALYTICS_DASHBOARD: "/qms/analyticsdashboard/:projectId",
+    ANALYTICS_DASHBOARD: "/analyticsdashboard/",
     PROJECT_ASSESSMENT_DASHBOARD:
-      "/qms/analyticsdashboard/projectassessment/:projectId",
+      "/analyticsdashboard/projectassessment/:projectId",
     MANAGE_CHECKLIST: "/manage-checklist",
     GET_IN_TOUCH: "/get-in-touch",
     FAQ: "/faq",
@@ -61,168 +61,6 @@ export const ROUTES = {
   NOT_FOUND: "*",
 };
 
-// Navigation Items Generator
-// export const getNavItems = (userRole) => {
-//   const allItems = [
-//     {
-//       id: "dashboard",
-//       label: "Dashboard",
-//       icon: "BarChart3",
-//       path: ROUTES.PRIVATE.DASHBOARD,
-//     },
-//     {
-//       id: "main-category",
-//       label: "Category",
-//       icon: "FolderTree",
-//       path: ROUTES.PRIVATE.MAIN_CATEGORY,
-//     },
-//     {
-//       id: "sub-category",
-//       label: "Sub Category",
-//       icon: "Layers3",
-//       path: ROUTES.PRIVATE.SUB_CATEGORY,
-//     },
-//     {
-//       id: "company",
-//       label: "Company",
-//       icon: "Building2",
-//       path: ROUTES.PRIVATE.COMPANY,
-//     },
-//     {
-//       id: "floorlayout",
-//       label: "Floor Layouts",
-//       icon: "LayoutTemplate",
-//       path: ROUTES.PRIVATE.FLOORLAYOUT,
-//     },
-
-//     {
-//       id: "activity",
-//       label: "Activity",
-//       icon: "SquareActivity",
-//       path: ROUTES.PRIVATE.ACTIVITY,
-//     },
-//     {
-//       id: "projects",
-//       label: "Projects",
-//       icon: "ClipboardList",
-//       path: ROUTES.PRIVATE.PROJECTS,
-//     },
-//     {
-//       id: "materials",
-//       label: "Materials/Items",
-//       icon: "Package",
-//       path: ROUTES.PRIVATE.MATERIALS,
-//     },
-//     {
-//       id: "prevention",
-//       label: "Preventive Action",
-//       icon: "ShieldCheck",
-//       path: ROUTES.PRIVATE.PREVENTION,
-//     },
-//     {
-//       id: "root-cause",
-//       label: "Root Cause",
-//       icon: "Search",
-//       path: ROUTES.PRIVATE.ROOT_CAUSE,
-//     },
-//     {
-//       id: "forms",
-//       label: "Forms/Checklists",
-//       icon: "ClipboardList",
-//       path: ROUTES.PRIVATE.FORMS,
-//     },
-
-//     {
-//       id: "defects",
-//       label: "Defects",
-//       icon: "AlertCircle",
-//       path: ROUTES.PRIVATE.DEFECTS,
-//     },
-//     {
-//       id: "qms",
-//       label: "QMS",
-//       icon: "BarChart3",
-//       path: ROUTES.PRIVATE.QMS,
-//     },
-//     {
-//       id: "sops-itp-ms",
-//       label: "SOPs / ITPs / MS",
-//       icon: "FileText",
-//       path: ROUTES.PRIVATE.SOPS_ITP_MS,
-//     },
-//     {
-//       id: "users",
-//       label: "Users",
-//       icon: "Users2",
-//       path: ROUTES.PRIVATE.USERS,
-//     },
-//     // {
-//     //   id: "location",
-//     //   label: "Location / Area",
-//     //   icon: "MapPin",
-//     //   path: ROUTES.PRIVATE.LOCATION,
-//     // },
-//     {
-//       id: "dictionary",
-//       label: "Predictive Dictionary",
-//       icon: "Book",
-//       path: ROUTES.PRIVATE.DICTIONARY,
-//     },
-//     // {
-//     //   id: "payments",
-//     //   label: "Payments & Plans",
-//     //   icon: "CreditCard",
-//     //   path: ROUTES.PRIVATE.PAYMENTS,
-//     // },
-
-//     // {
-//     //   id: "broadcast",
-//     //   label: "Broadcast",
-//     //   icon: "Megaphone",
-//     //   path: ROUTES.PRIVATE.BROADCAST,
-//     // },
-//     {
-//       id: "settings",
-//       label: "Settings",
-//       icon: "Settings",
-//       path: ROUTES.PRIVATE.SETTINGS,
-//     },
-//     {
-//       id: "getInTouch",
-//       label: "GetInTouch",
-//       icon: "Users2",
-//       path: ROUTES.PRIVATE.GET_IN_TOUCH,
-//     },
-//     // {
-//     //   id: "learnings",
-//     //   label: "Learnings",
-//     //   icon: "GraduationCap",
-//     //   path: ROUTES.PRIVATE.LEARNINGS,
-//     // },
-//     // {
-//     //   id: "email-templates",
-//     //   label: "Email Templates",
-//     //   icon: "Mail",
-//     //   path: ROUTES.PRIVATE.EMAIL_TEMPLATES,
-//     // },
-//     // {
-//     //   id: "report-styles",
-//     //   label: "Report Styles",
-//     //   icon: "FileBarChart",
-//     //   path: ROUTES.PRIVATE.REPORT_STYLES,
-//     // },
-//   ];
-
-//   console.log("userRole", userRole);
-//   // Role-based filtering (adjust logic as needed)
-//   if (userRole === "clientadmin") {
-//     return allItems.filter((item) =>
-//       ["dashboard", "projects", "qms"].includes(item.id)
-//     );
-//   }
-
-//   return allItems;
-// };
 export const getNavItems = (userRole) => {
   const allItems = [
     {
@@ -342,6 +180,13 @@ export const getNavItems = (userRole) => {
       label: "Settings",
       icon: "Settings",
       path: ROUTES.PRIVATE.SETTINGS,
+      roles: ["clientadmin"],
+    },
+    {
+      id: "projectanalytics",
+      label: "ProjectAnalytics",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.ANALYTICS_DASHBOARD,
       roles: ["clientadmin"],
     },
     {
