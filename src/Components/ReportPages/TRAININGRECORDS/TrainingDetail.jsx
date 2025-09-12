@@ -126,7 +126,7 @@ const TrainingDetail = ({ trainingData, onBack }) => {
                     Description
                   </label>
                   <p className="text-gray-900 mt-1 leading-relaxed">
-                    {trainingData?.description} || "N/A"
+                    {trainingData?.description || "N/A"}
                   </p>
                 </div>
                 <div>

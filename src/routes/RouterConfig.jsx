@@ -1,100 +1,184 @@
 import { Routes, Route, Navigate } from "react-router";
+
 import Layout from "../layout/Layout";
+
 import ProtectedRoute from "./ProtectedRoute";
+
 import AuthRoute from "./AuthRoute";
+
 import SignIn from "../pages/Auth/SignIn";
+
 import Dashboard from "../pages/Dashboard/AdminDashboard/Dashboard";
+
 import MainCategories from "../pages/MainCategories/MainCategories";
+
 import SubCategories from "../pages/SubCategories/SubCategories";
+
 import Companies from "../pages/Companies/Companies";
+
 import Projects from "../pages/Projects/Projects";
+
 import Materials from "../pages/Materials/Materials";
+
 import Forms from "../pages/Forms/Forms";
+
 import NotFound from "../pages/NotFound/NotFound";
+
 import { ROUTES } from "../constants/routes";
+
 import FormBuilderPage from "../pages/Forms/FormBuilderPage";
+
 import FloorLayouts from "../pages/FloorLayout/FloorLayouts";
+
 import Activities from "../pages/Activity/Activities";
+
 import Defect from "../pages/Defect/Defect";
 
 import ProjectPageLayoutWrapper from "../pages/Projects/components/ProjectPageLayoutWrapper";
+
 import Prevention from "../pages/Prevention/Prevention";
+
 import CompaniesContext from "../contexts/CompaniesContext";
+
 import ActivityContext from "../contexts/ActivityContext";
+
 import MaterialContextProvider from "../contexts/MaterialContext";
+
 import ChecklistContextProvider from "../contexts/ChecklistContext";
+
 import PreventionContext from "../contexts/PreventionContext";
+
 import FloorLayoutContextProvider from "../contexts/FloorLayoutContext";
+
 import PropertyProvider from "../contexts/PropertyContext";
+
 import CategoryContext from "../contexts/CategoryContext";
 
 import DefectContextProvider from "../contexts/DefectsContext";
+
 import RootCauseContext from "../contexts/RootCauseContext";
+
 import RootCause from "../pages/RootCause/RootCause";
+
 import ReportContext from "../contexts/ReportContext";
+
 import Socm from "../Components/ReportPages/SOCM/Socm";
+
 import Mar from "../Components/ReportPages/MAR/Mar";
+
 import Mir from "../Components/ReportPages/MIR/Mir";
+
 import Wms from "../Components/ReportPages/WMS/Wms";
+
 import Ncr from "../Components/ReportPages/NCR/Ncr";
+
 import Wir from "../Components/ReportPages/WIR/Wir";
+
 import SocmDetail from "../Components/ReportPages/SOCM/SocmDetails";
+
 import SocmContextProvider, {
   SocmContext,
 } from "../Components/ReportPages/SOCM/SocmContext";
+
 import Qms from "../pages/Report/Report";
+
 import Report from "../pages/Report/Report";
+
 import MirContextProvider from "../Components/ReportPages/MIR/MirContext";
+
 import MirDetail from "../Components/ReportPages/MIR/MirDetails";
+
 import SOPS_ITP_MS from "../pages/SOPS_ITP_MS/SOPS_ITP_MS";
+
 import SopsItpMsContext from "../contexts/SopsItpMsContext";
+
 import WirContextProvider from "../Components/ReportPages/WIR/WirContext";
+
 import WirDetail from "../Components/ReportPages/WIR/WirDetails";
+
 import { ConditionalWrapper } from "./ConditionalWrapper";
+
 import Users from "../pages/Users/Users";
+
 import UserContext, { UserUserContext } from "../contexts/UserContext";
+
 import PredictiveDictionary from "../pages/PredictiveDictionary/PredictiveDictionary";
+
 import PredictiveDictionaryContext from "../contexts/PredictiveDictionaryContext";
+
 import NcrContextProvider from "../Components/ReportPages/NCR/NcrContext";
+
 import NcrDetails from "../Components/ReportPages/NCR/NcrDetails";
+
 import ProjectDashboard from "../pages/ProjectDashboard/ProjectDashboard";
+
 import MarContextProvider from "../Components/ReportPages/MAR/MarContext";
+
 import Learning from "../Components/ReportPages/LEARNING/Learning";
+
 import LearningContextProvider from "../Components/ReportPages/LEARNING/LearningContext";
+
 import Concrete from "../Components/ReportPages/CONCRETE/Concrete";
 
 import ConcreteContextProvider from "../Components/ReportPages/CONCRETE/ConcreteContext";
+
 import GoodPracticeContextProvider from "../Components/ReportPages/GOODPRACTICES/GoodPracticeContext";
+
 import GoodPractice from "../Components/ReportPages/GOODPRACTICES/GoodPractice";
+
 import QualityIssue from "../Components/ReportPages/QUALITYISSUE/QualityIssue";
+
 import QualityIssueContextProvider from "../Components/ReportPages/QUALITYISSUE/QualityIssueContext";
+
 import Settings from "../pages/Settings/Settings";
+
 import Setting from "../pages/Settings/Settings";
+
 import SettingContext from "../contexts/SettingContext";
+
 import ProjectDashboardContext from "../contexts/ProjectDashboardContext";
+
 import ProjectConfigProvider from "../contexts/ProjectConfigContext";
+
 import ProjectDashboardProvider from "../contexts/ProjectDashboardContext";
+
 import Training from "../Components/ReportPages/TRAININGRECORDS/Training";
+
 import { useAuth } from "../contexts/AuthContext";
+
 import ClientDashboard from "../pages/Dashboard/ClientDashboard/ClientDashboard";
+
 import { DashboardProvider } from "../contexts/DashboardContext";
+
 import GetInTouch from "../pages/Get-In-Touch/GetInTouch";
+
 import GetInTouchContext from "../contexts/GetInTouchContext";
+
 import TrainingContextProvider from "../Components/ReportPages/TRAININGRECORDS/TrainingContext";
+
 import Faq from "../pages/FAQ/Faq";
+
 import FaqContext from "../contexts/FaqContext";
+
 import AboutUs from "../pages/AboutUs/AboutUs";
+
 import AnalyticsDashboard from "../pages/Report/AnalyticsDashboard";
+
 import AboutUsContext from "../contexts/AboutUsContext";
+
 import AnalyticsDashboardContextProvider, {
   AnalyticsDashboardContext,
 } from "../contexts/AnalyticsDashboardContext";
+
 import ProjectAssessmentDashboard from "../pages/Report/ProjectAssessmentDashboard";
+
 import EmailCenter from "../pages/EmailCenter/EmailCenter";
+
 import ProjectAssessmentProvider from "../contexts/ProjectAssessmentContext";
 import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
 const RouterConfig = () => {
   const { user } = useAuth();
+
   return (
     <Routes>
       <Route
@@ -128,6 +212,7 @@ const RouterConfig = () => {
             }
           />
         )}
+
         <Route
           path={ROUTES.PRIVATE.DASHBOARD}
           element={
@@ -136,6 +221,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.PROJECT_DASHBOARD}
           element={
@@ -146,6 +232,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.SETTINGS}
           element={
@@ -156,6 +243,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.MAIN_CATEGORY}
           element={
@@ -164,6 +252,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.QMS}
           element={
@@ -174,6 +263,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_SOCM}
           element={
@@ -184,6 +274,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.SOPS_ITP_MS}
           element={
@@ -194,6 +285,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_SOCM_SOCMDETAILS}
           element={
@@ -204,16 +296,20 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_SOCM_SOCM_EDIT}
           element={
             <ProtectedRoute>
               {/* <SocmContext> */}
+
               <div>SOCM EDIT</div>
+
               {/* </SocmContext> */}
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_MAR}
           element={
@@ -224,6 +320,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_MIR}
           element={
@@ -234,6 +331,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_MIR_MIRDETAILS}
           element={
@@ -244,6 +342,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_WMS}
           element={
@@ -254,18 +353,22 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.SOPS_ITP_MS}
           element={
             <ProtectedRoute>
               <SopsItpMsContext>
                 {/* <ActivityContext> */}
+
                 <SOPS_ITP_MS />
+
                 {/* </ActivityContext> */}
               </SopsItpMsContext>
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_NCR}
           element={
@@ -276,6 +379,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_NCR_NCRDETAILS}
           element={
@@ -286,6 +390,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_WIR}
           element={
@@ -296,6 +401,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_MIR_WIRDETAILS}
           element={
@@ -306,6 +412,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_LEARNING}
           element={
@@ -316,6 +423,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_CONCRETE}
           element={
@@ -326,6 +434,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_GOODPRACTICES}
           element={
@@ -336,6 +445,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_QUALITYISSUE}
           element={
@@ -346,6 +456,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.REPORT_TRAININGRECORDS}
           element={
@@ -398,6 +509,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.PROJECT_DETAILS}
           element={
@@ -447,6 +559,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.ACTIVITY}
           element={
@@ -457,6 +570,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.MATERIALS}
           element={
@@ -478,10 +592,12 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={`${ROUTES.PRIVATE.MANAGE_CHECKLIST}/:id`}
           element={<FormBuilderPage />}
         />
+
         <Route
           path={ROUTES.PRIVATE.MANAGE_CHECKLIST}
           element={
@@ -490,6 +606,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.DEFECTS}
           element={
@@ -502,6 +619,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.PREVENTION}
           element={
@@ -512,6 +630,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.USERS}
           element={
@@ -522,6 +641,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.ROOT_CAUSE}
           element={
@@ -543,6 +663,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.GET_IN_TOUCH}
           element={
@@ -553,6 +674,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.FAQ}
           element={
@@ -563,6 +685,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.EMAIL_CENTER}
           element={
@@ -571,6 +694,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.ABOUT_US}
           element={
@@ -581,6 +705,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.ANALYTICS_DASHBOARD}
           element={
@@ -591,6 +716,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.PRIVATE.PROJECT_ASSESSMENT_DASHBOARD}
           element={
@@ -601,6 +727,7 @@ const RouterConfig = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path={ROUTES.HOME}
           element={<Navigate to={ROUTES.PRIVATE.DASHBOARD} replace />}

@@ -11,15 +11,17 @@ import {
   Clock,
   Package,
   Activity,
+  ArrowLeft,
 } from "lucide-react";
 import useConcrete from "./useConcrete";
 import ConcreteDetail from "./ConcreteDetail";
 import ImageModal from "./components/ImageModal";
-import { useLocation, useParams } from "react-router";
+import { useLocation, useParams,useNavigate } from "react-router";
 import Pagination from "../../Pagination";
 
 const Concrete = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { projectId } = useParams();
   const imageUrl = import.meta.env.VITE_AWS_BASE_URL;
   const completeUrl = `${imageUrl}/concrete/`;
@@ -182,9 +184,17 @@ const Concrete = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/qms')}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
                 Concrete Reports ({totalCount})
               </h1>
+              </div>
             </div>
 
             {/* Search Bar */}

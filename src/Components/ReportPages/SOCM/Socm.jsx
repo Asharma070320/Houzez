@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import {
   Search,
   Eye,
@@ -8,6 +9,7 @@ import {
   User,
   AlertTriangle,
   FileText,
+  ArrowLeft,
 } from "lucide-react";
 import useSocm from "./useSocm";
 import Pagination from "../../Pagination";
@@ -56,6 +58,7 @@ const Socm = () => {
   } = useSocm();
 
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
+  const navigate = useNavigate();
   const debounce = useCallback((func, delay) => {
     let timer;
     return (...args) => {
@@ -122,9 +125,17 @@ const Socm = () => {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto">
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
-                SOCM Reports ({totalCount})
-              </h1>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/qms')}
+                  className="p-1 hover:bg-gray-100 rounded-md transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                  SOCM Reports ({totalCount})
+                </h1>
+              </div>
             </div>
 
             {/* Search Bar */}
