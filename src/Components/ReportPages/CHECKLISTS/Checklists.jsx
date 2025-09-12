@@ -584,7 +584,7 @@ const ChecklistDashboard = () => {
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <button
+              {/* <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`p-2 rounded-md transition-colors ${
                   showFilters 
@@ -593,12 +593,12 @@ const ChecklistDashboard = () => {
                 }`}
               >
                 <Filter className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
+              </button> */}
               <button
                 onClick={assignChecklist}
-                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors"
+                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors flex items-center justify-center gap-1"
               >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />Assign Checklist
               </button>
             </div>
           </div>
