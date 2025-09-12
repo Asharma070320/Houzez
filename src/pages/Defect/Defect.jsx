@@ -72,9 +72,13 @@ const Defect = () => {
     searchTerm,
     setSearchTerm,
     searchLoading,
+    activities,
+    setSelectedActivity,
+    selectedActivity,
   } = useDefect();
   const { allActivities } = useActivities();
   console.log({ file });
+  console.log({ selectedActivity }, "activity");
 
   // Validation state
   const [touchedFields, setTouchedFields] = useState({});
@@ -219,6 +223,7 @@ const Defect = () => {
     }
   };
   console.log({ modalData });
+  console.log({ activities });
 
   // Pagination helpers
   const getPageNumbers = () => {
@@ -342,20 +347,40 @@ const Defect = () => {
               </button>
             </div>
 
-            {/* Items per page selector */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Show:</span>
-              <select
-                value={itemsPerPage}
-                onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-              </select>
-              <span className="text-sm text-gray-600">per page</span>
+            {/* Right side controls */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600 whitespace-nowrap">
+                  Filter:
+                </span>
+                <select
+                  value={selectedActivity}
+                  onChange={(e) => setSelectedActivity(e.target.value)}
+                  className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm transition-colors"
+                >
+                  <option value="">All Activities</option>
+                  {activities.map((activity) => (
+                    <option key={activity.id} value={activity.id}>
+                      {activity.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {/* Items per page selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-600">Show:</span>
+                <select
+                  value={itemsPerPage}
+                  onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                  className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                >
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+                <span className="text-sm text-gray-600">per page</span>
+              </div>
             </div>
           </div>
         </div>

@@ -617,10 +617,80 @@ const Setting = () => {
               <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-red-800">
+                    Training Count
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.training || 0}
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    Good Practice Count
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.goodPractice || 0}
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    Learning Count
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.learning || 0}
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    SOCM to NCR WIR Weightage
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.socmToNcrwirWeightage || 0}%
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
                     WIR Weightage:
                   </span>
                   <span className="text-red-700 font-bold text-lg">
                     {settingData.wirWeightage || 0}%
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    Training Weightage
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.trainingWeightage || 0}%
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    Good Practice Weightage
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.goodPracticeWeightage || 0}%
+                  </span>
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-60 backdrop-blur-sm p-4 rounded-xl border border-red-200 border-opacity-30">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-red-800">
+                    Learning Weightage
+                  </span>
+                  <span className="text-red-700 font-bold text-lg">
+                    {settingData.learningWeightage || 0}%
                   </span>
                 </div>
               </div>

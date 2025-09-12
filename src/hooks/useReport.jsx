@@ -185,86 +185,6 @@ const useReport = () => {
     setProjects([]);
   }, [setSelectedCompany, setSelectedProject, setProjects]);
 
-  // Card data for different report types
-  // const reportCards = [
-  //   {
-  //     id: "socm",
-  //     name: "SOCM",
-  //     icon: "📊",
-  //     count: 78,
-  //     color: "bg-purple-100 border-purple-200",
-  //   },
-  //   {
-  //     id: "ncr",
-  //     name: "NCR",
-  //     icon: "📋",
-  //     count: 5,
-  //     color: "bg-blue-100 border-blue-200",
-  //   },
-  //   {
-  //     id: "wir",
-  //     name: "WIR",
-  //     icon: "📅",
-  //     count: 9,
-  //     color: "bg-red-100 border-red-200",
-  //   },
-  //   {
-  //     id: "mir",
-  //     name: "MIR",
-  //     icon: "☁️",
-  //     count: 11,
-  //     color: "bg-cyan-100 border-cyan-200",
-  //   },
-  //   {
-  //     id: "mar",
-  //     name: "MAR",
-  //     icon: "💡",
-  //     count: null,
-  //     color: "bg-gray-100 border-gray-200",
-  //   },
-  //   // {
-  //   //   id: "wms",
-  //   //   name: "WMS",
-  //   //   icon: "📦",
-  //   //   count: null,
-  //   //   color: "bg-yellow-100 border-yellow-200",
-  //   // },
-  //   {
-  //     id: "learning",
-  //     name: "Learnings",
-  //     icon: "💡",
-  //     count: null,
-  //     color: "bg-yellow-100 border-yellow-200",
-  //   },
-  //   {
-  //     id: "concrete",
-  //     name: "Concrete",
-  //     icon: "💡",
-  //     count: null,
-  //     color: "bg-yellow-100 border-red-200",
-  //   },
-  //   {
-  //     id: "goodpractice",
-  //     name: "GoodPractices",
-  //     icon: "💡",
-  //     count: null,
-  //     color: "bg-yellow-100 border-red-200",
-  //   },
-  //   {
-  //     id: "qualityissue",
-  //     name: "QualityIssue",
-  //     icon: "💡",
-  //     count: null,
-  //     color: "bg-yellow-100 border-red-200",
-  //   },
-  //   {
-  //     id: "training",
-  //     name: "Training Records",
-  //     icon: "☁️",
-  //     count: null,
-  //     color: "bg-yellow-100 border-red-200",
-  //   },
-  // ];
   const reportCards = [
     {
       id: "socm",
@@ -350,6 +270,13 @@ const useReport = () => {
       count: null,
       color: "bg-red-200 border-red-400 text-red-700 hover:border-red-600",
     });
+    reportCards.push({
+      id: "checklist",
+      name: "Checklist",
+      icon: "📋",
+      count: null,
+      color: "bg-red-200 border-red-400 text-red-700",
+    });
   }
 
   // Handle card click
@@ -390,6 +317,9 @@ const useReport = () => {
       }
       if (cardId === "projectanalytics" && selectedProject) {
         navigate(`/qms/analyticsdashboard/${selectedProject}`);
+      }
+      if (cardId === "checklist" && selectedProject) {
+        navigate(`/qms/${selectedProject}/checklists`);
       }
       // You can add more cases for other report cards here
     },

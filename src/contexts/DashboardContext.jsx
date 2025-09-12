@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { authApi } from "../api/axiosConfig";
 import toast from "react-hot-toast";
 import { useAuth } from "./AuthContext";
-
+ 
 const DashboardContext = createContext();
-
+ 
 export const useDashboard = () => {
   const context = useContext(DashboardContext);
   if (!context) {
@@ -12,7 +12,7 @@ export const useDashboard = () => {
   }
   return context;
 };
-
+ 
 export const DashboardProvider = ({ children }) => {
   const { user } = useAuth();
   const [selectedProject, setSelectedProject] = useState("All selected");
@@ -32,7 +32,7 @@ export const DashboardProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(true);
   const [selectedProjectData, setSelectedProjectData] = useState(null);
-
+ 
   // Handle date range change
   const handleDateRangeChange = () => {
     if (startDate && endDate) {
@@ -48,12 +48,12 @@ export const DashboardProvider = ({ children }) => {
       }
     }
   };
-
+ 
   // Fetch all projects for the company
   const fetchProjects = async () => {
     try {
       if (!user?.companyId?._id) return;
-
+ 
       const response = await authApi.get(
         `client/report/project/${user.companyId._id}`
       );
@@ -65,27 +65,27 @@ export const DashboardProvider = ({ children }) => {
       toast.error("Failed to fetch projects");
     }
   };
-
+ 
   // Fetch dashboard data for all projects
   const fetchAllProjectsData = async () => {
     try {
       setLoading(true);
       let url = `client/report/project/dashboard/data`;
-
+ 
       // Build query params - use 'from' and 'to' instead of 'startDate' and 'endDate'
       const params = new URLSearchParams();
-
+ 
       if (startDate && endDate) {
         params.append("from", startDate);
         params.append("to", endDate);
       }
-
+ 
       if (params.toString()) {
         url += `?${params.toString()}`;
       }
-
+ 
       const response = await authApi.get(url);
-
+ 
       if (response.success) {
         const data = response.data;
         const summary = response.summary; // ✅ Directly from API
@@ -93,14 +93,14 @@ export const DashboardProvider = ({ children }) => {
         // Transform projects data
         const transformedProjects = projects.map((project) => {
           const projectId = project._id;
-
+ 
           return {
             id: projectId,
             name: project.name,
             location: project.location.address,
             status: project.status === "active" ? "Open" : "Completed",
             inspector: project.inspector || null,
-
+ 
             socm: data.socm.find((s) => s.projectId === projectId)
               ?.statusCounts || {
               Pending: 0,
@@ -137,13 +137,13 @@ export const DashboardProvider = ({ children }) => {
               Rejected: 0,
               "On Hold": 0,
             },
-
+ 
             trainings:
               data.training.find((t) => t.projectId === projectId)
                 ?.trainingCount || 0,
           };
         });
-
+ 
         setDashboardData({
           summary: {
             totalProjects: summary.totalProjects?.socm || 0, // ✅ take directly from API
@@ -165,25 +165,25 @@ export const DashboardProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   // Fetch data for a specific project
   const fetchProjectData = async (projectId) => {
     try {
       setLoading(true);
-
+ 
       // Build query params - use 'from' and 'to' instead of 'startDate' and 'endDate'
       const params = new URLSearchParams();
       params.append("projectId", projectId);
-
+ 
       if (startDate && endDate) {
         params.append("from", startDate);
         params.append("to", endDate);
       }
-
+ 
       const url = `client/report/project/dashboard/data?${params.toString()}`;
-
+ 
       const response = await authApi.get(url);
-
+ 
       if (response.success) {
         const data = response.data;
         const summary = response.summary; // ✅ use summary from API
@@ -196,7 +196,7 @@ export const DashboardProvider = ({ children }) => {
             location: project.location.address,
             status: project.status === "active" ? "Open" : "Completed",
             inspector: project.inspector || null,
-
+ 
             socm: data.socm[0]?.statusCounts || {
               Pending: 0,
               Submitted: 0,
@@ -228,14 +228,14 @@ export const DashboardProvider = ({ children }) => {
               Rejected: 0,
               "On Hold": 0,
             },
-
+ 
             trainings:
               data.training.find((t) => t.projectId === projectId)
                 ?.trainingCount || 0,
           };
-
+ 
           setSelectedProjectData(projectData);
-
+ 
           setDashboardData((prev) => ({
             ...prev,
             summary: {
@@ -258,12 +258,12 @@ export const DashboardProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   // Handle project selection change
   const handleProjectChange = (projectValue) => {
     setSelectedProject(projectValue);
     setSelectedProjectData(null);
-
+ 
     if (projectValue === "All selected") {
       fetchAllProjectsData();
     } else {
@@ -273,20 +273,20 @@ export const DashboardProvider = ({ children }) => {
       }
     }
   };
-
+ 
   // Initial data fetch
   useEffect(() => {
     if (user?.companyId?._id) {
       fetchProjects();
     }
   }, [user]);
-
+ 
   useEffect(() => {
     if (projects.length > 0) {
       fetchAllProjectsData();
     }
   }, [projects]);
-
+ 
   const value = {
     selectedProject,
     setSelectedProject: handleProjectChange,
@@ -304,7 +304,7 @@ export const DashboardProvider = ({ children }) => {
     fetchAllProjectsData,
     fetchProjectData,
   };
-
+ 
   return (
     <DashboardContext.Provider value={value}>
       {children}

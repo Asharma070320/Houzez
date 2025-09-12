@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDefectContext } from "../contexts/DefectsContext";
 import { authApi } from "../api/axiosConfig";
 import toast from "react-hot-toast";
@@ -18,6 +18,9 @@ const useDefect = () => {
   const statusFilter = ctx.statusFilter;
   const setStatusFilter = ctx.setStatusFilter;
   const searchLoading = ctx.searchLoading;
+  const activitiesData = ctx.activitiesData;
+  const setSelectedActivity = ctx.setSelectedActivity;
+  const selectedActivity = ctx.selectedActivity;
 
   console.log("AS----->>", { searchTerm, statusFilter, searchLoading });
 
@@ -70,6 +73,13 @@ const useDefect = () => {
   const handleUploadStart = () => {
     setImageUploading(true);
   };
+
+  const activities = useMemo(() => {
+    return (activitiesData || []).map((item) => ({
+      id: item._id || item.id,
+      name: item.activityName,
+    }));
+  }, [activitiesData]);
 
   useEffect(() => {
     if (modalData?.image) {
@@ -614,6 +624,9 @@ const useDefect = () => {
     searchTerm,
     searchLoading,
     setSearchTerm,
+    activities,
+    setSelectedActivity,
+    selectedActivity,
   };
 };
 
