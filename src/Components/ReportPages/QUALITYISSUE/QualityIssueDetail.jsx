@@ -88,7 +88,7 @@ const QualityIssueDetail = ({ qualityIssueData, onBack }) => {
 
   return (
     <div className="bg-gray-50 min-h-screen p-2 sm:p-4 lg:p-6">
-      <div className="bg-white rounded-lg shadow-sm max-w-4xl mx-auto">
+      <div className="bg-white rounded-lg shadow-sm  mx-auto">
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center gap-4">
@@ -117,7 +117,7 @@ const QualityIssueDetail = ({ qualityIssueData, onBack }) => {
             <h2 className="text-lg font-semibold text-gray-900 mb-4">
               Issue Information
             </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
               <div className="space-y-3">
                 <div className="flex items-start">
                   <FileText className="w-5 h-5 text-gray-400 mt-0.5 mr-3" />

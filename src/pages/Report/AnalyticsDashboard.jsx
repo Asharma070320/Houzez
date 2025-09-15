@@ -540,7 +540,8 @@ const AnalyticsDashboard = () => {
                           className="flex items-center gap-1 text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors"
                           onClick={() => {
                             navigate(
-                              `/analyticsdashboard/projectassessment/${row.projectId}`
+                              `/analyticsdashboard/projectassessment/${row.projectId}`,
+                              { state: { row } }
                             );
                           }}
                         >
