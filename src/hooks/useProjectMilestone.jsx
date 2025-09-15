@@ -39,7 +39,7 @@ const useMilestone = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState(null);
   const [modalData, setModalData] = useState({
-    companyId: "",
+    companyId: user?.companyId._id,
     projectId: "",
     milestone: "",
     locationId: "",
@@ -64,7 +64,7 @@ const useMilestone = () => {
   const openAddModal = () => {
     setEditingMilestone(null);
     setModalData({
-      companyId: "",
+      companyId: user?.companyId?._id,
       projectId: "",
       milestone: "",
       locationId: "",

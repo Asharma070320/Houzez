@@ -223,12 +223,13 @@ const MilestoneContextProvider = ({ children }) => {
       }
     }
   };
+  console.log({ projects });
 
   // Fetch projects
   const fetchProjects = async () => {
     try {
-      const response = await authApi.get(`client/project/index`);
-      //const response = await authApi.get(`common/project-detail/${companyId}`);
+      //const response = await authApi.get(`client/project/index`);
+      const response = await authApi.get(`common/project-detail/${companyId}`);
       setProjects(response?.data || []);
     } catch (err) {
       console.error("Error fetching projects:", err);
@@ -239,7 +240,7 @@ const MilestoneContextProvider = ({ children }) => {
   const fetchLocations = async (projectId) => {
     try {
       const response = await authApi.get(
-        `client/projectConfig/index/${projectId}`
+        `common/project-config-detail/${projectId}`
       );
       setLocations(response?.data || []);
       setSubLocations([]); // Reset sub locations
@@ -252,7 +253,7 @@ const MilestoneContextProvider = ({ children }) => {
   const fetchSubLocations = async (projectConfigDetailId) => {
     try {
       const response = await authApi.get(
-        `client/projectConfig/floor/list/${projectConfigDetailId}`
+        `common/project-structure-detail/${projectConfigDetailId}`
       );
       setSubLocations(response?.data || []);
     } catch (err) {

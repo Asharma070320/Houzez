@@ -70,17 +70,17 @@ const useMilestone = () => {
   }, [activeTab, setStatusFilter]);
 
   // Fetch projects
-  const fetchProjects = async () => {
-    try {
-      setLoadingProjects(true);
-      const response = await authApi.get("client/project/index");
-      setProjects(response?.data?.data || []);
-    } catch (err) {
-      console.error("Error fetching projects:", err);
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
+  //   const fetchProjects = async () => {
+  //     try {
+  //       setLoadingProjects(true);
+  //       const response = await authApi.get("client/project/index");
+  //       setProjects(response?.data?.data || []);
+  //     } catch (err) {
+  //       console.error("Error fetching projects:", err);
+  //     } finally {
+  //       setLoadingProjects(false);
+  //     }
+  //   };
 
   // Fetch activities
   const fetchActivities = async () => {
@@ -144,10 +144,10 @@ const useMilestone = () => {
   };
 
   // Initialize data on component mount
-  useEffect(() => {
-    fetchProjects();
-    fetchActivities();
-  }, []);
+  //   useEffect(() => {
+  //     fetchProjects();
+  //     fetchActivities();
+  //   }, []);
 
   // Handle project selection change
   const handleProjectChange = (projectId) => {
