@@ -170,6 +170,30 @@ const RootCauseAddEditModal = ({
               )}
             </div>
 
+            {/* <div className="w-full">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category *
+              </label>
+              <select
+                value={modalData.activityId || ""}
+                onChange={(e) => handleChange("activityId", e.target.value)}
+                onBlur={() => handleBlur("activityId")}
+                className={`w-full px-4 py-3 border rounded-md text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base ${
+                  errors.activityId ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Select an Category</option>
+                {activities?.map((activity) => (
+                  <option key={activity._id} value={activity._id}>
+                    {activity.activityName}
+                  </option>
+                ))}
+              </select>
+              {errors.activityId && (
+                <p className="text-red-500 text-xs mt-1">{errors.activityId}</p>
+              )}
+            </div> */}
+
             <div className="w-full">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Activity *
