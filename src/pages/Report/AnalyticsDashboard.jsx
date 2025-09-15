@@ -624,7 +624,7 @@ const AnalyticsDashboard = () => {
                         className="flex items-center gap-1 text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded text-sm transition-colors"
                         onClick={() => {
                           navigate(
-                            `/qms/analyticsdashboard/projectassessment/${row.projectId}`
+                            `/analyticsdashboard/projectassessment/${row.projectId}`
                           );
                         }}
                       >
@@ -667,7 +667,7 @@ const AnalyticsDashboard = () => {
             )}
           </div>
         </div>
-        {/* Pagination */}\{" "}
+        {/* Pagination */}{" "}
         <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Results info */}
