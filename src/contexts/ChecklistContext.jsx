@@ -221,7 +221,7 @@ const ChecklistContextProvider = ({ children }) => {
           checklist.status || (checklist.isActive ? "active" : "inactive"),
         categoryName: checklist.category?.name || "No Category",
         subcategoryName: checklist.subcategory?.name || "No Subcategory",
-        itemsCount: checklist.items?.length || 0,
+        sectionsCount: checklist.sections?.length || 0,
       };
 
       return { success: true, data: normalizedChecklist };
