@@ -182,7 +182,7 @@ export const getNavItems = (userRole) => {
       label: "Project Milestone",
       icon: "Milestone",
       path: ROUTES.PRIVATE.PROJECT_MILESTONE,
-      roles: ["superadmin"],
+      roles: ["clientadmin"],
     },
     {
       id: "settings",
