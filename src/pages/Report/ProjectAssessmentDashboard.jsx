@@ -738,6 +738,7 @@ const ProjectAssessmentDashboard = () => {
       return {
         id: index + 1,
         item: itemNames[key] || key,
+        required: data.required,
         threshold: `${data.threshold}%`,
         planned: data.planned,
         achieved: data.achieved,
@@ -801,13 +802,13 @@ const ProjectAssessmentDashboard = () => {
     scales: {
       y: {
         beginAtZero: true,
-        max: 10,
+        max: 100,
         grid: {
           display: true,
           color: "rgba(0, 0, 0, 0.1)",
         },
         ticks: {
-          stepSize: 2,
+          stepSize: 10,
         },
       },
       x: {
@@ -1016,19 +1017,21 @@ const ProjectAssessmentDashboard = () => {
             </label>
             <p className="text-sm font-medium text-gray-800">Location Here</p>
           </div>
-          <div>
+          {/* <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Progress %
             </label>
             <p className="text-sm font-medium text-gray-800">0%</p>
-          </div>
+          </div> */}
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Assessment Date
             </label>
             <div className="flex items-center space-x-2">
               <Calendar className="w-4 h-4 text-gray-500" />
-              <p className="text-sm font-medium text-gray-800">Date</p>
+              <p className="text-sm font-medium text-gray-800">
+                {selectedMonth}/{selectedYear}
+              </p>
             </div>
           </div>
         </div>
@@ -1175,22 +1178,25 @@ const ProjectAssessmentDashboard = () => {
                       Item Description
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Required
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Threshold
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      X
+                      Planned(X)
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Y
+                      Achieved(Y)
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Performance %
+                      Performance%
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Rating
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Weightage %
+                      Weightage%
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Total Score
@@ -1208,6 +1214,9 @@ const ProjectAssessmentDashboard = () => {
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {item.item}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {item.required}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {item.threshold}
@@ -1244,7 +1253,7 @@ const ProjectAssessmentDashboard = () => {
                   ))}
                   <tr className="bg-blue-50 border-t-2 border-blue-200">
                     <td
-                      colSpan="8"
+                      colSpan="9"
                       className="px-6 py-4 text-sm font-bold text-gray-900"
                     >
                       Cumulative Rating
@@ -1261,7 +1270,7 @@ const ProjectAssessmentDashboard = () => {
       )}
 
       {/* Bottom Company Info */}
-      <div className="bg-white rounded-lg shadow-sm p-6">
+      {/* <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-lg font-semibold text-gray-800">
@@ -1275,7 +1284,7 @@ const ProjectAssessmentDashboard = () => {
             </p>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

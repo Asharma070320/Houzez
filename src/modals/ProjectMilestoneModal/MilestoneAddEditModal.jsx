@@ -175,7 +175,7 @@ const MilestoneAddEditModal = ({
               </div>
 
               {/* Remark */}
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Remark
                 </label>
@@ -186,7 +186,7 @@ const MilestoneAddEditModal = ({
                   placeholder="Enter remark (optional)"
                   rows={3}
                 />
-              </div>
+              </div> */}
             </div>
           ) : (
             /* Add Mode - All fields */

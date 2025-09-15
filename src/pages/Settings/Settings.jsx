@@ -385,8 +385,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
-                  value={settingData.wir || 0}
+                  max="100"
+                  value={settingData.wir}
                   onChange={(e) =>
                     handleInputChange("wir", parseInt(e.target.value))
                   }
@@ -402,8 +404,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
-                  value={settingData.training || 0}
+                  max="100"
+                  value={settingData.training}
                   onChange={(e) =>
                     handleInputChange("training", parseInt(e.target.value))
                   }
@@ -419,8 +423,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
-                  value={settingData.goodPractice || 0}
+                  max="100"
+                  value={settingData.goodPractice}
                   onChange={(e) =>
                     handleInputChange("goodPractice", parseInt(e.target.value))
                   }
@@ -436,8 +442,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
-                  value={settingData.learning || 0}
+                  max="100"
+                  value={settingData.learning}
                   onChange={(e) =>
                     handleInputChange("learning", parseInt(e.target.value))
                   }
@@ -459,9 +467,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
                   max="100"
-                  value={settingData.socmToNcrwirWeightage || 0}
+                  value={settingData.socmToNcrwirWeightage}
                   onChange={(e) =>
                     handleInputChange(
                       "socmToNcrwirWeightage",
@@ -479,9 +488,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
                   max="100"
-                  value={settingData.wirWeightage || 0}
+                  value={settingData.wirWeightage}
                   onChange={(e) =>
                     handleInputChange("wirWeightage", parseInt(e.target.value))
                   }
@@ -497,8 +507,9 @@ const Setting = () => {
                 <input
                   type="number"
                   min="0"
+                  placeholder="0"
                   max="100"
-                  value={settingData.trainingWeightage || 0}
+                  value={settingData.trainingWeightage}
                   onChange={(e) =>
                     handleInputChange(
                       "trainingWeightage",
@@ -516,9 +527,10 @@ const Setting = () => {
                 </label>
                 <input
                   type="number"
+                  placeholder="0"
                   min="0"
                   max="100"
-                  value={settingData.goodPracticeWeightage || 0}
+                  value={settingData.goodPracticeWeightage}
                   onChange={(e) =>
                     handleInputChange(
                       "goodPracticeWeightage",
@@ -538,7 +550,8 @@ const Setting = () => {
                   type="number"
                   min="0"
                   max="100"
-                  value={settingData.learningWeightage || 0}
+                  placeholder="0"
+                  value={settingData.learningWeightage}
                   onChange={(e) =>
                     handleInputChange(
                       "learningWeightage",

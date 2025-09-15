@@ -13,15 +13,15 @@ const SettingContext = ({ children }) => {
 
   // Default values for new fields
   const defaultWirSettings = {
-    wir: 0,
-    training: 0,
-    goodPractice: 0,
-    learning: 0,
-    socmToNcrwirWeightage: 0,
-    wirWeightage: 0,
-    trainingWeightage: 0,
-    goodPracticeWeightage: 0,
-    learningWeightage: 0,
+    wir: null,
+    training: null,
+    goodPractice: null,
+    learning: null,
+    socmToNcrwirWeightage: null,
+    wirWeightage: null,
+    trainingWeightage: null,
+    goodPracticeWeightage: null,
+    learningWeightage: null,
   };
 
   // Fetch settings data
