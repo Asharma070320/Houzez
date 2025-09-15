@@ -43,7 +43,7 @@ const PropertyProvider = ({ children }) => {
         };
 
         if (selectedCompany) {
-          params.companyId = selectedCompany;
+          params.company = selectedCompany;
         }
         // Add search term if provided
         if (searchTerm) {
