@@ -930,7 +930,7 @@ const ChecklistDashboard = () => {
                             : "Pending"}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-900 border-r border-gray-200">
+                      <td className="px-4 py-4 text-sm text-gray-900 ">
                         {new Date(checklist.createdAt).toLocaleDateString(
                           "en-GB"
                         )}
