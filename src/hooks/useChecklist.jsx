@@ -44,10 +44,7 @@ const useChecklists = () => {
     name: "",
     category: "",
     subcategory: "",
-    qmsType: "socm",
-    status: "active",
-    isActive: true,
-    items: [],
+    sections: [],
   });
 
   // Centralized category fetching
@@ -250,6 +247,7 @@ const useChecklists = () => {
         qmsType: modalData.qmsType,
         isActive: modalData.isActive,
         status: modalData.isActive ? "active" : "inactive",
+        sections: modalData.sections || [], // Add this line
         items: cleanedItems,
       };
 

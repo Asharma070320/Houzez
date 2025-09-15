@@ -349,7 +349,10 @@ const Checklists = () => {
                           <button
                             onClick={() =>
                               navigate(
-                                `${ROUTES.PRIVATE.MANAGE_CHECKLIST}/${checklist.id}`
+                                `${ROUTES.PRIVATE.MANAGE_CHECKLIST}/${checklist.id}`,
+                                {
+                                  state: { checklistData1: checklist }, // Pass the checklist data
+                                }
                               )
                             }
                             className="text-orange-500 hover:text-orange-700"
@@ -664,7 +667,7 @@ const Checklists = () => {
                     }
                     navigate(ROUTES.PRIVATE.MANAGE_CHECKLIST, {
                       state: {
-                        checklistData: modalData,
+                        checklistData1: modalData,
                       },
                     });
                   }

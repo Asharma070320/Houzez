@@ -294,7 +294,7 @@ const ProjectAssessmentProvider = ({ children }) => {
       }
     } catch (error) {
       console.error("Error fetching monthly score data:", error);
-      toast.error("Failed to fetch monthly score data");
+      // toast.error("Failed to fetch monthly score data");
     } finally {
       setLoading(false);
     }

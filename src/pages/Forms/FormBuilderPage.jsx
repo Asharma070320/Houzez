@@ -1,1120 +1,890 @@
-import { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  DndContext,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
-
-import { ErrorMessage, Field, Form, Formik } from "formik";
-import * as Yup from "yup";
-import FieldPalette from "./Components/Builder/FieldPalette";
-import FormCanvas from "./Components/Builder/FormCanvas";
-import SortableField from "./Components/Builder/SortableField";
-import { IoIosAddCircleOutline } from "react-icons/io";
-import axios from "axios";
+  Plus,
+  Trash2,
+  Eye,
+  Save,
+  ChevronLeft,
+  ChevronRight,
+  Image,
+  MessageSquare,
+  X,
+  Edit3,
+  Camera,
+  FileText,
+  ArrowLeft,
+  Settings,
+  Check,
+} from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { ROUTES } from "../../constants/routes";
-import toast, { ToastBar, Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { authApi } from "../../api/axiosConfig";
-import { Plus, X, Info, Save, Eye, Trash2, GripVertical } from "lucide-react";
 
-import { formFieldTypes, RenderField } from "./Components/utils/formFieldTypes";
-
-export default function FormBuilderPage() {
-  const [canvasFields, setCanvasFields] = useState([]);
-  const { state } = useLocation();
-  const initialChecklistData = state?.checklistData || {};
-  const [formDescription, setFormDescription] = useState("");
-  const [formTitle, setFormTitle] = useState(
-    initialChecklistData.name || "New Checklist"
-  );
-  const [selectedCategory, setSelectedCategory] = useState(
-    initialChecklistData.category || ""
-  );
-  const [selectedSubCategory, setSelectedSubCategory] = useState(
-    initialChecklistData.subcategory || ""
-  );
-  const [isPreviewMode, setIsPreviewMode] = useState(false);
-  const [categories, setCategories] = useState([]);
-  const [subCategories, setSubCategories] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [checklistId, setChecklistId] = useState(null);
-
-  const { id } = useParams();
+const ChecklistCreationForm = () => {
+  const location = useLocation();
   const navigate = useNavigate();
+  const { id } = useParams();
 
-  const handleDragEnd = (event) => {
-    const { active, over } = event;
+  // Get data from location state or initialize default
+  const { checklistData1 } = location.state || {};
+  console.log({ checklistData1 });
 
-    if (!over) return;
-
-    if (
-      active.data.current &&
-      active.data.current.fromPalette &&
-      over.id === "canvas"
-    ) {
-      const newField = {
-        ...active.data.current,
-        uniqueId: Date.now(),
+  // Initialize checklist data with proper structure
+  const [checklistData, setChecklistData] = useState(() => {
+    if (checklistData1) {
+      return {
+        name: checklistData1.name || "",
+        category: checklistData1.category || "",
+        subcategory: checklistData1.subcategory || "",
+        qmsType: checklistData1.qmsType || "socm",
+        status: checklistData1.status || "active",
+        // isActive:
+        //   checklistData1.isActive !== undefined
+        //     ? checklistData1.isActive
+        //     : true,
+        sections: checklistData1.sections || [],
       };
-      setCanvasFields((prev) => [...prev, newField]);
-    } else if (active.id !== over.id) {
-      setCanvasFields((items) => {
-        const oldIndex = items.findIndex((f) => f.uniqueId === active.id);
-        const newIndex = items.findIndex((f) => f.uniqueId === over.id);
-        return arrayMove(items, oldIndex, newIndex);
-      });
     }
-  };
-
-  const mouseSensor = useSensor(MouseSensor, {
-    activationConstraint: {
-      distance: 5,
-    },
-  });
-  const touchSensor = useSensor(TouchSensor, {
-    activationConstraint: {
-      delay: 150,
-      tolerance: 5,
-    },
+    return {
+      name: "",
+      category: "",
+      subcategory: "",
+      qmsType: "socm",
+      status: "active",
+      isActive: true,
+      sections: [],
+    };
   });
 
-  const sensors = useSensors(mouseSensor, touchSensor);
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const updateElementProperty = (elementId, property, value) => {
-    setCanvasFields((prev) =>
-      prev.map((el) =>
-        el.uniqueId === elementId ? { ...el, [property]: value } : el
-      )
-    );
-  };
-
-  const updateOptionValue = (elementId, optionIndex, newValue) => {
-    setCanvasFields((prev) =>
-      prev.map((el) => {
-        if (el.uniqueId === elementId) {
-          const updatedOptions = [...(el.options || [])];
-          updatedOptions[optionIndex] = newValue;
-          return { ...el, options: updatedOptions };
+  // Load existing checklist data if editing
+  useEffect(() => {
+    const loadChecklistData = async () => {
+      if (id) {
+        try {
+          setIsLoading(true);
+          const response = await authApi.get(`/checklist/edit/${id}`);
+          if (response.success) {
+            const data = response.data;
+            setChecklistData({
+              name: data.name || "",
+              category: data.category?._id || data.category || "",
+              subcategory: data.subcategory?._id || data.subcategory || "",
+              qmsType: data.qmsType || "socm",
+              status: data.status || "active",
+              isActive:
+                data.isActive !== undefined
+                  ? data.isActive
+                  : data.status === "active",
+              sections: data.sections || [],
+            });
+            setIsEditing(true);
+          }
+        } catch (error) {
+          console.error("Error loading checklist:", error);
+          toast.error("Failed to load checklist data");
+        } finally {
+          setIsLoading(false);
         }
-        return el;
-      })
-    );
-  };
+      } else if (id) {
+        setIsEditing(true);
+      }
+    };
 
-  const initialValues = canvasFields.reduce((acc, field) => {
-    const key = `placeholder_${field.uniqueId}`;
-    const nameKey = `name_${field.uniqueId}`;
-
-    acc[key] = field.value || "";
-    acc[nameKey] = field.name || "";
-    return acc;
-  }, {});
+    loadChecklistData();
+  }, [id]);
 
   const validateFieldNames = () => {
-    const nameRegex = /^[A-Za-z]+$/;
+    if (!checklistData.name.trim()) return false;
 
-    // Filter out title fields since they don't require names
-    const fieldsRequiringNames = canvasFields.filter(
-      (field) => field.type !== "title"
-    );
-    const allNames = getAllFieldNames(fieldsRequiringNames);
+    for (const section of checklistData.sections) {
+      if (!section.name.trim()) return false;
 
-    // Check for empty or invalid names
-    for (let name of allNames) {
-      if (!name) {
-        toast.error("All input fields must have a name.");
-        return false;
+      for (const question of section.questions) {
+        if (!question.text.trim()) return false;
+
+        for (const option of question.options) {
+          if (!option.text.trim()) return false;
+        }
       }
-      if (!nameRegex.test(name)) {
-        toast.error("Field names must only contain alphabets.");
-        return false;
-      }
-    }
-
-    // Check for duplicates
-    const uniqueNames = new Set(allNames.map((n) => n.toLowerCase()));
-    if (uniqueNames.size !== allNames.length) {
-      toast.error("Field names must be unique.");
-      return false;
     }
 
     return true;
   };
 
-  console.log({ selectedCategory });
-
-  const handleSubmit = async (values, setSubmitting) => {
-    console.log("hiiii");
+  const handleSubmit = async () => {
     if (!validateFieldNames()) {
       toast.error("Fill all the details");
-      setSubmitting(false);
       return;
     }
 
     try {
       setIsLoading(true);
 
-      // Process all fields
-      // Update your processField function in handleSubmit:
-
-      const processField = (field) => {
-        // Handle title fields differently
-        if (field.type === "title") {
-          return {
-            type: field.type,
-            value: field.value || field.placeholder || "",
-            name: field.name || `title_${field.uniqueId}`, // Auto-generate name for titles
-            label: "", // Titles don't need labels
-          };
-        }
-
-        // Original processing for other field types
-        const fieldValue = values[`placeholder_${field.uniqueId}`];
-
-        const processedField = {
-          type: field.type,
-          label: field.label || "",
-          required: !!field.required,
-          name: field.name || "",
-          value: fieldValue,
-        };
-
-        // Add properties based on field type
-        if (field.type === "signature") {
-          processedField.isImage = true;
-        } else {
-          processedField.placeholder = field.placeholder || "";
-          processedField.options = field.options || [];
-        }
-
-        return processedField;
+      // Process sections and questions for the API payload
+      const processSections = () => {
+        return checklistData.sections.map((section) => ({
+          name: section.name,
+          questions: section.questions.map((question) => ({
+            text: question.text,
+            isImageRequired: question.isImageRequired,
+            isCommentRequired: question.isCommentRequired,
+            options: question.options.map((option) => ({
+              text: option.text,
+              value:
+                option.value || option.text.toLowerCase().replace(/\s+/g, "_"),
+            })),
+          })),
+        }));
       };
 
       const payload = {
-        name: formTitle,
-        category: selectedCategory,
-        subcategory: selectedSubCategory || null,
-        status: "active",
-        qmsType: "socm",
-        items: canvasFields.map(processField),
+        name: checklistData.name,
+        category: checklistData.category,
+        subcategory: checklistData.subcategory,
+        qmsType: checklistData.qmsType,
+        status: checklistData.status,
+        // isActive: checklistData.isActive,
+        sections: processSections(),
       };
 
-      const endpoint = isEditing
-        ? `checklist/update/${checklistId}`
-        : `checklist/store`;
-      const method = isEditing ? "put" : "post";
+      const endpoint =
+        isEditing && id ? `checklist/update/${id}` : `checklist/store`;
+      const method = isEditing && id ? "put" : "post";
 
       const response = await authApi[method](endpoint, payload);
-
-      console.log({ payload });
 
       if (response.success) {
         toast.success(
           `Checklist ${isEditing ? "updated" : "created"} successfully!`
         );
-        navigate(ROUTES.PRIVATE.FORMS);
+        navigate("/forms");
+      } else {
+        throw new Error(response.message || "Failed to save checklist");
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast.error(error.response?.data?.message || "Error submitting form");
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Error submitting form"
+      );
     } finally {
       setIsLoading(false);
-      setSubmitting(false);
     }
   };
 
-  const addOption = (fieldId) => {
-    setCanvasFields((prev) =>
-      prev.map((field) =>
-        field.uniqueId === fieldId
+  // Add new section
+  const addSection = () => {
+    const newSection = {
+      id: `temp_${Date.now()}`,
+      name: "",
+      questions: [],
+    };
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: [...prev.sections, newSection],
+    }));
+    setCurrentSectionIndex(checklistData.sections.length);
+  };
+
+  // Update section name
+  const updateSectionName = (sectionId, name) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId ? { ...section, name } : section
+      ),
+    }));
+  };
+
+  // Delete section
+  const deleteSection = (sectionId) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.filter((section) => section.id !== sectionId),
+    }));
+    if (currentSectionIndex >= checklistData.sections.length - 1) {
+      setCurrentSectionIndex(Math.max(0, checklistData.sections.length - 2));
+    }
+  };
+
+  // Add question to section
+  const addQuestion = (sectionId) => {
+    const newQuestion = {
+      id: `temp_${Date.now()}`,
+      text: "",
+      isImageRequired: false,
+      isCommentRequired: false,
+      options: [],
+    };
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? { ...section, questions: [...section.questions, newQuestion] }
+          : section
+      ),
+    }));
+  };
+
+  // Update question
+  const updateQuestion = (sectionId, questionId, updates) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
           ? {
-              ...field,
-              options: [
-                ...(field.options || []),
-                `Option ${field.options?.length + 1 || 1}`,
-              ],
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? { ...question, ...updates }
+                  : question
+              ),
             }
-          : field
-      )
-    );
+          : section
+      ),
+    }));
   };
 
-  const goToFrom = () => {
-    navigate(ROUTES.PRIVATE.FORMS);
+  // Delete question
+  const deleteQuestion = (sectionId, questionId) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.filter(
+                (question) => question.id !== questionId
+              ),
+            }
+          : section
+      ),
+    }));
   };
 
-  const validationSchema = (allFields) => {
-    const schema = {};
-
-    // Create validation for each field's name
-    allFields.forEach((field) => {
-      schema[`name_${field.uniqueId}`] = Yup.string()
-        .required("Name is required")
-        .matches(/^[A-Za-z\s]+$/, "Only alphabets are allowed")
-        .test("unique-name", "Name must be unique", function (value) {
-          if (!value) return true;
-          const allNames = getAllFieldNames(allFields);
-          const duplicates = allNames.filter(
-            (name) => name.trim().toLowerCase() === value.trim().toLowerCase()
-          );
-          return duplicates.length <= 1;
-        });
-    });
-
-    return Yup.object(schema);
+  // Add radio option to question
+  const addRadioOption = (sectionId, questionId) => {
+    const newOption = {
+      id: `temp_${Date.now()}`,
+      text: "",
+      value: "",
+    };
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? { ...question, options: [...question.options, newOption] }
+                  : question
+              ),
+            }
+          : section
+      ),
+    }));
   };
 
-  const getAllFieldNames = (fields) => {
-    const names = [];
-    fields.forEach((field) => {
-      // Only add names for fields that aren't title fields
-      if (field.name && field.type !== "title") names.push(field.name);
-    });
-    return names;
+  // Update radio option
+  const updateRadioOption = (sectionId, questionId, optionId, updates) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      options: question.options.map((option) =>
+                        option.id === optionId
+                          ? { ...option, ...updates }
+                          : option
+                      ),
+                    }
+                  : question
+              ),
+            }
+          : section
+      ),
+    }));
   };
 
-  useEffect(() => {
-    if (id) {
-      const fetchChecklist = async () => {
-        try {
-          setIsLoading(true);
-          const response = await authApi.get(`checklist/edit/${id}`);
+  // Delete radio option
+  const deleteRadioOption = (sectionId, questionId, optionId) => {
+    setChecklistData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      options: question.options.filter(
+                        (option) => option.id !== optionId
+                      ),
+                    }
+                  : question
+              ),
+            }
+          : section
+      ),
+    }));
+  };
 
-          if (response.success) {
-            const checklist = response.data;
-            console.log({ checklist }, "hffufuuuuru");
-            setIsEditing(true);
-            setChecklistId(checklist._id);
-            setFormTitle(checklist.name);
-            setFormDescription(checklist.description || "");
-            setSelectedCategory(checklist.category);
-            setSelectedSubCategory(checklist.subcategory);
-
-            // Convert checklist items to canvas fields
-            const fields = checklist.items.map((item) => ({
-              uniqueId: Date.now() + Math.random(),
-              type: item.type,
-              label: item.label || "",
-              placeholder: item.placeholder || "",
-              required: item.required || false,
-              name: item.name || "",
-              options: item.options || [],
-              ...item,
-            }));
-
-            setCanvasFields(fields);
-          }
-        } catch (error) {
-          console.error("Error loading checklist:", error);
-          toast.error("Failed to load checklist");
-          navigate(ROUTES.PRIVATE.FORMS);
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      fetchChecklist();
+  // Navigation functions
+  const goToPreviousSection = () => {
+    if (currentSectionIndex > 0) {
+      setCurrentSectionIndex(currentSectionIndex - 1);
     }
-  }, [id, navigate]);
+  };
 
-  return (
-    <>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 4000,
-        }}
-      />
-      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-          {/* Header */}
-          <header className="bg-white shadow-sm border-b border-gray-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center justify-between h-16">
-                <div className="flex items-center gap-4">
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Manage checklist
-                  </h1>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                      {canvasFields.length} fields
-                    </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                      Draft
+  const goToNextSection = () => {
+    if (currentSectionIndex < checklistData.sections.length - 1) {
+      setCurrentSectionIndex(currentSectionIndex + 1);
+    }
+  };
+
+  const goToSection = (index) => {
+    setCurrentSectionIndex(index);
+  };
+
+  const saveChecklist = () => {
+    handleSubmit();
+  };
+
+  const togglePreview = () => {
+    setIsPreviewMode(!isPreviewMode);
+  };
+
+  const currentSection = checklistData?.sections[currentSectionIndex];
+
+  if (isPreviewMode) {
+    return (
+      <div className="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+        <div className="max-w-4xl mx-auto p-6">
+          {/* Preview Header */}
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 mb-6">
+            <div className="p-6 border-b border-slate-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span className="text-sm font-medium text-slate-600">
+                      Preview Mode
                     </span>
                   </div>
+                  <h1 className="text-2xl font-bold text-slate-900">
+                    {checklistData.name}
+                  </h1>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => setIsPreviewMode(!isPreviewMode)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      isPreviewMode
-                        ? "bg-red-100 text-red-700"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    <Eye size={16} />
-                    {isPreviewMode ? "Edit Mode" : "Preview"}
-                  </button>
-                  <button
-                    onClick={goToFrom}
-                    className={`flex items-center  px-4 py-2 rounded-lg text-sm font-extrabold transition-colors bg-gray-200 hover:text-red-500`}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
+                <button
+                  onClick={togglePreview}
+                  className="flex items-center gap-2 px-4 py-2 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all duration-200"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back to Editor
+                </button>
               </div>
             </div>
-          </header>
 
-          <div className="flex h-[calc(100vh-64px)]">
-            {/* Sidebar - Field Palette */}
-            {!isPreviewMode && (
-              <div className="w-80 bg-white border-r border-gray-200 shadow-sm">
-                <div className="p-3 border-b border-gray-200">
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2">
-                    Form Elements
-                  </h2>
-                  <p className="text-sm text-gray-600">
-                    Drag elements to the canvas to build your form
-                  </p>
+            {/* Progress Navigation */}
+            {checklistData.sections.length > 0 && (
+              <div className="p-6 border-b border-slate-100">
+                <div className="flex items-center justify-center space-x-4">
+                  {checklistData.sections.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => goToSection(index)}
+                      className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
+                        index === currentSectionIndex
+                          ? "bg-blue-600 text-white shadow-lg scale-110"
+                          : "bg-slate-200 text-slate-600 hover:bg-slate-300"
+                      }`}
+                    >
+                      {index < currentSectionIndex ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <span className="text-sm font-medium">{index + 1}</span>
+                      )}
+                    </button>
+                  ))}
                 </div>
-                <div className="p-6 overflow-y-auto ">
-                  <FieldPalette />
+                {checklistData.sections.length > 0 && (
+                  <div className="text-center mt-3">
+                    <span className="text-sm text-slate-500">
+                      Section {currentSectionIndex + 1} of{" "}
+                      {checklistData.sections.length}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Preview Content */}
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 min-h-[600px]">
+            {checklistData.sections.length === 0 ? (
+              <div className="p-12 text-center">
+                <FileText className="w-20 h-20 text-slate-300 mx-auto mb-6" />
+                <h3 className="text-xl font-medium text-slate-600 mb-2">
+                  No sections created yet
+                </h3>
+                <p className="text-slate-400">
+                  Create sections to preview your checklist
+                </p>
+              </div>
+            ) : currentSection ? (
+              <div className="p-8">
+                <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+                  {currentSection.name || `Section ${currentSectionIndex + 1}`}
+                </h2>
+
+                {currentSection.questions.length === 0 ? (
+                  <div className="text-center py-16">
+                    <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <MessageSquare className="w-8 h-8 text-slate-400" />
+                    </div>
+                    <p className="text-slate-500 text-lg">
+                      No questions in this section
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-8">
+                    {currentSection.questions.map((question, questionIndex) => (
+                      <div
+                        key={question.id}
+                        className="bg-slate-50 rounded-xl p-6 border border-slate-200"
+                      >
+                        <h3 className="text-lg font-semibold text-slate-800 mb-6">
+                          {questionIndex + 1}.{" "}
+                          {question.text || "Untitled Question"}
+                        </h3>
+
+                        {question.options.length > 0 && (
+                          <div className="space-y-3 mb-6">
+                            {question.options.map((option) => (
+                              <label
+                                key={option.id}
+                                className="flex items-center text-base cursor-pointer group"
+                              >
+                                <input
+                                  type="radio"
+                                  name={`preview_question_${question.id}`}
+                                  className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-slate-300"
+                                />
+                                <span className="ml-3 text-slate-700 group-hover:text-slate-900 transition-colors">
+                                  {option.text || "Untitled Option"}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-6 text-sm text-slate-500">
+                          {question.isImageRequired && (
+                            <div className="flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg">
+                              <Camera className="w-4 h-4" />
+                              <span>Image Required</span>
+                            </div>
+                          )}
+                          {question.isCommentRequired && (
+                            <div className="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-lg">
+                              <MessageSquare className="w-4 h-4" />
+                              <span>Comment Required</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
+
+            {/* Navigation Controls */}
+            {checklistData.sections.length > 1 && (
+              <div className="border-t border-slate-100 p-6">
+                <div className="flex justify-between items-center">
+                  <button
+                    onClick={goToPreviousSection}
+                    disabled={currentSectionIndex === 0}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                      currentSectionIndex === 0
+                        ? "text-slate-300 cursor-not-allowed"
+                        : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                    Previous
+                  </button>
+
+                  <button
+                    onClick={goToNextSection}
+                    disabled={
+                      currentSectionIndex === checklistData.sections.length - 1
+                    }
+                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                      currentSectionIndex === checklistData.sections.length - 1
+                        ? "text-slate-300 cursor-not-allowed"
+                        : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    Next
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-            {/* Main Content - Form Canvas */}
-            <div className="flex-1 flex flex-col overflow-hidden">
-              <div
-                id="canvas"
-                className="flex-1 p-8 overflow-y-auto"
-                onDrop={(e) => {
-                  e.preventDefault();
-                  try {
-                    const data = JSON.parse(
-                      e.dataTransfer.getData("application/json")
-                    );
-                    if (data.fromPalette) {
-                      const newField = {
-                        ...data,
-                        uniqueId: Date.now(),
-                      };
-                      setCanvasFields((prev) => [...prev, newField]);
-                    }
-                  } catch (error) {
-                    console.error("Error parsing dropped data:", error);
-                  }
-                }}
-                onDragOver={(e) => e.preventDefault()}
-              >
-                <div className="max-w-4xl mx-auto">
-                  {canvasFields.length === 0 ? (
-                    /* Empty State */
-                    <div className="text-center py-20">
-                      <div className="mx-auto h-24 w-24 text-gray-300 mb-6">
-                        <svg
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          className="w-full h-full"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1"
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                        Start Building Your Form
-                      </h3>
-                      <p className="text-gray-500 mb-8 max-w-md mx-auto">
-                        Drag form elements from the sidebar to create a
-                        professional form. You can reorder, customize, and
-                        preview your form at any time.
-                      </p>
-                      <div className="inline-flex items-center px-6 py-4 border-2 border-dashed border-gray-300 rounded-xl text-sm text-gray-500 bg-gray-50">
-                        <Plus className="w-5 h-5 mr-2" />
-                        Drop form elements here
-                      </div>
-                    </div>
-                  ) : (
-                    /* Form Fields */
-                    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 lg:p-12">
-                      <div className="mb-8">
-                        {isPreviewMode ? (
-                          <>
-                            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                              {formTitle}
-                            </h2>
-                          </>
-                        ) : (
-                          <>
-                            <h2>
-                              <input
-                                type="text"
-                                value={formTitle}
-                                onChange={(e) => setFormTitle(e.target.value)}
-                                className="text-2xl font-bold text-gray-900 mb-2 w-full bg-transparent border-b border-gray-300 focus:border-red-500 focus:outline-none py-1"
-                              />
-                            </h2>
-                          </>
-                        )}
-                      </div>
-
-                      <Formik
-                        enableReinitialize
-                        initialValues={initialValues}
-                        validationSchema={validationSchema(canvasFields)}
-                        onSubmit={handleSubmit}
-                        abortEarly={false}
-                      >
-                        {({ handleChange, handleBlur, errors, touched }) => {
-                          console.log({ errors });
-                          return (
-                            <Form className="space-y-8">
-                              <SortableContext
-                                items={canvasFields.map((f) => f.uniqueId)}
-                                strategy={verticalListSortingStrategy}
-                              >
-                                {/* Add this in your FormBuilderPage component,
-                              inside the SortableField mapping section: //
-                              Replace the existing field rendering section with
-                              this updated version: */}
-                                {canvasFields.map((field, index) => (
-                                  <SortableField
-                                    key={field.uniqueId}
-                                    id={field.uniqueId}
-                                    field={field}
-                                    onDelete={() => {
-                                      setCanvasFields((prev) =>
-                                        prev.filter(
-                                          (f) => f.uniqueId !== field.uniqueId
-                                        )
-                                      );
-                                    }}
-                                  >
-                                    <div className="space-y-4">
-                                      {/* Handle Title Field Type */}
-                                      {field.type === "title" ? (
-                                        <div className="mb-6">
-                                          {isPreviewMode ? (
-                                            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                                              {field.value ||
-                                                field.placeholder ||
-                                                "Title"}
-                                            </h2>
-                                          ) : (
-                                            <div className="space-y-3">
-                                              <input
-                                                type="text"
-                                                value={field.value || ""}
-                                                onChange={(e) =>
-                                                  updateElementProperty(
-                                                    field.uniqueId,
-                                                    "value",
-                                                    e.target.value
-                                                  )
-                                                }
-                                                placeholder={
-                                                  field.placeholder ||
-                                                  "Enter title"
-                                                }
-                                                className="text-3xl font-bold text-gray-900 w-full bg-transparent border-b-2 border-gray-300 focus:border-red-500 focus:outline-none py-2"
-                                              />
-                                            </div>
-                                          )}
-                                        </div>
-                                      ) : (
-                                        // Original field rendering for non-title fields
-                                        <>
-                                          {/* Field Number Badge */}
-                                          <div className="flex items-center gap-3 mb-4">
-                                            <div className="flex-1">
-                                              {field.label && (
-                                                <label className="block text-sm font-semibold text-gray-900 mb-2">
-                                                  {field.label}
-                                                  {field.required && (
-                                                    <span className="text-red-500 ml-1">
-                                                      *
-                                                    </span>
-                                                  )}
-                                                </label>
-                                              )}
-                                            </div>
-                                          </div>
-
-                                          {/* Field Input - all field types */}
-                                          {field.type === "text" && (
-                                            <input
-                                              name={`placeholder_${field.uniqueId}`}
-                                              type="text"
-                                              placeholder={field.placeholder}
-                                              onChange={handleChange}
-                                              onBlur={handleBlur}
-                                              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
-                                            />
-                                          )}
-
-                                          {field.type === "textarea" && (
-                                            <textarea
-                                              name={`placeholder_${field.uniqueId}`}
-                                              placeholder={field.placeholder}
-                                              rows="4"
-                                              onChange={handleChange}
-                                              onBlur={handleBlur}
-                                              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200 resize-none"
-                                            />
-                                          )}
-
-                                          {/* Render Field Component */}
-                                          <div className="mb-4 rounded-md">
-                                            <RenderField
-                                              field={field}
-                                              onChange={handleChange}
-                                            />
-                                          </div>
-
-                                          {field.type === "checkbox" && (
-                                            <div className="space-y-3">
-                                              {(field.options || []).map(
-                                                (opt, i) => (
-                                                  <label
-                                                    key={i}
-                                                    className="flex items-center"
-                                                  >
-                                                    <input
-                                                      type="checkbox"
-                                                      name={`placeholder_${field.uniqueId}`}
-                                                      value={opt}
-                                                      onChange={handleChange}
-                                                      className="h-4 w-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
-                                                    />
-                                                    <span className="ml-3 text-gray-700">
-                                                      {opt}
-                                                    </span>
-                                                  </label>
-                                                )
-                                              )}
-                                              {!isPreviewMode && (
-                                                <button
-                                                  type="button"
-                                                  onClick={() =>
-                                                    addOption(field.uniqueId)
-                                                  }
-                                                  className="flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium"
-                                                >
-                                                  <IoIosAddCircleOutline
-                                                    size={16}
-                                                  />
-                                                  Add Option
-                                                </button>
-                                              )}
-                                            </div>
-                                          )}
-
-                                          {field.type === "select" && (
-                                            <div className="space-y-3">
-                                              <select
-                                                name={`placeholder_${field.uniqueId}`}
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
-                                                className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
-                                              >
-                                                <option value="">
-                                                  Choose an option
-                                                </option>
-                                                {(field.options || []).map(
-                                                  (opt, i) => (
-                                                    <option key={i} value={opt}>
-                                                      {opt}
-                                                    </option>
-                                                  )
-                                                )}
-                                              </select>
-                                              {!isPreviewMode && (
-                                                <button
-                                                  type="button"
-                                                  onClick={() =>
-                                                    addOption(field.uniqueId)
-                                                  }
-                                                  className="flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium"
-                                                >
-                                                  <IoIosAddCircleOutline
-                                                    size={16}
-                                                  />
-                                                  Add Option
-                                                </button>
-                                              )}
-                                            </div>
-                                          )}
-
-                                          {field.type === "radio" && (
-                                            <div className="space-y-3">
-                                              {(field.options || []).map(
-                                                (opt, i) => (
-                                                  <label
-                                                    key={i}
-                                                    className="flex items-center"
-                                                  >
-                                                    <input
-                                                      type="radio"
-                                                      name={`placeholder_${field.uniqueId}`}
-                                                      value={opt}
-                                                      onChange={handleChange}
-                                                      className="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500"
-                                                    />
-                                                    <span className="ml-3 text-gray-700">
-                                                      {opt}
-                                                    </span>
-                                                  </label>
-                                                )
-                                              )}
-                                              {!isPreviewMode && (
-                                                <button
-                                                  type="button"
-                                                  onClick={() =>
-                                                    addOption(field.uniqueId)
-                                                  }
-                                                  className="flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium"
-                                                >
-                                                  <IoIosAddCircleOutline
-                                                    size={16}
-                                                  />
-                                                  Add Option
-                                                </button>
-                                              )}
-                                            </div>
-                                          )}
-
-                                          {field.type === "date" && (
-                                            <input
-                                              name={`placeholder_${field.uniqueId}`}
-                                              type="date"
-                                              onChange={handleChange}
-                                              onBlur={handleBlur}
-                                              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
-                                            />
-                                          )}
-
-                                          {field.type === "email" && (
-                                            <input
-                                              name={`placeholder_${field.uniqueId}`}
-                                              type="email"
-                                              placeholder={
-                                                field.placeholder ||
-                                                "Enter your email"
-                                              }
-                                              onChange={handleChange}
-                                              onBlur={handleBlur}
-                                              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
-                                            />
-                                          )}
-
-                                          {field.type === "file" && (
-                                            <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-gray-400 transition-colors duration-200">
-                                              <div className="space-y-2 text-center">
-                                                <svg
-                                                  className="mx-auto h-12 w-12 text-gray-400"
-                                                  stroke="currentColor"
-                                                  fill="none"
-                                                  viewBox="0 0 48 48"
-                                                >
-                                                  <path
-                                                    d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                  />
-                                                </svg>
-                                                <div className="flex text-sm text-gray-600">
-                                                  <label className="relative cursor-pointer bg-white rounded-md font-medium text-red-600 hover:text-red-500">
-                                                    <span>Upload a file</span>
-                                                    <input
-                                                      type="file"
-                                                      className="sr-only"
-                                                    />
-                                                  </label>
-                                                  <p className="pl-1 inline">
-                                                    or drag and drop
-                                                  </p>
-                                                </div>
-                                                <p className="text-xs text-gray-500">
-                                                  PNG, JPG, PDF up to 10MB
-                                                </p>
-                                              </div>
-                                            </div>
-                                          )}
-
-                                          {field.type === "image" && (
-                                            <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-gray-400 transition-colors duration-200">
-                                              <div className="space-y-2 text-center">
-                                                <svg
-                                                  className="mx-auto h-12 w-12 text-gray-400"
-                                                  stroke="currentColor"
-                                                  fill="none"
-                                                  viewBox="0 0 48 48"
-                                                >
-                                                  <path
-                                                    d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                  />
-                                                </svg>
-                                                <div className="flex text-sm text-gray-600">
-                                                  <label className="relative cursor-pointer bg-white rounded-md font-medium text-red-600 hover:text-red-500">
-                                                    <span>Upload an image</span>
-                                                    <input
-                                                      type="file"
-                                                      accept=".png,.jpg,.jpeg"
-                                                      className="sr-only"
-                                                    />
-                                                  </label>
-                                                  <p className="pl-1 inline">
-                                                    or drag and drop
-                                                  </p>
-                                                </div>
-                                                <p className="text-xs text-gray-500">
-                                                  PNG, JPG, JPEG up to 10MB
-                                                </p>
-                                              </div>
-                                            </div>
-                                          )}
-
-                                          {field.type === "number" && (
-                                            <input
-                                              name={`placeholder_${field.uniqueId}`}
-                                              type="number"
-                                              placeholder={
-                                                field.placeholder ||
-                                                "Enter a number"
-                                              }
-                                              onChange={handleChange}
-                                              onBlur={handleBlur}
-                                              className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
-                                            />
-                                          )}
-                                        </>
-                                      )}
-
-                                      {/* Property Editor (only in edit mode) */}
-                                      {!isPreviewMode && (
-                                        <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                          <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                                            <svg
-                                              className="w-4 h-4"
-                                              fill="none"
-                                              stroke="currentColor"
-                                              viewBox="0 0 24 24"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                                              />
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                              />
-                                            </svg>
-                                            Field Properties
-                                          </h4>
-
-                                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {/* For title fields, show different properties */}
-                                            {field.type === "title" ? (
-                                              <>
-                                                <div className="md:col-span-2">
-                                                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                                                    Title Text
-                                                  </label>
-                                                  <input
-                                                    type="text"
-                                                    placeholder="Enter title text"
-                                                    value={field.value || ""}
-                                                    onChange={(e) =>
-                                                      updateElementProperty(
-                                                        field.uniqueId,
-                                                        "value",
-                                                        e.target.value
-                                                      )
-                                                    }
-                                                    className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                  />
-                                                </div>
-                                                <div className="md:col-span-2">
-                                                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                                                    Name
-                                                  </label>
-                                                  <Field
-                                                    type="text"
-                                                    name={`name_${field.uniqueId}`}
-                                                    placeholder="Field Name "
-                                                    value={field.name || ""}
-                                                    onChange={(e) =>
-                                                      updateElementProperty(
-                                                        field.uniqueId,
-                                                        "name",
-                                                        e.target.value
-                                                      )
-                                                    }
-                                                    required
-                                                    className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                  />
-                                                  <div className="flex gap-1">
-                                                    <Info className="text-gray-400 size-4" />
-                                                    <p className="text-[12px] text-gray-500">
-                                                      Name should be unique and
-                                                      should contain only
-                                                      alphabets
-                                                    </p>
-                                                  </div>
-                                                  <ErrorMessage
-                                                    name={`name_${field.uniqueId}`}
-                                                    component="div"
-                                                    className="text-red-500 text-xs mt-1"
-                                                  />
-                                                </div>
-                                              </>
-                                            ) : (
-                                              // Original property editor for other field types
-                                              <>
-                                                <div>
-                                                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                                                    Label
-                                                  </label>
-                                                  <input
-                                                    type="text"
-                                                    placeholder="Field label"
-                                                    value={field.label || ""}
-                                                    onChange={(e) =>
-                                                      updateElementProperty(
-                                                        field.uniqueId,
-                                                        "label",
-                                                        e.target.value
-                                                      )
-                                                    }
-                                                    className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                  />
-                                                </div>
-                                                <div>
-                                                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                                                    Name
-                                                  </label>
-                                                  <Field
-                                                    type="text"
-                                                    name={`name_${field.uniqueId}`}
-                                                    placeholder="Field Name"
-                                                    value={field.name || ""}
-                                                    onChange={(e) =>
-                                                      updateElementProperty(
-                                                        field.uniqueId,
-                                                        "name",
-                                                        e.target.value
-                                                      )
-                                                    }
-                                                    required
-                                                    className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                  />
-                                                  <div className="flex gap-1">
-                                                    <Info className="text-gray-400 size-4" />
-                                                    <p className="text-[12px]">
-                                                      Name should be unique and
-                                                      should contain only
-                                                      alphabets
-                                                    </p>
-                                                  </div>
-                                                  <ErrorMessage
-                                                    name={`name_${field.uniqueId}`}
-                                                    component="div"
-                                                    className="text-red-500 text-xs mt-1"
-                                                  />
-                                                </div>
-                                                {![
-                                                  "checkbox",
-                                                  "radio",
-                                                  "select",
-                                                  "signature",
-                                                  "file",
-                                                  "image",
-                                                ].includes(field.type) && (
-                                                  <div>
-                                                    <label className="block text-xs font-medium text-gray-600 mb-1">
-                                                      Placeholder
-                                                    </label>
-                                                    <input
-                                                      type="text"
-                                                      placeholder="Placeholder text"
-                                                      value={
-                                                        field.placeholder || ""
-                                                      }
-                                                      onChange={(e) =>
-                                                        updateElementProperty(
-                                                          field.uniqueId,
-                                                          "placeholder",
-                                                          e.target.value
-                                                        )
-                                                      }
-                                                      className="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                    />
-                                                  </div>
-                                                )}
-
-                                                <div className="flex items-center">
-                                                  <label className="flex items-center text-sm text-gray-700">
-                                                    <input
-                                                      type="checkbox"
-                                                      checked={
-                                                        field.required || false
-                                                      }
-                                                      onChange={(e) =>
-                                                        updateElementProperty(
-                                                          field.uniqueId,
-                                                          "required",
-                                                          e.target.checked
-                                                        )
-                                                      }
-                                                      className="mr-2 h-4 w-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
-                                                    />
-                                                    Required field
-                                                  </label>
-                                                </div>
-                                              </>
-                                            )}
-                                          </div>
-
-                                          {[
-                                            "checkbox",
-                                            "radio",
-                                            "select",
-                                          ].includes(field.type) && (
-                                            <div className="mt-4">
-                                              <label className="block text-xs font-medium text-gray-600 mb-2">
-                                                Options
-                                              </label>
-                                              <div className="space-y-2">
-                                                {(field.options || []).map(
-                                                  (opt, i) => (
-                                                    <div
-                                                      key={i}
-                                                      className="flex items-center gap-2"
-                                                    >
-                                                      <input
-                                                        type="text"
-                                                        value={opt}
-                                                        onChange={(e) => {
-                                                          updateOptionValue(
-                                                            field.uniqueId,
-                                                            i,
-                                                            e.target.value
-                                                          );
-                                                        }}
-                                                        className="flex-1 text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                                      />
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                          const newOptions =
-                                                            field.options.filter(
-                                                              (_, idx) =>
-                                                                idx !== i
-                                                            );
-                                                          updateElementProperty(
-                                                            field.uniqueId,
-                                                            "options",
-                                                            newOptions
-                                                          );
-                                                        }}
-                                                        className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded"
-                                                      >
-                                                        <svg
-                                                          className="w-4 h-4"
-                                                          fill="none"
-                                                          stroke="currentColor"
-                                                          viewBox="0 0 24 24"
-                                                        >
-                                                          <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            strokeWidth="2"
-                                                            d="M6 18L18 6M6 6l12 12"
-                                                          />
-                                                        </svg>
-                                                      </button>
-                                                    </div>
-                                                  )
-                                                )}
-                                                <button
-                                                  type="button"
-                                                  onClick={() =>
-                                                    addOption(field.uniqueId)
-                                                  }
-                                                  className="flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium"
-                                                >
-                                                  <svg
-                                                    className="w-4 h-4"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                  >
-                                                    <path
-                                                      strokeLinecap="round"
-                                                      strokeLinejoin="round"
-                                                      strokeWidth="2"
-                                                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                                                    />
-                                                  </svg>
-                                                  Add Option
-                                                </button>
-                                              </div>
-                                            </div>
-                                          )}
-                                        </div>
-                                      )}
-                                    </div>
-                                  </SortableField>
-                                ))}
-                              </SortableContext>
-
-                              {/* Submit Button */}
-                              <div className="pt-8 border-t border-gray-200">
-                                <button
-                                  type="submit"
-                                  className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                                >
-                                  <Save size={20} />
-                                  Submit Form
-                                </button>
-                              </div>
-                            </Form>
-                          );
-                        }}
-                      </Formik>
-                    </div>
-                  )}
+  return (
+    <div className="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Main Header */}
+        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 mb-6">
+          <div className="p-6">
+            <div className="flex flex-col sm:flex-row max-w-full sm:items-center justify-between  gap-3">
+              <div className="flex-1 max-w-1/2">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
+                  <span className="text-sm font-medium text-slate-600">
+                    Checklist Builder
+                  </span>
                 </div>
+                <input
+                  type="text"
+                  value={checklistData.name}
+                  onChange={(e) =>
+                    setChecklistData((prev) => ({
+                      ...prev,
+                      name: e.target.value,
+                    }))
+                  }
+                  className="text-3xl font-bold text-slate-900 bg-transparent border-none outline-none focus:ring-2 focus:ring-blue-500 rounded-lg px-2 py-1"
+                  placeholder="Checklist Name"
+                />
+                <p className="text-slate-500 mt-2">
+                  {checklistData.sections.length} section
+                  {checklistData.sections.length !== 1 ? "s" : ""} •{" "}
+                  {checklistData.sections.reduce(
+                    (total, section) => total + section.questions.length,
+                    0
+                  )}{" "}
+                  questions
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 max-w-1/2">
+                <button
+                  onClick={togglePreview}
+                  className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                >
+                  <Eye className="w-5 h-5" />
+                  Preview
+                </button>
+                <button
+                  onClick={saveChecklist}
+                  disabled={isLoading}
+                  className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  ) : (
+                    <Save className="w-5 h-5" />
+                  )}
+                  {isLoading ? "Saving..." : "Save Checklist"}
+                </button>
               </div>
             </div>
           </div>
+
+          {/* Section Navigation */}
+          {checklistData.sections.length > 0 && (
+            <div className="border-t border-slate-100 p-6">
+              <div className="flex items-center justify-center space-x-4 overflow-x-auto pb-2">
+                {checklistData.sections.map((section, index) => (
+                  <button
+                    key={section.id}
+                    onClick={() => goToSection(index)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all duration-200 whitespace-nowrap ${
+                      index === currentSectionIndex
+                        ? "bg-blue-100 text-blue-700 shadow-md"
+                        : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    <span className="text-sm">
+                      {section.name || `Section ${index + 1}`}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </DndContext>
-    </>
+
+        {/* Main Content */}
+        <div className="bg-white rounded-2xl shadow-xl border border-slate-200">
+          {checklistData.sections.length === 0 ? (
+            <div className="p-16 text-center">
+              <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Edit3 className="w-10 h-10 text-blue-600" />
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 mb-3">
+                Ready to create your checklist?
+              </h3>
+              <p className="text-slate-600 mb-8 text-lg max-w-md mx-auto">
+                Start by adding your first section. Each section can contain
+                multiple questions with various answer options.
+              </p>
+              <button
+                onClick={addSection}
+                className="flex items-center gap-3 px-8 py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl mx-auto"
+              >
+                <Plus className="w-6 h-6" />
+                Create First Section
+              </button>
+            </div>
+          ) : currentSection ? (
+            <div className="p-8">
+              {/* Section Header */}
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    placeholder={`Section ${currentSectionIndex + 1} Name`}
+                    value={currentSection.name}
+                    onChange={(e) =>
+                      updateSectionName(currentSection.id, e.target.value)
+                    }
+                    className="text-2xl font-bold text-slate-900 bg-transparent border-b-2 border-slate-300 focus:border-blue-500 outline-none px-3 py-2 w-full max-w-2xl transition-colors"
+                  />
+                </div>
+                <button
+                  onClick={() => deleteSection(currentSection.id)}
+                  className="p-3 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xl transition-all duration-200"
+                >
+                  <Trash2 className="w-6 h-6" />
+                </button>
+              </div>
+
+              {/* Questions Grid */}
+              <div className="grid grid-cols-1 gap-6 mb-8">
+                {currentSection.questions.map((question, questionIndex) => (
+                  <div
+                    key={question.id}
+                    className="border-2 border-slate-200 rounded-xl p-6 bg-slate-50 hover:bg-white hover:shadow-lg transition-all duration-200"
+                  >
+                    {/* Question Header */}
+                    <div className="flex items-start justify-between mb-6">
+                      <input
+                        type="text"
+                        placeholder={`Question ${questionIndex + 1}`}
+                        value={question.text}
+                        onChange={(e) =>
+                          updateQuestion(currentSection.id, question.id, {
+                            text: e.target.value,
+                          })
+                        }
+                        className="flex-1 text-lg font-semibold bg-transparent border-none outline-none focus:ring-2 focus:ring-blue-500 rounded-lg px-3 py-2 mr-3"
+                      />
+                      <button
+                        onClick={() =>
+                          deleteQuestion(currentSection.id, question.id)
+                        }
+                        className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    {/* Answer Options */}
+                    <div className="mb-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-sm font-semibold text-slate-700">
+                          Answer Options
+                        </span>
+                        <button
+                          onClick={() =>
+                            addRadioOption(currentSection.id, question.id)
+                          }
+                          className="flex items-center gap-1 px-3 py-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg text-sm font-medium transition-all duration-200"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Add Option
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {question.options.map((option, optionIndex) => (
+                          <div
+                            key={option.id}
+                            className="flex items-center gap-3"
+                          >
+                            <div className="w-5 h-5 border-2 border-slate-300 rounded-full flex items-center justify-center">
+                              <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
+                            </div>
+                            <input
+                              type="text"
+                              placeholder={`Option ${optionIndex + 1}`}
+                              value={option.text}
+                              onChange={(e) =>
+                                updateRadioOption(
+                                  currentSection.id,
+                                  question.id,
+                                  option.id,
+                                  {
+                                    text: e.target.value,
+                                    value: e.target.value
+                                      .toLowerCase()
+                                      .replace(/\s+/g, "_"),
+                                  }
+                                )
+                              }
+                              className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            />
+                            <button
+                              onClick={() =>
+                                deleteRadioOption(
+                                  currentSection.id,
+                                  question.id,
+                                  option.id
+                                )
+                              }
+                              className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Question Settings */}
+                    <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-200">
+                      <label className="flex items-center gap-2 cursor-pointer group">
+                        <input
+                          type="checkbox"
+                          checked={question.isImageRequired}
+                          onChange={(e) =>
+                            updateQuestion(currentSection.id, question.id, {
+                              isImageRequired: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded"
+                        />
+                        <Image className="w-4 h-4 text-slate-500 group-hover:text-slate-700" />
+                        <span className="text-sm text-slate-700 group-hover:text-slate-900">
+                          Image Required
+                        </span>
+                      </label>
+
+                      <label className="flex items-center gap-2 cursor-pointer group">
+                        <input
+                          type="checkbox"
+                          checked={question.isCommentRequired}
+                          onChange={(e) =>
+                            updateQuestion(currentSection.id, question.id, {
+                              isCommentRequired: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded"
+                        />
+                        <MessageSquare className="w-4 h-4 text-slate-500 group-hover:text-slate-700" />
+                        <span className="text-sm text-slate-700 group-hover:text-slate-900">
+                          Comment Required
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Add Question Card */}
+                <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 flex items-center justify-center hover:border-slate-400 hover:bg-slate-50 transition-all duration-200 cursor-pointer group">
+                  <button
+                    onClick={() => addQuestion(currentSection.id)}
+                    className="flex items-center gap-3 text-slate-600 group-hover:text-slate-800 font-medium text-lg"
+                  >
+                    <Plus className="w-6 h-6" />
+                    Add New Question
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Bottom Actions */}
+          <div className="border-t border-slate-100 p-6">
+            {/* Navigation Controls */}
+            {checklistData.sections.length > 0 && (
+              <div className="flex justify-between items-center mb-6">
+                <button
+                  onClick={goToPreviousSection}
+                  disabled={currentSectionIndex === 0}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                    currentSectionIndex === 0
+                      ? "text-slate-300 cursor-not-allowed"
+                      : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                  }`}
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                  Previous Section
+                </button>
+
+                <div className="flex items-center gap-4 px-6 py-3 bg-slate-100 rounded-xl">
+                  <Settings className="w-5 h-5 text-slate-500" />
+                  <span className="font-medium text-slate-700">
+                    Section {currentSectionIndex + 1} of{" "}
+                    {checklistData.sections.length}
+                  </span>
+                </div>
+
+                <button
+                  onClick={goToNextSection}
+                  disabled={
+                    currentSectionIndex === checklistData.sections.length - 1
+                  }
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                    currentSectionIndex === checklistData.sections.length - 1
+                      ? "text-slate-300 cursor-not-allowed"
+                      : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                  }`}
+                >
+                  Next Section
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+
+            {/* Add Section Button */}
+            <div className="text-center">
+              <button
+                onClick={addSection}
+                className="flex items-center gap-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl mx-auto"
+              >
+                <Plus className="w-6 h-6" />
+                Add New Section
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
-}
+};
+
+export default ChecklistCreationForm;
