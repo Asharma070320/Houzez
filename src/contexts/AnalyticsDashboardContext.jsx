@@ -341,16 +341,16 @@ const AnalyticsDashboardContextProvider = ({ children }) => {
         console.log({ filteredProjects: res.data?.projects });
 
         // Set pagination data from response
-        if (res.pagination) {
-          setTotalPages(res.pagination.totalPages || 0);
-          setTotalCount(res.pagination.total || 0);
-        } else {
-          // Fallback if pagination not provided by API
-          setTotalPages(
-            Math.ceil((res.data?.projects?.length || 0) / itemsPerPage)
-          );
-          setTotalCount(res.data?.projects?.length || 0);
-        }
+        // if (res.pagination) {
+        //   setTotalPages(res.pagination.totalPages || 0);
+        //   setTotalCount(res.pagination.total || 0);
+        // } else {
+        //   // Fallback if pagination not provided by API
+        //   setTotalPages(
+        //     Math.ceil((res.data?.projects?.length || 0) / itemsPerPage)
+        //   );
+        //   setTotalCount(res.data?.projects?.length || 0);
+        // }
 
         // Update current page if reset
         if (resetPage) {

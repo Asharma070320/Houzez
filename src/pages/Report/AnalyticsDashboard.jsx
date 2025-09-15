@@ -232,7 +232,7 @@ const AnalyticsDashboard = () => {
                   value={filters.location}
                   onChange={(e) => {
                     handleFilterChange("location", e.target.value);
-                    setIsLocationSelected(!!e.target.value);
+                    setIsLocationSelected(e.target.value);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
@@ -394,7 +394,7 @@ const AnalyticsDashboard = () => {
           {/* Bottom Controls */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             {/* Items per page */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show</span>
               <select
                 value={itemsPerPage}
@@ -407,7 +407,7 @@ const AnalyticsDashboard = () => {
                 <option value={50}>50</option>
               </select>
               <span className="text-sm text-gray-600">per page</span>
-            </div>
+            </div> */}
 
             {/* Action buttons */}
             <div className="flex items-center gap-2">
@@ -667,26 +667,26 @@ const AnalyticsDashboard = () => {
             )}
           </div>
         </div>
-        {/* Pagination */}\{" "}
-        <div className="px-4 sm:px-6 py-4 border-t border-gray-200">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* Results info */}
-            <div className="text-sm text-gray-600">
+        {/* Pagination */}
+        {/* <div className="px-4 sm:px-6 py-4 border-t border-gray-200"> */}
+        {/* <div className="flex flex-col sm:flex-row items-center justify-between gap-4"> */}
+        {/* Results info */}
+        {/* <div className="text-sm text-gray-600">
               Showing{" "}
               {Math.min((currentPage - 1) * itemsPerPage + 1, totalCount)} to{" "}
               {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}{" "}
               results
-            </div>
+            </div> */}
 
-            {/* Pagination Component */}
-            <Pagination
+        {/* Pagination Component */}
+        {/* <Pagination
               pageNo={currentPage}
               setPageNo={setCurrentPage}
               totalPages={totalPages}
-            />
-          </div>
-        </div>
+            /> */}
+        {/* </div> */}
       </div>
+      {/* </div> */}
     </div>
   );
 };
