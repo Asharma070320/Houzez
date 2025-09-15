@@ -683,6 +683,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useProjectAssessmentContext } from "../../contexts/ProjectAssessmentContext";
+import { useLocation } from "react-router";
 
 // Register ChartJS components
 ChartJS.register(
@@ -714,6 +715,9 @@ const ProjectAssessmentDashboard = () => {
     getAvailableYears,
     getProcessedMonthlyData,
   } = useProjectAssessmentContext();
+  const location = useLocation();
+  const { row } = location.state || {};
+  console.log({ row });
 
   const [contractorDropdownOpen, setContractorDropdownOpen] = useState(false);
   const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
@@ -1009,13 +1013,13 @@ const ProjectAssessmentDashboard = () => {
             <label className="block text-sm text-gray-600 mb-1">
               Project Name
             </label>
-            <p className="text-sm font-medium text-gray-800">Name Here</p>
+            <p className="text-sm font-medium text-gray-800">{row.project}</p>
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Location
             </label>
-            <p className="text-sm font-medium text-gray-800">Location Here</p>
+            <p className="text-sm font-medium text-gray-800">{row.location}</p>
           </div>
           {/* <div>
             <label className="block text-sm text-gray-600 mb-1">
