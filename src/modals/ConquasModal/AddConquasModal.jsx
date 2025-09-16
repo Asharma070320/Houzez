@@ -1,23 +1,13 @@
 import React, { useState, useEffect } from "react";
 import * as Yup from "yup";
-import { X } from "lucide-react";
-import { authApi } from "../../api/axiosConfig";
+import { X } from "lucide-react";import { authApi } from "../../api/axiosConfig";
 
 // Define Yup validation schema
 const validationSchema = Yup.object().shape({
-  month: Yup.number()
-    .min(1, "Month must be between 1 and 12")
-    .max(12, "Month must be between 1 and 12")
-    .required("Month is required"),
-  year: Yup.number()
-    .min(2020, "Year must be 2020 or later")
-    .max(2050, "Year must be 2050 or earlier")
-    .required("Year is required"),
+  month: Yup.string().required("Month is required"),
+  year: Yup.string().required("Year is required"),
   contractorId: Yup.string().required("Contractor is required"),
-  rating: Yup.number()
-    .min(0, "Rating must be between 0 and 100")
-    .max(100, "Rating must be between 0 and 100")
-    .required("Rating is required"),
+  rating: Yup.string().required("CONQUAS Score is required"),
 });
 
 const AddConquasModal = ({
