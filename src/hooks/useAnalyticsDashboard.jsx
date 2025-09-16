@@ -248,8 +248,7 @@ const useAnalytics = () => {
     error,
     isLocationSelected,
     setIsLocationSelected,
-    isProjectSelected,
-    setIsProjectSelected,
+
     // Pagination
     currentPage,
     totalPages,
