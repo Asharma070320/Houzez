@@ -70,6 +70,22 @@ const ChecklistCreationForm = () => {
           const response = await authApi.get(`/checklist/edit/${id}`);
           if (response.success) {
             const data = response.data;
+
+            // Normalize IDs
+            const normalizeSections = (sections = []) =>
+              sections.map((section) => ({
+                ...section,
+                id: section._id, // 👈 use backend _id
+                questions: section.questions.map((q) => ({
+                  ...q,
+                  id: q._id,
+                  options: q.options.map((opt) => ({
+                    ...opt,
+                    id: opt._id,
+                  })),
+                })),
+              }));
+
             setChecklistData({
               name: data.name || "",
               category: data.category?._id || data.category || "",
@@ -80,8 +96,9 @@ const ChecklistCreationForm = () => {
                 data.isActive !== undefined
                   ? data.isActive
                   : data.status === "active",
-              sections: data.sections || [],
+              sections: normalizeSections(data.sections),
             });
+
             setIsEditing(true);
           }
         } catch (error) {
@@ -90,8 +107,6 @@ const ChecklistCreationForm = () => {
         } finally {
           setIsLoading(false);
         }
-      } else if (id) {
-        setIsEditing(true);
       }
     };
 
@@ -100,12 +115,15 @@ const ChecklistCreationForm = () => {
 
   const validateFieldNames = () => {
     if (!checklistData.name.trim()) return false;
+    if (!checklistData.sections.length) return false;
 
     for (const section of checklistData.sections) {
       if (!section.name.trim()) return false;
+      if (!section.questions.length) return false;
 
       for (const question of section.questions) {
         if (!question.text.trim()) return false;
+        if (!question.options.length) return false;
 
         for (const option of question.options) {
           if (!option.text.trim()) return false;
@@ -408,7 +426,7 @@ const ChecklistCreationForm = () => {
                       onClick={() => goToSection(index)}
                       className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
                         index === currentSectionIndex
-                          ? "bg-blue-600 text-white shadow-lg scale-110"
+                          ? "bg-red-600 text-white shadow-lg scale-110"
                           : "bg-slate-200 text-slate-600 hover:bg-slate-300"
                       }`}
                     >
@@ -493,13 +511,13 @@ const ChecklistCreationForm = () => {
 
                         <div className="flex items-center gap-6 text-sm text-slate-500">
                           {question.isImageRequired && (
-                            <div className="flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg">
+                            <div className="flex items-center gap-2 px-3 py-1 bg-red-100 text-red-700 rounded-lg">
                               <Camera className="w-4 h-4" />
                               <span>Image Required</span>
                             </div>
                           )}
                           {question.isCommentRequired && (
-                            <div className="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-lg">
+                            <div className="flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg">
                               <MessageSquare className="w-4 h-4" />
                               <span>Comment Required</span>
                             </div>
@@ -554,14 +572,14 @@ const ChecklistCreationForm = () => {
 
   return (
     <div className="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-5xl mx-auto p-6">
         {/* Main Header */}
         <div className="bg-white rounded-2xl shadow-xl border border-slate-200 mb-6">
           <div className="p-6">
             <div className="flex flex-col sm:flex-row max-w-full sm:items-center justify-between  gap-3">
               <div className="flex-1 max-w-1/2">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
+                  <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
                   <span className="text-sm font-medium text-slate-600">
                     Checklist Builder
                   </span>
@@ -623,7 +641,7 @@ const ChecklistCreationForm = () => {
                     onClick={() => goToSection(index)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all duration-200 whitespace-nowrap ${
                       index === currentSectionIndex
-                        ? "bg-blue-100 text-blue-700 shadow-md"
+                        ? "bg-red-100 text-red-700 shadow-md"
                         : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
                     }`}
                   >
@@ -641,8 +659,8 @@ const ChecklistCreationForm = () => {
         <div className="bg-white rounded-2xl shadow-xl border border-slate-200">
           {checklistData.sections.length === 0 ? (
             <div className="p-16 text-center">
-              <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Edit3 className="w-10 h-10 text-blue-600" />
+              <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Edit3 className="w-10 h-10 text-red-600" />
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">
                 Ready to create your checklist?
@@ -651,13 +669,13 @@ const ChecklistCreationForm = () => {
                 Start by adding your first section. Each section can contain
                 multiple questions with various answer options.
               </p>
-              <button
+              {/* <button
                 onClick={addSection}
                 className="flex items-center gap-3 px-8 py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl mx-auto"
               >
                 <Plus className="w-6 h-6" />
                 Create First Section
-              </button>
+              </button> */}
             </div>
           ) : currentSection ? (
             <div className="p-8">
@@ -671,7 +689,7 @@ const ChecklistCreationForm = () => {
                     onChange={(e) =>
                       updateSectionName(currentSection.id, e.target.value)
                     }
-                    className="text-2xl font-bold text-slate-900 bg-transparent border-b-2 border-slate-300 focus:border-blue-500 outline-none px-3 py-2 w-full max-w-2xl transition-colors"
+                    className="text-2xl font-bold text-slate-900 bg-transparent border-b-2  border-slate-300 focus:border-blue-500 outline-none px-3 py-2 min-w-full max-w-2xl transition-colors"
                   />
                 </div>
                 <button
@@ -814,14 +832,12 @@ const ChecklistCreationForm = () => {
                 ))}
 
                 {/* Add Question Card */}
-                <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 flex items-center justify-center hover:border-slate-400 hover:bg-slate-50 transition-all duration-200 cursor-pointer group">
-                  <button
-                    onClick={() => addQuestion(currentSection.id)}
-                    className="flex items-center gap-3 text-slate-600 group-hover:text-slate-800 font-medium text-lg"
-                  >
-                    <Plus className="w-6 h-6" />
-                    Add New Question
-                  </button>
+                <div
+                  onClick={() => addQuestion(currentSection.id)}
+                  className="gap-3 text-slate-600 group-hover:text-slate-800 font-medium text-lg border-2 border-dashed border-slate-300 rounded-xl p-8 flex items-center justify-center hover:border-slate-400 hover:bg-slate-50 transition-all duration-200 cursor-pointer group"
+                >
+                  <Plus className="w-6 h-6" />
+                  Add New Question
                 </div>
               </div>
             </div>
@@ -871,10 +887,10 @@ const ChecklistCreationForm = () => {
             )}
 
             {/* Add Section Button */}
-            <div className="text-center">
+            <div className="text-center mt-20  ">
               <button
                 onClick={addSection}
-                className="flex items-center gap-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl mx-auto"
+                className="flex items-center gap-3 px-8 py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl mx-auto"
               >
                 <Plus className="w-6 h-6" />
                 Add New Section

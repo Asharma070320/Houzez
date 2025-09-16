@@ -351,7 +351,7 @@ const Checklists = () => {
                               navigate(
                                 `${ROUTES.PRIVATE.MANAGE_CHECKLIST}/${checklist.id}`,
                                 {
-                                  state: { checklistData1: checklist }, // Pass the checklist data
+                                  state: { checklistData1: checklist },
                                 }
                               )
                             }
