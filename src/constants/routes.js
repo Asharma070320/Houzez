@@ -50,6 +50,7 @@ export const ROUTES = {
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
     ANALYTICS_DASHBOARD: "/analyticsdashboard/",
+    CONQUAS : "/conquas",
     PROJECT_ASSESSMENT_DASHBOARD:
       "/analyticsdashboard/projectassessment/:projectId",
     MANAGE_CHECKLIST: "/manage-checklist",
@@ -196,6 +197,13 @@ export const getNavItems = (userRole) => {
       label: "ProjectAnalytics",
       icon: "Users2",
       path: ROUTES.PRIVATE.ANALYTICS_DASHBOARD,
+      roles: ["clientadmin"],
+    },
+    {
+      id: "conquas",
+      label: "Conquas",
+      icon: "Users2",
+      path: ROUTES.PRIVATE.CONQUAS,
       roles: ["clientadmin"],
     },
     {

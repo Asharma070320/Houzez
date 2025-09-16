@@ -179,6 +179,8 @@ import Checklists from "../Components/ReportPages/CHECKLISTS/Checklists";
 import ProjectMilestone from "../pages/ProjectMilestone/ProjectMilestone";
 import MilestoneContextProvider from "../contexts/ProjectMilestoneContext";
 import ClientChecklistsContext from "../contexts/ClientChecklistsContext";
+import Conquas from "../pages/Conquas/Conquas";
+import ConquasContext from "../contexts/ConquasContext";
 const RouterConfig = () => {
   const { user } = useAuth();
 
@@ -602,6 +604,17 @@ const RouterConfig = () => {
               <MilestoneContextProvider>
                 <ProjectMilestone />
               </MilestoneContextProvider>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PRIVATE.CONQUAS}
+          element={
+            <ProtectedRoute>
+              <ConquasContext>
+              <Conquas />
+              </ConquasContext>
             </ProtectedRoute>
           }
         />
