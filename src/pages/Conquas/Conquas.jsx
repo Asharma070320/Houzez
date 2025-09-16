@@ -175,10 +175,9 @@ const Conquas = () => {
             <div className="hidden sm:flex items-center gap-2">
               <button
                 onClick={openAddModal}
-                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition-colors flex items-center gap-2"
+                className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md transition-colors flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
-                Add CONQUAS SCORE
               </button>
             </div>
           </div>

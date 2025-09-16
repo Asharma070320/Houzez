@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import * as Yup from "yup";
-import { X } from "lucide-react";import { authApi } from "../../api/axiosConfig";
+import { X } from "lucide-react";
 
 // Define Yup validation schema
 const validationSchema = Yup.object().shape({
