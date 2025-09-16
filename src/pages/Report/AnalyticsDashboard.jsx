@@ -12,7 +12,7 @@ import {
   Calendar as CalendarIcon,
 } from "lucide-react";
 import useAnalytics from "../../hooks/useAnalyticsDashboard";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import toast from "react-hot-toast";
 import Pagination from "../../Components/Pagination";
 
@@ -38,6 +38,9 @@ const AnalyticsDashboard = () => {
     refreshData,
     isLocationSelected,
     setIsLocationSelected,
+
+    isProjectSelected,
+    setIsProjectSelected,
     setCurrentPage,
     setItemsPerPage,
     setSearchTerm,
@@ -62,7 +65,7 @@ const AnalyticsDashboard = () => {
   // Local search term for debouncing
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [autoSearchEnabled, setAutoSearchEnabled] = useState(true);
-
+  const { projectId } = useParams();
   // Debounce function
   const debounce = (func, delay) => {
     let timer;
@@ -378,7 +381,10 @@ const AnalyticsDashboard = () => {
                 </label>
                 <select
                   value={filters.project}
-                  onChange={(e) => handleProjectFilterChange(e.target.value)}
+                  onChange={(e) => {
+                    handleProjectFilterChange(e.target.value);
+                    setIsProjectSelected(e.target.value);
+                  }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 >
                   {getProjectOptions().map((option) => (
@@ -392,7 +398,7 @@ const AnalyticsDashboard = () => {
           </div>
 
           {/* Bottom Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-4">
             {/* Items per page */}
             {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show</span>
@@ -411,6 +417,33 @@ const AnalyticsDashboard = () => {
 
             {/* Action buttons */}
             <div className="flex items-center gap-2">
+              <button
+                className={`flex items-center gap-1 text-red-500 px-4 py-2 rounded text-sm transition-colors ${
+                  !isProjectSelected
+                    ? "bg-gray-100 border-gray-200 hover:bg-grey-600 cursor-not-allowed"
+                    : "bg-white border-gray-300 hover:bg-red-600 hover:text-white"
+                }`}
+                onClick={() => {
+                  // Use the project ID from the first row if available
+                  // OR find the project by name from the filters
+                  if (tableData.length > 0 && filters.project !== "All") {
+                    console.log({ tableData });
+
+                    const firstProjectWithMatchingName = tableData.find(
+                      (row) => row.project === filters.project
+                    );
+                    if (firstProjectWithMatchingName) {
+                      navigate(
+                        `/analyticsdashboard/projectassessment/${firstProjectWithMatchingName.projectId}`
+                      );
+                    }
+                  }
+                }}
+                disabled={!isProjectSelected}
+              >
+                <Eye className="w-4 h-4" />
+                View
+              </button>
               <button
                 onClick={handleReset}
                 className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg border border-red-300 hover:bg-red-700 transition"
@@ -536,7 +569,7 @@ const AnalyticsDashboard = () => {
                         </span>
                       </td>
                       <td className="py-4 px-4">
-                        <button
+                        {/* <button
                           className="flex items-center gap-1 text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors"
                           onClick={() => {
                             navigate(
@@ -547,7 +580,7 @@ const AnalyticsDashboard = () => {
                         >
                           <Eye className="w-4 h-4" />
                           View
-                        </button>
+                        </button> */}
                       </td>
                     </tr>
                   ))

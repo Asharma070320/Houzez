@@ -50,10 +50,10 @@ export const ROUTES = {
     PROJECT_DASHBOARD: "/dashboard/:projectId",
     // QMS: "/qms",
     ANALYTICS_DASHBOARD: "/analyticsdashboard/",
-    CONQUAS : "/conquas",
+    CONQUAS: "/conquas",
     PROJECT_ASSESSMENT_DASHBOARD:
       "/analyticsdashboard/projectassessment/:projectId",
-    MANAGE_CHECKLIST: "/manage-checklist",
+    MANAGE_CHECKLIST: "/manage-checklist/:id",
     GET_IN_TOUCH: "/get-in-touch",
     FAQ: "/faq",
     ABOUT_US: "/about-us",
