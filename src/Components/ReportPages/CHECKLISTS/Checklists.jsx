@@ -435,9 +435,34 @@ const ChecklistDashboard = () => {
     setCurrentPage,
     itemsPerPage,
     setItemsPerPage,
+    // ----
+      inspectors,
+    inspectorLoading,
+    inspectorError,
+    // -----
+    contractors,
+  contractorLoading,
+  contractorError,
+  // ----
+  activities,
+    activityLoading,
+    activityError,
+    // Material related
+    materials,
+    materialLoading,
+    materialError,
+    fetchAllMaterials,
+    // Floor Activity related
+    floorActivities,
+    floorActivityLoading,
+    floorActivityError,
+    fetchAllFloorActivities
   } = useClientChecklists();
 
   const navigate = useNavigate();
+
+  console.log(materials,"++++++");
+  
 
   // Local filter states to match your original design
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
@@ -637,7 +662,7 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.locations.map((location) => (
-                      <option key={location} value={location}>
+                      <option key={location._id} value={location._id}>
                         {location}
                       </option>
                     ))}
@@ -656,8 +681,8 @@ const ChecklistDashboard = () => {
                   >
                     <option value="">Select</option>
                     {filterOptions.subLocations.map((subLocation) => (
-                      <option key={subLocation} value={subLocation}>
-                        {subLocation}
+                      <option key={subLocation._id} value={subLocation._id}>
+                        {subLocation.name}
                       </option>
                     ))}
                   </select>
@@ -674,6 +699,11 @@ const ChecklistDashboard = () => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
                   >
                     <option value="">Select</option>
+                     {/* {floorActivities.map((inspector) => (
+                      <option key={inspector._id} value={inspector._id}>
+                        {inspector?.name}
+                      </option>
+                    ))} */}
                   </select>
                 </div>
 
@@ -688,9 +718,9 @@ const ChecklistDashboard = () => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
                   >
                     <option value="">Select</option>
-                    {filterOptions.activities.map((activity) => (
-                      <option key={activity} value={activity}>
-                        {activity}
+                    {activities.map((activity) => (
+                      <option key={activity._id} value={activity._id}>
+                        {activity?.activityName}
                       </option>
                     ))}
                   </select>
@@ -701,13 +731,24 @@ const ChecklistDashboard = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Material
                   </label>
-                  <select
-                    value={selectedMaterial}
-                    onChange={(e) => setSelectedMaterial(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
-                  >
-                    <option value="">Select</option>
-                  </select>
+                    <select
+    value={selectedMaterial}
+    onChange={(e) => setSelectedMaterial(e.target.value)}
+    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
+  >
+    <option value="">Select</option>
+    {materials && materials.length > 0 ? (
+      materials.map((material) => (
+        <option key={material._id} value={material._id}>
+          {material.name || material.materialName || `Material ${material._id}`}
+        </option>
+      ))
+    ) : (
+      <option value="" disabled>
+        {materialLoading ? 'Loading materials...' : 'No materials available'}
+      </option>
+    )}
+  </select>
                 </div>
 
                 {/* Inspector */}
@@ -721,9 +762,9 @@ const ChecklistDashboard = () => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
                   >
                     <option value="">Select</option>
-                    {filterOptions.inspectors.map((inspector) => (
+                    {inspectors.map((inspector) => (
                       <option key={inspector} value={inspector}>
-                        {inspector}
+                        {inspector?.firstName}
                       </option>
                     ))}
                   </select>
@@ -740,9 +781,9 @@ const ChecklistDashboard = () => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
                   >
                     <option value="">Select</option>
-                    {filterOptions.contractors.map((contractor) => (
+                    {contractors.map((contractor) => (
                       <option key={contractor} value={contractor}>
-                        {contractor}
+                        {contractor?.name}
                       </option>
                     ))}
                   </select>

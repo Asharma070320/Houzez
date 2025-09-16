@@ -31,6 +31,28 @@ const useClientChecklists = () => {
     setSelectedMilestone,
     selectedLocation,
     setSelectedLocation,
+    // 
+      inspectors,
+    inspectorLoading,
+    inspectorError,
+    // 
+    contractors,
+  contractorLoading,
+  contractorError,
+  // 
+  activities,
+    activityLoading,
+    activityError,
+    // Material related
+    materials,
+    materialLoading,
+    materialError,
+    fetchAllMaterials,
+    // Floor Activity related
+    floorActivities,
+    floorActivityLoading,
+    floorActivityError,
+    fetchAllFloorActivities
   } = ClientChecklistsCtx();
 
   // Local state for modals and UI
@@ -347,6 +369,30 @@ const useClientChecklists = () => {
 
     // Modal data handlers
     updateModalData,
+
+    // Inspector
+      inspectors,
+    inspectorLoading,
+    inspectorError,
+
+    // Contructor
+    contractors,
+  contractorLoading,
+  contractorError,
+  // activities
+  activities,
+    activityLoading,
+    activityError,
+    // Material related
+    materials,
+    materialLoading,
+    materialError,
+    fetchAllMaterials,
+    // Floor Activity related
+    floorActivities,
+    floorActivityLoading,
+    floorActivityError,
+    fetchAllFloorActivities
   };
 };
 

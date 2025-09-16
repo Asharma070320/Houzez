@@ -203,7 +203,7 @@ const AddConquasModal = ({
                 type="number"
                 min="0"
                 max="100"
-                step="0.1"
+                // step="0.1"
                 value={modalData.rating}
                 onChange={(e) => updateModalData("rating", e.target.value)}
                 onBlur={() => handleBlur("rating")}
