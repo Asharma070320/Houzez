@@ -51,6 +51,11 @@ const ChecklistDashboard = () => {
     setSelectedInspector,
     selectedContractor,
     setSelectedContractor,
+    // NEW: Date range states
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
     // API call function
     fetchClientChecklistsData,
     // ----
@@ -98,6 +103,8 @@ const ChecklistDashboard = () => {
   const [localSelectedInspector, setLocalSelectedInspector] = useState(selectedInspector || "");
   const [localSelectedContractor, setLocalSelectedContractor] = useState(selectedContractor || "");
   const [localStatusFilter, setLocalStatusFilter] = useState(statusFilter || "");
+  const [localDateFrom, setLocalDateFrom] = useState(dateFrom || "");
+  const [localDateTo, setLocalDateTo] = useState(dateTo || "");
   const [showFilters, setShowFilters] = useState(true);
   const [isApplyingFilters, setIsApplyingFilters] = useState(false);
 
@@ -155,7 +162,7 @@ const ChecklistDashboard = () => {
       setSearchTerm(value);
       setCurrentPage(1);
     }, 500),
-    []
+    [setSearchTerm, setCurrentPage]
   );
 
   // Update local search term and trigger debounced search
@@ -192,6 +199,12 @@ const ChecklistDashboard = () => {
       if (localStatusFilter !== statusFilter) {
         setStatusFilter(localStatusFilter);
       }
+      if (localDateFrom !== dateFrom) {
+        setDateFrom(localDateFrom);
+      }
+      if (localDateTo !== dateTo) {
+        setDateTo(localDateTo);
+      }
 
       // Reset to first page when applying filters
       setCurrentPage(1);
@@ -204,6 +217,8 @@ const ChecklistDashboard = () => {
         inspector: localSelectedInspector,
         contractor: localSelectedContractor,
         status: localStatusFilter,
+        dateFrom: localDateFrom,
+        dateTo: localDateTo,
       });
       
     } catch (error) {
@@ -223,6 +238,8 @@ const ChecklistDashboard = () => {
     setLocalSelectedContractor("");
     setLocalStatusFilter("");
     setLocalSearchTerm("");
+    setLocalDateFrom("");
+    setLocalDateTo("");
     setSelectedLocation("")
     // Also clear the context states
     setSelectedSubLocation("");
@@ -233,6 +250,8 @@ const ChecklistDashboard = () => {
     setSelectedContractor("");
     setStatusFilter("");
     setSearchTerm("");
+    setDateFrom("");
+    setDateTo("");
     setCurrentPage(1);
   };
 
@@ -313,16 +332,6 @@ const ChecklistDashboard = () => {
                 onChange={handleSearchChange}
               />
             </div>
-
-            {/* <div className="hidden sm:flex items-center gap-2">
-              <button
-                onClick={assignChecklist}
-                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md transition-colors flex items-center justify-center gap-1"
-              >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-                Assign Checklist
-              </button>
-            </div> */}
           </div>
         </div>
 
@@ -515,6 +524,34 @@ const ChecklistDashboard = () => {
                     <option value="completed">Completed</option>
                     <option value="overdue">Overdue</option>
                   </select>
+                </div>
+
+                {/* From Date */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <Calendar className="w-4 h-4 inline mr-1" />
+                    From Date
+                  </label>
+                  <input
+                    type="date"
+                    value={localDateFrom}
+                    onChange={(e) => setLocalDateFrom(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
+                  />
+                </div>
+
+                {/* To Date */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <Calendar className="w-4 h-4 inline mr-1" />
+                    To Date
+                  </label>
+                  <input
+                    type="date"
+                    value={localDateTo}
+                    onChange={(e) => setLocalDateTo(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500"
+                  />
                 </div>
               </div>
 
@@ -823,4 +860,3 @@ const ChecklistDashboard = () => {
 };
 
 export default ChecklistDashboard;
-

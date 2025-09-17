@@ -44,6 +44,11 @@ const useClientChecklists = () => {
     setSelectedInspector,
     selectedContractor,
     setSelectedContractor,
+    // NEW: Date range states
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
     // Inspector
     inspectors,
     inspectorLoading,
@@ -399,6 +404,12 @@ const useClientChecklists = () => {
     setSelectedInspector,
     selectedContractor,
     setSelectedContractor,
+
+    // NEW: Date range states
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
 
     // Computed values
     checklists,

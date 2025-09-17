@@ -29,6 +29,10 @@ const ClientChecklistsContext = ({ children }) => {
   const [selectedInspector, setSelectedInspector] = useState("");
   const [selectedContractor, setSelectedContractor] = useState("");
 
+  // NEW: Date range states
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+
   // Inspector states
   const [inspectors, setInspectors] = useState([]);
   const [inspectorLoading, setInspectorLoading] = useState(false);
@@ -98,9 +102,9 @@ const ClientChecklistsContext = ({ children }) => {
       // }
 
       // Add milestone filter if selected
-      // if (selectedMilestone) {
-      //   params.milestone = selectedMilestone;
-      // }
+      if (selectedMilestone) {
+        params.milestone = selectedMilestone;
+      }
 
       // Add location filter if selected
       if (selectedLocation) {
@@ -131,6 +135,15 @@ const ClientChecklistsContext = ({ children }) => {
       // if (selectedContractor) {
       //   params.contractor = selectedContractor;
       // }
+
+      // NEW: Add date range filters
+      if (dateFrom) {
+        params.from = dateFrom;
+      }
+
+      if (dateTo) {
+        params.to = dateTo;
+      }
 
       console.log("API Request params:", params);
       console.log("API URL:", `client/report/assignedChecklist/${projectId}`);
@@ -472,7 +485,9 @@ const ClientChecklistsContext = ({ children }) => {
     selectedActivity, 
     selectedMaterial, 
     selectedInspector, 
-    selectedContractor
+    selectedContractor,
+    dateFrom,
+    dateTo
   ]);
 
   useEffect(() => {
@@ -489,7 +504,9 @@ const ClientChecklistsContext = ({ children }) => {
       selectedActivity,
       selectedMaterial,
       selectedInspector,
-      selectedContractor
+      selectedContractor,
+      dateFrom,
+      dateTo
     });
 
     if (projectId) {
@@ -510,6 +527,8 @@ const ClientChecklistsContext = ({ children }) => {
     selectedMaterial,
     selectedInspector,
     selectedContractor,
+    dateFrom,
+    dateTo,
     projectId
   ]);
 
@@ -625,7 +644,7 @@ const ClientChecklistsContext = ({ children }) => {
     } catch (err) {
       console.error("Error deleting checklist:", err);
       setError(err.message);
-      throw err;
+      // throw err);
     } finally {
       setLoading(false);
     }
@@ -693,6 +712,11 @@ const ClientChecklistsContext = ({ children }) => {
     setSelectedInspector,
     selectedContractor,
     setSelectedContractor,
+    // NEW: Date range states
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
     // Inspector related
     inspectors,
     inspectorLoading,
