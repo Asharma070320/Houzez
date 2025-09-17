@@ -1,308 +1,3 @@
-// import { createContext, useState, useEffect, useContext } from "react";
-// import { authApi } from "../api/axiosConfig";
-// import { useParams } from "react-router-dom";
-
-// export const UserClientChecklists = createContext({});
-
-// const ClientChecklistsContext = ({ children }) => {
-//   const { projectId } = useParams();
-//   console.log({projectId},"000 - ProjectId from useParams");
-//   const [clientChecklistsData, setClientChecklistsData] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [totalPages, setTotalPages] = useState(0);
-//   const [itemsPerPage, setItemsPerPage] = useState(10);
-//   const [totalCount, setTotalCount] = useState(0);
-
-//   // Filter states
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [statusFilter, setStatusFilter] = useState("all");
-//   const [searchLoading, setSearchLoading] = useState(false);
-//   const [selectedMilestone, setSelectedMilestone] = useState("");
-//   const [selectedLocation, setSelectedLocation] = useState("");
-
-//   const fetchClientChecklistsData = async (isSearch = false) => {
-//     console.log("fetchClientChecklistsData called with:", { projectId, isSearch });
-    
-//     if (!projectId) {
-//       console.warn("No projectId found, skipping API call");
-//       return;
-//     }
-    
-//     try {
-//       if (isSearch) {
-//         setSearchLoading(true);
-//       } else {
-//         setLoading(true);
-//       }
-
-//       const params = {
-//         page: currentPage,
-//         limit: itemsPerPage,
-//       };
-
-//       // Add search term if provided
-//       if (searchTerm) {
-//         params.search = searchTerm;
-//       }
-
-//       // Add status filter if not "all"
-//       if (statusFilter !== "all") {
-//         params.status = statusFilter;
-//       }
-
-//       // Add milestone filter if selected
-//       if (selectedMilestone) {
-//         params.milestone = selectedMilestone;
-//       }
-
-//       // Add location filter if selected
-//       if (selectedLocation) {
-//         params.location = selectedLocation;
-//       }
-
-//       console.log("API Request params:", params);
-//       console.log("API URL:", `client/report/assignedChecklist/${projectId}`);
-
-//       // ISSUE 1: You're not using the params in the API call
-//       // Change this line to include params
-//       const response = await authApi.get(`client/report/assignedChecklist/${projectId}`, { 
-//         params 
-//       });
-      
-//       console.log("API Response:", response);
-//       console.log("Response data:", response?.data);
-//       console.log("Response status:", response?.status);
-      
-//       // Check if response structure is as expected
-//       if (response?.success) {
-//         console.log("Setting clientChecklistsData to:", response?.data || []);
-//         setClientChecklistsData(response?.data || []);
-//         setTotalPages(response?.pagination?.totalPages || 0);
-//         setTotalCount(response?.pagination?.total || 0);
-//       } else {
-//         console.warn("Response data is undefined");
-//       }
-      
-//     } catch (err) {
-//       console.error("Error fetching client checklists:", err);
-//       console.error("Error details:", {
-//         message: err.message,
-//         response: err.response,
-//         status: err.response?.status,
-//         data: err.response?.data
-//       });
-//       setError(err.message);
-//     } finally {
-//       if (isSearch) {
-//         setSearchLoading(false);
-//       } else {
-//         setLoading(false);
-//       }
-//     }
-//   };
-
-//   // Reset to first page when filters change
-//   useEffect(() => {
-//     console.log("Filter changed, resetting to page 1");
-//     setCurrentPage(1);
-//   }, [statusFilter, selectedMilestone, selectedLocation]);
-
-//   // ISSUE 2: Better dependency management
-//   useEffect(() => {
-//     console.log("useEffect triggered with:", {
-//       projectId,
-//       currentPage,
-//       itemsPerPage,
-//       searchTerm,
-//       statusFilter,
-//       selectedMilestone,
-//       selectedLocation
-//     });
-
-//     if (projectId) {
-//     //   if (searchTerm !== "" || statusFilter !== "all" || selectedMilestone || selectedLocation) {
-//     //     console.log("Fetching with search loader");
-//         fetchClientChecklistsData(true); // search loader
-//     //   } else {
-//     //     console.log("Fetching with normal loader");
-//     //     fetchClientChecklistsData(false); // normal loader
-//     //   }
-//     } else {
-//       console.warn("No projectId available in useEffect");
-//     }
-//   }, [itemsPerPage, currentPage, searchTerm, statusFilter, selectedMilestone, selectedLocation, projectId]);
-
-//   // Update checklist status
-//   const updateChecklistStatus = async (checklistId, status, progress = 0) => {
-//     setLoading(true);
-//     setError(null);
-//     try {
-//       console.log("Updating checklist status:", { checklistId, status, progress });
-//       const res = await authApi.patch(
-//         `client/checklist/update-status/${checklistId}`,
-//         { status, progress }
-//       );
-//       console.log("Status update response:", res.data);
-//       await fetchClientChecklistsData(); // refresh after update
-//       return { success: true, data: res.data };
-//     } catch (err) {
-//       console.error("Error updating checklist status:", err);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   // Update checklist progress
-//   const updateChecklistProgress = async (checklistId, progress) => {
-//     setLoading(true);
-//     setError(null);
-//     try {
-//       console.log("Updating checklist progress:", { checklistId, progress });
-//       const res = await authApi.patch(
-//         `client/checklist/update-progress/${checklistId}`,
-//         { progress }
-//       );
-//       console.log("Progress update response:", res.data);
-//       await fetchClientChecklistsData(); // refresh after update
-//       return { success: true, data: res.data };
-//     } catch (err) {
-//       console.error("Error updating checklist progress:", err);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   // Add new checklist
-//   const addChecklist = async (data) => {
-//     try {
-//       setLoading(true);
-//       console.log("Adding checklist:", { ...data, projectId });
-//       const response = await authApi.post(`client/checklist/store`, {
-//         ...data,
-//         projectId
-//       });
-//       console.log("Add checklist response:", response.data);
-//       await fetchClientChecklistsData();
-//       return response.data;
-//     } catch (err) {
-//       console.error("Error adding checklist:", err);
-//       setError(err.message);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   // Update checklist
-//   const updateChecklist = async (id, data) => {
-//     try {
-//       setLoading(true);
-//       console.log("Updating checklist:", { id, data });
-//       const response = await authApi.put(
-//         `client/checklist/update/${id}`,
-//         data
-//       );
-//       console.log("Update checklist response:", response.data);
-//       await fetchClientChecklistsData();
-//       return response.data;
-//     } catch (err) {
-//       console.error("Error updating checklist:", err);
-//       setError(err.message);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   // Delete checklist
-//   const deleteChecklist = async (id) => {
-//     try {
-//       setLoading(true);
-//       console.log("Deleting checklist:", id);
-//       const response = await authApi.delete(
-//         `client/checklist/delete/${id}`
-//       );
-//       console.log("Delete checklist response:", response.data);
-//       await fetchClientChecklistsData();
-//       return response.data;
-//     } catch (err) {
-//       console.error("Error deleting checklist:", err);
-//       setError(err.message);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   // Save milestone (bulk save functionality)
-//   const saveMilestone = async (milestoneData) => {
-//     try {
-//       setLoading(true);
-//       console.log("Saving milestone:", milestoneData);
-//       const response = await authApi.post(
-//         `client/milestone/save/${projectId}`,
-//         milestoneData
-//       );
-//       console.log("Save milestone response:", response.data);
-//       await fetchClientChecklistsData();
-//       return response.data;
-//     } catch (err) {
-//       console.error("Error saving milestone:", err);
-//       setError(err.message);
-//       throw err;
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const value = {
-//     projectId,
-//     clientChecklistsData,
-//     loading,
-//     searchLoading,
-//     error,
-//     fetchClientChecklistsData,
-//     addChecklist,
-//     updateChecklist,
-//     deleteChecklist,
-//     updateChecklistStatus,
-//     updateChecklistProgress,
-//     saveMilestone,
-//     itemsPerPage,
-//     currentPage,
-//     totalPages,
-//     setCurrentPage,
-//     setItemsPerPage,
-//     setTotalPages,
-//     totalCount,
-//     searchTerm,
-//     setSearchTerm,
-//     statusFilter,
-//     setStatusFilter,
-//     selectedMilestone,
-//     setSelectedMilestone,
-//     selectedLocation,
-//     setSelectedLocation,
-//   };
-
-//   return (
-//     <UserClientChecklists.Provider value={value}>
-//       {children}
-//     </UserClientChecklists.Provider>
-//   );
-// };
-
-// export const ClientChecklistsCtx = () => {
-//   const ctx = useContext(UserClientChecklists);
-//   return ctx;
-// };
-
-// export default ClientChecklistsContext;
-
 import { createContext, useState, useEffect, useContext } from "react";
 import { authApi } from "../api/axiosConfig";
 import { useParams } from "react-router-dom";
@@ -311,7 +6,6 @@ export const UserClientChecklists = createContext({});
 
 const ClientChecklistsContext = ({ children }) => {
   const { projectId } = useParams();
-  // console.log({projectId},"000 - ProjectId from useParams");
   const [clientChecklistsData, setClientChecklistsData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -326,6 +20,14 @@ const ClientChecklistsContext = ({ children }) => {
   const [searchLoading, setSearchLoading] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
+
+  // NEW: Additional filter states
+  const [selectedSubLocation, setSelectedSubLocation] = useState("");
+  const [selectedFloorLayout, setSelectedFloorLayout] = useState("");
+  const [selectedActivity, setSelectedActivity] = useState("");
+  const [selectedMaterial, setSelectedMaterial] = useState("");
+  const [selectedInspector, setSelectedInspector] = useState("");
+  const [selectedContractor, setSelectedContractor] = useState("");
 
   // Inspector states
   const [inspectors, setInspectors] = useState([]);
@@ -347,10 +49,20 @@ const ClientChecklistsContext = ({ children }) => {
   const [materialLoading, setMaterialLoading] = useState(false);
   const [materialError, setMaterialError] = useState(null);
 
-  // Floor Activity states
-  const [floorActivities, setFloorActivities] = useState([]);
-  const [floorActivityLoading, setFloorActivityLoading] = useState(false);
-  const [floorActivityError, setFloorActivityError] = useState(null);
+  // Floor Layout states
+  const [floorLayouts, setFloorLayouts] = useState([]);
+  const [floorLayoutLoading, setFloorLayoutLoading] = useState(false);
+  const [floorLayoutError, setFloorLayoutError] = useState(null);
+
+  // Project Configuration states
+  const [projectConfig, setProjectConfig] = useState(null);
+  const [projectConfigLoading, setProjectConfigLoading] = useState(false);
+  const [projectConfigError, setProjectConfigError] = useState(null);
+
+  // Sub-location states
+  const [subLocations, setSubLocations] = useState([]);
+  const [subLocationLoading, setSubLocationLoading] = useState(false);
+  const [subLocationError, setSubLocationError] = useState(null);
 
   const fetchClientChecklistsData = async (isSearch = false) => {
     console.log("fetchClientChecklistsData called with:", { projectId, isSearch });
@@ -372,25 +84,53 @@ const ClientChecklistsContext = ({ children }) => {
         limit: itemsPerPage,
       };
 
+      console.log(params,"ADDDD");
+      
+
       // Add search term if provided
       if (searchTerm) {
         params.search = searchTerm;
       }
 
       // Add status filter if not "all"
-      if (statusFilter !== "all") {
-        params.status = statusFilter;
-      }
+      // if (statusFilter !== "all") {
+      //   params.status = statusFilter;
+      // }
 
       // Add milestone filter if selected
-      if (selectedMilestone) {
-        params.milestone = selectedMilestone;
-      }
+      // if (selectedMilestone) {
+      //   params.milestone = selectedMilestone;
+      // }
 
       // Add location filter if selected
       if (selectedLocation) {
-        params.location = selectedLocation;
+        params.locationId = selectedLocation;
       }
+
+      // NEW: Add additional filters
+      if (selectedSubLocation) {
+        params.sublocationId = selectedSubLocation;
+      }
+
+      if (selectedFloorLayout) {
+        params.layoutId = selectedFloorLayout;
+      }
+
+      if (selectedActivity) {
+        params.activityId = selectedActivity;
+      }
+
+      // if (selectedMaterial) {
+      //   params.material = selectedMaterial;
+      // }
+
+      if (selectedInspector) {
+        params.assignTo = selectedInspector;
+      }
+
+      // if (selectedContractor) {
+      //   params.contractor = selectedContractor;
+      // }
 
       console.log("API Request params:", params);
       console.log("API URL:", `client/report/assignedChecklist/${projectId}`);
@@ -399,13 +139,8 @@ const ClientChecklistsContext = ({ children }) => {
         params 
       });
       
-      // console.log("API Response:", response);
-      // console.log("Response data:", response?.data);
-      // console.log("Response status:", response?.status);
-      
       // Check if response structure is as expected
       if (response?.success) {
-        // console.log("Setting clientChecklistsData to:", response?.data || []);
         setClientChecklistsData(response?.data || []);
         setTotalPages(response?.pagination?.totalPages || 0);
         setTotalCount(response?.pagination?.total || 0);
@@ -445,14 +180,11 @@ const ClientChecklistsContext = ({ children }) => {
       
       console.log("Inspector API Response:", response);
       console.log("Inspector Response data:", response?.data);
-      console.log("Inspector Response status:", response?.status);
       
       // Check if response structure is as expected
       if (response?.data) {
-        // console.log("Setting inspectors to:", response?.data || []);
         setInspectors(response?.data || []);
       } else if (response?.success && response?.data) {
-        console.log("Setting inspectors to:", response?.data || []);
         setInspectors(response?.data || []);
       } else {
         console.warn("Inspector response data is undefined");
@@ -498,14 +230,11 @@ const ClientChecklistsContext = ({ children }) => {
       
       console.log("Contractor API Response:", response);
       console.log("Contractor Response data:", response?.data);
-      console.log("Contractor Response status:", response?.status);
       
       // Check if response structure is as expected
       if (response?.data) {
-        console.log("Setting contractors to:", response?.data || []);
         setContractors(response?.data || []);
       } else if (response?.success && response?.data) {
-        console.log("Setting contractors to:", response?.data || []);
         setContractors(response?.data || []);
       } else {
         console.warn("Contractor response data is undefined");
@@ -544,14 +273,11 @@ const ClientChecklistsContext = ({ children }) => {
       
       console.log("Activity API Response:", response);
       console.log("Activity Response data:", response?.data);
-      console.log("Activity Response status:", response?.status);
       
       // Check if response structure is as expected
       if (response?.data) {
-        console.log("Setting activities to:", response?.data || []);
         setActivities(response?.data || []);
       } else if (response?.success && response?.data) {
-        console.log("Setting activities to:", response?.data || []);
         setActivities(response?.data || []);
       } else {
         console.warn("Activity response data is undefined");
@@ -577,140 +303,177 @@ const ClientChecklistsContext = ({ children }) => {
   };
 
   // Fetch all materials
-  // const fetchAllMaterials = async () => {
-  //   console.log("fetchAllMaterials called");
-      
-  //   try {
-  //     setMaterialLoading(true);
-  //     setMaterialError(null);
-
-  //     console.log("API URL:", `common/material`);
-
-  //     const response = await authApi.get(`common/materials`);
-      
-  //     console.log("Material API Response:", response);
-  //     console.log("Material Response data:", response?.data);
-  //     console.log("Material Response status:", response?.status);
-      
-  //     // Check if response structure is as expected
-  //     if (response?.data) {
-  //       console.log("Setting materials to:", response?.data || []);
-  //       setMaterials(response?.data || []);
-  //     } else if (response?.success && response?.data) {
-  //       console.log("Setting materials to:", response?.data || []);
-  //       setMaterials(response?.data || []);
-  //     } else {
-  //       console.warn("Material response data is undefined");
-  //       setMaterials([]);
-  //     }
-      
-  //     return response?.data || [];
-      
-  //   } catch (err) {
-  //     console.error("Error fetching materials:", err);
-  //     console.error("Material Error details:", {
-  //       message: err.message,
-  //       response: err.response,
-  //       status: err.response?.status,
-  //       data: err.response?.data
-  //     });
-  //     setMaterialError(err.message);
-  //     setMaterials([]);
-  //     throw err;
-  //   } finally {
-  //     setMaterialLoading(false);
-  //   }
-  // };
-  
-const fetchAllMaterials = async () => {
-  console.log("fetchAllMaterials called");
-    
-  try {
-    setMaterialLoading(true);
-    setMaterialError(null);
-
-    console.log("API URL:", `common/material`);
-
-    const response = await authApi.get(`common/materials`);
-    
-    console.log("Material API Response:", response);
-    console.log("Material Response data:", response?.data);
-    
-    // Extract the materials array from the response
-    const materialsData = response?.data?.materials || response?.data || [];
-    
-    console.log("Processed materials data:", materialsData);
-    setMaterials(materialsData);
-    
-    return materialsData;
-    
-  } catch (err) {
-    console.error("Error fetching materials:", err);
-    setMaterialError(err.message);
-    setMaterials([]);
-    throw err;
-  } finally {
-    setMaterialLoading(false);
-  }
-};
-
-  // Fetch all floor activities
-  const fetchAllFloorActivities = async () => {
-    console.log("fetchAllFloorActivities called");
+  const fetchAllMaterials = async () => {
+    console.log("fetchAllMaterials called");
     
     try {
-      setFloorActivityLoading(true);
-      setFloorActivityError(null);
+      setMaterialLoading(true);
+      setMaterialError(null);
 
-      console.log("API URL:", `common/floor-activity`);
+      console.log("API URL:", `common/material`);
+
+      const response = await authApi.get(`common/materials`);
+      
+      console.log("Material API Response:", response);
+      console.log("Material Response data:", response?.data);
+      
+      // Extract the materials array from the response
+      const materialsData = response?.data?.materials || response?.data || [];
+      
+      console.log("Processed materials data:", materialsData);
+      setMaterials(materialsData);
+      
+      return materialsData;
+      
+    } catch (err) {
+      console.error("Error fetching materials:", err);
+      setMaterialError(err.message);
+      setMaterials([]);
+      throw err;
+    } finally {
+      setMaterialLoading(false);
+    }
+  };
+
+  // Fetch all floor layouts
+  const fetchAllFloorLayouts = async () => {
+    console.log("fetchAllFloorLayouts called");
+    
+    try {
+      setFloorLayoutLoading(true);
+      setFloorLayoutError(null);
+
+      console.log("API URL:", `common/floorLayout`);
 
       const response = await authApi.get(`common/floorLayout`);
       
-      console.log("Floor Activity API Response:", response);
-      console.log("Floor Activity Response data:", response?.data);
-      console.log("Floor Activity Response status:", response?.status);
+      console.log("Floor Layout API Response:", response);
+      console.log("Floor Layout Response data:", response?.data);
+      
+      // Extract the floor layouts array from the response
+      const floorLayoutsData = response?.data?.floorLayouts || response?.data || [];
+      
+      console.log("Processed floor layouts data:", floorLayoutsData);
+      setFloorLayouts(floorLayoutsData);
+      
+      return floorLayoutsData;
+      
+    } catch (err) {
+      console.error("Error fetching floor layouts:", err);
+      setFloorLayoutError(err.message);
+      setFloorLayouts([]);
+      throw err;
+    } finally {
+      setFloorLayoutLoading(false);
+    }
+  };
+
+  // Fetch project configuration
+  const fetchProjectConfig = async () => {
+    console.log("fetchProjectConfig called with projectId:", projectId);
+    
+    if (!projectId) {
+      console.warn("No projectId found for project config API call");
+      return null;
+    }
+    
+    try {
+      setProjectConfigLoading(true);
+      setProjectConfigError(null);
+
+      console.log("API URL:", `common/project-config-detail/${projectId}`);
+
+      const response = await authApi.get(`common/project-config-detail/${projectId}`);
+      
+      console.log("Project Config API Response:", response);
+      console.log("Project Config Response data:", response?.data?.config);
       
       // Check if response structure is as expected
       if (response?.data) {
-        console.log("Setting floor activities to:", response?.data || []);
-        setFloorActivities(response?.data || []);
+        setProjectConfig(response?.data?.config);
       } else if (response?.success && response?.data) {
-        console.log("Setting floor activities to:", response?.data || []);
-        setFloorActivities(response?.data || []);
+        setProjectConfig(response.data);
       } else {
-        console.warn("Floor Activity response data is undefined");
-        setFloorActivities([]);
+        console.warn("Project config response data is undefined");
+        setProjectConfig(null);
       }
       
-      return response?.data || [];
+      return response?.data || null;
       
     } catch (err) {
-      console.error("Error fetching floor activities:", err);
-      console.error("Floor Activity Error details:", {
+      console.error("Error fetching project config:", err);
+      console.error("Project Config Error details:", {
         message: err.message,
         response: err.response,
         status: err.response?.status,
         data: err.response?.data
       });
-      setFloorActivityError(err.message);
-      setFloorActivities([]);
+      setProjectConfigError(err.message);
+      setProjectConfig(null);
       throw err;
     } finally {
-      setFloorActivityLoading(false);
+      setProjectConfigLoading(false);
     }
   };
 
-  console.log({materials,floorActivities});
-  
+  // Fetch sub-locations based on projectConfigID
+  const fetchSubLocations = async (projectConfigID) => {
+    console.log("fetchSubLocations called with projectConfigID:", projectConfigID);
+    
+    if (!projectConfigID) {
+      console.warn("No projectConfigID found for sub-locations API call");
+      setSubLocations([]);
+      return [];
+    }
+    
+    try {
+      setSubLocationLoading(true);
+      setSubLocationError(null);
+
+      console.log("API URL:", `common/project-structure-detail/${projectConfigID}`);
+
+      const response = await authApi.get(`common/project-structure-detail/${projectConfigID}`);
+      
+      console.log("Sub-locations API Response:", response);
+      console.log("Sub-locations Response data:", response?.data);
+      
+      setSubLocations(response?.data?.structures || []);
+      
+      return response?.data?.structures || [];
+      
+    } catch (err) {
+      console.error("Error fetching sub-locations:", err);
+      console.error("Sub-locations Error details:", {
+        message: err.message,
+        response: err.response,
+        status: err.response?.status,
+        data: err.response?.data
+      });
+      setSubLocationError(err.message);
+      setSubLocations([]);
+      throw err;
+    } finally {
+      setSubLocationLoading(false);
+    }
+  };
+
+  console.log({subLocations},"{}{}");
 
   // Reset to first page when filters change
   useEffect(() => {
     console.log("Filter changed, resetting to page 1");
     setCurrentPage(1);
-  }, [statusFilter, selectedMilestone, selectedLocation]);
-
-  // console.log({inspectors},"{}{}{}{}");
-  
+  }, [
+    statusFilter, 
+    selectedMilestone, 
+    selectedLocation, 
+    selectedSubLocation, 
+    selectedFloorLayout, 
+    selectedActivity, 
+    selectedMaterial, 
+    selectedInspector, 
+    selectedContractor
+  ]);
 
   useEffect(() => {
     console.log("useEffect triggered with:", {
@@ -720,28 +483,49 @@ const fetchAllMaterials = async () => {
       searchTerm,
       statusFilter,
       selectedMilestone,
-      selectedLocation
+      selectedLocation,
+      selectedSubLocation,
+      selectedFloorLayout,
+      selectedActivity,
+      selectedMaterial,
+      selectedInspector,
+      selectedContractor
     });
 
     if (projectId) {
-      fetchClientChecklistsData(true); // search loader
+      fetchClientChecklistsData(true);
     } else {
       console.warn("No projectId available in useEffect");
     }
-  }, [itemsPerPage, currentPage, searchTerm, statusFilter, selectedMilestone, selectedLocation, projectId]);
+  }, [
+    itemsPerPage, 
+    currentPage, 
+    searchTerm, 
+    statusFilter, 
+    selectedMilestone, 
+    // selectedLocation,
+    selectedSubLocation,
+    selectedFloorLayout,
+    selectedActivity,
+    selectedMaterial,
+    selectedInspector,
+    selectedContractor,
+    projectId
+  ]);
 
-  // Fetch inspectors and contractors on component mount
+  // Fetch inspectors, contractors, activities, materials, floor layouts, and project config on component mount
   useEffect(() => {
     fetchAllInspectors();
     fetchAllActivities();
     fetchAllMaterials();
-    fetchAllFloorActivities();
+    fetchAllFloorLayouts();
     
-    // Only fetch contractors if projectId is available
+    // Only fetch contractors and project config if projectId is available
     if (projectId) {
       fetchAllContractors();
+      fetchProjectConfig();
     }
-  }, [projectId]); // Added projectId as dependency
+  }, [projectId]);
 
   // Update checklist status
   const updateChecklistStatus = async (checklistId, status, progress = 0) => {
@@ -754,7 +538,7 @@ const fetchAllMaterials = async () => {
         { status, progress }
       );
       console.log("Status update response:", res.data);
-      await fetchClientChecklistsData(); // refresh after update
+      await fetchClientChecklistsData();
       return { success: true, data: res.data };
     } catch (err) {
       console.error("Error updating checklist status:", err);
@@ -775,7 +559,7 @@ const fetchAllMaterials = async () => {
         { progress }
       );
       console.log("Progress update response:", res.data);
-      await fetchClientChecklistsData(); // refresh after update
+      await fetchClientChecklistsData();
       return { success: true, data: res.data };
     } catch (err) {
       console.error("Error updating checklist progress:", err);
@@ -896,6 +680,19 @@ const fetchAllMaterials = async () => {
     setSelectedMilestone,
     selectedLocation,
     setSelectedLocation,
+    // NEW: Additional filter states
+    selectedSubLocation,
+    setSelectedSubLocation,
+    selectedFloorLayout,
+    setSelectedFloorLayout,
+    selectedActivity,
+    setSelectedActivity,
+    selectedMaterial,
+    setSelectedMaterial,
+    selectedInspector,
+    setSelectedInspector,
+    selectedContractor,
+    setSelectedContractor,
     // Inspector related
     inspectors,
     inspectorLoading,
@@ -916,11 +713,21 @@ const fetchAllMaterials = async () => {
     materialLoading,
     materialError,
     fetchAllMaterials,
-    // Floor Activity related
-    floorActivities,
-    floorActivityLoading,
-    floorActivityError,
-    fetchAllFloorActivities,
+    // Floor Layout related
+    floorLayouts,
+    floorLayoutLoading,
+    floorLayoutError,
+    fetchAllFloorLayouts,
+    // Project Configuration related
+    projectConfig,
+    projectConfigLoading,
+    projectConfigError,
+    fetchProjectConfig,
+    // Sub-location related
+    subLocations,
+    subLocationLoading,
+    subLocationError,
+    fetchSubLocations,
   };
 
   return (

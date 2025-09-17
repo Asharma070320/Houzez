@@ -31,16 +31,29 @@ const useClientChecklists = () => {
     setSelectedMilestone,
     selectedLocation,
     setSelectedLocation,
-    // 
-      inspectors,
+    // NEW: Additional filter states
+    selectedSubLocation,
+    setSelectedSubLocation,
+    selectedFloorLayout,
+    setSelectedFloorLayout,
+    selectedActivity,
+    setSelectedActivity,
+    selectedMaterial,
+    setSelectedMaterial,
+    selectedInspector,
+    setSelectedInspector,
+    selectedContractor,
+    setSelectedContractor,
+    // Inspector
+    inspectors,
     inspectorLoading,
     inspectorError,
-    // 
+    // Contractor
     contractors,
-  contractorLoading,
-  contractorError,
-  // 
-  activities,
+    contractorLoading,
+    contractorError,
+    // Activity
+    activities,
     activityLoading,
     activityError,
     // Material related
@@ -48,11 +61,21 @@ const useClientChecklists = () => {
     materialLoading,
     materialError,
     fetchAllMaterials,
-    // Floor Activity related
-    floorActivities,
-    floorActivityLoading,
-    floorActivityError,
-    fetchAllFloorActivities
+    // Floor Layout related
+    floorLayouts,
+    floorLayoutLoading,
+    floorLayoutError,
+    fetchAllFloorLayouts,
+    // Project Configuration related
+    projectConfig,
+    projectConfigLoading,
+    projectConfigError,
+    fetchProjectConfig,
+    // Sub-location related
+    subLocations,
+    subLocationLoading,
+    subLocationError,
+    fetchSubLocations,
   } = ClientChecklistsCtx();
 
   // Local state for modals and UI
@@ -75,6 +98,18 @@ const useClientChecklists = () => {
     progress: 0,
     remarks: "",
   });
+
+  // Get locations from project config
+  const projectLocations = useMemo(() => {
+    if (!projectConfig) return [];
+    
+    // Adjust this based on your actual API response structure
+    return projectConfig.locations || 
+           projectConfig.projectLocations || 
+           projectConfig.locationDetails || 
+           projectConfig || // If projectConfig is already the array
+           [];
+  }, [projectConfig]);
 
   // Update status filter based on active tab
   useEffect(() => {
@@ -121,6 +156,7 @@ const useClientChecklists = () => {
           counts.inProgress++;
           break;
         case "completed":
+        case "closed":
           counts.completed++;
           break;
         case "delayed":
@@ -139,6 +175,22 @@ const useClientChecklists = () => {
     
     return { milestones, locations };
   }, [checklists]);
+
+  // Handle location change to fetch sub-locations
+  const handleLocationChange = async (locationId) => {
+    setSelectedLocation(locationId);
+    if (locationId) {
+      try {
+        await fetchSubLocations(locationId);
+      } catch (error) {
+        console.error("Error fetching sub-locations:", error);
+        // toast.error("Failed to fetch sub-locations");
+      }
+    } else {
+      // Clear sub-locations when no location is selected
+      setSelectedSubLocation("");
+    }
+  };
 
   // Modal operations
   const openAddModal = () => {
@@ -332,6 +384,21 @@ const useClientChecklists = () => {
     bulkUpdateMode,
     selectedMilestone,
     selectedLocation,
+    statusFilter,
+
+    // NEW: Additional filter states
+    selectedSubLocation,
+    setSelectedSubLocation,
+    selectedFloorLayout,
+    setSelectedFloorLayout,
+    selectedActivity,
+    setSelectedActivity,
+    selectedMaterial,
+    setSelectedMaterial,
+    selectedInspector,
+    setSelectedInspector,
+    selectedContractor,
+    setSelectedContractor,
 
     // Computed values
     checklists,
@@ -339,6 +406,7 @@ const useClientChecklists = () => {
     totalPages,
     statusCounts,
     filterOptions,
+    projectLocations,
 
     // State setters
     setActiveTab,
@@ -348,6 +416,8 @@ const useClientChecklists = () => {
     setBulkUpdateMode,
     setSelectedMilestone,
     setSelectedLocation,
+    setStatusFilter,
+    handleLocationChange,
 
     // Modal operations
     openAddModal,
@@ -371,28 +441,43 @@ const useClientChecklists = () => {
     updateModalData,
 
     // Inspector
-      inspectors,
+    inspectors,
     inspectorLoading,
     inspectorError,
 
-    // Contructor
+    // Contractor
     contractors,
-  contractorLoading,
-  contractorError,
-  // activities
-  activities,
+    contractorLoading,
+    contractorError,
+    
+    // Activities
+    activities,
     activityLoading,
     activityError,
+    
     // Material related
     materials,
     materialLoading,
     materialError,
     fetchAllMaterials,
-    // Floor Activity related
-    floorActivities,
-    floorActivityLoading,
-    floorActivityError,
-    fetchAllFloorActivities
+    
+    // Floor Layout related
+    floorLayouts,
+    floorLayoutLoading,
+    floorLayoutError,
+    fetchAllFloorLayouts,
+
+    // Project Configuration related
+    projectConfig,
+    projectConfigLoading,
+    projectConfigError,
+    fetchProjectConfig,
+
+    // Sub-location related
+    subLocations,
+    subLocationLoading,
+    subLocationError,
+    fetchSubLocations,
   };
 };
 
