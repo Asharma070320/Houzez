@@ -340,7 +340,7 @@ const ChecklistDashboard = () => {
           <div className="p-4 sm:p-6 border-b border-gray-200 bg-gray-50">
             <div className="mb-4">
               <h2 className="text-lg font-medium mb-4">Filters</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {/* Location */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -690,7 +690,7 @@ const ChecklistDashboard = () => {
                   checklists.map((checklist, index) => (
                     <tr
                       key={checklist._id}
-                      className="border-b border-gray-100 hover:bg-red-50"
+                      className="border-b border-gray-100"
                     >
                       <td className="py-4 px-4 text-gray-900 font-medium">
                         CHK-{String(index + 1).padStart(3, "0")}
@@ -758,7 +758,7 @@ const ChecklistDashboard = () => {
               checklists.map((checklist, index) => (
                 <div
                   key={checklist._id}
-                  className="bg-red-50 rounded-lg p-4 border border-gray-200"
+                  className=" rounded-lg p-4 border border-gray-200"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
