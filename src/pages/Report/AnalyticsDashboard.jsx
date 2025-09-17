@@ -392,7 +392,7 @@ const AnalyticsDashboard = () => {
           </div>
 
           {/* Bottom Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-row lg:items-center justify-end gap-4">
             {/* Items per page */}
             {/* <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600">Show</span>
@@ -410,7 +410,7 @@ const AnalyticsDashboard = () => {
             </div> */}
 
             {/* Action buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center  gap-2">
               <button
                 onClick={handleReset}
                 className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg border border-red-300 hover:bg-red-700 transition"

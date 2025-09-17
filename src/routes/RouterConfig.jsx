@@ -613,7 +613,7 @@ const RouterConfig = () => {
           element={
             <ProtectedRoute>
               <ConquasContext>
-              <Conquas />
+                <Conquas />
               </ConquasContext>
             </ProtectedRoute>
           }
@@ -621,7 +621,11 @@ const RouterConfig = () => {
 
         <Route
           path={`${ROUTES.PRIVATE.MANAGE_CHECKLIST}/:id`}
-          element={<FormBuilderPage />}
+          element={
+            <ProtectedRoute>
+              <FormBuilderPage />
+            </ProtectedRoute>
+          }
         />
 
         <Route

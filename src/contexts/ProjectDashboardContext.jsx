@@ -17,6 +17,8 @@ const ProjectDashboardProvider = ({ children }) => {
   const [sopData, setSopData] = useState([]);
   const [msData, setMsData] = useState([]);
   const [reportDate, setReportDate] = useState(null);
+  const [mirData, setMirData] = useState([]);
+  // const [mirPieData, setMirPieData] = useState();
   const { projectId } = useParams();
 
   console.log({ reportDate });
@@ -34,6 +36,7 @@ const ProjectDashboardProvider = ({ children }) => {
         learningResponse,
         sopResponse,
         msResponse,
+        mirResponse,
       ] = await Promise.all([
         authApi.get(`client/report/socm/analytics/${projectId}`),
         authApi.get(`client/report/ncr/analytics/${projectId}`),
@@ -41,8 +44,11 @@ const ProjectDashboardProvider = ({ children }) => {
         authApi.get(`client/report/wir/analytics/${projectId}`),
         authApi.get(`client/report/material/analytics/${projectId}`),
         authApi.get(`client/report/learning/analytics/${projectId}`),
-        authApi.get(`client/report/sop/itp/analytics/${reportData}`),
-        authApi.get(`client/report/ms/analytics/${reportData}`),
+        authApi.get(`client/report/sop/itp/analytics`),
+        authApi.get(`client/report/ms/analytics`),
+        authApi.get(
+          `client/report/get-material-inspection-report?projectId=${projectId}&reportDate=${reportDate}`
+        ),
       ]);
 
       console.log({
@@ -51,6 +57,7 @@ const ProjectDashboardProvider = ({ children }) => {
         reportResponse,
         materialResponse,
         learningResponse,
+        mirResponse,
       });
 
       if (socmResponse?.success) {
@@ -78,6 +85,9 @@ const ProjectDashboardProvider = ({ children }) => {
       if (msResponse?.success) {
         setMsData(msResponse.data);
       }
+      if (mirResponse?.success) {
+        setMirData(mirResponse.data);
+      }
     } catch (error) {
       console.log(error);
       toast.error(error.message);
@@ -88,7 +98,7 @@ const ProjectDashboardProvider = ({ children }) => {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [projectId]); // Added projectId as dependency
+  }, [projectId, reportDate]); // Added projectId as dependency
 
   const values = {
     socmData,
@@ -112,6 +122,8 @@ const ProjectDashboardProvider = ({ children }) => {
     setMsData,
     reportDate,
     setReportDate,
+    mirData,
+    setMirData,
   };
 
   return (

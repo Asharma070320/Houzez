@@ -1,11 +1,14 @@
-import React from "react";
-import { useParams } from "react-router";
+import React, { useRef } from "react";
+import { useLocation, useParams } from "react-router";
 import { useProjectDashboardContext } from "../../contexts/ProjectDashboardContext";
+
 
 import BarChart, {
   CategoryBarChart,
+  // InspectorMirStatusPieChart,
   InspectorStatusBarChart,
   InspectorStatusPieChart,
+  MirPassRatePieChart,
   SubCategoryBarChart,
 } from "./BarChart";
 
@@ -33,26 +36,21 @@ const ProjectDashboard = () => {
     setMsData,
     reportDate,
     setReportDate,
+    mirData,
+    setMirData,
   } = useProjectDashboardContext(projectId);
   console.log({ ncrData });
   console.log({ socmData });
   console.log(loading, "loading");
   console.log("reportDashboard", { reportData });
   console.log({ learningData }, "Asssss");
+  console.log({ mirData });
+  console.log({ reportDate });
 
-  const salesData = {
-    labels: ["Q1", "Q2", "Q3", "Q4"],
-    datasets: [
-      {
-        label: "Revenue ($)",
-        data: [125000, 150000, 175000, 200000],
-        backgroundColor: "rgba(75, 192, 192, 0.8)",
-        borderColor: "rgba(75, 192, 192, 1)",
-        borderWidth: 2,
-        borderRadius: 6,
-      },
-    ],
-  };
+  const location = useLocation();
+  const { property } = location.state || [];
+  console.log({ property });
+  
   const handleDate = (e) => {
     setReportDate(e.target.value);
     console.log("date", e.target.value);
@@ -107,6 +105,7 @@ const ProjectDashboard = () => {
           <div className="text-sm font-medium text-gray-800 mt-1">Ajay</div>
         </div>
       </div> */}
+
       <div className="overflow-x-auto mb-6">
         <table className="min-w-full border border-gray-300 divide-y divide-gray-200">
           <tbody className="bg-white text-sm text-gray-800">
@@ -114,19 +113,26 @@ const ProjectDashboard = () => {
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200 w-1/4">
                 Project Name:
               </td>
-              <td className="px-4 py-3 w-1/4">The estate residences</td>
+              <td className="px-4 py-3 w-1/4">{property?.name}</td>
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200 w-1/4">
                 Report Date:
               </td>
               <td className="px-4 py-3 text-blue-600 w-1/4">
-                <input type="date" onChange={handleDate} />
+                {/* <input type="date" onChange={handleDate} /> */}
+                <input
+                  type="date"
+                  placeholder="Enter Date"
+                  className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={reportDate}
+                  onChange={handleDate}
+                />
               </td>
             </tr>
             <tr className="bg-gray-50">
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200">
                 Location:
               </td>
-              <td className="px-4 py-3">Sector-63A, Gurugram</td>
+              <td className="px-4 py-3">{property?.address}</td>
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200">
                 Report Prepared By:
               </td>
@@ -165,7 +171,7 @@ const ProjectDashboard = () => {
               </div>
               <div className="text-2xl font-bold">{socmData.countOnDate}</div>
             </div>
-            <div className="bg-red-600 p-3 rounded-lg text-center shadow-md">
+            <div className="bg-red-800 p-3 rounded-lg text-center shadow-md">
               <div className="text-xs mb-1 leading-tight">
                 Open on report date
               </div>
@@ -190,7 +196,7 @@ const ProjectDashboard = () => {
                 </div>
                 <div className="font-bold">{socmData.between7And30}</div>
               </div>
-              <div className="bg-red-600 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">30+ days</div>
                 <div className="font-bold">{socmData.lessThan30Days}</div>
               </div>
@@ -200,7 +206,7 @@ const ProjectDashboard = () => {
                 <div className="text-xs mb-1">SOCM % converted to NCR</div>
                 <div className="font-bold">{socmData.percentageConverted}</div>
               </div>
-              <div className="bg-red-700 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">Converted to NCR</div>
                 <div className="font-bold">{socmData.convertedToNcr}</div>
               </div>
@@ -257,7 +263,7 @@ const ProjectDashboard = () => {
               </div>
             </div>
             <div className="text-center">
-              <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+              <div className="w-10 h-10 bg-red-800 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                 <span className="text-xs">✕</span>
               </div>
               <div className="text-xs mb-1 leading-tight">
@@ -284,12 +290,12 @@ const ProjectDashboard = () => {
                 </div>
                 <div className="font-bold">{ncrData.between7And30}</div>
               </div>
-              <div className="bg-red-600 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">Greater than 30 days</div>
                 <div className="font-bold">{ncrData.lessThan30Days}</div>
               </div>
             </div>
-            <div className="bg-red-600 p-2 text-center rounded">
+            <div className="bg-red-800 p-2 text-center rounded">
               <div className="text-xs font-semibold">Open NCRs %</div>
             </div>
           </div>
@@ -981,124 +987,162 @@ const ProjectDashboard = () => {
         </div>
 
         {/* Material Inspection Record */}
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-          <div className="bg-blue-600 text-white p-4">
-            <h4 className="font-bold text-center text-lg">
-              MATERIAL INSPECTION RECORD
-            </h4>
+        {reportDate ? (
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden border">
+            {/* Header */}
+            <div className="bg-gray-800 text-white p-4 flex justify-between items-center">
+              <h4 className="font-bold text-lg">
+                MATERIAL INSPECTION RECORD (MIR)
+              </h4>
+              <span className="text-sm">{reportDate}</span>
+            </div>
+
+            <div className="p-6">
+              {/* Pass Rate + Stats */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                {/* Circular Progress */}
+                <div className="flex flex-col items-center justify-center">
+                  {/* Chart container with proper sizing */}
+                  <div className="w-full h-64">
+                    <MirPassRatePieChart passRate={mirData.passRate} />
+                  </div>
+                  <div className="text-xs text-gray-600 mt-2">
+                    Overall Pass Rate
+                  </div>
+                </div>
+
+                {/* Right Side Numbers */}
+                <div className="space-y-4 text-sm flex flex-col justify-center">
+                  <div className="flex flex-col shadow-md border border-slate-200 rounded-md justify-center items-center">
+                    <span className="font-bold text-gray-600 text-[15px]">
+                      Total Samples Tested:
+                    </span>
+                    <span className="font-bold text-green-600 text-lg">
+                      {mirData.totalTested}
+                    </span>
+                  </div>
+                  <div className="flex flex-col shadow-md border border-slate-200 rounded-md justify-center items-center">
+                    <span className="font-bold text-gray-600 text-[15px]">
+                      Non-Conforming Samples:
+                    </span>
+                    <span className="font-bold text-red-600 text-lg">
+                      {mirData.nonConfirming}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {/* Test Type Breakdown */}
+              <div className="mb-6">
+                <h5 className="font-bold text-sm mb-3">Test Type Breakdown</h5>
+                <div className="space-y-3">
+                  {/* {mirData.breakdownByTestType.map((item, index) => {
+                    console.log({ item });
+                  })} */}
+                  {mirData.breakdownByTestType.map((item, index) => {
+                    return (
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center text-sm">
+                          <span className="mr-2">🧱</span> {item._id}
+                        </span>
+                        <div className="flex flex-col">
+                          <div className="flex items-center space-x-2">
+                            <span className="text-green-600 font-semibold">
+                              Passed :
+                            </span>
+                            <span className="text-gray-400">
+                              {item.breakdown.map((item, index) => {
+                                return item.count;
+                              })}
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-red-600 font-semibold">
+                              Failed :
+                            </span>
+                            <span className="text-gray-400">
+                              {item.breakdown.map((item, index) => {
+                                return item.count;
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Overall Status */}
+              {mirData.passRate > 80 ? (
+                <div className="bg-green-50 border border-green-200 p-4 rounded-lg mb-6">
+                  <div className="flex items-start">
+                    <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-green-800 mb-1">
+                        Overall Status: Satisfactory
+                      </div>
+
+                      <p className="text-xs text-green-700">
+                        Refer to detailed test reports for specific values and
+                        non-conformities.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 p-4 rounded-lg mb-6">
+                  <div className="flex items-start">
+                    <div className="w-6 h-6 bg-red-300 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                      <span className=" text-xs">❌</span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-red-800 mb-1">
+                        Overall Status: Not satisfied
+                      </div>
+
+                      <p className="text-xs text-red-700">
+                        Refer to detailed test reports for specific values and
+                        non-conformities.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Testing Agency & Site */}
+              <div className="space-y-2 text-sm mb-6">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Testing Agency:</span>
+                  <span className="font-medium">3rd Party Lab Name</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Site:</span>
+                  <span className="font-medium">Project Name/Location</span>
+                </div>
+              </div>
+
+              {/* MIR Status Bar */}
+              <div>
+                <h5 className="text-sm font-bold mb-2">MIR Status</h5>
+                <div className="flex justify-between text-xs font-medium mb-2">
+                  <span className="text-green-600">Approved</span>
+                  <span className="text-yellow-500">TPI Awaited</span>
+                  <span className="text-orange-500">On Hold</span>
+                  <span className="text-red-600">Rejected</span>
+                </div>
+                {/* Replace with chart */}
+                {console.log("mirData.overall", mirData.overall)}
+                <InspectorStatusBarChart
+                  reportData={mirData.overall}
+                  title="MIR Status"
+                  isMirData={true}
+                />
+              </div>
+            </div>
           </div>
-          <div className="p-6">
-            <div className="text-right text-sm mb-6 text-gray-500">
-              Report Date: July 26, 2025
-            </div>
-
-            <div className="flex justify-center mb-8">
-              <div className="relative w-28 h-28">
-                <svg
-                  className="w-full h-full transform -rotate-90"
-                  viewBox="0 0 42 42"
-                >
-                  <circle
-                    cx="21"
-                    cy="21"
-                    r="15.915"
-                    fill="transparent"
-                    stroke="#22c55e"
-                    strokeWidth="4"
-                    strokeDasharray="80 20"
-                  ></circle>
-                  <circle
-                    cx="21"
-                    cy="21"
-                    r="15.915"
-                    fill="transparent"
-                    stroke="#ef4444"
-                    strokeWidth="4"
-                    strokeDasharray="20 80"
-                    strokeDashoffset="-80"
-                  ></circle>
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-gray-800">80%</div>
-                    <div className="text-sm text-gray-600">Pass Rate</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4 text-sm mb-6">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Total Samples Tested:</span>
-                <span className="font-bold">15</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Passed:</span>
-                <span className="font-bold text-green-600">12</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Failed:</span>
-                <span className="font-bold text-red-600">3</span>
-              </div>
-            </div>
-
-            <div className="mb-6">
-              <div className="text-sm font-bold mb-4 text-gray-800">
-                Test Type Breakdown
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center text-sm">
-                    <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                    Concrete Strength
-                  </span>
-                  <div className="flex items-center space-x-2">
-                    <div className="bg-green-400 h-2 w-16 rounded"></div>
-                    <span className="text-xs font-semibold">8/10</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center text-sm">
-                    <span className="w-3 h-3 bg-gray-500 rounded-full mr-3"></span>
-                    Steel Reinforcement
-                  </span>
-                  <div className="flex items-center space-x-2">
-                    <div className="bg-yellow-400 h-2 w-12 rounded"></div>
-                    <span className="text-xs font-semibold">4/5</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
-              <div className="flex items-start">
-                <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
-                  <span className="text-white text-xs">✓</span>
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-green-800 mb-1">
-                    Overall Status: Satisfactory
-                  </div>
-                  <div className="text-xs text-green-700">
-                    Refer to detailed test reports for specific values and
-                    non-conformities
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 text-sm space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Testing Agency:</span>
-                <span className="font-medium">TUV SUD India</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Certificate No:</span>
-                <span className="font-medium">MIR-2025-789</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        ) : null}
 
         {/* Activities and Cost Reports */}
         <div className="space-y-6">

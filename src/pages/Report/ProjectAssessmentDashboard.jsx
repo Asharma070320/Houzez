@@ -683,7 +683,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useProjectAssessmentContext } from "../../contexts/ProjectAssessmentContext";
-import { useLocation } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 
 // Register ChartJS components
 ChartJS.register(
@@ -716,13 +716,18 @@ const ProjectAssessmentDashboard = () => {
     getProcessedMonthlyData,
   } = useProjectAssessmentContext();
   const location = useLocation();
-  const { row } = location.state || {};
-  console.log({ row });
+  const { row, project } = location.state || {};
+  console.log({ project });
+  console.log({ project });
 
   const [contractorDropdownOpen, setContractorDropdownOpen] = useState(false);
   const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
   const [monthDropdownOpen, setMonthDropdownOpen] = useState(false);
   console.log({ performanceData });
+  // Add safe access with fallbacks
+  const [searchParams] = useSearchParams();
+  const projectName = searchParams.get("projectName") || "Unknown Project";
+  const projectLocation = searchParams.get("location") || "Unknown Location";
 
   // Process performance data for table display
   const processPerformanceData = () => {
@@ -1013,13 +1018,15 @@ const ProjectAssessmentDashboard = () => {
             <label className="block text-sm text-gray-600 mb-1">
               Project Name
             </label>
-            <p className="text-sm font-medium text-gray-800">{row.project}</p>
+            <p className="text-sm font-medium text-gray-800">{projectName}</p>
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Project Location
             </label>
-            <p className="text-sm font-medium text-gray-800">{row.location}</p>
+            <p className="text-sm font-medium text-gray-800">
+              {projectLocation}
+            </p>
           </div>
           {/* <div>
             <label className="block text-sm text-gray-600 mb-1">

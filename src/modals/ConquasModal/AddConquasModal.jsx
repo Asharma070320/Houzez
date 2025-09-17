@@ -19,7 +19,7 @@ const AddConquasModal = ({
   updateModalData,
   handleSave,
   contractors,
-  contractorsLoading
+  contractorsLoading,
 }) => {
   const [touchedFields, setTouchedFields] = useState({});
   const [showAllErrors, setShowAllErrors] = useState(false);
@@ -41,7 +41,10 @@ const AddConquasModal = ({
         setErrors((prevErrors) => ({ ...prevErrors, [fieldName]: "" }));
       })
       .catch((err) => {
-        setErrors((prevErrors) => ({ ...prevErrors, [fieldName]: err.message }));
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          [fieldName]: err.message,
+        }));
       });
   };
 
@@ -225,7 +228,9 @@ const AddConquasModal = ({
 
             {/* Status */}
             <div className="flex items-center justify-between pt-2">
-              <label className="text-sm font-medium text-gray-700">Status</label>
+              <label className="text-sm font-medium text-gray-700">
+                Status
+              </label>
               <button
                 type="button"
                 onClick={() =>

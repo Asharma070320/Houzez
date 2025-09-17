@@ -38,6 +38,7 @@ const useAnalytics = () => {
     closed: 0,
   });
   const [isLocationSelected, setIsLocationSelected] = useState(false);
+  const [isProjectSelected, setIsProjectSelected] = useState(false);
 
   // Extract unique values for dropdown options
   const getUniqueProjects = () => {

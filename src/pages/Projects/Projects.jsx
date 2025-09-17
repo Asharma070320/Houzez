@@ -127,8 +127,8 @@ const Properties = () => {
   };
   console.log({ filteredProperties }, "filtered projects");
 
-  const handleDashboard = (projectId) => {
-    navigate(`/dashboard/${projectId}`);
+  const handleDashboard = (projectId, property) => {
+    navigate(`/dashboard/${projectId}`, { state: { property } });
   };
   // Pagination helpers
   const getPageNumbers = () => {
@@ -354,7 +354,7 @@ const Properties = () => {
                       className="border-b border-gray-100 hover:bg-red-50 transition-colors"
                     >
                       <td
-                        onClick={() => handleDashboard(property.id)}
+                        onClick={() => handleDashboard(property.id, property)}
                         className="py-4 px-4 text-gray-900 font-medium cursor-pointer"
                       >
                         {property.name}
