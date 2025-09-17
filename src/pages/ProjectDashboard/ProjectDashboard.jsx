@@ -1,12 +1,15 @@
-import React from "react";
-import { useParams } from "react-router";
+import React, { useRef } from "react";
+import { useLocation, useParams } from "react-router";
 import { useProjectDashboardContext } from "../../contexts/ProjectDashboardContext";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 
 import BarChart, {
   CategoryBarChart,
-  InspectorMirStatusPieChart,
+  // InspectorMirStatusPieChart,
   InspectorStatusBarChart,
   InspectorStatusPieChart,
+  MirPassRatePieChart,
   SubCategoryBarChart,
 } from "./BarChart";
 
@@ -45,6 +48,10 @@ const ProjectDashboard = () => {
   console.log({ mirData });
   console.log({ reportDate });
 
+  const location = useLocation();
+  const { property } = location.state || [];
+  console.log({ property });
+  const contentRef = useRef(null);
   const salesData = {
     labels: ["Q1", "Q2", "Q3", "Q4"],
     datasets: [
@@ -112,6 +119,7 @@ const ProjectDashboard = () => {
           <div className="text-sm font-medium text-gray-800 mt-1">Ajay</div>
         </div>
       </div> */}
+
       <div className="overflow-x-auto mb-6">
         <table className="min-w-full border border-gray-300 divide-y divide-gray-200">
           <tbody className="bg-white text-sm text-gray-800">
@@ -119,19 +127,26 @@ const ProjectDashboard = () => {
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200 w-1/4">
                 Project Name:
               </td>
-              <td className="px-4 py-3 w-1/4">The estate residences</td>
+              <td className="px-4 py-3 w-1/4">{property.name}</td>
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200 w-1/4">
                 Report Date:
               </td>
               <td className="px-4 py-3 text-blue-600 w-1/4">
-                <input type="date" onChange={handleDate} />
+                {/* <input type="date" onChange={handleDate} /> */}
+                <input
+                  type="date"
+                  placeholder="Enter Date"
+                  className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={reportDate}
+                  onChange={handleDate}
+                />
               </td>
             </tr>
             <tr className="bg-gray-50">
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200">
                 Location:
               </td>
-              <td className="px-4 py-3">Sector-63A, Gurugram</td>
+              <td className="px-4 py-3">{property.address}</td>
               <td className="px-4 py-3 font-semibold text-gray-600 border-r border-gray-200">
                 Report Prepared By:
               </td>
@@ -170,7 +185,7 @@ const ProjectDashboard = () => {
               </div>
               <div className="text-2xl font-bold">{socmData.countOnDate}</div>
             </div>
-            <div className="bg-red-600 p-3 rounded-lg text-center shadow-md">
+            <div className="bg-red-800 p-3 rounded-lg text-center shadow-md">
               <div className="text-xs mb-1 leading-tight">
                 Open on report date
               </div>
@@ -195,7 +210,7 @@ const ProjectDashboard = () => {
                 </div>
                 <div className="font-bold">{socmData.between7And30}</div>
               </div>
-              <div className="bg-red-600 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">30+ days</div>
                 <div className="font-bold">{socmData.lessThan30Days}</div>
               </div>
@@ -205,7 +220,7 @@ const ProjectDashboard = () => {
                 <div className="text-xs mb-1">SOCM % converted to NCR</div>
                 <div className="font-bold">{socmData.percentageConverted}</div>
               </div>
-              <div className="bg-red-700 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">Converted to NCR</div>
                 <div className="font-bold">{socmData.convertedToNcr}</div>
               </div>
@@ -262,7 +277,7 @@ const ProjectDashboard = () => {
               </div>
             </div>
             <div className="text-center">
-              <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+              <div className="w-10 h-10 bg-red-800 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                 <span className="text-xs">✕</span>
               </div>
               <div className="text-xs mb-1 leading-tight">
@@ -289,12 +304,12 @@ const ProjectDashboard = () => {
                 </div>
                 <div className="font-bold">{ncrData.between7And30}</div>
               </div>
-              <div className="bg-red-600 p-2 text-center rounded">
+              <div className="bg-red-800 p-2 text-center rounded">
                 <div className="text-xs mb-1">Greater than 30 days</div>
                 <div className="font-bold">{ncrData.lessThan30Days}</div>
               </div>
             </div>
-            <div className="bg-red-600 p-2 text-center rounded">
+            <div className="bg-red-800 p-2 text-center rounded">
               <div className="text-xs font-semibold">Open NCRs %</div>
             </div>
           </div>
@@ -1001,37 +1016,35 @@ const ProjectDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 {/* Circular Progress */}
                 <div className="flex flex-col items-center justify-center">
-                  <div className="relative w-32 h-32 flex items-center justify-center">
-                    {/* Placeholder for your chart */}
-                    <InspectorMirStatusPieChart reportData={mirData.passRate} />
-                    <div className="absolute text-center">
-                      <div className="text-2xl font-bold text-green-600">
-                        {mirData.passRate}
-                      </div>
-                      <div className="text-xs text-gray-600">
-                        Overall Pass Rate
-                      </div>
-                    </div>
+                  {/* Chart container with proper sizing */}
+                  <div className="w-full h-64">
+                    <MirPassRatePieChart passRate={mirData.passRate} />
+                  </div>
+                  <div className="text-xs text-gray-600 mt-2">
+                    Overall Pass Rate
                   </div>
                 </div>
 
                 {/* Right Side Numbers */}
-                <div className="space-y-4 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Total Samples Tested:</span>
-                    <span className="font-bold">{mirData.totalTested}</span>
+                <div className="space-y-4 text-sm flex flex-col justify-center">
+                  <div className="flex flex-col shadow-md border border-slate-200 rounded-md justify-center items-center">
+                    <span className="font-bold text-gray-600 text-[15px]">
+                      Total Samples Tested:
+                    </span>
+                    <span className="font-bold text-green-600 text-lg">
+                      {mirData.totalTested}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">
+                  <div className="flex flex-col shadow-md border border-slate-200 rounded-md justify-center items-center">
+                    <span className="font-bold text-gray-600 text-[15px]">
                       Non-Conforming Samples:
                     </span>
-                    <span className="font-bold text-red-600">
+                    <span className="font-bold text-red-600 text-lg">
                       {mirData.nonConfirming}
                     </span>
                   </div>
                 </div>
               </div>
-
               {/* Test Type Breakdown */}
               <div className="mb-6">
                 <h5 className="font-bold text-sm mb-3">Test Type Breakdown</h5>
@@ -1074,22 +1087,43 @@ const ProjectDashboard = () => {
               </div>
 
               {/* Overall Status */}
-              <div className="bg-green-50 border border-green-200 p-4 rounded-lg mb-6">
-                <div className="flex items-start">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3 mt-0.5">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-green-800 mb-1">
-                      Overall Status: Satisfactory
+              {mirData.passRate > 80 ? (
+                <div className="bg-green-50 border border-green-200 p-4 rounded-lg mb-6">
+                  <div className="flex items-start">
+                    <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                      <span className="text-white text-xs">✓</span>
                     </div>
-                    <p className="text-xs text-green-700">
-                      Refer to detailed test reports for specific values and
-                      non-conformities.
-                    </p>
+                    <div>
+                      <div className="text-sm font-bold text-green-800 mb-1">
+                        Overall Status: Satisfactory
+                      </div>
+
+                      <p className="text-xs text-green-700">
+                        Refer to detailed test reports for specific values and
+                        non-conformities.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 p-4 rounded-lg mb-6">
+                  <div className="flex items-start">
+                    <div className="w-6 h-6 bg-red-300 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                      <span className=" text-xs">❌</span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-red-800 mb-1">
+                        Overall Status: Not satisfied
+                      </div>
+
+                      <p className="text-xs text-red-700">
+                        Refer to detailed test reports for specific values and
+                        non-conformities.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Testing Agency & Site */}
               <div className="space-y-2 text-sm mb-6">
@@ -1113,7 +1147,12 @@ const ProjectDashboard = () => {
                   <span className="text-red-600">Rejected</span>
                 </div>
                 {/* Replace with chart */}
-                <InspectorStatusBarChart reportData={mirData.overall} />
+                {console.log("mirData.overall", mirData.overall)}
+                <InspectorStatusBarChart
+                  reportData={mirData.overall}
+                  title="MIR Status"
+                  isMirData={true}
+                />
               </div>
             </div>
           </div>

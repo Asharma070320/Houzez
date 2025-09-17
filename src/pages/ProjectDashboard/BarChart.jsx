@@ -265,7 +265,86 @@ export const SubCategoryBarChart = ({
 export const InspectorStatusBarChart = ({
   reportData,
   title = "Inspector Status Count",
+  isMirData = false,
 }) => {
+  // Handle MIR data structure - array with one object containing status counts
+  if (
+    isMirData &&
+    reportData &&
+    Array.isArray(reportData) &&
+    reportData.length > 0
+  ) {
+    const statusData = reportData[0]; // Get the first object in the array
+
+    const data = {
+      labels: ["Approved", "Rejected", "Hold", "Pending"],
+      datasets: [
+        {
+          label: "Count",
+          data: [
+            statusData.approved || 0,
+            statusData.rejected || 0,
+            statusData.hold || 0,
+            statusData.pending || 0,
+          ],
+          backgroundColor: [
+            "rgba(34, 197, 94, 0.8)", // Green for approved
+            "rgba(239, 68, 68, 0.8)", // Red for rejected
+            "rgba(156, 163, 175, 0.8)", // Gray for hold
+            "rgba(234, 179, 8, 0.8)", // Yellow for pending
+          ],
+          borderColor: [
+            "rgba(34, 197, 94, 1)",
+            "rgba(239, 68, 68, 1)",
+            "rgba(156, 163, 175, 1)",
+            "rgba(234, 179, 8, 1)",
+          ],
+          borderWidth: 2,
+          borderRadius: 6,
+        },
+      ],
+    };
+
+    const options = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "top",
+        },
+        title: {
+          display: true,
+          text: title,
+          font: {
+            size: 14,
+            weight: "bold",
+          },
+        },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: {
+            display: true,
+            color: "rgba(0, 0, 0, 0.1)",
+          },
+        },
+        x: {
+          grid: {
+            display: false,
+          },
+        },
+      },
+    };
+
+    return (
+      <div className="bg-white p-4 rounded-lg shadow-md h-64">
+        <Bar data={data} options={options} />
+      </div>
+    );
+  }
+
+  // Handle original WIR data structure
   if (!reportData?.inspectorStatusCount?.[0]) return null;
 
   const statusData = reportData.inspectorStatusCount[0];
@@ -403,43 +482,18 @@ export const InspectorStatusPieChart = ({
   );
 };
 
-export const InspectorMirStatusPieChart = ({
-  reportData,
-  title = "Inspector Status Distribution",
-}) => {
-  if (!reportData?.data) return null;
-
-  const { passRate, overall } = reportData.data;
-
-  // Calculate percentages
-  const approvedPercentage = passRate || 0; // passRate is already percentage
-  const totalOverall =
-    (overall.approved || 0) +
-    (overall.rejected || 0) +
-    (overall.hold || 0) +
-    (overall.pending || 0);
-
-  const failedPercentage =
-    totalOverall > 0 ? ((overall.rejected || 0) / totalOverall) * 100 : 0;
-
-  const remainingPercentage = 100 - (approvedPercentage + failedPercentage);
-
+export const MirPassRatePieChart = ({ passRate, title = "MIR Pass Rate" }) => {
   const data = {
-    labels: ["Approved (Pass)", "Rejected (Fail)", "Other"],
+    labels: ["Passed", "Failed"],
     datasets: [
       {
         label: "Percentage",
-        data: [approvedPercentage, failedPercentage, remainingPercentage],
+        data: [passRate, 100 - passRate],
         backgroundColor: [
-          "rgba(34, 197, 94, 0.8)", // Green for approved
-          "rgba(239, 68, 68, 0.8)", // Red for rejected
-          "rgba(156, 163, 175, 0.8)", // Gray for other
+          "rgba(34, 197, 94, 0.8)", // Green for passed
+          "rgba(239, 68, 68, 0.8)", // Red for failed
         ],
-        borderColor: [
-          "rgba(34, 197, 94, 1)",
-          "rgba(239, 68, 68, 1)",
-          "rgba(156, 163, 175, 1)",
-        ],
+        borderColor: ["rgba(34, 197, 94, 1)", "rgba(239, 68, 68, 1)"],
         borderWidth: 2,
       },
     ],
@@ -450,7 +504,8 @@ export const InspectorMirStatusPieChart = ({
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: "right",
+        display: true,
+        position: "bottom",
       },
       title: {
         display: true,
@@ -471,12 +526,11 @@ export const InspectorMirStatusPieChart = ({
   };
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md h-64">
+    <div className="bg-white p-4 rounded-lg  w-full h-full">
       <Pie data={data} options={options} />
     </div>
   );
 };
-
 // Original BarChart component (kept for backward compatibility)
 const BarChart = ({
   data,
