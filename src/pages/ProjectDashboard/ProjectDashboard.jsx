@@ -1,9 +1,6 @@
 import React, { useRef } from "react";
 import { useLocation, useParams } from "react-router";
 import { useProjectDashboardContext } from "../../contexts/ProjectDashboardContext";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
-
 import BarChart, {
   CategoryBarChart,
   // InspectorMirStatusPieChart,
@@ -51,20 +48,6 @@ const ProjectDashboard = () => {
   const location = useLocation();
   const { property } = location.state || [];
   console.log({ property });
-  const contentRef = useRef(null);
-  const salesData = {
-    labels: ["Q1", "Q2", "Q3", "Q4"],
-    datasets: [
-      {
-        label: "Revenue ($)",
-        data: [125000, 150000, 175000, 200000],
-        backgroundColor: "rgba(75, 192, 192, 0.8)",
-        borderColor: "rgba(75, 192, 192, 1)",
-        borderWidth: 2,
-        borderRadius: 6,
-      },
-    ],
-  };
   const handleDate = (e) => {
     setReportDate(e.target.value);
     console.log("date", e.target.value);
